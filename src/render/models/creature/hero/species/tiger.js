@@ -18,6 +18,8 @@ export default {
     return Object.fromEntries(['grow', 'align', 'detail'].map((n) => [n, (...a) => l.forEach((x) => x[n](...a))]));
   },
   actions: {
+    // The tiger pitches forward quickly into his first stride.
+    run: { rate: ACTIONS.run.rate, up: (t, o) => up(ACTIONS.run.pose(t, o)), quad: QUAD.run },
     /** Drops, but the chin stays above the ground */
     faint: { rate: 4, up: (t, o) => up(ACTIONS.faint.pose(t, o)), quad: (t, o) => { const f = QUAD.faint(t, o); f.rise += 0.1; f.neck0 *= 0.8; return f; } },
     /** Habit: sharpens the claws, upright on something tall before him, on four legs on the ground, and stretches while he does it */
