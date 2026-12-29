@@ -1,6 +1,7 @@
 // The last step for a person: two light versions for the distance out of the finished files, all people together in public/folk/far.bin.
 //   node scripts/people/far.mjs [name,name…]     makes these anew and keeps the others; without names everybody of CAST who is in the file already; `all`: everybody of CAST
 //   LOOK=1 …                                     also a picture beside the finished one, shots/people/far-<name>.png (near, medium, low; good and evil; front, side, back)
+//   KEEP_FACES=1 …                               reuse face coordinates and pictures for geometry-only iterations with the same cast
 // far-shape.mjs shape, far-colour.mjs colours, src/render/near/farFile.js the file, src/render/near/far.js the game. Run it again after a bake, paint or dye of a person.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
@@ -14,6 +15,7 @@ import { unpack } from '../../src/render/models/folk/scene/pack.js';
 import { VARIANTS } from '../../src/render/models/folk/scene/variants.js';
 import { colourOf, loadPictures, needed } from './far-colour.mjs';
 import { fit, hypot3, onTriangle, sub, cross, unit } from './far-mesh.mjs';
+import { oda } from './far-oda.mjs';
 import { ARMS, COLD, lighten, surface } from './far-shape.mjs';
 
 const { abs, asin, max, min, round } = Math, ROOT = fileURLToPath(new URL('../../', import.meta.url)), FILE = join(ROOT, 'public/folk/far.bin');
@@ -57,12 +59,34 @@ const WEIGH = [
 ];
 
 function person(name) {
-  const start = performance.now(), { parts, person: h } = human(name), look = parts.extra.look; loadPictures(needed(look).filter((n) => existsSync(join(ROOT, `public/textures/folk/${n}.webp`))));
-  const s = surface(h, parts), all = samples(s, look); s.watch(); const J = s.joints, dots = all.filter((x) => s.seen[x.t] > 0), paints = [paint(s, dots, 0.09), paint(s, dots, 0.09)];
+  const start = performance.now(), { parts, person: h } = human(name), look = parts.extra.look;
+  const s = surface(h, parts), J = s.joints;
+  const custom = name === 'oda' ? oda : null;
+  let dots;
+  if (!custom || process.env.LOOK) {
+    loadPictures(needed(look).filter((n) => existsSync(join(ROOT, `public/textures/folk/${n}.webp`))));
+    const all = samples(s, look);
+    s.watch();
+    dots = all.filter((x) => s.seen[x.t] > 0);
+  }
+  const levels = custom ? TRIANGLES.map((goal, level) => {
+    const mesh = custom(level === 1);
+    if (mesh.tri.length > goal) throw new Error(`${name}: ${mesh.tri.length} triangles exceed ${goal}`);
+    return mesh;
+  }) : simplify(s, dots, name);
+  // Arms hang clear of hips and skirt
+  const arm = J.armL[1] - J.handL[1], wide = max(levels[0].halfWidthAtHand ?? 0, ...levels[0].p.map((p, i) => (levels[0].bound[i][0] % EVIL === LIMB.armL || levels[0].bound[i][0] % EVIL === LIMB.armR || p[1] > J.hips[1] + 0.05 || p[1] < J.handL[1] - 0.02 ? 0 : abs(p[0])))), spread = max(0, asin(min(0.6, (wide + 0.035 * h.height / 1.68 - J.armL[0]) / arm)));
+  const at = Object.fromEntries(JOINTS.map((n) => { const v = J[{ arm: 'armL', fore: 'foreL', leg: 'legL', shin: 'shinL', foot: 'footL' }[n] ?? n]; return [n, v.map((x) => +x.toFixed(4))]; }));
+  const count = {}; levels[0].tri.forEach((t) => { const k = levels[0].parts[t[0]]; count[k] = (count[k] ?? 0) + 1; }); console.log(name, levels.map((l) => `${l.p.length}/${l.tri.length}`).join(' '), JSON.stringify(count), `spread ${spread.toFixed(2)}`, `${((performance.now() - start) / 1000).toFixed(0)} s`);
+  return { name, height: h.height, ...(look.robe ? { robe: 1 } : {}), at, spread: +spread.toFixed(3), levels, near: { s, all: dots } };
+}
+
+function simplify(s, dots, name) {
+  const J = s.joints, paints = [paint(s, dots, 0.09), paint(s, dots, 0.09)];
   const odd = dots.filter((x) => ![...x.p, ...x.n, ...x.c.good, ...x.c.evil].every(Number.isFinite)); if (odd.length) throw new Error(`${name}: ${odd.length} places without a colour, ${s.rest[odd[0].k].part} ${JSON.stringify(odd[0])}`);
   // The eye as it is seen between the lids
   const eyeK = new Set(s.rest.flatMap((r, k) => (r.part === 'eye' ? [k] : []))), eyes = [...eyeK].map((k) => { const l = dots.filter((x) => x.k === k && x.n[2] > 0.3), at = [0, 1, 2].map((j) => (j === 2 ? max(...l.map((x) => x.p[2])) + 0.012 : l.reduce((n, x) => n + x.p[j] * x.area, 0) / l.reduce((n, x) => n + x.area, 0))), wide = (j) => Math.sqrt(l.reduce((n, x) => n + (x.p[j] - at[j]) ** 2, 0) / l.length); return { at, w: 2.1 * wide(0), h: 2.3 * wide(1), dots: l }; });
-  const levels = TRIANGLES.map((goal, level) => {
+  return TRIANGLES.map((goal, level) => {
     const m = lighten(s, dots, paints[level], goal, { fewest: level ? 0.4 : 0.25, eyes: level ? [] : eyes, lift: level ? 0.022 : 0.012, stiff: level ? 14 : 90, crumb: level ? 0.004 : 0.0012, edge: level ? 16 : 10, gap: level ? 0.02 : 0.011, skin: level ? new Set(['boots', 'mane', 'hands']) : new Set(), weigh: (part, p) => WEIGH[level](part, p, J), drop: (part) => level === 1 && ((COLD.has(part) && part !== 'cold') || /^(hilt|sheath|gold|beads|clasp|tools|metal|fringe|furTips|tassel|cord|topcord)$/.test(part)) });
     const of = m.part, T = m.tri, byPart = new Map(); T.forEach((t, i) => { const k = of[t[0]]; if (!byPart.has(k)) byPart.set(k, []); byPart.get(k).push(i); });
     const box = T.map((t) => [0, 1, 2].map((j) => [min(...t.map((v) => m.p[v][j])), max(...t.map((v) => m.p[v][j]))])), faceK = s.rest.findIndex((r) => r.part === 'face'), S = [];
@@ -77,11 +101,6 @@ function person(name) {
     const f = fit(m.p.length, S, T, 12), bound = m.tie;
     return { p: m.p, tri: T, n: m.p.map((_, i) => unit([f[6][i], f[7][i], f[8][i]])), good: m.p.map((_, i) => [f[0][i], f[1][i], f[2][i]]), evil: m.p.map((_, i) => [f[3][i], f[4][i], f[5][i]]), dye: m.p.map((_, i) => { const l = [f[9][i], f[10][i], f[11][i]], b = l.indexOf(max(...l)); return l[b] > 0.4 ? b + 1 : 0; }), bound: bound.map(([l, ...r], i) => [l + (COLD.has(s.rest[of[i]]?.part) ? EVIL : 0) + (ARMS[s.rest[of[i]]?.part] ?? 0), ...r]), parts: of.map((k) => s.rest[k]?.part ?? 'trunk') };
   });
-  // Arms hang clear of hips and skirt
-  const arm = J.armL[1] - J.handL[1], wide = max(...levels[0].p.map((p, i) => (levels[0].bound[i][0] % EVIL === LIMB.armL || levels[0].bound[i][0] % EVIL === LIMB.armR || p[1] > J.hips[1] + 0.05 || p[1] < J.handL[1] - 0.02 ? 0 : abs(p[0])))), spread = max(0, asin(min(0.6, (wide + 0.035 * h.height / 1.68 - J.armL[0]) / arm)));
-  const at = Object.fromEntries(JOINTS.map((n) => { const v = J[{ arm: 'armL', fore: 'foreL', leg: 'legL', shin: 'shinL', foot: 'footL' }[n] ?? n]; return [n, v.map((x) => +x.toFixed(4))]; }));
-  const count = {}; levels[0].tri.forEach((t) => { const k = levels[0].parts[t[0]]; count[k] = (count[k] ?? 0) + 1; }); console.log(name, levels.map((l) => `${l.p.length}/${l.tri.length}`).join(' '), JSON.stringify(count), `spread ${spread.toFixed(2)}`, `${((performance.now() - start) / 1000).toFixed(0)} s`);
-  return { name, height: h.height, ...(look.robe ? { robe: 1 } : {}), at, spread: +spread.toFixed(3), levels, near: { s, all: dots } };
 }
 
 /** One level as the bytes of the file. */
@@ -98,6 +117,8 @@ function bytes({ p, n, good, evil, dye, bound, tri }) {
 
 const asked = process.argv[2], PIECE = process.env.PIECE; const old = !PIECE && existsSync(FILE) ? read(new Uint8Array(gunzipSync(readFileSync(FILE)))) : { people: [] }, all = Object.entries(CAST).filter(([, r]) => !r[5]?.later).map(([n]) => n);
 const names = asked === 'light' ? [] /* only pack the small file again */ : asked === 'all' ? all : asked ? asked.split(',') : old.people.map((p) => p.name), made = new Map();
+// Workers replace entire records, so keep the atlas order and coordinates before merging.
+const faces = !PIECE && process.env.KEEP_FACES === '1' ? old.people.map(({ name, face }) => ({ name, face })) : null;
 // Several at once, each a file of its own that is put together here
 if (!PIECE && names.length > 1) {
   // Each person a run of its own, three at a time: the pictures and meshes of many do not fit into memory
@@ -110,11 +131,17 @@ if (!PIECE && names.length > 1) {
 const raw = ({ points, triangles, data, index }) => { const c = new Uint8Array(index.length * 2); let last = 0; index.forEach((v, i) => { const e = ((v - last) << 1 ^ (v - last) >> 31) & 65535; last = v; c[i] = e & 255; c[index.length + i] = e >> 8; }); return { counts: [points, triangles], data: Buffer.concat([Buffer.from(data), Buffer.from(c)]) }; };
 const list = all.filter((n) => made.has(n) || old.people.some((p) => p.name === n)).map((n) => { const p = made.get(n) ?? old.people.find((q) => q.name === n), l = p.levels.map(made.has(n) ? bytes : raw); return { head: { name: n, height: p.height, ...(p.robe ? { robe: 1 } : {}), at: p.at, spread: p.spread, ...(p.face ? { face: p.face } : {}), counts: l.map((x) => x.counts) }, data: l.map((x) => x.data) }; });
 const pack = (people) => { const head = Buffer.from(JSON.stringify({ people: people.map((p) => p.head) })), first = Buffer.alloc(8); first.writeUInt32LE(MAGIC, 0); first.writeUInt32LE(head.length, 4); return gzipSync(Buffer.concat([first, head, ...people.flatMap((p) => p.data)]), { level: constants.Z_BEST_COMPRESSION }); };
+if (faces) {
+  if (list.length !== faces.length || list.some(({ head }, i) => head.name !== faces[i].name || !faces[i].face)) {
+    throw new Error('Cast changed or face missing: run without KEEP_FACES');
+  }
+  list.forEach(({ head }, i) => { head.face = faces[i].face; });
+}
 const file = pack(list); writeFileSync(PIECE ?? FILE, file);
 // The lowest quality never draws the medium level: a file without it
 if (!PIECE) { const light = pack(list.map((p) => ({ head: { ...p.head, counts: [[0, 0], p.head.counts[1]] }, data: [p.data[1]] }))); writeFileSync(FILE.replace('.bin', '-1.bin'), light); console.log(`${list.length} people, ${(file.length / 1024).toFixed(0)} KB, light ${(light.length / 1024).toFixed(0)} KB`); }
-// The faces lie in the order of the file: always all anew (1.5 minutes)
-if (!PIECE && asked !== 'light') execFileSync(process.execPath, [join(ROOT, 'scripts/people/far-faces.mjs')], { stdio: 'inherit' });
+// The faces lie in the order of the file: rebuild together unless only geometry changed
+if (!PIECE && !faces && asked !== 'light') execFileSync(process.execPath, [join(ROOT, 'scripts/people/far-faces.mjs')], { stdio: 'inherit' });
 
 /** Near, medium and low beside each other, light from the upper left: only to judge outline and colours; the game has the last word. */
 function picture({ name, near, levels, height }) {

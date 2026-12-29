@@ -9,6 +9,7 @@ import { VARIANTS } from '../models/folk/scene/variants.js';
 import { patch } from '../town/material.js';
 import { NIGHT, SHOWS } from './cold.js';
 import { lampLight, lampUniforms } from './lanterns.js';
+import { DIALOGUE } from './levels.js';
 import { wetLook } from './weather.js';
 
 /** Edge of the pictures in pixels: the one or two closest, other full faces, middle level. One picture serves all who use it, in the best size asked for. */
@@ -58,7 +59,7 @@ const KINDS = [[/^skin_head_/, 'head'], [/^dress_/, 'dress'], [/^hair_/, 'hair']
 export const sizeOf = (name, rank, tier) => PIXELS[tier][KINDS.find(([r]) => r.test(name))[1]][rank];
 const picked = (person, name) => (coldOf(name) ? person.cold : warmOf(name) ? person.warm : true);
 const mega = (w, h = w) => (w * h * 4 * 4) / 3 / 1e6;
-/** Most megabytes in the graphics memory for a tier, when everybody loaded is another person. shape: megabytes of geometry [full, middle], both: warm and cold dress (at the border of a kingdom) */
+/** Most megabytes in the graphics memory for a tier, when everybody loaded is another person. shape: megabytes of geometry [near, middle], both: warm and cold dress (at the border of a kingdom) */
 export function weigh(tier, limits, shape, both) {
   const all = picturesOf({ painted: 'x', skin: 'x' }).filter((n) => both || !coldOf(n)), of = (rank) => all.reduce((n, p) => n + mega(sizeOf(p, rank, tier)), 0), full = limits.near + limits.spare;
   return limits.close * of(0) + (full - limits.close) * of(1) + ((limits.persons ?? limits.loaded) - full) * of(2) + full * shape[0] + (limits.persons ?? limits.loaded) * shape[1];
@@ -107,8 +108,16 @@ export function fading(m, u) {
 
 // ---------------------------------------------------------------- files and pictures
 
+// The ending keeps the original two files. Names like 'boy-2' are
+// characters of their own, so the new middle models live in a subdirectory.
+export function modelFile(name, level, gameplay = false) {
+  if (gameplay && level === 1) return `mid/human-${name}.bin`;
+  const reduced = gameplay ? level === 0 : level === 1;
+  return `human-${name}${reduced ? '-1' : ''}.bin`;
+}
+
 /** @returns {{ get(name: string, level: number): Promise<any>, dispose(): void }} parts of a file, unpacked in a worker */
-export function workerFiles() {
+export function workerFiles(gameplay = false) {
   let worker = null; const waiting = new Map();
   const start = () => {
     worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'people' });
@@ -117,7 +126,7 @@ export function workerFiles() {
   };
   let n = 0;
   return {
-    get(name, level) { if (!worker) start(); const key = ++n, url = new URL(`${files.base}human-${name}${level ? `-${level}` : ''}.bin`, document.baseURI).href; return new Promise((done, fail) => { waiting.set(key, { done, fail }); worker.postMessage({ key, url }); }).then(assemble); },
+    get(name, level) { if (!worker) start(); const key = ++n, url = new URL(`${files.base}${modelFile(name, level, gameplay)}`, document.baseURI).href; return new Promise((done, fail) => { waiting.set(key, { done, fail }); worker.postMessage({ key, url }); }).then(assemble); },
     dispose() { worker?.terminate(); worker = null; waiting.clear(); },
   };
 }
@@ -144,11 +153,11 @@ export async function bitmap(name, size) {
 export const bytesOf = (g) => { let n = g.index.array.byteLength; for (const a of [...Object.values(g.attributes), ...Object.values(g.morphAttributes).flat()]) n += a.array.byteLength; const M = g.morphAttributes; return n + (M.position ? g.attributes.position.count * M.position.length * 16 * (M.normal ? 2 : 1) : 0); };
 
 /**
- * Loads and frees people. A person has up to two figures (levels 0 and 1); the geometry of a file and the pictures are shared by all who use them.
- * @param {{ scene: T.Object3D, camera: T.Camera, world?: T.Object3D, renderer?: T.WebGLRenderer | null, tier: string, steps: Steps, source?: any, picture?: ((name: string, size: number) => Promise<any>) | null }} o
+ * Loads and frees people. The speaker can have a third figure during a transition; the geometry of a file and the pictures are shared by all who use them.
+ * @param {{ scene: T.Object3D, camera: T.Camera, world?: T.Object3D, renderer?: T.WebGLRenderer | null, tier: string, steps: Steps, gameplay?: boolean, source?: any, picture?: ((name: string, size: number) => Promise<any>) | null }} o
  */
-export function createFigures({ scene, camera, world = scene, renderer, tier, steps, source, picture }) {
-  const own = source ?? workerFiles(), shapes = new Map(), pictures = new Map(), broken = new Set(), stats = { failed: broken, made: 0, gone: 0 };
+export function createFigures({ scene, camera, world = scene, renderer, tier, steps, gameplay = false, source, picture }) {
+  const own = source ?? workerFiles(gameplay), shapes = new Map(), pictures = new Map(), broken = new Set(), stats = { failed: broken, made: 0, gone: 0 };
 
   // -------- geometry
   function shape(name, level) {
@@ -184,9 +193,14 @@ export function createFigures({ scene, camera, world = scene, renderer, tier, st
   // -------- one level of a person
   function* build(person, level, f) {
     const s = f.shape = shape(person.name, level); let failed = false;
-    yield { step: 'ask', wait: s.ready.catch((e) => { failed = true; broken.add(`${person.name}-${level}`); console.warn(`[near] ${person.name}: stays in the crowd (${e.message})`); }) };
-    if (failed || f.gone) { person.failed = failed; return; }
-    if (!person.pictures) { person.pictures = !picture ? [] : shownPictures(s.parts).map(openPicture); resize(person); }
+    yield { step: 'ask', wait: s.ready.catch((e) => { failed = true; broken.add(`${person.name}-${level}`); console.warn(`[near] ${person.name} level ${level}: ${e.message}`); }) };
+    if (failed || f.gone) { if (failed && !f.gone && level !== DIALOGUE) person.failed = true; return; }
+    // The portrait may introduce another texture, e.g. loose hair on a soldier.
+    person.pictures ??= [];
+    if (picture) {
+      for (const name of shownPictures(s.parts)) if (!person.pictures.some((p) => p.name === name)) person.pictures.push(openPicture(name));
+      resize(person);
+    }
     while (person.pictures.some((p) => picture && !p.size && picked(person, p.name) && !broken.has(p.name))) { yield 'frame'; if (f.gone) return; }
     const before = new Set(textures.all.keys()), human = f.human = createHuman(s.parts), holder = f.holder = new T.Group(), u = f.uniforms = { uNear: { value: 0 }, uTintHair: { value: new T.Color(1, 1, 1) }, uTintSkin: { value: new T.Color(1, 1, 1) }, uTintWool: { value: new T.Vector4(1, 1, 1, 0) }, uWear: { value: -1 }, uLie: { value: new T.Vector4(1, 0, 1, 0) }, ...(tier === 'low' ? {} : { ...lampUniforms(), uWet: { value: 0 } }) };
     // Pictures nobody announced come from the common loader and go with the person
@@ -239,7 +253,7 @@ export function createFigures({ scene, camera, world = scene, renderer, tier, st
       if (f.shape) leaveShape(f.shape); stats.gone++; resize(person);
     },
     close(person) {
-      people.delete(person); for (const l of [0, 1]) this.leave(person, l);
+      people.delete(person); for (const l of [0, 1, DIALOGUE]) this.leave(person, l);
       for (const p of person.pictures ?? []) closePicture(p); person.pictures = null;
       for (const n of person.others ?? []) if (![...people].some((o) => o.others?.has(n))) { textures.all.get(n)?.dispose(); textures.all.delete(n); }
     },

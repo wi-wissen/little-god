@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little God · Drei Figuren in Spielgröße</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#213932;font:15px/1.45 system-ui,sans-serif}
+main{width:min(928px,96%);margin:24px auto 60px}
+header{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b,button{font-weight:620}
+small{font-size:11px;text-transform:uppercase;letter-spacing:1.75px;color:#527059}
+h1,h2{font:normal 36px/1.1 Georgia,serif;margin:6px 0}
+h2{font-size:25px;margin-top:24px}
+p{margin:6px 0 14px}
+#caption{font-size:13px;color:#486155;margin-bottom:6px}
+nav,section{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{justify-content:space-between;margin:16px 0}
+section{background:#e8e9df;border-radius:20px;padding:3px;gap:2px}
+button{color:#294939;padding:7px 14px;font-size:13px;cursor:pointer;background:transparent;border:0;border-radius:19px}
+button[aria-pressed=true],button:hover{background:#225645;color:white}
+button:focus-visible{outline:3px solid #ca692c}
+#box{background:#e1e6d9;border:1px solid #c5cfc0;border-radius:15px;overflow:auto}
+.grid{display:grid;grid-template-columns:1fr 70px 1fr;min-width:844px;text-align:center;align-items:stretch}
+.head{padding:10px 0 8px;font-size:14px;background:#fcfbf7}
+.head b:last-child{color:#226444}
+.names{display:block;font-weight:450;font-size:12px;color:#4f6359;word-spacing:3px;margin-top:2px}
+.line{border-top:1px solid #bac6b9}
+.cell{display:grid;place-items:center;background:linear-gradient(180deg,#c7d7d1,#c8cfad 70%,#afb893)}
+.mark{align-self:center;line-height:1.3;font-size:13px}
+.mark b{font:24px/1.3 Georgia,serif;display:block}
+img{display:block;max-width:none}
+#cost{font-size:13px;color:#44584b;margin:9px 0}
+details{margin-top:12px;border-top:1px solid #ccd2c4;padding-top:12px}
+summary{font-size:15px;font-weight:620;cursor:pointer}
+.ref{overflow:auto;display:flex;flex-direction:column;align-items:safe center;margin:10px 0;padding:10px;background:#c8cfad;border-radius:12px}
+aside{padding:12px 16px;border-left:3px solid #497b58;background:#e8ede1;margin:16px 0}
+#walk{margin:12px auto}
+#walk button{background:#225645;color:white}
+footer{margin-top:22px;font-size:13px;color:#48574a}
+@media(max-width:870px){
+.grid{display:block;min-width:386px}.head{display:none}.line{display:flex;flex-direction:column}.mark{order:-1}.mark b{display:inline;margin-right:8px}
+.cell:before{content:attr(data-label);font-size:13px;padding-top:6px;font-weight:bold}
+h1{font-size:30px}main{margin-top:12px}button{padding:7px 11px}}
+</style>
+<main>
+<header><div><small>Little God &nbsp; / &nbsp; Figurenstudie 02</small><h1>Drei Figuren in Spielgröße</h1></div><p id="caption">1 Bildpixel je CSS-Pixel · 1.920 × 1.080 · 40°</p></header>
+<p>Von links nach rechts siehst du den Jungen aus Lindra, Nuri und Hromm. Achte auf Schal, Stickerei und Schild.</p>
+<nav>
+<section id="angle" aria-label="Ansicht"><button data-v="front">Vorn</button><button data-v="side">Seite</button><button data-v="back">Hinten</button></section>
+<section id="good" aria-label="Gesinnung"><button data-v="1">Gut</button><button data-v="0">Böse</button></section>
+<section id="variant" aria-label="Nachher bei 20 Metern"><button data-v="new">20 m · 3.000</button><button data-v="small">20 m · 1.000</button></section>
+</nav>
+<div id="box">
+<div class="grid head"><b>Vorher<span class="names">Junge &nbsp; · &nbsp; Nuri &nbsp; · &nbsp; Hromm</span></b><span></span><b>Nachher<span class="names">Junge &nbsp; · &nbsp; Nuri &nbsp; · &nbsp; Hromm</span></b></div>
+<div id="rows"></div></div>
+<p id="cost"></p>
+<aside><b>Mein Eindruck</b> &nbsp; Hromm gewinnt am meisten. Bei Nuri bleiben die Borten am Gewand gut erkennbar. Beim Jungen ändert sich vor allem die Kleidung. Schalte bei 20 m zwischen den beiden Budgets um. Der Unterschied ist klein.</aside>
+<details id="motion"><summary>Im Gehen vergleichen · 20 m</summary>
+<p>Die Kamera folgt der Gruppe von vorn. Die Variante oben gilt auch hier. Die Aufnahme zeigt die gute Seite.</p>
+<div id="walk"><button id="play">Abspielen</button> <input type="range" min="0" max="35" value="0" aria-label="Einzelbild"> <span></span></div>
+<div class="grid"><div class="cell" data-label="Vorher"><img alt="Vorher im Gehen" id="a"></div><div class="mark">20 m</div><div class="cell" data-label="Nachher"><img alt="Nachher im Gehen" id="b"></div></div>
+</details>
+<details><summary>Unveränderte Stufen · 10 und 60 m</summary>
+<p>Bei 10 m zeigt das Spiel die mittlere Nahstufe. Bei 60 m bleiben 220 Dreiecke je Figur. Die beiden Bilder zeigen jeweils den gemeinsamen Stand.</p>
+<div class="ref"><b>10 m</b><img alt="10 Meter" id="ten"><b>60 m</b><img alt="60 Meter" id="sixty"></div>
+</details>
+<details><summary>So wurde verglichen</summary>
+<p>Der Figurenrenderer des Spiels bestimmt die Detailstufe bei voller Kameraprojektion. Danach wird der Ausschnitt ohne Skalierung gerendert. Die Entfernungen beziehen sich auf die Gruppenmitte. Die Testszene verwendet festes Licht und einen neutralen Hintergrund. Jedes Bildpaar teilt sich Kameraposition, Pose und Zeitpunkt.</p>
+<p>Vorher siehst du die bisherigen Fernmodelle. Nachher kommen die Farben und Muster aus dem detaillierten Modell. Die 3.000er-Variante enthält zusätzlich eine leichte Abdunklung von Vertiefungen aus TextureCraft. Beim Umschalten änderst du also Form und Schattierung zusammen.</p>
+<p>Bei 40 m beginnt die Überblendung auf die 220er-Stufe. Beide Seiten zeichnen dabei zwei Stufen. Bei 60 m ergab ein eigener Test mit 20 Personen insgesamt 4.400 Dreiecke und einen Zeichenaufruf im Farbpass. Über die Bildrate auf echter Hardware sagt das noch nichts aus.</p>
+</details>
+<footer>Prototyp für Issue #3 · Qualitätsstufe Hoch · Browserzoom 100 % für die Referenzgröße. Auf schmalen Anzeigen stehen die Bilder untereinander.</footer>
+</main>
+<script>
+const pics=/*IMAGES*/{}
+const el=id=>document.getElementById(id)
+const state={angle:'front',good:'1',variant:'new'}
+let frame=0,timer=null
+function step(){
+ el('a').src=pics['old-walk-'+frame]
+ el('b').src=pics[state.variant+'-walk-'+frame]
+ document.querySelector('input').value=frame
+ document.querySelector('#walk span').textContent=(frame+1)+' / 36'
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Abspielen'}
+el('motion').ontoggle=()=>{if(!el('motion').open)stop()}
+el('play').onclick=()=>{if(timer)return stop();el('play').textContent='Pause';timer=setInterval(()=>{frame=(frame+1)%36;step()},50)}
+document.querySelector('input').oninput=e=>{stop();frame=+e.target.value;step()}
+function render(){
+ for(const button of document.querySelectorAll('section button')){
+ const key=button.parentElement.id,v=button.dataset.v
+ button.setAttribute('aria-pressed',String(state[key]===v))
+ button.onclick=()=>{state[key]=v;render()}
+ }
+ const src=(k,d)=>pics[[k,state.angle,state.good,d].join('-')]
+ el('rows').innerHTML=[20,30,40].map(d=>{
+ const img=(k,label)=>'<div class="cell" data-label="'+label+'"><img alt="'+label+' bei '+d+' Metern" src="'+src(k,d)+'"></div>'
+ return '<div class="grid line">'+img('old','Vorher')+'<div class="mark"><b>'+d+' m</b></div>'+img(d===20?state.variant:'new','Nachher')+'</div>'
+ }).join('')
+ el('cost').textContent=(state.variant==='new'?'Bei 20 m steigt das Budget je Figur von 1.000 auf 3.000 Dreiecke.':'Bei 20 m haben beide Seiten 1.000 Dreiecke je Figur.')+' Bei 30 und 40 m bleibt es gleich.'
+ el('ten').src=src('same',10);el('sixty').src=src('same',60);step()
+}
+render()
+</script>
+</html>

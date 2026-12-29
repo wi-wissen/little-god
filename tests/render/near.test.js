@@ -16,8 +16,8 @@ import { createPeople } from '../../src/render/views/people.js';
 import { CAST, FACES, who } from '../../src/render/near/cast.js';
 import { FIXED } from '../../src/render/near/speakers.js';
 import { LINES } from '../../src/sim/data/lines.js';
-import { Change, FADE, KEEP, LIMITS, Places, RANGE, TWINS, plan } from '../../src/render/near/levels.js';
-import { PIXELS, Steps, bytesOf, createFigures, fading, shownPictures, trim, weigh } from '../../src/render/near/figures.js';
+import { Change, DIALOGUE, PORTRAITS, FADE, KEEP, LIMITS, Places, RANGE, TWINS, plan } from '../../src/render/near/levels.js';
+import { PIXELS, Steps, bytesOf, createFigures, fading, modelFile, shownPictures, trim, weigh } from '../../src/render/near/figures.js';
 import { GAITS, WAYS, known, mix, pace, play, playOf, stepOf, turnOf } from '../../src/render/near/acts.js';
 import { DOINGS, LOOP } from '../../src/render/models/folk/scene/doing.js';
 import { createLoad, placeTool } from '../../src/render/near/loads.js';
@@ -181,8 +181,23 @@ describe('memory', () => {
     s.run(4); expect(log).toEqual([0, 1]); s.run(4); expect(log).toEqual([0, 1, 2, 3]); let1(); await Promise.resolve(); await Promise.resolve(); s.run(4); expect(log[4]).toBe('late'); expect(s.stats.worst).toBeLessThanOrEqual(4);
   });
   it('all near people together stay below the limit of the device, also at the border where both clothes are seen', () => {
-    const names = Object.entries(CAST).filter(([, r]) => !r[5]?.later).map(([n]) => n), mb = (f) => Object.values(file(f)).reduce((n, g) => n + bytesOf(g), 0) / 1e6, shape = [Math.max(...names.map((n) => mb(`human-${n}`))), Math.max(...names.map((n) => mb(`human-${n}-1`)))];
-    for (const tier in LIMITS) for (const both of [false, true]) { const all = weigh(tier, LIMITS[tier], shape, both); expect(all, tier).toBeGreaterThan(20); expect(all, tier).toBeLessThan(LIMITS[tier].mega); }
+    // Count the files the game actually loads. Allow for Mira at any age and
+    // both speakers during a handover, on top of a full set of ordinary people.
+    const max = { near: 0, middle: 0, miraNear: 0, miraMiddle: 0, film: 0 };
+    for (const [name, row] of Object.entries(CAST)) {
+      if (row[5]?.later || VARIANTS[name]) continue;
+      const mira = row[5]?.story === 'mira';
+      for (const [key, level] of [[mira ? 'miraNear' : 'near', 0], [mira ? 'miraMiddle' : 'middle', 1], ['film', DIALOGUE]]) {
+        const path = modelFile(name, level, true);
+        const parts = unpack(new Uint8Array(readFileSync(new URL('../../public/folk/' + path, import.meta.url))).buffer);
+        max[key] = Math.max(max[key], Object.values(parts).reduce((n, g) => n + bytesOf(g), 0) / 1e6);
+      }
+    }
+    const extra = max.miraNear + max.miraMiddle + PORTRAITS * max.film;
+    for (const tier in LIMITS) for (const both of [false, true]) {
+      const all = weigh(tier, LIMITS[tier], [max.near, max.middle], both) + extra;
+      expect(all, tier).toBeGreaterThan(20); expect(all, tier).toBeLessThan(LIMITS[tier].mega);
+    }
     for (const tier in PIXELS) for (const l of Object.values(PIXELS[tier])) for (let i = 1; i < 3; i++) expect(l[i]).toBeLessThanOrEqual(l[i - 1]);
   });
   it('no picture is stored larger than it is ever shown (scripts/people/slim.py)', () => {
@@ -273,9 +288,11 @@ describe('what near people do', () => {
 });
 
 describe('in the picture', () => {
-  function stage(tier = 'low') {
+  function stage(tier = 'low', failPortrait = false) {
     const sim = new Sim({ land: 'empty' }), scene = new T.Scene(), camera = new T.PerspectiveCamera(40, 1.6, 0.5, 2500), align = new AlignMap(), town = addTown(sim, { god: 0, x: 256000, z: 256000 }); align.update(sim, 0, true);
-    const ctx = { scene, camera, renderer: null, quality: { ...PRESETS[tier] }, sim, world: {}, align, hand: { x: 0, y: 90, z: 0, visible: false, holding: 0 } }, asked = [], from = { get: async (name, level) => { asked.push(`${name}-${level}`); return file(`human-${name}${level ? '-1' : ''}`); }, dispose() {} };
+    const ctx = { scene, camera, renderer: null, quality: { ...PRESETS[tier] }, sim, world: {}, align, hand: { x: 0, y: 90, z: 0, visible: false, holding: 0 } }, asked = [], from = { get: async (name, level) => { asked.push(`${name}-${level}`);
+      if (failPortrait && level === DIALOGUE) throw Error('missing portrait');
+      return unpack(new Uint8Array(readFileSync(new URL('../../public/folk/' + modelFile(name, level, true), import.meta.url))).buffer); }, dispose() {} };
     const view = createPeople(ctx, source, (c, r) => createNear(c, r, { source: from })); let time = 0;
     const w = { sim, ctx, view, asked, near: view.stats.near, folk: view.stats.crowd, add: (x, z, o) => addPerson(sim, town, x * 1000, z * 1000, { days: (30 * YEAR) / DAY, sex: 1, ...o }),
       see(x, z, d) { const y = sim.terrain.heightAt(x * 1000, z * 1000) / 1000; camera.position.set(x, y + 1.6, z + d); camera.lookAt(x, y + 1.2, z); camera.updateMatrixWorld(); },
@@ -284,6 +301,75 @@ describe('in the picture', () => {
     return w;
   }
   const levels = (w, id) => { const p = w.near.stats.places.of(id); return p ? p.thing.levels.map((f) => (f?.holder?.visible ? f.uniforms.uNear.value : 0)) : null; };
+  it('reserves the original for cinema and dialogue at every age', () => {
+    expect([0, 1, DIALOGUE].map((l) => modelFile('boy-2', l, true))).toEqual(['human-boy-2-1.bin', 'mid/human-boy-2.bin', 'human-boy-2.bin']);
+    expect([0, 1].map((l) => modelFile('priestess', l))).toEqual(['human-priestess.bin', 'human-priestess-1.bin']);
+    for (const n of Object.keys(CAST).filter((n) => n.startsWith('mira-'))) {
+      expect([0, 1, DIALOGUE].map((l) => modelFile(n, l, true))).toEqual([`human-${n}-1.bin`, `mid/human-${n}.bin`, `human-${n}.bin`]);
+      expect([0, 1].map((l) => modelFile(n, l))).toEqual([`human-${n}.bin`, `human-${n}-1.bin`]);
+    }
+  });
+  it('uses the right Mira when she grows up, including a change during dialogue', async () => {
+    const w = stage('high'), mira = w.add(256, 256, { named: 'mira', days: 13 * YEAR / DAY });
+    const current = () => w.near.stats.places.of(mira.id);
+    try {
+      w.see(256, 256, 10); await w.run(45);
+      expect(current().person).toBe('mira-13');
+      expect(current().thing.levels[1].holder.visible).toBe(true);
+      expect(current().thing.levels[1].human.triangles).toBeLessThanOrEqual(10000);
+      w.see(256, 256, 2); await w.run(45);
+      expect(current().thing.levels[0].holder.visible).toBe(true);
+      expect(current().thing.levels[0].human.triangles).toBeLessThan(28000);
+      w.ctx.world.voice = { who: 'mira' }; await w.run(40);
+      const child = current().thing.levels[DIALOGUE];
+      expect(child.holder.visible).toBe(true);
+      w.sim.tick++; mira.born = w.sim.tick - 15 * YEAR; await w.run(60);
+      expect(current().person).toBe('mira-15');
+      expect(current().thing.levels[DIALOGUE].holder.visible).toBe(true);
+      expect(child.holder.parent).toBeNull();
+      w.ctx.world.voice = null; w.see(256, 256, 10); await w.run(40);
+      expect(current().thing.levels[DIALOGUE]).toBeNull();
+      expect(current().thing.levels[1].holder.visible).toBe(true);
+      expect(w.near.stats.figures.stats.failed.size).toBe(0);
+    } finally { w.view.dispose(); }
+  });
+  it('only upgrades the nearby speaker, fades back and releases the film mesh', async () => {
+    const w = stage('high'), a = w.add(256, 256, { named: 'nuri' }), b = w.add(257, 256, { named: 'hromm' });
+    const person = (p) => w.near.stats.places.of(p.id).thing;
+    w.ctx.world.voice = { who: 'nuri' };
+    w.see(256, 256, 10); await w.run(45);
+    expect(person(a).levels[DIALOGUE]).toBeUndefined();
+    w.see(256, 256, 2); await w.run(60);
+    const film = person(a).levels[DIALOGUE];
+    expect(film.holder.visible).toBe(true);
+    expect(film.human.triangles).toBeGreaterThan(45000);
+    expect(person(b).levels[DIALOGUE]).toBeUndefined();
+    expect(person(b).levels[0].human.triangles).toBeLessThan(28000);
+    w.ctx.world.voice = null; await w.run(4);
+    expect(film.holder.visible).toBe(true);
+    expect(person(a).levels[0].holder.visible).toBe(true);
+    expect(w.near.stats.near).toBe(2);
+    await w.run(20);
+    expect(person(a).levels[DIALOGUE]).toBeNull();
+    expect(film.holder.parent).toBeNull();
+    expect(person(a).levels[0].holder.visible).toBe(true);
+    w.ctx.world.voice = { who: 'nuri' }; await w.run(35);
+    expect(person(a).levels[DIALOGUE].holder.visible).toBe(true);
+    w.see(256, 256, 12); await w.run(30);
+    expect(person(a).levels[DIALOGUE]).toBeNull();
+    expect(person(a).levels[1].holder.visible).toBe(true);
+    w.view.dispose();
+    expect(w.near.stats.figures.shapes.size).toBe(0);
+  });
+  it('keeps animating the normal model if a portrait fails to download', async () => {
+    const w = stage('high', true), a = w.add(256, 256, { named: 'nuri' });
+    w.ctx.world.voice = { who: 'nuri' }; w.see(256, 256, 2);
+    await w.run(50);
+    expect(w.near.stats.figures.stats.failed.has('priestess-' + DIALOGUE)).toBe(true);
+    expect(w.near.stats.places.of(a.id).thing.failed).toBe(false);
+    expect(levels(w, a.id)[0]).toBe(1);
+    w.view.dispose();
+  });
   it('loads before the camera is there and goes from the crowd over the middle to the full face, and back', async () => {
     const phone = stage('low'); const one = phone.add(256, 256); phone.see(256, 256, 80); await phone.run(20); expect(phone.asked).toEqual([]); phone.see(256, 256, 20); await phone.run(20); expect(phone.asked).toContain(`${who(woman(one.id)).person}-1`); // a phone asks for nobody at the overview
     const w = stage('medium'), a = w.add(256, 256), b = w.add(250, 256, { days: (9 * YEAR) / DAY }); const her = who(woman(a.id)).person; w.sim.remove(b); w.see(256, 256, 80); await w.run(20); expect(w.asked.sort()).toEqual([`${her}-0`, `${her}-1`]); // the first one of a land at once, for the shaders

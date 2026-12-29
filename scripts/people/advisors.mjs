@@ -6,6 +6,8 @@ import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as T from 'three';
 import { pack, unpack } from '../../src/render/models/folk/scene/pack.js';
+import { crowns } from './crowns.mjs';
+import { settleExpression } from './advisor-face.mjs';
 import { thin } from './mesh.mjs';
 import { tighten } from './tight.mjs';
 
@@ -60,6 +62,7 @@ const NECK = [[0.115, 0.041, 0.012], [0.15, 0.044, 0.012], [0.19, 0.047, 0.012],
 
 for (const name of process.argv[2] ? [process.argv[2]] : ['flaum', 'russ']) {
   const W = WHO[name], S = W.size;
+  let teeth;
   for (const light of [0, 1]) {
     const from = read(`human-${name}${light ? '-1' : ''}`), B = from.extra, J = B.joints, [ex, ey, ez] = B.eyes[0].at, R = B.eyes[0].r * S, hz = J.head.at[2], put = ([x, y, z]) => [x * S, ey + (y - ey) * S, hz + (z - hz) * S], eye = put([ex, ey, ez]), L = {};
     const bend = ([x, y, z]) => {
@@ -76,7 +79,12 @@ for (const name of process.argv[2] ? [process.argv[2]] : ['flaum', 'russ']) {
       } else if (n !== 'hands') { if (few && few < g.index.count / 3) g = fewer(g, few, null); g = shaped(g, n === 'mane' || n === 'stray' ? put : (p) => bend(put(p))); }
       const o = L[n] = new T.BufferGeometry(); o.setIndex(g.index); for (const k of keep) o.setAttribute(k, g.attributes[k]); if (g.morphAttributes.position) { o.morphTargetsRelative = true; o.morphAttributes.position = g.morphAttributes.position; }
     }
+    // Use the fitted full arch in both versions. Unlike the citizen's head,
+    // these parts follow the head directly and need no skin weights.
+    teeth ??= crowns(name, L.teeth);
+    L.teeth = teeth;
     const extra = { height: B.height, joints: J, names: B.names, moves: B.moves, eyes: [1, -1].map((s) => ({ at: [s * eye[0], ey, eye[2]], r: R * (1 + W.eyes) })), head: [0, ey, eye[2] - 0.03] };
+    settleExpression(name, L, extra);
     // the closed lid lies on the larger ball
     { const p = L.face.attributes.position, m = L.face.morphAttributes.position[B.moves.indexOf('blink')]; for (const e of extra.eyes) for (let i = 0; i < p.count; i++) { const q = [0, 1, 2].map((c) => p.getComponent(i, c) + m.getComponent(i, c) - e.at[c]), d = Math.hypot(...q), want = e.r * 1.025; if (d < want && q[2] > e.r * 0.45) for (let c = 0; c < 3; c++) m.setComponent(i, c, m.getComponent(i, c) + q[c] * (want / d - 1)); } }
     const { data } = tighten(/** @type {ArrayBuffer} */ (pack(L, extra).buffer)); writeFileSync(at(`folk/advisor-${name}${light ? '-1' : ''}.bin`), data); console.log(name, light, Object.entries(L).map(([n, g]) => `${n} ${g.index.count / 3}`).join(', '), Math.round(data.length / 1024), 'KB');

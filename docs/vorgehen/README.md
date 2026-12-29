@@ -10,6 +10,7 @@ Das sind Erfahrungen, keine Vorschriften: Verbindlich ist nur [CONTRIBUTING.md](
 | [bilder.md](bilder.md) | Zeichnungen und Vorlagen |
 | [code.md](code.md) | Aufbau des Codes, Simulation, Prüfungen, Oberfläche, Mehrspieler, Zusammenführen |
 | [figuren.md](figuren.md) | Figuren: vom Bild zum fertigen, bewegten Modell |
+| [fernstufen.md](fernstufen.md) | Bewegte Figuren in Spielgröße, Reduktion, Texturen und Sichtprüfung |
 | [natur.md](natur.md) | Natur, Wetter, Skripte, Welteneditor |
 
 ## Reihenfolge
