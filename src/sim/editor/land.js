@@ -9,6 +9,7 @@ import { buildLand } from '../scripting/land.js';
 import { forgetWords } from '../scripting/texts.js';
 import { seatsOf } from '../lands/skirmish.js';
 import { setStance } from '../relations.js';
+import { layBeds } from '../roadbed.js';
 import { rivalsIn, worldScript } from './script.js';
 
 const PREFIX = 'own_', KEEP = 4;
@@ -61,6 +62,7 @@ export function landOfWorld(world, grids, id = PREFIX + hashOf(writeWorld(world,
     fill(sim);
     if (land.free) for (const g of sim.gods) g.tribute = Math.max(g.tribute, SKIRMISH.tribute);
     seat(sim);
+    layBeds(sim.terrain, roads, sim.all('building'));
     Object.assign(sim.sys.nav, { roads: [...roads], trod: { ...trod } });
   };
   return land;
