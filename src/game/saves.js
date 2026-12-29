@@ -12,10 +12,11 @@ let coder = null;
 export const prepare = async () => (coder ??= await import('../sim/serialize.js'));
 
 /** AUTO: the story as it goes on; AGAIN: a land that is played once more, so that it never costs the story */
-export const AUTO = 'auto', AGAIN = 'again', SLOTS = ['1', '2', '3'];
+/** … ANEW: only while the page is loaded once more for another level of graphics (App.vue) */
+export const AUTO = 'auto', AGAIN = 'again', ANEW = 'anew', SLOTS = ['1', '2', '3'];
 const STORE = 'saves', OPEN_MS = 3000;
 /** Everything that may lie in the stand-in while the database is late. `head:` of a slot always travels with its `data:`. */
-const ALL = [AUTO, AGAIN, ...SLOTS], OTHERS = ['journey', 'cloud', 'persist'];
+const ALL = [AUTO, AGAIN, ANEW, ...SLOTS], OTHERS = ['journey', 'cloud', 'persist'];
 
 /** Key/value stores with { get(key), set({ key: value }), remove([keys]) }, all may reject. */
 function memoryStore(map = new Map()) {

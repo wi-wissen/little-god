@@ -1,12 +1,16 @@
 // Owns renderer, scene and camera; draws the simulation through the views. Reads the simulation, never changes it.
 
 import * as T from 'three';
-import { LAND, VIEWS } from './views/index.js';
+import { LAND, VIEW_NAMES, VIEWS } from './views/index.js';
 import { Interpolator } from './interpolate.js';
 import { AlignMap } from './alignMap.js';
 import { globalAlign } from './kit/material.js';
 import { Finish, partsOf } from './finish.js';
+import { hungAt } from './hang.js';
+import { airOf } from './inHand.js';
 import { release, watch } from './tether.js';
+import { createGpuTimer } from './gpuTimer.js';
+import { gpuName } from './quality.js';
 
 export class World {
   /** @param {HTMLCanvasElement} canvas @param {import('../sim/sim.js').Sim} sim @param {any} quality @param {number} [god] of the player before this picture */
@@ -26,6 +30,9 @@ export class World {
     this.god = god;
     this.interp = new Interpolator(sim);
     this.time = 0;
+    /** Share of the resolution, see game/pace.js */
+    this.scale = 1; this.size = [1, 1];
+    /** Takes the times (game/meter.js), set by the Engine. @type {any} */ this.meter = null; this.gpu = gpuName();
     this.align = new AlignMap();
     this.align.update(sim, 0, true, god);
     /** The visible hand; HandControl writes it every frame before drawing. */
@@ -40,11 +47,15 @@ export class World {
   }
 
   resize(w, h) {
-    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.quality.maxPixelRatio));
+    this.size = [w, h];
+    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.quality.maxPixelRatio) * this.scale);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
   }
+
+  /** Draw with fewer or more pixels, from the next picture on. @param {number} scale 0 … 1 */
+  setScale(scale) { if (scale === this.scale) return; this.scale = scale; this.resize(this.size[0], this.size[1]); }
 
   setSim(sim, god = this.god) { this.sim = this.ctx.sim = sim; this.god = this.ctx.god = god; this.interp = new Interpolator(sim); this.align.update(sim, 0, true, god); for (const v of this.views) v.rebuild?.(); }
 
@@ -68,12 +79,22 @@ export class World {
     if (at) return at;
     // Further things in the hand of the player (HandControl), and what it has just let go (game/handAhead.js)
     const more = hand.more?.get(id) ?? hand.loose?.get(id);
-    if (more) return { x: more.x, y: more.y, z: more.z };
-    return id === hand.holding && id ? { x: hand.x, y: hand.y, z: hand.z } : this.interp.pos(id, alpha);
+    const mine = more ?? (id === hand.holding && id ? hand : null);
+    if (!mine) return this.interp.pos(id, alpha);
+    const e = this.sim?.get(id);
+    return { x: mine.x, y: e && airOf(hand, e) === 'held' ? hungAt(mine, e, this.sim) : mine.y, z: mine.z };
   }
 
   /** @param {number} dt seconds @param {number} alpha share of the next step 0 … 1 */
-  frame(dt, alpha) { this.lay(dt, alpha); if (this.finish) this.finish.render(this.camera, this); else this.renderer.render(this.scene, this.camera); }
+  frame(dt, alpha) {
+    const { meter } = this, from = performance.now(), timer = meter?.open ? (this.timer ??= createGpuTimer(this.renderer) ?? { begin() {}, end() {}, take() {}, dispose() {} }) : null;
+    this.lay(dt, alpha);
+    const laid = performance.now();
+    timer?.take((ms) => meter.add('gpu', ms)); timer?.begin();
+    if (this.finish) this.finish.render(this.camera, this); else this.renderer.render(this.scene, this.camera);
+    timer?.end();
+    if (meter) { meter.add('lay', laid - from); meter.add('draw', performance.now() - laid); }
+  }
 
   /** Everything where it belongs, without drawing. */
   lay(dt, alpha) {
@@ -81,7 +102,9 @@ export class World {
     this.align.update(this.sim, dt, false, this.god);
     globalAlign.value = this.staged?.align ?? AlignMap.of(this.sim.gods[this.god]);
     const f = { dt, time: this.time, alpha, sim: this.sim, pos: (id) => this.pos(id, alpha) };
-    for (const v of this.views) if (!this.sleeping?.has(v)) v.update?.(f);
+    const { meter } = this;
+    if (meter?.open) this.views.forEach((v, i) => { if (!v.update || this.sleeping?.has(v)) return; const from = performance.now(); v.update(f); meter.view(VIEW_NAMES[i], performance.now() - from); });
+    else for (const v of this.views) if (!this.sleeping?.has(v)) v.update?.(f);
     this.finish?.prepareFrame(this);
   }
 
@@ -99,5 +122,5 @@ export class World {
   /** A greeting of a god (views/hands.js). */
   greet(god, key) { for (const v of this.views) v.greet?.(god, key); }
 
-  dispose() { for (const v of this.views) v.dispose?.(); this.finish?.dispose(); this.renderer.dispose(); release(); this.renderer.forceContextLoss(); }
+  dispose() { this.timer?.dispose(); for (const v of this.views) v.dispose?.(); this.finish?.dispose(); this.renderer.dispose(); release(); this.renderer.forceContextLoss(); }
 }

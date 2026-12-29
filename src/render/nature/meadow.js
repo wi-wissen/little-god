@@ -49,10 +49,12 @@ vec3 moorOf(float tone, vec4 big, vec4 wide, vec4 fine) {
   return mix(c, uMoor[3], 0.8 * smoothstep(0.49, 0.62, wide.g));
 }
 // Share of blown sand in the dunes, above the reach of the sea
-float duneOf(vec2 p, vec4 mid) {
+float duneOf(vec2 p, vec4 mid, float afar) {
   float d = 9.0;
   for (int i = 0; i < 2; i++) if (uSandAt[i].z > 0.0) d = min(d, distance(p, uSandAt[i].xy) / uSandAt[i].z);
-  float dune = (1.0 - smoothstep(0.55, 0.95, d + (mid.r - 0.5) * 0.7)) * smoothstep(0.30, 0.52, mid.b * 0.6 + mid.g * 0.4);
+  // mid.b follows cracks between cells. From above only the soft variation in sand cover remains.
+  float patches = smoothstep(0.30, 0.52, mid.b * 0.6 + mid.g * 0.4);
+  float dune = (1.0 - smoothstep(0.55, 0.95, d + (mid.r - 0.5) * 0.7)) * mix(patches, 0.35 + (mid.g - 0.5) * 0.45, afar);
   // The third lies there without gaps
   return uSandAt[2].z > 0.0 ? max(dune, 1.0 - smoothstep(0.7, 0.95, distance(p, uSandAt[2].xy) / uSandAt[2].z + (mid.r - 0.5) * 0.6)) : dune;
 }
@@ -121,7 +123,7 @@ Sward meadowHere(vec2 p, float h) {
   // Nothing in the pools, on paths and trodden earth; the moor has gaps
   s.c *= shadeOf(s.tall);
   s.size = (1.0 - smoothstep(0.1, 0.45, mask.g)) * (1.0 - smoothstep(0.34, 0.50, mask.r)) * (1.0 - e * level * smoothstep(0.585, 0.612, bog)) * (1.0 - e * GAPS * smoothstep(0.44, 0.62, mid.a * 0.7 + mid.r * 0.3));
-  s.size *= 1.0 - 0.8 * duneOf(p, mid);
+  s.size *= 1.0 - 0.8 * duneOf(p, mid, 0.0); // grass ends before the distant blend begins
   return s;
 }
 `;

@@ -2,6 +2,10 @@
 
 *Mira ist neun. Oda ist achtundsechzig. Seit vierzig Jahren lebt ihre Familie fern von Lindra.*
 
+> **Seit der Führung durch Land 1** beginnt das Land mit `in2` und `in3`. Dann üben Flaum und Ruß mit dem Spieler Ziehen (`t01`), Drehen (`in4`, `t02`) und Heranzoomen (`t03`); erst danach betet Mira (`in1`).
+> `return2` ist entfallen. Die übrigen Zeilen stehen unverändert, aber auf mehrere Momente verteilt, höchstens drei am Stück: `../land-1.md`, Abschnitt „Reihenfolge und Hilfe“.
+> Neu und noch ohne Aufnahme: `l1.t01`, `l1.t02`, `l1.t03` mit ihren Tipps und `l1.astray`.
+
 ## Am Strand
 
 *Mira ist allein am Strand. Hinter der Düne schläft ein Tier, das seit Wochen in der Bucht lebt. Oda und die anderen sind oben auf dem Dorfplatz, noch in Rufweite. Mira steht vor einem schweren Tisch, dessen Beine tief im Sand stecken. Sie versucht es ein letztes Mal. Ein kurzes Knarzen. Der Tisch rührt sich nicht. Mira faltet die Hände. Die Steuerung ist sofort frei. Alle Stimmen laufen neben dem Spiel.*
@@ -35,8 +39,6 @@
 *Oda wendet sich Mira zu. Einen Moment lang sagt sie gar nichts.*
 
 **Oda**  »Nach all den Jahren … Er ist wieder da.«  ·  `l1.return1`
-
-**Mira**  »Wer denn, Oma?«  ·  `l1.return2`
 
 **Oda**  »Unser Gott.«  ·  `l1.return3`
 

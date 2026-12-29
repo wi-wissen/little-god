@@ -43,7 +43,7 @@ function watch(sim, tree) {
 /** Another table in the place of land 1. */
 function play(table, body, more = {}) {
   const old = { ...LANDS.beach };
-  Object.assign(LANDS.beach, { table, ...more });
+  Object.assign(LANDS.beach, { table, guides: undefined, ...more });
   try { return body(story()); } finally { for (const k in more) delete LANDS.beach[k]; Object.assign(LANDS.beach, old); }
 }
 
@@ -363,7 +363,7 @@ describe('end of a land', () => {
 describe('saving and going on', () => {
   it('opens with its scene and goes on the same way after loading, in whole numbers', () => {
     const a = story(), seen = run(a, 5);
-    expect(seen.filter((e) => e.talk === 'in' && !e.scene).map((e) => e.line)).toEqual([1, 2, 3, 4].map((i) => `l1.in${i}`));
+    expect(seen.filter((e) => e.talk === 'in' && !e.scene).map((e) => e.line)).toEqual(['l1.in2', 'l1.in3']); // the other two are said by rows of their own, in1 as Mira's prayer and in4 after the first lesson
     expect(propsOf(a).map((p) => p.type).sort()).toEqual(['boat', 'boat', 'boat', 'oven']);
     const town = townOf(a, 0), bero = whoIs(a, 'bero');
     a.command({ type: 'grab', god: 0, target: bero.id });

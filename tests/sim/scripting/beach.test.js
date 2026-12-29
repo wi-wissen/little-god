@@ -27,7 +27,7 @@ it('what the requests of land 1 ask for and pay has not changed', () => {
   expect(LANDS.beach.script.on).toBe(false);
 });
 it('nobody is asked anything before the table stands in the square, and those who land keep quiet', () => {
-  for (const id of ['t2', 'e3']) expect(line(id).when, id).toEqual(row('t1'));
-  expect(JSON.stringify(line('q2').when)).toContain('"id":"t1"'); expect(JSON.stringify(line('e1').if)).toContain('"id":"t1"');
+  expect(line('e3').when).toEqual(row('t1')); expect(JSON.stringify([line('t2').when, line('told').when])).toContain('"id":"t1"'); // half a breath after the family has spoken
+  expect(JSON.stringify(line('q2').when)).toContain('"id":"t1"'); expect(line('boat').when.of[0].a.args).toEqual(['t1']); expect(line('e1').when).toEqual(row('boat')); // the boat itself waits for the table
   expect(line('e2')).toBe(undefined);
 });

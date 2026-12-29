@@ -1,21 +1,24 @@
-// What a line of the story points at (src/game/cues.js): the square of the own town lights up, an arrow bobs over its field. Both are over after some seconds.
+// Where the open requests want something to go (src/game/points.js): a pool of light on the ground, exactly as wide as what counts, until it is done.
+// And what a line of the story points at (src/game/cues.js): an arrow bobs over the own field for some seconds.
 
 import * as T from 'three';
 import { surfaceAt } from '../../game/pick.js';
+import { pointsOf } from '../../game/points.js';
+import { questsOf } from '../../sim/systems/goals.js';
 import { townOf } from '../../sim/town.js';
 import { selfOf } from '../effects/shared.js';
 import { clamp, ss } from '../kit/random.js';
 import { reducedMotion } from '../nature/material.js';
 
 /** Seconds: how long each is seen */
-export const LASTS = { square: 5.5, field: 12 };
-/** The level ground of the square (metres), and how finely the light follows it */
-const WIDE = 20, RINGS = 8, SPOKES = 40;
+export const LASTS = { field: 12 };
+/** How finely a pool of light follows the ground; so many at once; looked at anew after so many ticks */
+const RINGS = 8, SPOKES = 40, MOST = 6, EVERY = 5;
 /** Height of the arrow over the crop and how far it bobs (m); its size grows with the distance */
 const OVER = 3.4, BOB = 0.7, PER_M = 0.024;
 
-/** Light 0 … 1 of the square: swells twice; calm: it comes and goes once */
-export const glowAt = (t, calm = false) => { const u = t / LASTS.square; if (u <= 0 || u >= 1) return 0; return ss(0, 0.12, u) * (1 - ss(0.7, 1, u)) * (calm ? 0.85 : 0.72 + 0.28 * Math.cos((u - 0.12) * Math.PI * 4)); };
+/** Light 0 … 1 of a pool, seconds after it has appeared: it swells and never goes out; calm: it stays the same */
+export const glowAt = (t, calm = false) => (t <= 0 ? 0 : ss(0, 0.6, t) * (calm ? 0.85 : 0.8 + 0.2 * Math.cos(t * 2.2)));
 
 function disc() {
   const n = (RINGS + 1) * SPOKES, g = new T.BufferGeometry(), rim = new Float32Array(n), index = [];
@@ -30,7 +33,7 @@ function arrow() {
 }
 
 export function createCues(ctx) {
-  const root = new T.Group(), calm = reducedMotion(), geometry = disc(), tip = arrow();
+  const root = new T.Group(), calm = reducedMotion(), tip = arrow();
   const light = new T.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: T.DoubleSide, uniforms: { uOn: { value: 0 } },
     vertexShader: 'attribute float rim; varying float r; void main() { r = rim; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -42,20 +45,34 @@ export function createCues(ctx) {
       }`,
   });
   const gold = new T.MeshStandardMaterial({ color: '#ffc23a', emissive: '#c8780c', emissiveIntensity: 0.55, roughness: 0.6, flatShading: true }), dark = new T.MeshBasicMaterial({ color: '#33230f', side: T.BackSide });
-  const square = new T.Mesh(geometry, light), pointer = new T.Group(), rim = new T.Mesh(tip, dark);
+  /** Pools of light: { mesh, key, age } */
+  const pools = Array.from({ length: MOST }, () => { const mesh = new T.Mesh(disc(), light.clone()); mesh.name = 'pool'; mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.visible = false; return { mesh, key: '', age: 0 }; });
+  const pointer = new T.Group(), rim = new T.Mesh(tip, dark);
   rim.scale.set(1.18, 1.09, 1.18); rim.position.y = -0.16; pointer.add(new T.Mesh(tip, gold), rim);
-  root.name = 'cues'; square.name = 'square'; pointer.name = 'arrow'; square.frustumCulled = false; square.renderOrder = 2; square.visible = pointer.visible = false;
-  root.add(square, pointer); ctx.scene.add(root);
+  root.name = 'cues'; pointer.name = 'arrow'; pointer.visible = false;
+  root.add(...pools.map((p) => p.mesh), pointer); ctx.scene.add(root);
   /** Seconds since each began */
-  const age = { square: Infinity, field: Infinity };
-  let field = null;
+  const age = { field: Infinity };
+  let field = null, sim = null, read = -1;
   const own = () => townOf(ctx.sim, selfOf(ctx));
+  function lay({ mesh }, { x: X, z: Z, r: wide }) {
+    const p = mesh.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { const r = ((Math.floor(i / SPOKES) / RINGS) * wide) / 1000, a = ((i % SPOKES) / SPOKES) * Math.PI * 2, x = X / 1000 + Math.sin(a) * r, z = Z / 1000 + Math.cos(a) * r; p.setXYZ(i, x, surfaceAt(ctx.sim.terrain, x, z) + 0.12, z); }
+    p.needsUpdate = true;
+  }
+  /** Which places shine now. While somebody places a house, a speaker has the word or the camera travels, the places for a house keep back: the outline shows its own */
+  function look() {
+    const S = ctx.sim, me = selfOf(ctx), quests = questsOf(S, me), first = (q) => (q.kind === 'bronze' ? 0 : 1);
+    const list = quests.sort((a, b) => first(a) - first(b)).flatMap((q) => pointsOf(S, me, q).filter((p) => p.to && p.r && !(p.id === 'plot' && ctx.world?.quiet)).map((p) => ({ ...p, name: `${q.id}.${p.id}` }))).slice(0, MOST);
+    pools.forEach((o, i) => {
+      const p = list[i], key = p ? `${p.name} ${p.x} ${p.z} ${p.r} ${S.terrain.version}` : '';
+      if (key === o.key) return;
+      if (p && o.name !== p.name) o.age = 0;
+      o.name = p?.name; o.at = p; o.key = key; o.mesh.visible = !!p;
+      if (p) lay(o, p);
+    });
+  }
   const start = {
-    square() {
-      const t = own(), p = geometry.attributes.position; if (!t) return;
-      for (let i = 0; i < p.count; i++) { const r = (Math.floor(i / SPOKES) / RINGS) * WIDE, a = ((i % SPOKES) / SPOKES) * Math.PI * 2, x = t.x / 1000 + Math.sin(a) * r, z = t.z / 1000 + Math.cos(a) * r; p.setXYZ(i, x, surfaceAt(ctx.sim.terrain, x, z) + 0.12, z); }
-      p.needsUpdate = true; age.square = 0;
-    },
     /** The field closest to the middle of the town */
     field() {
       const t = own(); field = null; let near = Infinity; if (!t) return;
@@ -64,17 +81,20 @@ export function createCues(ctx) {
     },
   };
   return {
-    get stats() { return { age, square, pointer }; },
+    /** lit: what shines now, { name: 't1.square', x, z, r } in mm */
+    get stats() { return { age, pools: pools.map((p) => p.mesh), pointer, lit: () => pools.filter((o) => o.mesh.visible).map((o) => o.at) }; },
     update({ dt }) {
       for (const k in age) age[k] += dt;
-      light.uniforms.uOn.value = glowAt(age.square, calm); square.visible = age.square < LASTS.square;
+      const { sim: S } = ctx;
+      if (sim !== S || S.tick < read || S.tick >= read + EVERY) { sim = S; read = S.tick; look(); }
+      for (const o of pools) if (o.mesh.visible) { o.age += dt; o.mesh.material.uniforms.uOn.value = glowAt(o.age, calm); }
       const b = age.field < LASTS.field ? ctx.sim.get(field) : null; pointer.visible = !!b;
       if (!b) return;
       const x = b.x / 1000, z = b.z / 1000, y = surfaceAt(ctx.sim.terrain, x, z), k = clamp(ctx.camera.position.distanceTo(pointer.position.set(x, y, z)) * PER_M, 1, 4) * ss(0, 0.4, age.field) * (1 - ss(LASTS.field - 0.8, LASTS.field, age.field));
       pointer.position.y = y + OVER + (calm ? 0 : BOB * k * Math.abs(Math.sin(age.field * 3))); pointer.scale.setScalar(Math.max(0.001, k)); pointer.rotation.y = calm ? 0.6 : age.field * 0.9;
     },
     event(e) { if (e.type === 'cue' && e.god === selfOf(ctx)) start[e.cue]?.(); },
-    rebuild() { age.square = age.field = Infinity; square.visible = pointer.visible = false; },
-    dispose() { ctx.scene.remove(root); for (const o of [geometry, tip, light, gold, dark]) o.dispose(); },
+    rebuild() { age.field = Infinity; pointer.visible = false; sim = null; for (const o of pools) { o.key = o.name = ''; o.mesh.visible = false; } },
+    dispose() { ctx.scene.remove(root); for (const o of pools) { o.mesh.geometry.dispose(); o.mesh.material.dispose(); } for (const o of [tip, light, gold, dark]) o.dispose(); },
   };
 }

@@ -7,7 +7,7 @@ src/
   brand.js      Spielname, Untertitel (einzige Stelle)
   sim/          Regeln: reines JS, deterministisch
     sim.js      Welt, Takt, Befehle, Ereignisse     fixed.js rng.js hash.js serialize.js
-    terrain.js  Höhenkarte, Wasser, Hang            nav.js   Begehbarkeit, Wegsuche, Straßen
+    terrain.js  Höhenkarte, Wasser, Hang            nav.js   Begehbarkeit, Wegsuche, Straßen (avoid.js: einander ausweichen)
     data/       buildings, resources, people, miracles, wonders, creature, units, alignment, tribute, balance
     systems/    physics, people, needs, gather, build, influence, impress, migration, miracles, creature,
                 army, siege, alignment, tribute, disasters, victory
@@ -43,6 +43,11 @@ Die Hand wirkt auf die Regeln, muss also in die Sim – aber nicht jede Mausbewe
   Volk und Kreatur). Die Hand reagiert dadurch ohne Verzögerung, die Regeln bleiben reproduzierbar.
 - Wem ein Loslassen gilt, sagt allein `src/game/aim.js` (Zeiger und Blicklinie durch das Getragene, zuerst die Schale des eigenen Altars);
   daraus folgen der Ort im `release` und das Leuchten der Schale (`hand.altar`, `render/views/bowl.js`).
+- Wo die Hand gezeichnet wird, sagt `src/game/handPlace.js`: Die freie Hand liegt immer auf der Blicklinie durch den Zeiger, im selben Bild.
+  Weicht sie dem Boden aus, rückt sie auf dieser Linie zur Kamera, am Bildschirm bleibt sie stehen. Gemeint ist immer der Boden unter dem Zeiger (`hand.mark`).
+  Ein getragenes Ding schwebt über seinem Ablageort, der genau unter dem Zeiger liegt. Am Bildrand wird die leere Hand kleiner und gibt an den
+  Systemzeiger ab (`hand.fit`). Boden frei hält `views/hand.js` mit Punkten auf der Haut in jeder Haltung; eine greifende Hand hebt dafür den Arm.
+- Was die Hand hält, hängt unter ihr, sinkt beim Absetzen aber nie ein (`src/render/hang.js`).
 - Flug: Wurfparabel in Ganzzahlen (Position in mm, Geschwindigkeit in mm/Takt, feste Schwerkraft), Aufprall gegen
   Höhenkarte, Kreise und gedrehte Rechtecke, höchstens zwei Abpraller, dann Rollen am Hang bis zum Stillstand.
 - Kein allgemeiner Physikmotor. Trümmer, Funken und Tücher sind nur Darstellung.
@@ -68,6 +73,16 @@ Muster ganze Wellen auf dieser Strecke. Reine Logik liegt in `src/render/nature/
 - **Wetter:** `views/weatherLook.js` ergibt `world.weather` · `nature/cover.js` Schnee auf Dächern und Pflanzen, eine Zeile je Material ·
   `nature/drips.js` und `views/drips.js` Tropfen von der Traufe · `flashes.js` Schalter für Blitze (Einstellung; ruhige Darstellung schaltet sie aus).
 - **Stufen:** niedrig nur Grundfarben und Ringe; mittel Schaum, Uferschatten, Tiere, 12 Lichtschächte; hoch dazu Spiegelung aus dem Bild und 36 Lichtschächte.
+
+## Flüssigkeit und Entwickleransicht
+
+- **Stufe:** `src/render/quality.js` beginnt am Rechner mit Mittel, auf Handys und ohne Grafikkarte mit Niedrig; Hoch wählt nur der Spieler.
+  Bilder und Shader gehören zur geladenen Seite (`loadedTier`). Wer die Stufe im Spiel wechselt, bekommt die Seite neu geladen und spielt an derselben Stelle weiter (`loadAnew` in `App.vue`).
+- **Auflösung:** `src/game/pace.js` misst die Bildzeit und zeichnet bei weniger als 48 Bildern je Sekunde mit weniger Bildpunkten (bis 55 % je Richtung), nur bei automatischer Stufe.
+  Hilft auch das nicht, bietet das Spiel eine einfachere Grafik an.
+- **Entwickleransicht:** F3 oder Einstellungen. `src/game/meter.js` sammelt die Zeiten, `report()` macht daraus den Text zum Kopieren: Bildzeit, Anteile, langsamste Ansichten,
+  Zeit der Grafikkarte (nur wo der Browser sie verrät), Maus bis Bild, Auflösung, Kamera.
+- **Feste Plätze:** Eine offene Karte liegt neben den Knöpfen am rechten Rand, kein Knopf weicht aus (`e2e/smooth.spec.js`).
 
 ## Größenordnung
 

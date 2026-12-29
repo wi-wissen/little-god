@@ -107,6 +107,8 @@ if (uLandOn > 0.5) {
   for (int i = ${W - 1}; i >= 0; i--) { float s = clamp(w[i], 0.0, 1.0); w[i] = s * rest; rest *= 1.0 - s; }
   int pick[3] = int[](0, 0, 0); float most[3] = float[](-1.0, 0.0, 0.0);
   for (int i = 0; i < ${W}; i++) { if (w[i] > most[0]) { most[2] = most[1]; pick[2] = pick[1]; most[1] = most[0]; pick[1] = pick[0]; most[0] = w[i]; pick[0] = i; } else if (w[i] > most[1]) { most[2] = most[1]; pick[2] = pick[1]; most[1] = w[i]; pick[1] = i; } else if (w[i] > most[2]) { most[2] = w[i]; pick[2] = i; } }
+  // When two surfaces trade places, their shared edge keeps the underlying colour from afar.
+  float hueShare = (most[0] - afar * (1.0 - soft.b) * most[1]) * (1.0 - snow);
   if (ldNear > 0.004) {
     vec3 c = vec3(0.0), tilt = vec3(0.0); float r = 0.0, h = 0.0, sum = 0.0, fine2 = 1.0 - smoothstep(LAND_FINE * 0.6, LAND_FINE, eye);
     most[1] *= 1.0 - smoothstep(LAND_REACH * 0.4, LAND_REACH * 0.7, eye); most[2] *= 1.0 - smoothstep(LAND_REACH * 0.12, LAND_REACH * 0.25, eye);
@@ -141,8 +143,8 @@ if (uLandOn > 0.5) {
     #ifdef LAND_DETAIL
     c = mix(c, landPetal, landBloom * smoothstep(14.0, 34.0, eye) * (1.0 - max(rock, max(road, sand))));
     #endif
-    col = mix(ldFar(col, uLandLayer[pick[0]], turn, most[0] * (1.0 - snow)), c, ldNear);
-  } else col = ldFar(col, uLandLayer[pick[0]], turn, most[0] * (1.0 - snow));
+    col = mix(ldFar(col, uLandLayer[pick[0]], turn, hueShare), c, ldNear);
+  } else col = ldFar(col, uLandLayer[pick[0]], turn, hueShare);
   col *= 1.0 - vec3(0.52, 0.47, 0.4) * soft.a; // less light of the sky under crowns and at walls
 }
 `;

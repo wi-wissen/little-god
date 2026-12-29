@@ -44,3 +44,5 @@ import { createCues } from './cues.js';
 export const LAND = new Set([createSky, createTerrain, createWater, createNature, createWaterside, createDrips, createBuildings, createCentre, createHeartbeat]);
 
 export const VIEWS = [createSky, createTerrain, createWater, createNature, createWaterside, createGlow, createDrips, createBuildings, createPeople, createCreatures, createProps, createCritters, createArmy, createBorders, createTrades, createCentre, createRealms, createQuests, createShips, createStory, createLaidArms, createWish, createMiracles, createTrail, createHand, createBowl, createHands, createSkyHand, createAdvisors, createHeartbeat, createHearths, createCues];
+/** Their names in the same order, for the view for developers: the built game has no names of functions */
+export const VIEW_NAMES = 'sky terrain water nature waterside glow drips buildings people creatures props critters army borders trades centre realms quests ships story laidArms wish miracles trail hand bowl hands skyHand advisors heartbeat hearths cues'.split(' ');

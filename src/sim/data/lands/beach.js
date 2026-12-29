@@ -11,6 +11,10 @@ export const BEACH = {
   basket: 400, sated: 900, taught: 20, reach: 5 * M,
   /** The creature stays so close to Mira, sits down beside her within `beside`, in the lesson within `close`; hungrier than this it looks for food instead */
   heel: 6 * M, beside: 8 * M, close: 5 * M, hungry: 250,
+  /** The open square before the centre (radius): the same number as in near(…, "Psquare", 9). A tree so far from the town and so large is worth pointing at */
+  square: 9 * M, woods: 90 * M, grown: 600,
+  /** Radius of the place for prayers beside the altar */
+  prayers: 2500,
   /** So far Mira walks before she stops again */
   steps: 8 * M,
 };

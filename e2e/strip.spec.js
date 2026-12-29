@@ -23,7 +23,7 @@ for (const lang of ['de', 'en']) {
           window.game.hudAt = Infinity; // the game does not write its own numbers over them
           Object.assign(hud.town, more); hud.god.mana = 128000; hud.god.manaCap = 128000; hud.god.tribute = 1250000;
           await new Promise((r) => setTimeout(r, 50));
-          const parts = [...document.querySelectorAll('.strip .chip, .corner-right button, .book-row button')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width).map((e) => ({ name: e.dataset.test ?? e.className, r: e.getBoundingClientRect(), text: e.querySelector('.num')?.getBoundingClientRect() }));
+          const parts = [...document.querySelectorAll('.strip .chip, .corner-right button, .book-row button, .gear')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width).map((e) => ({ name: e.dataset.test ?? e.className, r: e.getBoundingClientRect(), text: e.querySelector('.num')?.getBoundingClientRect() }));
           const out = [], shown = document.querySelector('[data-test="stat-people"]').textContent;
           parts.forEach((a, i) => {
             if (a.r.left < 0 || a.r.right > innerWidth + 0.5) out.push(`${a.name} leaves the picture`);
@@ -66,17 +66,17 @@ for (const lang of ['de', 'en']) {
           hud.quests = [{ id: 'long', kind: 'gold', title: name, text: name, done: false, goal, progress, parts: [{ is: 'towns', goal, progress }], ways: [], at: null }];
           for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r)); // laid out as it is painted
           const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }, title = document.querySelector('.quest-title');
-          return { powers: box('.powers'), places: box('.places-open'), task: box('.quest-button'), count: box('.quest-button .num'), pause: box('[data-test="pause"]'), dial: box('.dial'), speed: box('.speed'), mood: box('.folk'),
+          return { powers: box('.powers'), places: box('.places-open'), task: box('.quest-button'), count: box('.quest-button .num'), pause: box('[data-test="pause"]'), dial: box('.dial'), speed: box('.speed'), gear: box('.gear'), mood: box('.folk'),
             says: document.querySelector('.quest-button .num').textContent, cut: title.scrollWidth > title.clientWidth, words: title.clientWidth };
         }, { powers, count, name: LONG });
-        const { powers: p, places, task, count: n, pause, dial, speed, mood } = found, gap = (a, b) => Math.round((b.l - a.r) * 10) / 10;
-        for (const [who, r] of Object.entries({ powers: p, places, task, count: n, dial, speed })) expect.soft(r.l >= 0 && r.r <= width - GAP + 0.5, `${at}: ${who} in the picture, ends at ${r.r}`).toBe(true);
+        const { powers: p, places, task, count: n, pause, dial, speed, gear, mood } = found, gap = (a, b) => Math.round((b.l - a.r) * 10) / 10;
+        for (const [who, r] of Object.entries({ powers: p, places, task, count: n, dial, speed, gear })) expect.soft(r.l >= 0 && r.r <= width - GAP + 0.5, `${at}: ${who} in the picture, ends at ${r.r}`).toBe(true);
         expect.soft(n.r <= task.r - 8 && n.l >= task.l, `${at}: the count lies in its button`).toBe(true);
         expect.soft(found.says, at).toMatch(/\d/);
         expect.soft(found.cut, `${at}: the long name is shortened`).toBe(true);
         expect.soft(found.words, `${at}: enough of it is left`).toBeGreaterThan(60);
         if (width > 1279) {
-          expect.soft([gap(pause, dial), gap(dial, speed), gap(speed, p), gap(places, task)], `${at}: gaps`).toEqual([GAP, GAP, GAP, GAP]);
+          expect.soft([gap(pause, dial), gap(dial, speed), gap(speed, p), gap(places, task), gap(task, gear)], `${at}: gaps`).toEqual([GAP, GAP, GAP, GAP, GAP]);
           expect.soft(gap(p, places), `${at}: powers and ways`).toBeGreaterThanOrEqual(GAP);
           expect.soft(gap(mood, pause), `${at}: mood and pause`).toBeGreaterThanOrEqual(GAP);
         } else expect.soft(gap(task, places), `${at}: gap`).toBe(GAP);

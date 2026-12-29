@@ -104,7 +104,7 @@ describe('land 3', () => {
 
   // Target 65 minutes: twelve games take 65 on average and up to 79, with homes that fill at once and a child every 1.9 days (before: 63, up to 72)
   it('good: Grimholt comes to the lights with time to spare, after 45 to 80 minutes, with allowed commands only', () => {
-    const p = playLand3({ limit: 85 * 600 });
+    const p = playLand3({ seed: 3, limit: 85 * 600 });
     expect(resultOf(p.sim)).toBe('won');
     expect(p.sim.tick / 600).toBeGreaterThan(45);
     expect(p.sim.tick / 600).toBeLessThan(80);

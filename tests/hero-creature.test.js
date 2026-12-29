@@ -35,12 +35,93 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
   it('every action runs at every age: finite, near the ground, never far below it', () => {
     for (const g of [0, 0.45, 0.72, 1]) for (const a of c.actions) { settle(a, g, 6); for (let i = 0; i < 40; i++) { c.update(0.1); const l = Object.values(P()); for (const p of l) if (!Number.isFinite(p.x + p.y + p.z)) throw new Error(`${a} at ${g}`); const low = Math.min(...['toeL', 'toeR', 'fingL', 'fingR', 'hips', 'head'].map((b) => P()[b].y)); expect(low, `${a} at ${g}`).toBeGreaterThan(-0.02 * c.height); expect(low, `${a} at ${g}`).toBeLessThan(0.45 * c.height); } }
   });
+  if (kind === 'tiger') it('leans forward and drops into the first stride within a tenth of a second', () => {
+    for (const action of ['idle', 'walk']) {
+      settle(action, 0.45, 80);
+      const start = P().head.clone();
+      c.play('run');
+      step(6, 1 / 60);
+      expect(start.y - P().head.y).toBeGreaterThan(0.15 * c.height);
+      expect(P().head.z - start.z).toBeGreaterThan(0.2 * c.height);
+    }
+  });
+  else if (!HEROES[kind].stands) it('lowers the head gradually when dropping to all fours to run', () => {
+    for (const action of ['idle', 'walk']) {
+      settle(action, 0.45, 80);
+      c.play('run');
+      const head = P().head.clone(), start = head.y;
+      for (let frame = 0; frame < 36; frame++) {
+        c.update(1 / 60);
+        expect(head.distanceTo(P().head)).toBeLessThan(0.1 * c.height);
+        head.copy(P().head);
+      }
+      expect(head.y).toBeLessThan(start - 0.1 * c.height);
+    }
+  });
+  // A turtle's toe joint is well inside its thick foot. Sample the skinned surface at ground level.
+  function soleSampler() {
+    const skin = c.object.getObjectByName('skin'), { position, skinIndex } = skin.geometry.attributes;
+    const feet = { handL: [], handR: [], footL: [], footR: [] }, v = new T.Vector3();
+    for (const i of new Set(skin.geometry.index.array)) {
+      const name = BONES[skinIndex.getX(i)].replace('fing', 'hand').replace('toe', 'foot');
+      feet[name]?.push(i);
+    }
+    return () => {
+      c.object.updateMatrixWorld(true);
+      return Object.values(feet).map((indices) => {
+        let y = Infinity;
+        for (const i of indices) y = Math.min(y, skin.applyBoneTransform(i, v.fromBufferAttribute(position, i)).y);
+        return y / c.rig().leg;
+      });
+    };
+  }
+  function checkCubContact() {
+    if (kind === 'turtle') {
+      const sample = soleSampler();
+      for (const y of sample()) expect(Math.abs(y)).toBeLessThan(0.015);
+    } else expect(P().fingL.y).toBeLessThan(c.height * 0.12);
+  }
+  if (kind === 'turtle') it('plants and lifts the visible soles of all four feet', () => {
+    const sample = soleSampler();
+    for (const [growth, action] of [[0, 'walk'], [0.45, 'run'], [0.7, 'run'], [1, 'run']]) {
+      settle(action, growth, 80);
+      const lows = sample().map(() => []);
+      for (let frame = 0; frame < 32; frame++) {
+        c.update(0.05);
+        sample().forEach((y, j) => lows[j].push(y));
+      }
+      for (const heights of lows) {
+        expect(Math.abs(Math.min(...heights))).toBeLessThan(0.015);
+        expect(Math.max(...heights)).toBeGreaterThan(0.04);
+      }
+    }
+  });
+  if (!HEROES[kind].stands) it('keeps elbows back, knees forward and limb lengths fixed through a teenage gallop', () => {
+    settle('idle', 0.45, 80);
+    const limbs = [];
+    for (const n of 'LR') for (const [a, b, d, sign] of [['arm', 'fore', 'hand', -1], ['leg', 'shin', 'foot', 1]]) {
+      const root = P()[a + n], joint = P()[b + n], end = P()[d + n];
+      limbs.push({ root, joint, end, sign, upper: root.distanceTo(joint), lower: joint.distanceTo(end) });
+    }
+    settle('run', 0.45, 80);
+    for (let frame = 0; frame < 144; frame++) {
+      c.update(1 / 90);
+      for (const { root, joint, end, sign, upper, lower } of limbs) {
+        expect(joint.distanceTo(root)).toBeCloseTo(upper, 5);
+        expect(joint.distanceTo(end)).toBeCloseTo(lower, 5);
+        // Signed distance to the shoulder–wrist or hip–hock line in side view.
+        const axis = end.clone().sub(root).normalize();
+        const offset = joint.clone().sub(root);
+        expect(sign * (offset.z * -axis.y + offset.y * axis.z)).toBeGreaterThan(0);
+      }
+    }
+  });
   // The author's decision: four of them stand upright when grown; the ape stays on his knuckles as drawn and stands up to carry, throw and fight.
   if (HEROES[kind].stands) it('on his knuckles at every age, upright only with his hands full or in a fight', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 80); expect(P().fingL.y).toBeLessThan(c.height * 0.12); expect(P().fingR.y).toBeLessThan(c.height * 0.12); const low = P().head.y; for (const a of ['carry', 'block']) { settle(a, g, 80); expect(P().fingL.y, a).toBeGreaterThan(c.height * 0.25); expect(P().head.y, a).toBeGreaterThan(low * 1.08); expect(P().head.y, a).toBeGreaterThan(c.height * 0.65); } } });
-  else it('small on four legs, grown up upright', () => { settle('idle', 0); expect(P().fingL.y).toBeLessThan(c.height * 0.12); settle('idle', 1, 80); expect(P().fingL.y).toBeGreaterThan(c.height * 0.25); expect(P().head.y).toBeGreaterThan(c.height * 0.65); });
+  else it('small on four legs, grown up upright', () => { settle('idle', 0); checkCubContact(); settle('idle', 1, 80); expect(P().fingL.y).toBeGreaterThan(c.height * 0.25); expect(P().head.y).toBeGreaterThan(c.height * 0.65); });
   it('paws on the ground do not slide while he stands: all of them as long as he is small, the hind ones later', () => { for (const g of [0, 0.15, 0.45]) { settle('idle', g, 60); const a = P().toeL.clone(), b = P().fingR.clone(); step(60); expect(P().toeL.distanceTo(a)).toBeLessThan(0.01 * c.height); if (g < 0.45 || HEROES[kind].stands) expect(P().fingR.distanceTo(b)).toBeLessThan(0.01 * c.height); } });
   // The author's wish of December 28th: on four legs only as a cub, in lands 1 and 2; he learns to stand in 3 and 4, from land 5 on he stands (sizes: scripts/play/along.js)
-  if (!HEROES[kind].stands) it('a cub on four legs, upright from land 5 on', () => { for (const g of [0.03, 0.13]) { settle('idle', g, 80); expect(P().fingL.y, `${g}`).toBeLessThan(c.height * 0.12); } for (const g of [0.41, 0.6, 0.78]) { settle('idle', g, 80); expect(P().fingL.y, `${g}`).toBeGreaterThan(c.height * 0.25); } });
+  if (!HEROES[kind].stands) it('a cub on four legs, upright from land 5 on', () => { for (const g of [0.03, 0.13]) { settle('idle', g, 80); checkCubContact(); } for (const g of [0.41, 0.6, 0.78]) { settle('idle', g, 80); expect(P().fingL.y, `${g}`).toBeGreaterThan(c.height * 0.25); } });
   it('grows without jumps', () => { settle('idle', 0); let before = null; const skin = c.object.getObjectByName('skin').geometry.attributes.position; for (let i = 0; i <= 200; i++) { c.setGrowth(i / 200); const now = Float32Array.from(skin.array); if (before) { let most = 0; for (let k = 0; k < now.length; k++) most = Math.max(most, Math.abs(now[k] - before[k])); expect(most).toBeLessThan(0.12); } before = now; } });
   it('goes from good to wicked without jumps and with the same body', () => { settle('idle', 1); const skin = c.object.getObjectByName('skin').geometry.attributes.position, hard = c.object.getObjectByName('hard').geometry.attributes.position, body = Float32Array.from(skin.array); let before = null; for (let i = 0; i <= 50; i++) { c.setAlignment(1 - i / 50); const now = Float32Array.from(hard.array); if (before) { let most = 0; for (let k = 0; k < now.length; k++) most = Math.max(most, Math.abs(now[k] - before[k])); expect(most).toBeLessThan(0.2); } before = now; } if (!HEROES[kind].bald) expect([...skin.array]).toEqual([...body]); c.setAlignment(1); });
   it('is dark from its first day on under an evil god, and turns softly', () => {
@@ -56,4 +137,57 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
   });
   if (ACTS(kind).includes('hide')) it('draws head and limbs in, and comes out again', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 60); const far = P().head.distanceTo(P().spine); c.play('hide'); step(50); expect(P().head.distanceTo(P().spine)).toBeLessThan(far * 0.75); step(140); expect(P().head.distanceTo(P().spine)).toBeGreaterThan(far * 0.9); } });
   it('looks at things and holds them', () => { settle('idle', 1); c.lookAt(new T.Vector3(30, 9, 5)); step(60); const f = new T.Vector3(0, 0, 1).applyQuaternion(c.rig().Q.head); expect(f.x).toBeGreaterThan(0.3); const p = c.grip(new T.Vector3()); expect(p.y).toBeGreaterThan(1); expect(p.y).toBeLessThan(11); });
+});
+
+describe('creature jewellery', () => {
+  it('trades the pasture bell and strap for a nose ring, and back again', () => {
+    const cow = createCreature('cow');
+    cow.setGrowth(1);
+    for (const alignment of [1, 0, 1]) {
+      cow.setAlignment(alignment);
+      for (const level of [3, 0, 1]) {
+        cow.setDetail(level);
+        cow.update(0.05);
+        for (const part of ['bell', 'collar', 'strap']) expect(cow.object.getObjectByName(part).visible).toBe(alignment === 1 && level < 3);
+        expect(cow.object.getObjectByName('nosering').visible).toBe(alignment === 0 && level < 2);
+      }
+    }
+    cow.dispose();
+  });
+  it('lets the young cow’s bell hang down when she stands and runs', () => {
+    const cow = createCreature('cow'), bell = cow.object.getObjectByName('bell');
+    cow.setGrowth(0.45);
+    cow.setAlignment(1);
+    for (const action of ['idle', 'run', 'idle']) {
+      cow.play(action);
+      for (let i = 0; i < 40; i++) cow.update(0.05);
+      expect(bell.visible).toBe(true);
+      expect(Math.abs(bell.rotation.x)).toBeLessThan(Math.PI / 5);
+    }
+    cow.dispose();
+  });
+  it('keeps the turtle free of both ribbon and bell', () => {
+    const turtle = createCreature('turtle');
+    for (const alignment of [0, 1]) {
+      turtle.setAlignment(alignment);
+      expect(turtle.object.getObjectByName('bell')).toBeUndefined();
+      expect(turtle.object.getObjectByName('ribbon')).toBeUndefined();
+    }
+    turtle.dispose();
+  });
+  it('shows the necklace only on the grown wicked ape and keeps it within the triangle budget', () => {
+    for (const [quality, budget] of [['high', 90000], ['medium', 45000], ['low', 15000]]) {
+      const ape = createCreature('ape', { quality }), necklace = ape.object.getObjectByName('necklace');
+      ape.setAlignment(0);
+      ape.setGrowth(0.45);
+      expect(necklace.visible).toBe(false);
+      ape.setGrowth(1);
+      ape.update(0.05);
+      expect(necklace.visible).toBe(true);
+      expect(triangles(ape)).toBeLessThanOrEqual(budget);
+      ape.setAlignment(1);
+      expect(necklace.visible).toBe(false);
+      ape.dispose();
+    }
+  });
 });

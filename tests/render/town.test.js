@@ -585,7 +585,8 @@ describe('quests view', () => {
     w.frame(); expect(boats).toBeGreaterThan(1); expect([count('boat'), count('oven')]).toEqual([boats, 1]); expect(sim.hash()).toBe(hash);
     const st = sim.sys.goals.rows; for (const id of ['goal', 'q1', 'q1.g', 'q2', 'q2.g']) Object.assign(st[id], { s: 1, n: Array(8).fill(0), at: sim.tick });
     sim.tick += 5; w.frame();
-    const list = questsOf(sim), places = new Set(list.filter((q) => q.state === 'active' && q.x !== undefined).map((q) => `${q.x} ${q.z}`));
+    const list = questsOf(sim), places = new Set(list.filter((q) => q.state === 'active' && q.x !== undefined).flatMap((q) => q.points ?? [q]).map((q) => `${q.x} ${q.z}`)); // the thing itself, and where it belongs
+    expect(list.find((q) => q.id === 'q2').points.map((p) => p.id)).toEqual(['slab', 'oven']);
     expect(list.map((q) => q.id)).toEqual(expect.arrayContaining(['goal', 'q1', 'q2']));
     expect(places.size).toBeGreaterThan(2); expect(count('marker')).toBe(places.size); expect(count('scroll')).toBe(0);
     for (const q of list) if (q.kind !== 'aim') expect(METAL[q.kind]).toBeTruthy();

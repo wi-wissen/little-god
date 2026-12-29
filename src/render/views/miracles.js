@@ -232,7 +232,7 @@ export function createMiracles(ctx) {
     if (!key && !carried) handKey = '';
     if (!carried || !(handKey in ORB)) return null;
     inHand += frame.dt;
-    const at = hand.at ?? hand, evil = evilness(AlignMap.of(own)), size = handScale(ctx.camera.position.distanceTo(at)), born = ss(0, 1, carried) * (1 + 0.25 * Math.sin(Math.min(1, inHand * 2) * Math.PI));
+    const at = hand.at ?? hand, evil = evilness(AlignMap.of(own)), size = handScale(ctx.camera.position.distanceTo(at)) * (hand.fit ?? 1), born = ss(0, 1, carried) * (1 + 0.25 * Math.sin(Math.min(1, inHand * 2) * Math.PI));
     const y = at.y - size * (0.35 - (calm ? 0 : 0.05 * Math.sin(frame.time * 2.1))), r = 0.62 * size * born, bad = side(evil);
     orbs.add(at.x, y, at.z, r, ORB[handKey], evil, 0.37, frame.time * (calm ? 0.2 : 0.7));
     glow(at.x, y, at.z, r * 3, TONE[handKey][bad], 0.4 * born);
