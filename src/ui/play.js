@@ -2,7 +2,7 @@
 
 export { Engine } from '../game/Engine.js';
 export { lookUp } from '../game/tools/creature.js';
-export { hint, nextLine, skipScene } from '../game/hud.js';
+export { hint, nextLine, skipScene, skipSteps } from '../game/hud.js';
 export { LANDS, LAND_ORDER } from '../sim/lands/index.js';
 export { Sim } from '../sim/sim.js';
 export { carryOver, companyOf, companyPrice, resultOf, takeCompany, wayWon } from '../sim/systems/goals.js';

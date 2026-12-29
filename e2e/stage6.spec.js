@@ -18,8 +18,8 @@ for (const [i, land] of LANDS.entries()) {
     expect(await page.locator('body').innerText()).not.toMatch(RAW);
     await id(page, 'scene-skip').click();
     await id(page, 'quests').click();
-    // the first land begins with the lessons for the view, which the book lets one leave out; its aim comes with the call home
-    if (land === 'beach') { await expect(id(page, 'quest-t01')).toBeVisible(); await id(page, 'skip-t01').click(); }
+    // the first land begins with the lessons for the view, which the book lets one leave out, and on a phone the card that lies over it; its aim comes with the call home
+    if (land === 'beach') { await expect(id(page, 'quest-t01')).toBeVisible(); await id(page, info.project.name === 'mobile' ? 'scene-skip' : 'skip-t01').click(); }
     await expect(id(page, land === 'beach' ? 'quest-t1' : 'quest-goal')).toBeVisible();
     expect(await page.locator('body').innerText()).not.toMatch(RAW);
     // Two minutes of the land in one go, with everything that is drawn for it

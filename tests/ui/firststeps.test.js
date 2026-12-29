@@ -108,6 +108,11 @@ describe('words in time', () => {
   });
 });
 
+it('whatever the window asks of the game is there: play.js is fetched later and passes it on', () => {
+  const text = (f) => readFileSync(new URL(`../../src/ui/${f}`, import.meta.url), 'utf8'), asked = new Set([...text('App.vue').matchAll(/\bG\.(\w+)/g)].map((m) => m[1])), given = text('play.js');
+  expect(asked.size).toBeGreaterThan(5); expect([...asked].filter((n) => !new RegExp(`\\b${n}\\b`).test(given))).toEqual([]);
+});
+
 describe('nothing in the way', () => {
   it('a card hides a place under it or close to its edge', () => {
     const card = { left: 200, top: 400, right: 800, bottom: 500 };
