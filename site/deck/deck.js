@@ -13,7 +13,7 @@ function to(y) {
   cancelAnimationFrame(turning); turning = 0; goal = y; if (calm.matches) { scrollTo({ top: y, behavior: 'instant' }); return; }
   const from = scrollY, since = performance.now(), step = (t) => { const k = Math.min(1, Math.max(0, (t - since) / TURN)), e = 1 - (1 - k) ** 4; scrollTo({ top: from + (y - from) * e, behavior: 'instant' }); turning = k < 1 ? requestAnimationFrame(step) : 0; }; turning = requestAnimationFrame(step);
 }
-const free = () => low.matches;
+const free = () => low.matches || !!document.querySelector('dialog[open]');
 /** One page on (1) or back (-1) from where we are, or where we are going */
 function turn(way) { const all = stops(), at = turning ? goal : scrollY, next = way > 0 ? all.find((y) => y > at + 4) : all.findLast((y) => y < at - 4); if (next !== undefined) to(next); }
 

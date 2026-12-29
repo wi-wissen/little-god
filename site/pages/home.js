@@ -14,13 +14,13 @@ const KINDS = ['lion', 'wolf', 'cow', 'tiger', 'ape'];
 export default {
   text, entry: '/site/home/home.js',
   body(c) {
-    const { t, root } = c, scene = (name, o = {}) => pic(root, name, { tall: PICTURES[`${name}-tall`] && `${name}-tall`, sizes: FULL, ...o });
+    const { t, root, lang } = c, scene = (name, o = {}) => pic(root, name, { tall: PICTURES[`${name}-tall`] && `${name}-tall`, sizes: FULL, ...o });
     const shot = (name, o, on = '') => `<div class="shot${on}">${scene(name, o)}</div>`, play = `<a class="play" href="${c.to('play')}">${t('play.now')}</a>`;
     const page = (id, name) => `<section class="page ${id}" id="${id}">${shot(name, { alt: t(`${id}.alt`) })}<div class="say"><h2>${t(`${id}.h`)}</h2><p>${t(`${id}.p`)}</p></div></section>`;
     const pick = (id, list, more = '') => `<section class="page pick ${id}" id="${id}">${list.map((q, i) => shot(q.shot, { alt: q.alt }, i ? '' : ' on')).join('')}<div class="say"><div class="told">${list.map((q, i) => `<div${i ? '' : ' class="on"'}><h2>${q.h}</h2><p>${q.p}</p></div>`).join('')}</div><div class="names">${list.map((q, i) => `<button type="button" aria-pressed="${!i}">${q.name}</button>`).join('')}</div>${more}</div></section>`;
     const beasts = creatures[c.lang], lands = world[c.lang];
     return `<div class="deck">
-<section class="page hero" id="hero">${shot('p-hero', { alt: t('hero.alt'), eager: true })}<div class="say"><h1>${t('hero.h')}</h1><p>${t('hero.lead')}</p><div class="acts">${play}</div></div></section>
+<section class="page hero" id="hero">${shot('p-hero', { alt: t('hero.alt'), eager: true })}<div class="say"><h1>${t('hero.h')}</h1><p>${t('hero.lead')}</p><div class="acts">${play}<a class="second" href="${root}site/trailer-${lang}.mp4" data-trailer>${t('hero.trailer')}</a></div></div></section>
 ${page('lift', 'p-lift')}
 ${page('meteor', 'p-meteor')}
 ${page('volcano', 'p-volcano')}
@@ -33,6 +33,6 @@ ${pick('lands', LANDS.map((l) => ({ shot: `p-${l}`, alt: lands['land.alt'].repla
 ${gods(c, { h: t('gods.h'), alt: t('gods.alt'), p: (g) => t(`gods.${g}`) })}
 <section class="page end" id="end"><div class="shot">${shore(c, t('end.alt'))}</div><div class="say"><h2>${t('end.h')}</h2><p>${t('end.p')}</p><div class="acts">${play}<a class="second" href="${c.to('how')}">${t('end.how')}</a></div></div></section>
 </div>
-<script type="application/json" id="says">${JSON.stringify({ deeds: Object.fromEntries(Object.entries(DEEDS).map(([k, d]) => [k, [...d.slice(0, 5), t(`say.${k}`)]])), pet: [0.1, 'happy', 'pose', 'russ', 'happy', t('say.pet')], who: { flaum: t('flaum'), russ: t('russ') } }).replaceAll('<', '\\u003c')}</script>`;
+<script type="application/json" id="says">${JSON.stringify({ close: t('trailer.close'), deeds: Object.fromEntries(Object.entries(DEEDS).map(([k, d]) => [k, [...d.slice(0, 5), t(`say.${k}`)]])), pet: [0.1, 'happy', 'pose', 'russ', 'happy', t('say.pet')], who: { flaum: t('flaum'), russ: t('russ') } }).replaceAll('<', '\\u003c')}</script>`;
   },
 };

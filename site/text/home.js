@@ -2,7 +2,7 @@
 export default {
   en: {
     title: '{name} – You are a god now', description: 'A god game for the browser. Do as you please, raise a creature that turns out like you, and get eight lands to believe in you.',
-    'hero.h': 'You are a god now.', 'hero.lead': 'Build a town, work miracles and raise a creature. Play in your browser.', 'hero.alt': 'Out of the game: evening in a small town. A lion taller than the roofs is being stroked by the hand of the god', 'play.now': 'Play now',
+    'hero.h': 'You are a god now.', 'hero.trailer': 'Watch the trailer', 'trailer.close': 'Close', 'hero.lead': 'Build a town, work miracles and raise a creature. Play in your browser.', 'hero.alt': 'Out of the game: evening in a small town. A lion taller than the roofs is being stroked by the hand of the god', 'play.now': 'Play now',
     'lift.h': 'Pick them up.', 'lift.p': 'Farmers, trees, rocks, sheep. Putting them down again is optional.', 'lift.alt': 'The hand of the god holds a farmer high above the village, he does not look surprised',
     'meteor.h': 'Drop a meteor.', 'meteor.p': 'Or rain, fire, lightning, a healing light. You draw the sign, the sky does the rest.', 'meteor.alt': 'A glowing meteor comes down on the village square, people run',
     'volcano.h': 'Wake a volcano.', 'volcano.p': 'It takes a while to build. It takes less time to explain.', 'volcano.alt': 'A volcano breaks open in the middle of a city at night',
@@ -18,7 +18,7 @@ export default {
   },
   de: {
     title: '{name} – Du bist jetzt Gott', description: 'Ein Götterspiel für den Browser. Tu, was du willst, zieh eine Kreatur groß, die wird wie du, und bring acht Länder dazu, an dich zu glauben.',
-    'hero.h': 'Du bist jetzt Gott.', 'hero.lead': 'Bau eine Stadt, vollbringe Wunder und zieh deine Kreatur groß. Direkt im Browser.', 'hero.alt': 'Aus dem Spiel: Abend in einer kleinen Stadt. Die Hand des Gottes streichelt einen Löwen, der die Dächer überragt', 'play.now': 'Jetzt spielen',
+    'hero.h': 'Du bist jetzt Gott.', 'hero.trailer': 'Trailer ansehen', 'trailer.close': 'Schließen', 'hero.lead': 'Bau eine Stadt, vollbringe Wunder und zieh deine Kreatur groß. Direkt im Browser.', 'hero.alt': 'Aus dem Spiel: Abend in einer kleinen Stadt. Die Hand des Gottes streichelt einen Löwen, der die Dächer überragt', 'play.now': 'Jetzt spielen',
     'lift.h': 'Heb sie hoch.', 'lift.p': 'Bauern, Bäume, Felsen, Schafe. Wieder absetzen ist freiwillig.', 'lift.alt': 'Die Hand des Gottes hält einen Bauern hoch über das Dorf, er wirkt nicht überrascht',
     'meteor.h': 'Wirf einen Meteor.', 'meteor.p': 'Oder Regen, Feuer, Blitze, heilendes Licht. Du zeichnest das Zeichen, der Himmel macht den Rest.', 'meteor.alt': 'Ein glühender Meteor stürzt auf den Dorfplatz, Leute rennen',
     'volcano.h': 'Weck einen Vulkan.', 'volcano.p': 'Er braucht lange, bis er steht. Erklären musst du ihn danach nicht mehr.', 'volcano.alt': 'Ein Vulkan bricht nachts mitten in einer Stadt auf',

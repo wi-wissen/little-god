@@ -121,3 +121,9 @@ test.describe('without script', () => { test.use({ javaScriptEnabled: false }); 
   test('so can the other pages', async ({ page }) => { for (const [id, words] of [['creatures', ['Who’s coming with you?', 'It won’t stay small.', 'Like god, like creature.', 'Mostly.']], ['world', ['late for dinner', 'The welcome is not.']], ['how', ['Draw a miracle.', 'Pick something up.']], ['extras', ['Leaflet']]]) { await page.goto(`/${ROUTES[id].en}`); for (const w of words) await expect(page.getByText(w).first(), `${id}: ${w}`).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0); } }); });
 test.describe('with calm motion', () => { test.use({ contextOptions: { reducedMotion: 'reduce' } }); test('nothing moves by itself', async ({ page }) => { await page.goto('/'); await page.waitForTimeout(700); expect(await page.evaluate(() => document.getAnimations().length)).toBe(0); await expect(page.getByText('Wake a volcano.')).toBeVisible();
   for (const id of ['creatures', 'world', 'extras']) { await page.goto(`/${ROUTES[id].en}`); await page.waitForTimeout(400); expect(await page.evaluate(() => document.getAnimations().length), id).toBe(0); } }); });
+
+test('the trailer opens over the page, plays, and goes again', async ({ page }) => {
+  await page.goto('/de/'); const link = page.getByRole('link', { name: 'Trailer ansehen' }); await expect(link).toHaveAttribute('href', /site\/trailer-de\.mp4$/);
+  await link.click(); const box = page.getByRole('dialog'); await expect(box.locator('video')).toBeVisible(); await expect(box.locator('video')).toHaveAttribute('src', /trailer-de\.mp4$/);
+  await page.keyboard.press('ArrowDown'); expect(await page.evaluate(() => scrollY)).toBe(0); await box.getByRole('button', { name: 'Schließen' }).click(); await expect(box).toHaveCount(0); await expect(link).toBeFocused();
+});

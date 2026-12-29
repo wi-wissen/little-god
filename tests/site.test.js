@@ -50,6 +50,7 @@ describe('website', () => {
     for (const [id, lang, html] of all(has)) for (const href of [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])) {
       if (html.includes(`<a class="out" rel="noopener" href="${href}">`)) { expect(href).toMatch(/^https:/); continue; }
       if (html.includes(`href="${href}" download=`)) { const file = lands(id, lang, href); if (!MADE.test(file)) expect(existsSync(`${ROOT}/public/${file}`), href).toBe(true); continue; }
+      if (html.includes(`href="${href}" data-trailer`)) { expect(existsSync(`${ROOT}/raw/trailer/${lands(id, lang, href).replace('site/', '')}`), href).toBe(true); continue; }
       if (href.startsWith('#')) expect(html, `${id} ${lang} ${href}`).toContain(`id="${href.slice(1)}"`); else expect(folders, `${id} ${lang} ${href}`).toContain(lands(id, lang, href));
     }
   });
