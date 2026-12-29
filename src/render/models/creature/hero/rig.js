@@ -11,7 +11,7 @@ const turnX = (q, a) => q.set(Math.sin(a / 2), 0, 0, Math.cos(a / 2));
 const euler = (q, x, y, z) => { const c1 = Math.cos(x / 2), c2 = Math.cos(y / 2), c3 = Math.cos(z / 2), s1 = Math.sin(x / 2), s2 = Math.sin(y / 2), s3 = Math.sin(z / 2); return q.set(s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3); };
 
 /** @param {any} info of the baked file, see step-pack.mjs. @param {number} upright index of the age that stands upright as drawn */
-export function createRig(info, upright = info.ages.length - 1, press = 0.06, planted = 0, stiff = 0) { // stiff: how much of the bending of the back a shell takes away
+export function createRig(info, upright = info.ages.length - 1, press = 0.06, planted = 0, stiff = 0, sole = null) { // stiff: how much of the bending of the back a shell takes away
   const map = (f) => Object.fromEntries(BONES.map((b) => [b, f(b)])), R = info.ages.map((a) => ({ rest: map((b) => new Vector3(...a.rest[b])), turn: map((b) => new Quaternion(...a.turn[b])), hips: new Vector3(...a.hips), stand: a.stand ? map((b) => new Quaternion(...a.stand[b])) : null }));
   // a species that is drawn on all fours at every age has a standing posture of its own (`stand` of its data file)
   const own = !!R[0].stand; if (own) upright = 0;
@@ -28,6 +28,11 @@ export function createRig(info, upright = info.ages.length - 1, press = 0.06, pl
     const each = R.map((a) => { const s = 0; void s; return a; }), deep = (a, tip) => { let q = tip, y = 0; while (PARENT[q]) { const p = PARENT[q]; a1.copy(a.rest[q]).sub(a.rest[p]).applyQuaternion(a.turn[p]); y += a1.y; q = p; } return a.hips.y + y; };
     high.toe = each.reduce((s, a, i) => s + all[i] * deep(a, 'toeL'), 0); high.fing = each.reduce((s, a, i) => s + all[i] * (i % 3 === upright && upright ? deep(a, 'toeL') * 0.85 : deep(a, 'fingL')), 0);
     for (const [n, base] of [['up', up], ['quad', quad]]) { forward(base, a6.set(0, 0, 0)); const S = stand[n]; S.y = high.toe - P.toeL.y; S.z = R.reduce((s, a, i) => s + all[i] * a.hips.z, 0); S.shoulder = P.armL.y + S.y; S.reach = P.armL.z; for (const [k, , , end, tip, s] of PAWS) { const drop = P[tip + s].y - P[end + s].y; S[k] = P[end + s].clone(); S[k].z += S.z; S[k].y = (k[0] === 'H' ? high.fing : high.toe) - drop; } }
+    // Offset only the contact targets. The skeleton and the upright pose keep their drawn dimensions.
+    if (sole) for (const [k] of PAWS) {
+      const pads = k[0] === 'H' ? sole.front : sole.rear;
+      stand.quad[k].y += w.reduce((sum, weight, i) => sum + weight * pads[i], 0);
+    }
     for (const [k, a, b, c, , s] of PAWS) long[k] = [arm[b + s].length(), arm[c + s].length()]; H = stand.quad.y; wide = Math.abs(rest.legL.x);
     // front legs shorter than the hind ones (the adult): the body leans down until the paws reach the ground
     const need = stand.quad.HL.y + (long.HL[0] + long.HL[1]) * 0.94, over = stand.quad.shoulder - need; nod = info.ages.reduce((s, a, i) => s + all[i] * (a.nod ?? 0), 0); dip = over > 0 && upright ? w[upright] * Math.asin(clamp(over / Math.max(0.1, stand.quad.reach), 0, 0.7)) : 0;
