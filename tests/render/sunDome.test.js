@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import * as T from 'three';
+import { dressBark } from '../../src/render/nature/land.js';
 import { gardens } from '../../src/render/town/sunDome.js';
 import { CHARGE } from '../../src/sim/data/wonders.js';
 
@@ -14,6 +15,15 @@ it.each(['high', 'low'])('grows with charge, opens, sends the canopy and release
   const dome = view.records.get(b.id), pane = dome.root.children.find(m => m.isInstancedMesh);
   const canopy = root => root.children.find(m => m.isMesh && m.material.transparent && !m.isInstancedMesh);
   const crown = canopy(dome.root), heights = [];
+  const bark = root => root.children.filter(m => m.material?.onBeforeCompile === dressBark);
+  const wood = bark(dome.root);
+  expect(wood).toHaveLength(tier === 'low' ? 0 : 2);
+  for (const mesh of wood) {
+    const { uv } = mesh.geometry.attributes;
+    expect(uv.array.every(Number.isFinite)).toBe(true);
+    // Both roots and trunk carry bark over several metres, independent of charge.
+    expect(uv.array.some(v => v > 1)).toBe(true);
+  }
   const closed = pane.instanceMatrix.array.slice();
   for (const q of [0, 0.25, 0.5, 0.75, 1]) {
     b.charge = CHARGE.need * q;
@@ -32,6 +42,7 @@ it.each(['high', 'low'])('grows with charge, opens, sends the canopy and release
   sim.tick = 50; frame();
   const target = view.records.get(2).root, leaves = canopy(target), flight = target.children.find(m => m.isPoints);
   expect(leaves.geometry).toBe(crown.geometry);
+  wood.forEach((m, i) => expect(bark(target)[i].geometry).toBe(m.geometry));
   expect(flight.geometry.attributes.position.count).toBeGreaterThan(1000);
   expect(flight.material.uniforms.progress.value).toBeCloseTo(0.5);
   expect(crown.scale.y).toBe(heights[0]);

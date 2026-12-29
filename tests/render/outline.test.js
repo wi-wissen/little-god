@@ -16,7 +16,7 @@ describe('outlines of the buildings', () => {
   });
   // Whoever changes a model runs scripts/ground/outlines.mjs again
   it('they are those of the models', () => {
-    for (const type of ['centre', 'villa', 'granary', 'highrise']) for (const people of ['lindra', 'kambara']) {
+    for (const type of ['centre', 'villa', 'granary', 'highrise', 'siren']) for (const people of ['lindra', 'kambara']) {
       const list = OUTLINES[type], value = list[PEOPLES.indexOf(people)];
       expect(typeof value === 'number' ? list[value] : value, `${type} ${people}`).toBe(pack(outlineOf(type, people)));
     }

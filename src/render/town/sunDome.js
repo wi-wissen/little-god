@@ -2,6 +2,7 @@
 // One draw per material, including all eight moving panes. No individual objects for twigs, leaves or motes.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { dressBark, LAYERS, loadLand } from '../nature/land.js';
 import { CHARGE, WONDERS } from '../../sim/data/wonders.js';
 import { clamp, seeded, ss } from '../kit/random.js';
 
@@ -54,30 +55,40 @@ function grove(simple) {
   const { rr, pick } = seeded(141), wood = batch(), leaves = batch(), roots = batch();
   const limb = (b, points, width, end, tint) => {
     const line = new T.CatmullRomCurve3(points), steps = (points.length - 1) * (simple ? 2 : 4), sides = simple ? 5 : 8;
-    const g = new T.TubeGeometry(line, steps, 1, sides), p = g.attributes.position;
+    const g = new T.TubeGeometry(line, steps, 1, sides), { position: p, uv } = g.attributes;
+    // Whole tiles around the circumference close the seam. Follow the curve, including horizontal roots.
+    const wrap = Math.max(1, Math.round(width * 1.45)) * LAYERS.olive.size, length = line.getLength() * .28;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps, mid = line.getPointAt(t);
       for (let j = 0; j <= sides; j++) {
         const k = i * (sides + 1) + j, v = V(0, 0, 0).fromBufferAttribute(p, k);
-        v.sub(mid).multiplyScalar(end + (width - end) * (1 - t) ** 1.45).add(mid);
+        const a = 2 * PI * j / sides, ridge = sin(3 * a + 5 * t) + .5 * sin(5 * a - 7 * t);
+        v.sub(mid).multiplyScalar((end + (width - end) * (1 - t) ** 1.45) * (1 + .055 * ridge)).add(mid);
+        uv.setXY(k, j / sides * wrap, t * length);
         p.setXYZ(k, v.x, v.y, v.z);
       }
     }
-    g.computeVertexNormals(); b.add(g, tint); return line;
+    g.computeVertexNormals();
+    const n = g.attributes.normal;
+    for (let i = 0; i <= steps; i++) {
+      const k = i * (sides + 1), average = V().fromBufferAttribute(n, k).add(V().fromBufferAttribute(n, k + sides)).normalize();
+      for (const j of [k, k + sides]) n.setXYZ(j, average.x, average.y, average.z);
+    }
+    b.add(g, tint); return line;
   };
-  const core = limb(wood, [V(0, -0.25, 0), V(0.45, 4, 0), V(-0.49, 8, 0.5), V(-0.35, 12, -0.28), V(0.75, 15, 0), V(0, 21, 0)], 2.15, 0.42, '#80451d');
+  const core = limb(wood, [V(0, -0.25, 0), V(0.45, 4, 0), V(-0.49, 8, 0.5), V(-0.35, 12, -0.28), V(0.75, 15, 0), V(0, 21, 0)], 2.15, 0.42, '#744a2c');
   for (let i = 0; i < 12; i++) {
     const a = 2.4 * i, r = rr(5, 9);
-    limb(roots, [polar(a, 0.35, 3.8), polar(a + 0.45, 1.6, 1), polar(a, r * 0.6, 0.37), polar(a - 0.27, r, -0.17)], 1.22, 0.1, '#a35f29');
-    if (i % 2) limb(wood, Array.from({ length: 10 }, (_, j) => core.getPoint(j / 13).add(polar(a + j * 0.44, 1.69 - j * 0.135, 0))), 0.64, 0.13, '#c58437');
+    limb(roots, [polar(a, 0.35, 3.8), polar(a + 0.45, 1.6, 1), polar(a, r * 0.6, 0.37), polar(a - 0.27, r, -0.17)], 1.22, 0.1, '#86542e');
+    if (i % 2) limb(wood, Array.from({ length: 10 }, (_, j) => core.getPoint(j / 13).add(polar(a + j * 0.44, 1.69 - j * 0.135, 0))), 0.64, 0.13, '#99683b');
   }
   const greens = ['#47761c', '#9db726', '#c4ce38', '#849521', '#d2dc47'];
   for (let i = 0; i < 18; i++) {
     const a = 2.4 * i, t = i / 18, h = 13 + 10 * t, r = (1 - t ** 3) * rr(4.8, 6.35);
-    const branch = limb(wood, [core.getPoint(0.31 + t * 0.49), polar(a - 0.43, r * 0.38, h - 4.2), polar(a + 0.18, r * 0.8, h - 2.8), polar(a, r, h)], 0.77, 0.1, '#995323');
+    const branch = limb(wood, [core.getPoint(0.31 + t * 0.49), polar(a - 0.43, r * 0.38, h - 4.2), polar(a + 0.18, r * 0.8, h - 2.8), polar(a, r, h)], 0.77, 0.1, '#704423');
     for (const side of [-1, 0, 1]) {
       const end = polar(a + side * 0.32, r * (side ? 0.84 : 1), h + rr(-0.6, 0.55));
-      if (side) limb(wood, [branch.getPoint(0.58), end.clone().add(V(0, -1.6, 0)), end], 0.34, 0.04, '#9d632c');
+      if (side) limb(wood, [branch.getPoint(0.58), end.clone().add(V(0, -1.6, 0)), end], 0.34, 0.04, '#815530');
       const scale = rr(1.7, 2.55);
       leaves.add(new T.IcosahedronGeometry(scale, simple ? 0 : 1).rotateY(a).scale(1, 0.68, 0.9), pick(greens), end);
       if (!simple) for (let j = 0; j < 19; j++) {
@@ -125,15 +136,10 @@ function sapling(root, simple, shared) {
     `);
   };
   leaves.material.transparent = true;
-  stem.material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `
-      #include <color_fragment>
-      float grain = sin(vGrain.x * 23. + sin(vGrain.y * 19.) + .3 * sin(vGrain.x * 109.));
-      diffuseColor.rgb *= .83 + .17 * grain;
-    `);
-    s.vertexShader = 'varying vec2 vGrain;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = uv.yx * vec2(6.,1.);');
-    s.fragmentShader = 'varying vec2 vGrain;\n' + s.fragmentShader;
-  };
+  if (!simple) {
+    loadLand();
+    roots.material.onBeforeCompile = stem.material.onBeforeCompile = dressBark;
+  }
   return (time, size, canopy, gold, alpha) => {
     clock.value = time;
     roots.scale.setScalar(size);
@@ -143,7 +149,7 @@ function sapling(root, simple, shared) {
     leaves.material.color.setRGB((simple ? 1 : 2.45) + gold * 4, simple ? 1 : 1.65, 1 - gold * 0.35);
     leaves.material.emissive.setRGB(0.22 * gold, 0.105 * gold, 0.009 * gold);
     leaves.material.opacity = alpha;
-    stem.material.emissive.setRGB(0.18 * gold, 0.08 * gold, 0.005);
+    stem.material.emissive.setRGB(0.045 * gold, 0.018 * gold, 0.002);
     roots.material.emissive.copy(stem.material.emissive);
   };
 }

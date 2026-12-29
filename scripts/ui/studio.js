@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { sunDome } from '../../src/render/town/sunDome.js';
+import { loadLand } from '../../src/render/nature/land.js';
 import { building, TYPES } from '../../src/render/models/buildings/index.js';
 import { nightGlow } from '../../src/render/models/buildings/arch.js';
 import { surfacesOn } from '../../src/render/models/surfaces.js';
@@ -46,7 +47,7 @@ self.shoot = async (name, level, align, { turn = 0.62, tilt = 0.36, fill = 0.92,
   for (const { material } of model.parts) if (material.blending === T.CustomBlending) { material.blending = T.NormalBlending; material.needsUpdate = true; }
   for (const { geometry } of model.parts) { geometry.computeBoundingBox(); one.union(geometry.boundingBox); }
   const dome = name === 'wonder_worldtree' ? sunDome(stage) : null;
-  if (dome) { dome.root.position.y = 1.45; dome.show(0, 0.79, 0, 1, align); one.max.y = 34; }
+  if (dome) { await loadLand(); dome.root.position.y = 1.45; dome.show(0, 0.79, 0, 1, align); one.max.y = 34; }
   globalAlign.value = align; nightGlow.value = align ? 0 : 0.55; pool.begin();
   for (let i = 0; i < Math.max(1, row); i++) for (let j = 0; j < (row && step < 0 ? row : 1); j++) { const s = Math.abs(step), x = i * s, z = j * s; pool.put(x, 0, z, 0, 1, align); boxes.push(one.clone().translate(new T.Vector3(x, 0, z))); }
   pool.end();
