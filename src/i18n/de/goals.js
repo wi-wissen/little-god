@@ -3,7 +3,7 @@ import lines from './campaign.js';
 import { titles } from '../titles.js';
 
 /** Steps of land 1; the document names them only in its table */
-const steps = { 'l1.t1.name': 'Der Tisch', 'l1.t2.name': 'Holz', 'l1.t3.name': 'Eine Villa', 'l1.t4.name': 'Streicheln', 'l1.t5.name': 'Jünger', 'l1.t6.name': 'Beter' };
+const steps = { 'l1.t01.name': 'Insel ziehen', 'l1.t02.name': 'Insel drehen', 'l1.t03.name': 'Näher heran', 'l1.t1.name': 'Der Tisch', 'l1.t2.name': 'Holz', 'l1.t3.name': 'Eine Villa', 'l1.t4.name': 'Streicheln', 'l1.t5.name': 'Jünger', 'l1.t6.name': 'Beter' };
 
 export default {
   'land.beach': 'Der Strand', 'land.cove': 'Kleine Bucht', 'land.fjell': 'Fjell', 'land.highfjell': 'Hoher Fjell', 'land.blossom': 'Blütenküste',
@@ -26,7 +26,7 @@ export default {
   'goal.zeal': 'Leistung', 'goal.near': 'Am Ziel', 'goal.held': 'In der Hand', 'goal.far': 'Entfernung', 'goal.height': 'Höhe',
   'goal.there': 'Vorhanden', 'goal.role': 'Aufgabe der Kreatur', 'goal.align': 'Gesinnung', 'goal.mana': 'Mana', 'goal.tribute': 'Tribut',
   'goal.unlocked': 'Freigeschaltet', 'goal.stance': 'Haltung', 'goal.flag': 'Geschehen', 'goal.foes': 'Feinde im Land', 'goal.raids': 'Angriffe', 'goal.attacked': 'Unter Angriff',
-  'goal.time': 'Zeit', 'goal.night': 'Nacht', 'goal.since': 'Zeit seitdem', 'goal.open': 'Offen seit', 'goal.working': 'Bei der Arbeit', 'goal.heard': 'Zeile zu Ende', 'goal.sites': 'Baustellen', 'goal.idle': 'Ruhe',
+  'goal.time': 'Zeit', 'goal.night': 'Nacht', 'goal.since': 'Zeit seitdem', 'goal.open': 'Offen seit', 'goal.working': 'Bei der Arbeit', 'goal.heard': 'Zeile zu Ende', 'goal.steered': 'Bewegt', 'goal.sites': 'Baustellen', 'goal.idle': 'Ruhe',
   'goal.groups': 'Wartende Gruppen', 'goal.event': 'Geschafft', 'goal.for': 'Ohne Pause', 'goal.clock': '{done} von {all}', 'goal.clock.min': '{n} Min.', 'goal.clock.s': '{n} Sek.',
   ...steps, ...titles({ ...lines, ...steps }),
 };

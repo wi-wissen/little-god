@@ -11,7 +11,7 @@ export default {
   name: 'Quests',
   components: { Icon, Portrait },
   props: { /** A world of one's own without a story */ own: Boolean, quests: { type: Array, required: true }, /** Free play: the other gods and a word of advice (game/rivals.js) */ rivals: { type: Array, default: () => [] }, advice: { type: Object, default: null }, aims: { type: Array, default: () => [] }, /** Small hidden things, once there is one: [{ land, id, way, line? }] */ trifles: { type: Array, default: () => [] }, /** Id of what was asked for last */ asked: { type: String, default: '' } },
-  emits: ['go', 'moved'],
+  emits: ['go', 'moved', 'skip'],
   data: () => ({ open: false, all: false, /** The list goes on below its edge */ more: false }),
   mounted() { window.addEventListener('keydown', this.key); window.addEventListener('resize', this.look); },
   updated() { this.look(); this.$emit('moved'); },
@@ -41,7 +41,7 @@ export default {
   methods: {
     countOf, full, spoken,
     /** A quest that is measured by one thing alone counts like this thing */
-    whole: (q) => countOf(q.parts.length === 1 && q.parts[0].goal === q.goal ? q.parts[0] : q),
+    whole: (q) => countOf(q.parts.length === 1 && q.parts[0].goal === q.goal ? q.parts[0] : q, true),
     look() { const e = this.$refs.list; this.more = !!e && e.scrollHeight - e.scrollTop - e.clientHeight > 8; },
     toggle() { this.open = !this.open; },
     key(e) { if (e.code === 'Escape' && this.open) { this.open = false; this.$refs.button.focus(); } },
@@ -84,6 +84,7 @@ export default {
               <span v-if="!q.done">{{ spoken(q.state === 'scroll' ? 'quest.scroll' : q.text) }}</span>
             </span>
             <button v-if="q.at && !q.done" class="quest-go" :data-test="`show-${q.id}`" :aria-label="`${$t('ui.quest.show')}: ${$t(q.title)}`" @click="go(q)"><Icon name="target" /><span>{{ $t('ui.quest.show') }}</span></button>
+            <button v-if="q.skip" class="quest-go" :data-test="`skip-${q.id}`" @click="$emit('skip')">{{ $t('ui.scene.skip') }}</button>
           </div>
           <ul v-if="waysOf(q).length" class="ways" :class="{ both: q.kind === 'gold' }" :aria-label="$t('ui.quest.ways')"><li v-for="w in waysOf(q)" :key="w.id" :class="[w.id, { taken: q.done && q.kind !== 'gold' }]">
             <p><Icon v-if="q.done && q.kind !== 'gold'" name="check" /><Portrait v-else :who="w.who" /><span>{{ spoken(w.text) }}</span></p>

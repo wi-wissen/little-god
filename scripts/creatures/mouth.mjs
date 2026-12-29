@@ -20,7 +20,7 @@ export const SETS = {
   // no teeth: a smooth edge of horn on both halves
   beak: { up: [], low: [] },
   // above nothing but the smooth roof: a row there would hang in the air of her high mouth
-  cow: { up: [], low: [[0.07, 't', 0.085, 0.15], [0.21, 't', 0.085, 0.15], [0.345, 't', 0.08, 0.14], [0.47, 't', 0.075, 0.125], [0.6, 'm', 0.1, 0.1], [0.74, 'm', 0.11, 0.1], [0.93, 'c', 0.05, 0.1]] },
+  cow: { up: [], low: [[0.07, 't', 0.085, 0.15], [0.21, 't', 0.085, 0.15], [0.345, 't', 0.08, 0.14], [0.47, 't', 0.075, 0.125], [0.6, 'm', 0.1, 0.1], [0.74, 'm', 0.11, 0.1]] },
 };
 /** Points of a tooth away from its root, [out from the arch, down], shares of width and height; radii in shares of its width; share of its depth */
 const SHAPE = {

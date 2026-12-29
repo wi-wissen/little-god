@@ -18,9 +18,9 @@ function harvest(p) {
   p.hand(field.x, field.z); p.send('scoop', { target: field.id, on: 1 }); p.wait(15);
   p.hand(c.x, c.z); p.send('pour', { on: 1 }); p.wait(15);
 }
-/** @param {string} way one letter for the pillow, the tea, Fips and the last night: g, b or - for nothing at all */
-function play(way) {
-  const told = [], p = new Player(simOf(state, { story: 1 }), { limit: 12000, onStep: (sim) => { for (const e of sim.events) if (['weather', 'say', 'warning', 'questDone', 'scriptError'].includes(e.type)) told.push({ ...e, tick: sim.tick }); } }), P = places(p);
+/** @param {string} way one letter for the pillow, the tea, Fips and the last night: g, b or - for nothing at all @param {number} [seed] Fips strolls about: where he is when he asks depends on it */
+function play(way, seed = state.world.seed) {
+  const told = [], p = new Player(simOf({ ...state, world: { ...state.world, seed } }, { story: 1 }), { limit: 12000, onStep: (sim) => { for (const e of sim.events) if (['weather', 'say', 'warning', 'questDone', 'scriptError'].includes(e.type)) told.push({ ...e, tick: sim.tick }); } }), P = places(p);
   const altar = p.freeWall(p.buildings('altar')[0]), bed = P.olberts_bed, [pillow, tea, fips, night] = way;
   let asked = false, men = 0;
   p.wait(200);
@@ -75,7 +75,7 @@ describe('Olbert’s nap', () => {
   });
 
   it('in between, and Fips decides for himself when nobody tells him', () => {
-    const { p, sim, told } = play('bg-g'), { no } = sim.def;
+    const { p, sim, told } = play('bg-g', 2), { no } = sim.def;
     expect([sim.sys.goals.result, ways(p)]).toEqual(['won', ['q1 b', 'q2 g', 'q3 g']]);
     expect(p.says).toContain(`l${no}.out.n1`);
     expect(said(told, 'fips').at(-1)).toMatch(/baker/);

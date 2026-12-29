@@ -1,6 +1,7 @@
 // What the story puts into the land: boats, floating scrolls with a beam of light, small markers over running quests.
 
 import * as T from 'three';
+import { pointsOf } from '../../game/points.js';
 import { propsOf, questsOf } from '../../sim/systems/goals.js';
 import { clamp } from '../kit/random.js';
 import { prop } from '../modelSource.js';
@@ -73,15 +74,17 @@ export function createQuests(ctx) {
     const S = ctx.sim, seen = new Set(), places = [];
     boats = propsOf(S);
     // The most important quest marks a place
-    const list = questsOf(S, ctx.god).filter((q) => q.x !== undefined && METAL[q.kind] && (q.state === 'scroll' || q.state === 'active')).sort((a, b) => (a.state === 'scroll' ? 0 : 1) - (b.state === 'scroll' ? 0 : 1) || RANK.indexOf(a.kind) - RANK.indexOf(b.kind));
+    const list = questsOf(S, ctx.god).filter((q) => METAL[q.kind] && (q.state === 'scroll' || q.state === 'active')).sort((a, b) => (a.state === 'scroll' ? 0 : 1) - (b.state === 'scroll' ? 0 : 1) || RANK.indexOf(a.kind) - RANK.indexOf(b.kind))
+      // a land that knows what a request is about marks each thing, and where it belongs also with a beam that is seen from far away
+      .flatMap((q) => { const points = pointsOf(S, ctx.god, q).filter((p) => !(p.id === 'plot' && ctx.world?.quiet)); return points.length ? points.map((p) => ({ id: `${q.id} ${p.id} ${points.indexOf(p)}`, quest: q.id, kind: q.kind, state: q.state, x: p.x, z: p.z, beam: !!p.to })) : q.x === undefined ? [] : [{ ...q, quest: q.id }]; });
     for (const q of list) {
       const x = q.x / 1000, z = q.z / 1000;
       if (q.state === 'active' && places.some((p) => Math.hypot(p.x - x, p.z - z) < 4)) continue;
       places.push({ x, z }); seen.add(q.id);
       let m = marks.get(q.id);
-      if (!m) marks.set(q.id, (m = { id: q.id, x, z, born: 0 }));
+      if (!m) marks.set(q.id, (m = { id: q.id, quest: q.quest, x, z, born: 0 }));
       if (m.state !== q.state) { m.state = q.state; m.born = 0; m.x = x; m.z = z; m.h = undefined; }
-      m.kind = q.kind; m.gx = x; m.gz = z; m.gh = q.state === 'scroll' ? 2.6 : roomAt(x, z) + 1.4; m.h ??= m.gh;
+      m.kind = q.kind; m.beam = !!q.beam; m.gx = x; m.gz = z; m.gh = q.state === 'scroll' ? 2.6 : roomAt(x, z) + 1.4; m.h ??= m.gh;
     }
     for (const id of marks.keys()) if (!seen.has(id)) marks.delete(id);
   }
@@ -117,7 +120,7 @@ export function createQuests(ctx) {
         q1.setFromAxisAngle(UP, pulse * (scroll ? 0.7 : 1.3)).multiply(q2.setFromAxisAngle(RIGHT, scroll ? 0.12 : 0));
         const p = scroll ? scrollOf(m.kind) : pool('marker', 0, false), mid = scroll ? boxOf(p.model).getCenter(v2).y * s : 0;
         p.putMatrix(m4.compose(v1.set(m.x, y + m.h + (scroll ? (s - 1) * 1.1 : (s - 0.7) * 0.6) - mid + Math.sin(pulse * 1.7 + m.x) * 0.16, m.z), q1, v2.setScalar(s)), 1, tone);
-        if (scroll && n < MAX) {
+        if ((scroll || m.beam) && n < MAX) {
           const wide = clamp(far / 90, 1.1, 3.2) * grow;
           beams.setMatrixAt(n, m4.compose(v1.set(m.x, y - 0.3, m.z), q1.identity(), v2.set(wide, 42 * grow, wide)));
           tone.toArray(tones.array, n * 3); n++;
@@ -127,7 +130,7 @@ export function createQuests(ctx) {
       if (n) { beams.instanceMatrix.needsUpdate = true; tones.needsUpdate = true; }
       stage.flush();
     },
-    event(e) { if ((e.type === 'questNew' || e.type === 'questDone') && (e.god ?? ctx.god) === ctx.god) { const m = marks.get(e.id); if (m) burst(m); read = -EVERY; } },
+    event(e) { if ((e.type === 'questNew' || e.type === 'questDone') && (e.god ?? ctx.god) === ctx.god) { for (const m of marks.values()) if (m.quest === e.id) burst(m); read = -EVERY; } },
     rebuild() { marks.clear(); boats = []; sim = null; read = -1; },
     dispose() { stage.dispose(); marks.clear(); ctx.scene.remove(root); beams.dispose(); tube.dispose(); light.dispose(); },
   };

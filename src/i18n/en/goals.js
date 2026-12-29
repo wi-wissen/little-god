@@ -3,7 +3,7 @@ import lines from './campaign.js';
 import { titles } from '../titles.js';
 
 /** Steps of land 1; the document names them only in its table */
-const steps = { 'l1.t1.name': 'The table', 'l1.t2.name': 'Wood', 'l1.t3.name': 'A villa', 'l1.t4.name': 'Stroking', 'l1.t5.name': 'Disciples', 'l1.t6.name': 'Worshippers' };
+const steps = { 'l1.t01.name': 'Pull the island', 'l1.t02.name': 'Turn the island', 'l1.t03.name': 'Closer', 'l1.t1.name': 'The table', 'l1.t2.name': 'Wood', 'l1.t3.name': 'A villa', 'l1.t4.name': 'Stroking', 'l1.t5.name': 'Disciples', 'l1.t6.name': 'Worshippers' };
 
 export default {
   'land.beach': 'The Beach', 'land.cove': 'Small Bay', 'land.fjell': 'Fjell', 'land.highfjell': 'High Fjell', 'land.blossom': 'Blossom Coast',
@@ -25,7 +25,7 @@ export default {
   'goal.near': 'In place', 'goal.held': 'In the hand', 'goal.far': 'Distance', 'goal.height': 'Height', 'goal.there': 'In place',
   'goal.role': 'Task of the creature', 'goal.align': 'Alignment', 'goal.mana': 'Mana', 'goal.tribute': 'Tribute', 'goal.unlocked': 'Unlocked',
   'goal.stance': 'Relations', 'goal.flag': 'Happened', 'goal.foes': 'Enemies in the land', 'goal.raids': 'Attacks', 'goal.attacked': 'Under attack', 'goal.time': 'Time',
-  'goal.night': 'Night', 'goal.since': 'Time since', 'goal.open': 'Open for', 'goal.working': 'At work', 'goal.heard': 'Line has ended', 'goal.sites': 'Building sites', 'goal.idle': 'Quiet', 'goal.groups': 'Waiting groups',
+  'goal.night': 'Night', 'goal.since': 'Time since', 'goal.open': 'Open for', 'goal.working': 'At work', 'goal.heard': 'Line has ended', 'goal.steered': 'Moved', 'goal.sites': 'Building sites', 'goal.idle': 'Quiet', 'goal.groups': 'Waiting groups',
   'goal.event': 'Done', 'goal.for': 'Without a break', 'goal.clock': '{done} of {all}', 'goal.clock.min': '{n} min', 'goal.clock.s': '{n} s',
   ...steps, ...titles({ ...lines, ...steps }),
 };

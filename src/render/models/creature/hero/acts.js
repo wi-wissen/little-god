@@ -7,7 +7,7 @@ import { ACTIONS, REST, flatten } from '../actions.js';
 const S = Math.sin, PI2 = Math.PI * 2, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, frac = (x) => x - Math.floor(x);
 export const beat = (t, a, b, e = 0.3) => ss(a, a + e, t) * (1 - ss(b - e, b, t));
 const FACE = new Set(['jaw', 'smile', 'brow', 'lid', 'ear', 'gaze0', 'gaze1', 'look']), base = flatten(REST);
-const MORE = { plantH: 0, plantF: 0, rise: 0, push: 0, blow: 0, bristle: 0, tongue: 0, tuck: 0, pHL0: 0, pHL1: 0, pHL2: 0, pHR0: 0, pHR1: 0, pHR2: 0, pFL0: 0, pFL1: 0, pFR0: 0, pFR1: 0 };
+const MORE = { stride: 0, plantH: 0, plantF: 0, rise: 0, push: 0, blow: 0, bristle: 0, tongue: 0, tuck: 0, pHL0: 0, pHL1: 0, pHL2: 0, pHR0: 0, pHR1: 0, pHR2: 0, pFL0: 0, pFL1: 0, pFR0: 0, pFR1: 0 };
 export const KEYS = [...Object.keys(base), ...Object.keys(MORE)];
 /** Old pose (angles from hanging limbs) → distance from the drawn pose */
 export const up = (o) => { const f = { ...base, ...MORE, ...flatten(o) }; for (const k in base) if (!FACE.has(k)) f[k] -= base[k]; return f; };
@@ -25,9 +25,9 @@ export const QUAD = {
   idle: (t, o) => { const s = S(t * 0.6), b = o.young; return four({ hips: [0, s * 0.03, s * 0.03], chest: [0, -s * 0.02, -s * 0.03], neck: [S(t * 0.8) * 0.03, 0, 0], push: s * 0.012, sway: s * 0.05, tail: [0.12, S(t * (1.4 + b)) * (0.3 + 0.25 * b), 0.05 * s], smile: 0.35 + o.joy * 0.35, brow: 0.15 + o.joy * 0.15, ear: 0.25 }); },
   walk: (t, o) => {
     const b = o.young, A = 0.34 + 0.06 * (1 - b), duty = 0.62, c = t * PACE.walk * o.size / (2 * A * o.leg / duty), p = c * PI2, trip = b * beat(t % 6.3, 4.6, 5.5, 0.25);
-    return four({ pFL: paw(c, duty, A, 0.16 + 0.08 * b), pFR: paw(c + 0.5, duty, A, 0.16 + 0.08 * b), pHL: paw(c - 0.24, duty, A, 0.2 + 0.1 * b), pHR: paw(c + 0.26, duty, A, 0.2 + 0.1 * b), hips: [trip * 0.22, S(p) * 0.09, S(p) * (0.05 + 0.08 * b)], spine: [0, -S(p) * 0.07, 0], chest: [0, -S(p - 1) * 0.08, -S(p - 1) * (0.06 + 0.07 * b)], neck: [S(p * 2) * 0.05 - trip * 0.1, S(p - 1) * 0.05, 0], head: [S(p * 2 + 1) * 0.04 - trip * 0.1, 0, S(p) * 0.04 * b], rise: S(p * 2 + 0.6) * 0.018 - trip * 0.1, push: trip * 0.08, tail: [0.25, S(p) * 0.35, 0], smile: 0.4, ear: 0.3 - trip, brow: 0.1 + trip * 0.7 });
+    return four({ stride: 1, pFL: paw(c, duty, A, 0.16 + 0.08 * b), pFR: paw(c + 0.5, duty, A, 0.16 + 0.08 * b), pHL: paw(c - 0.24, duty, A, 0.2 + 0.1 * b), pHR: paw(c + 0.26, duty, A, 0.2 + 0.1 * b), hips: [trip * 0.22, S(p) * 0.09, S(p) * (0.05 + 0.08 * b)], spine: [0, -S(p) * 0.07, 0], chest: [0, -S(p - 1) * 0.08, -S(p - 1) * (0.06 + 0.07 * b)], neck: [S(p * 2) * 0.05 - trip * 0.1, S(p - 1) * 0.05, 0], head: [S(p * 2 + 1) * 0.04 - trip * 0.1, 0, S(p) * 0.04 * b], rise: S(p * 2 + 0.6) * 0.018 - trip * 0.1, push: trip * 0.08, tail: [0.25, S(p) * 0.35, 0], smile: 0.4, ear: 0.3 - trip, brow: 0.1 + trip * 0.7 });
   },
-  run: (t, o) => { const A = 0.6, duty = 0.34, c = t * PACE.run * o.size / (2 * A * o.leg / duty), p = c * PI2, g = S(p + 0.5); return four({ pFL: paw(c, duty, A, 0.3), pFR: paw(c - 0.1, duty, A, 0.3), pHL: paw(c + 0.46, duty, A, 0.34), pHR: paw(c + 0.36, duty, A, 0.34), hips: [g * 0.16, 0, S(p) * 0.03 * (1 + o.young)], spine: [-g * 0.2, 0, 0], chest: [-g * 0.06, 0, 0], neck: [0.12 + g * 0.08, 0, 0], head: [-0.06, 0, 0], rise: -0.1 + 0.1 * S(p * 2 + 1), tail: [0.45 + g * 0.2, S(p * 0.5) * 0.2, 0], ear: -0.45 - 0.2 * g, jaw: 0.16, smile: 0.7, look: 0.35 }); },
+  run: (t, o) => { const A = 0.6, duty = 0.34, c = t * PACE.run * o.size / (2 * A * o.leg / duty), p = c * PI2, g = S(p + 0.5); return four({ stride: 1, pFL: paw(c, duty, A, 0.3), pFR: paw(c - 0.1, duty, A, 0.3), pHL: paw(c + 0.46, duty, A, 0.34), pHR: paw(c + 0.36, duty, A, 0.34), hips: [g * 0.16, 0, S(p) * 0.03 * (1 + o.young)], spine: [-g * 0.2, 0, 0], chest: [-g * 0.06, 0, 0], neck: [0.12 + g * 0.08, 0, 0], head: [-0.06, 0, 0], rise: -0.1 + 0.1 * S(p * 2 + 1), tail: [0.45 + g * 0.2, S(p * 0.5) * 0.2, 0], ear: -0.45 - 0.2 * g, jaw: 0.16, smile: 0.7, look: 0.35 }); },
   sit: (t) => four({ hips: [-0.62, 0, 0], rise: -0.5, spine: [0.02, 0, 0], neck: [0.36, 0, 0], head: [0.24, S(t * 0.5) * 0.05, 0], pFL: [0.42, 0], pFR: [0.42, 0], pHL: [-0.18, 0], pHR: [-0.18, 0], tail: [0.55, 0.55 + S(t * 0.8) * 0.3, 0.1], smile: 0.6, jaw: 0.1 }),
   sleep: (t) => { const b = S(t * 1.2); return four({ rise: -0.66 + b * 0.012, hips: [0.02, 0.1, 0.1], chest: [0, 0.1, 0], neck: [0.52, 0.16, 0.05], head: [0.06 - b * 0.015, 0.14, 0.12], pHL: [0.42, 0], pHR: [0.36, 0], pFL: [0.34, 0], pFR: [0.34, 0], lid: 1, smile: 0.45, ear: -0.15, jaw: Math.max(0, b) * 0.05, look: 0, brow: 0.05, tail: [-0.1, 0.7, -0.2] }); },
   eat: (t) => { const k = beat(t, 0, 5, 0.6); return four({ neck: [0.75 * k, 0, 0], head: [0.35 * k + S(t * 9) * 0.03 * k, S(t * 2) * 0.08 * k, 0], chest: [0.12 * k, 0, 0], rise: -0.08 * k, pHL: [0.1 * k, 0], pHR: [0.02 * k, 0], jaw: k * (0.16 + 0.14 * S(t * 10)), smile: 0.6, lid: 0.12 + 0.4 * k, ear: 0.3, look: 1 - k, tail: [0.15, S(t * 5) * 0.3, 0] }); },
@@ -105,5 +105,8 @@ const RAISE = {
 /** All actions of a species. @param {Record<string, any>} [own] @returns {Record<string, { len?: number, rate: number, spin?: (t: number) => number, up: Function, quad: Function }>} */
 export function acts(own = {}) {
   const all = {}; for (const [n, A] of Object.entries(ACTIONS)) all[n] = { len: A.len, rate: A.rate, up: (t, o) => { const f = up(A.pose(t, o)); if (FIRM.has(n)) f.plantF = 1; return RAISE[n]?.(f, t, o) ?? f; }, quad: QUAD[n] };
+  // The legacy run already tips the whole torso onto all fours. The rig now
+  // supplies that rotation as the standing pose gives way to the gallop.
+  all.run.up = () => up({ armL: [0.1, 0.3, 0], armR: [0.1, 0.3, 0], foreL: 0.2, foreR: 0.2 });
   return { ...all, ...EXTRA, ...own };
 }

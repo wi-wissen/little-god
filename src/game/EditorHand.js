@@ -3,6 +3,7 @@
 // hand lets go of becomes an edit of the world (EditorView).
 
 import { SIZE } from '../sim/terrain.js';
+import { fitAt, restAt } from './handPlace.js';
 import { pickEntity, pickGround, sizeOf, surfaceAt } from './pick.js';
 
 /** Radius around the pointer that still counts, in px */
@@ -51,7 +52,7 @@ export class EditorHand {
   leave() { if (!this.pointer.down) this.pointer.on = false; }
 
   look() {
-    const { rig, sim, canvas } = this.view, p = this.pointer, ray = rig.ray(p.nx, p.ny), pixel = rig.pixel(Math.max(1, canvas.clientHeight)) * REACH[p.touch ? 'touch' : 'mouse'];
+    const { rig, sim, canvas } = this.view, p = this.pointer, ray = this.ray = rig.ray(p.nx, p.ny), pixel = rig.pixel(Math.max(1, canvas.clientHeight)) * REACH[p.touch ? 'touch' : 'mouse'];
     this.ground = pickGround(ray, sim.terrain);
     this.entity = null;
     if (this.carry || this.tool || this.act === 'land') return;
@@ -109,11 +110,12 @@ export class EditorHand {
   goal() {
     const { ground: g, entity, carry, view } = this;
     if (carry) return { x: carry.x, y: surfaceAt(view.sim.terrain, carry.x, carry.z) + clamp((g?.s ?? 60) * 0.035, 2.2, 9) + carry.grip, z: carry.z };
-    if (entity) return { x: entity.x, y: Math.max(entity.y, surfaceAt(view.sim.terrain, entity.x, entity.z) + 0.6), z: entity.z };
-    return g && { x: g.x, y: g.y + (this.act === 'land' ? 0.3 : clamp(view.rig.dist * 0.012, 0.5, 2.5)), z: g.z };
+    // free: on the line of sight of the pointer
+    const s = (entity ?? g)?.s;
+    return s === undefined ? null : restAt(this.ray, s, view.sim.terrain);
   }
   /** Glide from here to the next goal instead of jumping. */
-  settle() { const g = this.goal(); if (g) this.off = { x: this.at.x - g.x, y: this.at.y - g.y, z: this.at.z - g.z }; }
+  settle() { const g = this.carry && this.goal(); if (!g) this.off = { x: 0, y: 0, z: 0 }; else this.off = { x: this.at.x - g.x, y: this.at.y - g.y, z: this.at.z - g.z }; }
 
   /** @param {number} dt seconds */
   update(dt) {
@@ -130,6 +132,8 @@ export class EditorHand {
     if (source !== this.source) { this.source = source; if (hand.visible) this.settle(); }
     if (g) for (const k in this.at) this.at[k] = g[k] + this.off[k];
     hand.x = this.at.x; hand.y = this.at.y - (this.carry?.grip ?? 0); hand.z = this.at.z;
+    const e = view.rig.eye, spot = (!this.carry && (this.entity ?? this.ground)) || this.at;
+    hand.mark = spot; hand.free = !this.carry; hand.fit = this.carry ? 1 : fitAt(p.nx, p.ny, Math.hypot(this.at.x - e.x, this.at.y - e.y, this.at.z - e.z), view.rig.camera);
     hand.holding = this.carry?.entity ?? 0;
     hand.pose = this.tool ? 'point' : this.carry || this.act === 'land' ? 'grab' : 'open';
     hand.visible = !!g && (p.on || !!this.carry);

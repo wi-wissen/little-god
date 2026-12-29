@@ -134,6 +134,8 @@ export const VALUES = {
   idle: { args: '', of: (w) => w.sim.tick - w.own.moved },
   /** This line has been read, heard or left out: the picture says so (command heard). Without one it never is, so a mission needs a time as well. */
   heard: { args: 'line', of: (w, [id]) => flag(w.own.heard?.[id]) },
+  /** How far the player has led the view by hand since the story began: move in metres, turn in degrees, zoom (closer) in percent. The picture says so (command steer) */
+  steered: { args: 'steer', of: (w, [way]) => w.own.steered?.[way] ?? 0 },
   /** Groups that wait at the border */
   groups: { args: '', of: (w) => { let n = 0; for (const g of w.sim.list('group')) if (g.god === w.me && !g.refused && !g.dead) n++; return n; } },
 };

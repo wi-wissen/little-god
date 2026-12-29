@@ -12,6 +12,7 @@ import FreePlay from './FreePlay.vue';
 import Modal from './Modal.vue';
 import SaveSlots from './SaveSlots.vue';
 import SettingsPanel from './SettingsPanel.vue';
+import { loadedTier, pickQuality } from '../../render/quality.js';
 import KeyScene from './KeyScene.vue';
 import Rising from '../art/Rising.vue';
 
@@ -35,7 +36,9 @@ export default {
   watch: { /** Back from a window the keyboard stands where it was */ window(now, was) { if (now && !was) this.from = document.activeElement?.dataset.test; else if (!now && this.from) this.$nextTick(() => this.$el.querySelector?.(`[data-test="${this.from}"]`)?.focus({ preventScroll: true })); }, },
   mounted() { this.timer = setTimeout(this.open, 1500); for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, this.open, { once: true }); },
   beforeUnmount() { clearTimeout(this.timer); for (const type of ['pointerdown', 'keydown']) window.removeEventListener(type, this.open); },
-  methods: { landName, setLang, open() { this.opening = false; } },
+  methods: { landName, setLang, open() { this.opening = false; },
+    /** What was fetched for the menu belongs to the old level of graphics, see render/quality.js */
+    closeSettings() { this.window = ''; if (loadedTier() && pickQuality().tier !== loadedTier()) location.reload(); } },
 };
 </script>
 
@@ -80,7 +83,7 @@ export default {
     </template>
     <SaveSlots v-if="window === 'load' && !loading" mode="load" :saves="saves" :store="store" @changed="$emit('changed')" @close="window = ''" @pick="window = ''; $emit('load', $event)" />
     <Journey v-if="window === 'journey' && !loading" :journey="journey" @close="window = ''" @again="window = ''; $emit('again', $event)" />
-    <SettingsPanel v-if="window === 'settings'" @close="window = ''" />
+    <SettingsPanel v-if="window === 'settings'" @close="closeSettings" />
     <Modal v-if="window === 'about'" :heading="$t('menu.about')" @close="window = ''">
       <p>{{ $t('menu.about.text', { name: brand.name }) }}</p><p class="note">{{ $t('menu.about.note') }}</p>
       <button class="bronze" @click="window = ''">{{ $t('menu.done') }}</button>

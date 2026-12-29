@@ -6,6 +6,8 @@ land(no=1, style="beach", seed=11)
 
 home = place("town", 252, 298)
 table = place("Ptable", 252, 342)
+# The open square between the centre, the houses, the altar and the field: here the table belongs
+place("Psquare", 252, 314)
 beach = place("Pbeach", 253, 382)
 oven = place("Poven", 222, 306)
 hill = place("Phill", 330, 352)

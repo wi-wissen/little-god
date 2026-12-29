@@ -131,12 +131,18 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l1.in2 | Flaum | Guten Morgen, kleiner Gott! | Good morning, little god! |
 | l1.in3 | Flaum | Ich bin Flaum. Ich zeig dir, wie du ein guter Gott wirst. | I'm Fluff. I'll show you how to be a good god. |
 | l1.in4 | Ruß | Und ich bin Ruß. Ich zeig dir, wie du ein mächtiger Gott wirst. | And I'm Soot. I'll show you how to be a powerful god. |
+| l1.t01 | Flaum | Zieh die Insel mal zu dir heran. {pull} | Pull the island towards you. {pull} |
+| l1.t01.tip | Ruß | Fass ruhig fester zu, sie hält das aus. {pull} | Go on, get a proper grip, it can take it. {pull} |
+| l1.t02 | Ruß | Jetzt dreh sie mal. {turn} | Now turn it round. {turn} |
+| l1.t02.tip | Flaum | Keine Sorge, da unten wird keinem schwindlig. {turn} | Don't worry, nobody down there gets dizzy. {turn} |
+| l1.t03 | Flaum | Und jetzt geh näher ran. {zoom} | And now go closer. {zoom} |
+| l1.t03.tip | Ruß | Von hier oben siehst du ja nichts. {zoom} | You can't see a thing from up here. {zoom} |
 | l1.t1 | Flaum | Greif den Tisch mit deiner göttlichen Hand und stell ihn auf den Dorfplatz. | Pick up the table with your divine hand and put it in the village square. |
 | l1.t1.tip | Flaum | Greif den Tisch und halte ihn fest, während du den Dorfplatz ins Bild holst. | Hold on to the table while you bring the village square into view. |
+| l1.astray | Ruß | Da steht er falsch. Stell ihn in den hellen Kreis auf dem Dorfplatz. | That's the wrong spot. Put it in the bright circle in the village square. |
 | l1.lift | Mira | Oma, guck mal! Der Tisch fliegt! | Gran, look! The table's flying! |
 | l1.t1.ok | Mira | Ich hab doch bloß ganz leise um Hilfe gebeten. | I only whispered for help. |
 | l1.return1 | Oda | Nach all den Jahren … Er ist wieder da. | After all these years … he's back. |
-| l1.return2 | Mira | Wer denn, Oma? | Who is, Gran? |
 | l1.return3 | Oda | Unser Gott. | Our god. |
 | l1.bench1 | Bero | Oda, ich brauch die Bretter von deiner Bank zum Anheizen! | Oda, I need the planks from your bench to light the kiln! |
 | l1.bench2 | Oda | Du lässt mir schön meine Bank heil! | Don't you dare touch my bench! |

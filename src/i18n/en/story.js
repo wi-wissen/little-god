@@ -78,7 +78,7 @@ export default {
   'story.if.foes': 'Enemies in your land', 'story.if.stance': 'This is how they see you', 'story.if.role': 'Your creature is told to',
   'story.if.unlocked': 'Unlocked is', 'story.if.flag': 'Remembered is', 'story.if.since': 'Time since', 'story.if.open_for': 'Open since',
   'story.if.height': 'Height above the sea (m)', 'story.if.far': 'Distance (m) from', 'story.if.there': 'There is', 'story.if.hungry': 'Hungry towns',
-  'story.if.homeless': 'Homeless people', 'story.if.waiting': 'Sites without wood', 'story.if.watching': 'The player is looking at', 'story.if.unmanned': 'Sites without hands', 'story.if.zeal': 'Zeal (per cent)', 'story.if.groups': 'Groups waiting',
+  'story.if.homeless': 'Homeless people', 'story.if.waiting': 'Sites without wood', 'story.if.watching': 'The player is looking at', 'story.if.steered': 'So far the player has led the view', 'story.if.unmanned': 'Sites without hands', 'story.if.zeal': 'Zeal (per cent)', 'story.if.groups': 'Groups waiting',
   'story.if.working': 'People at work', 'story.if.heard': 'Line has ended', 'story.if.sites': 'Building sites', 'story.if.idle': 'The player has done nothing for', 'story.if.time': 'Time played', 'story.if.lasting': 'Without a break for this long', 'story.if.gained': 'Gain',
   'story.if.all_of': 'All of these', 'story.if.any_of': 'One of these', 'story.if.in_turn': 'One after the other',
   'story.do.give_tribute': 'Give tribute', 'story.do.add_alignment': 'Alignment (+ good, − evil)', 'story.do.say': 'Somebody says',

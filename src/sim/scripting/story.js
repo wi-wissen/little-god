@@ -81,8 +81,8 @@ export function makeStory(env) {
     },
     step(ctx, args, kw) {
       later(ctx, 'step');
-      const a = bind('step', 'id condition *deeds', args, kw, ['when', 'at', 'to', 'stuck', 'title', 'line', 'tip', 'praise']), id = word(a.id, 'id');
-      add({ id, when: maybe(a.when, 'when'), if: condition(a.condition, 'step'), stuck: maybe(a.stuck, 'stuck'), do: deedsOf(a.deeds, 'step'), at: at(a.at), to: a.to === undefined || a.to === null ? undefined : written('place', a.to, 'to') }, 'step', /^t\d+$/);
+      const a = bind('step', 'id condition *deeds', args, kw, ['when', 'at', 'to', 'stuck', 'title', 'line', 'tip', 'praise', 'skip', 'until']), id = word(a.id, 'id');
+      add({ id, when: maybe(a.when, 'when'), if: condition(a.condition, 'step'), until: maybe(a.until, 'until'), stuck: maybe(a.stuck, 'stuck'), do: deedsOf(a.deeds, 'step'), at: at(a.at), to: a.to === undefined || a.to === null ? undefined : written('place', a.to, 'to'), skip: a.skip !== undefined && a.skip !== null && machine().truthy(a.skip) ? 1 : undefined }, 'step', /^t\d+$/);
       title(key(id), a.title); tell(key(id), a.line, 'line'); tell(key(`${id}.tip`), a.tip, 'tip'); tell(key(`${id}.ok`), a.praise, 'praise');
       return id;
     },

@@ -16,10 +16,10 @@ export const full = (n) => n.toLocaleString(i18n.lang === 'de' ? 'de-DE' : 'en-G
 /** What goals count in time: `time`, `since`, `open` and `idle` in ticks, `for` in whole seconds (systems/goals/look.js) */
 const PER_SECOND = { time: 10, since: 10, open: 10, idle: 10, for: 1 };
 const two = (n) => String(n).padStart(2, '0');
-/** How far something that is counted is: "31/50", of a time "2:32 of 20 min". @param {{ is?: string, progress: number, goal: number }} p */
-export function countOf({ is = '', progress, goal }) {
+/** How far something that is counted is: "31/50", of a time "2:32 of 20 min". @param {{ is?: string, progress: number, goal: number }} p @param {boolean} [brief] short numbers, for the button */
+export function countOf({ is = '', progress, goal }, brief = false) {
   const per = Object.hasOwn(PER_SECOND, is) ? PER_SECOND[is] : 0;
-  if (!per) return `${full(progress)}/${full(goal)}`;
+  if (!per) { const f = brief ? short : full; return `${f(progress)}/${f(goal)}`; }
   const s = Math.floor(progress / per), all = Math.ceil(goal / per), clock = (n) => `${Math.floor(n / 60)}:${two(n % 60)}`;
   return all < 60 ? t('goal.clock', { done: s, all: t('goal.clock.s', { n: all }) }) : t('goal.clock', { done: clock(s), all: t('goal.clock.min', { n: all % 60 ? clock(all) : all / 60 }) });
 }
