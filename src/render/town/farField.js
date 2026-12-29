@@ -33,13 +33,13 @@ export function farTile(level, open = 0) {
   // How much of its height stands at a place; rows sink towards the open sides
   const stand = (x, z) => Math.min(open & 1 ? (x + 2) / 1 : 1, open & 2 ? (2 - x) / 1 : 1, open & 4 ? 0.55 + (z + 2) * 0.55 : 1, open & 8 ? 0.55 + (2 - z) * 0.55 : 1, 1);
   const outside = (x, z) => (open & 1 && x === -2) || (open & 2 && x === 2) || (open & 4 && z === -2) || (open & 8 && z === 2);
-  const height = (x, z) => (outside(x, z) ? SUNK : base + (crop ? HIGH[level] * (0.35 + 0.5 * row(z)) : level ? 0.22 * row(z) + 0.04 : 0.22 * row(z)) * Math.max(0.1, stand(x, z)));
+  const height = (x, z) => (outside(x, z) ? SUNK : base + (crop ? HIGH[level] * (0.35 + 0.5 * row(z)) : level ? 0.22 * row(z) + 0.04 : 0) * Math.max(0.1, stand(x, z)));
   const P = [], N = [], C = [], D = [], E = [], U = [], c = new T.Color(), n = new T.Vector3();
   const corner = (x, z) => {
     const y = height(x, z), r = row(z), s = outside(x, z) ? 0 : Math.max(0, Math.min(1, stand(x, z) * 1.2)), q = 0.1, tint = 0.85 + 0.15 * s;
-    P.push(x, y, z + swing(x)); E.push(0, 0, 0); U.push(0, -6); // below the soil UV range: already the colour of the whole row
+    P.push(x, y, z + swing(x)); E.push(0, 0, 0); U.push(0, level ? -6 : -7); // -6: whole row, -7: bare earth still follows the meadow
     // Gentle light: the plants look up more than the slope of the row does
-    n.set(0, 1, ((row(z - q) - row(z + q)) / (2 * q)) * (crop ? 0.16 : 0.2)).normalize(); N.push(n.x, n.y, n.z);
+    n.set(0, 1, ((row(z - q) - row(z + q)) / (2 * q)) * (crop ? 0.16 : level ? 0.2 : 0)).normalize(); N.push(n.x, n.y, n.z);
     c.lerpColors(low[0], top[0], r * s).multiplyScalar(tint); C.push(c.r, c.g, c.b); const good = bright(c);
     c.lerpColors(low[1], top[1], r * s).multiplyScalar(tint); D.push(c.r, c.g, c.b, mean / good); // w: factor to the mean, see FADE_VERT
   };

@@ -94,7 +94,7 @@ const PAINT = ['grass', 'dry', 'forest', 'mud', 'soil', 'clay', 'furrows', 'sand
 const GROUND = `
 vec3 ldNormal = vec3(0.0); float ldNear = uLandOn * (1.0 - smoothstep(LAND_REACH * 0.45, LAND_REACH, eye)); vec2 ldX = dFdx(lq), ldY = dFdy(lq); vec3 ldPx = dFdx(vLandPos), ldPy = dFdy(vLandPos);
 if (uLandOn > 0.5) {
-  float turn = 1.0 - smoothstep(0.1, 0.5, landAlign), w[${W}], rest = 1.0; vec3 lawn = meadow * mix(0.84, 1.14, smoothstep(0.3, 0.7, wide.b)); lawn *= mix(vec3(1.0), vec3(1.36, 1.18, 0.84), pressed * (0.55 + 0.45 * smoothstep(0.35, 0.6, fine.b))); vec4 soft = texture(uLandWay, lq / uLandSize); // r: one value per cell, the rest smooth
+  float turn = 1.0 - smoothstep(0.1, 0.5, landAlign), w[${W}], rest = 1.0; vec3 lawn = meadow * lawnShade(wide); lawn *= mix(vec3(1.0), vec3(1.36, 1.18, 0.84), pressed * (0.55 + 0.45 * smoothstep(0.35, 0.6, fine.b))); vec4 soft = texture(uLandWay, lq / uLandSize); // r: one value per cell, the rest smooth
   float worn = mask.g * smoothstep(0.1, 0.55, mask.g + mid.a * 0.4);
   w[${P('grass')}] = 1.0;
   w[${P('dry')}] = 0.6 * pressed + (1.0 - 0.6 * pressed) * smoothstep(0.15, 0.85, (meadow.r / max(meadow.g, 0.001) - 0.85) * 1.8 + (wide.r - 0.5) * 2.2 + (mid.a - 0.5) * 1.6);

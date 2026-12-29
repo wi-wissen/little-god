@@ -386,6 +386,15 @@ describe('delivered buildings', () => {
     }
     expect(both).toBeGreaterThan(3); expect(both).toBeLessThan(16);
   });
+  it('harvested tiles add no repeating ridges or shading normals to the terrain, near or far', () => {
+    for (const tile of [source.building('field_tile', 'lindra', 0), farTile(0)]) {
+      const { position, normal } = tile.parts[0].geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        expect(position.getY(i)).toBe(position.getY(0));
+        expect(normal.getY(i)).toBe(1);
+      }
+    }
+  });
   it('far tiles: visible rows in the colour of the ripeness, sides that run into the ground', () => {
     const lum = (a, i) => a.getX(i) * 0.21 + a.getY(i) * 0.72 + a.getZ(i) * 0.07;
     for (let level = 0; level < 4; level++) for (const open of [0, 1, 6, 15]) {

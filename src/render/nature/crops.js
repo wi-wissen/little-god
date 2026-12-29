@@ -4,7 +4,7 @@
 
 import * as T from 'three';
 import { GRID, SIZE, STEP } from '../../sim/terrain.js';
-import { swardUniforms } from './meadow.js';
+import { MEADOW_PATTERN_GLSL, SAMPLE_MEADOW_GLSL, swardUniforms } from './meadow.js';
 import { withAlign } from '../kit/index.js';
 import { surfacesWanted } from '../models/surfaces.js';
 import { LAND_GLSL, LAYERS, landHeight, landUniforms } from './land.js';
@@ -38,6 +38,12 @@ ${PRESS_GLSL}
 `;
 const WIND = `
 vDark = aDark;
+// Bare distant tiles use the row mean at every distance. Only the meadow supplies their contrast.
+if ( uv.y < -6.5 ) {
+  vColor.rgb *= vDark.w;
+  vDark.rgb *= vDark.w;
+  vDark.w = 1.0;
+}
 mat4 cropTurn = modelMatrix;
 #ifdef USE_BATCHING
 cropTurn = batchingMatrix;
@@ -77,24 +83,24 @@ if ( vCrop.z < 0.98 ) {
 }
 if ( vMapUv.y < 0.0 ) {
   float turn = 1.0 - smoothstep( 0.1, 0.8, vAlign ); diffuseColor = vec4( mix( vColor.rgb, vDark.rgb, turn ), 1.0 );
-  #ifdef CROP_SOIL
-  if ( vMapUv.y > -5.5 && uLandOn > 0.5 ) {
-    // The same clods and dry grass as in the meadow, continuous across rows and neighbouring plots.
-    vec2 p = vCrop.xy;
-    vec2 m = p * 0.28;
-    Ground earth = ground( ${Object.keys(LAYERS).indexOf('soil')}, m, dFdx( m ), dFdy( m ), vColor.rgb, vDark.rgb, turn, 1.0 );
-    vec2 t = mat2( 0.36, 0.25, -0.25, 0.36 ) * p;
-    Ground straw = ground( ${Object.keys(LAYERS).indexOf('dry')}, t, dFdx( t ), dFdy( t ), vec3( 0.46, 0.27, 0.075 ), vDark.rgb * 1.6, turn, 1.0 );
-    float patchiness = sin( 0.8 * p.x + 0.3 * p.y ) * sin( p.y - p.x * 0.5 ) + 0.5 * sin( p.x * 2.2 + p.y * 1.8 );
-    float dry = smoothstep( 0.52, 0.97, straw.h + 0.13 * patchiness + 0.18 * earth.n.x );
-    float ridge = cos( vMapUv.y * ${(ROWS * 2 * PI / TILE).toFixed(4)} + 0.8 * patchiness + earth.n.y );
-    vec3 soil = earth.c * ( 0.83 + dot( earth.n, vec2( 0.4, 0.75 ) ) + 0.13 * patchiness + 0.12 * ridge );
-    diffuseColor.rgb = mix( soil, straw.c * ( 1.0 + 0.6 * straw.n.y ), dry * 0.86 );
+  if ( vMapUv.y > -5.5 || vMapUv.y < -6.5 ) {
+    vec2 lq = vCrop.xy;
+    ${SAMPLE_MEADOW_GLSL}
+    #ifdef LAND_DETAIL
+    if ( vMapUv.y > -5.5 && uLandOn > 0.5 ) {
+      // Only fine clods and stubble come from the surface textures. The meadow sets the light and dry patches.
+      vec2 m = lq + (mid.rg - 0.5) * 0.6;
+      Ground earth = ground( ${Object.keys(LAYERS).indexOf('soil')}, m, dFdx( m ), dFdy( m ), vColor.rgb, vDark.rgb, turn, 1.0 );
+      Ground straw = ground( ${Object.keys(LAYERS).indexOf('dry')}, lr, dFdx( lr ), dFdy( lr ), vec3( 0.46, 0.27, 0.075 ), vDark.rgb * 1.6, turn, 1.0 );
+      float dry = smoothstep(0.43, 0.71, 0.55 * wide.r + 0.4 * mid.a + 0.25 * (fine.b - 0.5) + 0.24 * (straw.h - 0.5));
+      diffuseColor.rgb = mix(earth.c * (0.89 + 0.3 * earth.n.y), straw.c, dry * 0.5);
+    }
+    #endif
+    diffuseColor.rgb *= mix(vec3(0.68, 0.60, 0.55), vec3(1.34, 1.37, 1.28), tone) * lawnShade(wide);
   }
-  #endif
 } else {
   ${leafAlpha('diffuseColor', 'vMapUv')}
-  #ifdef CROP_SOIL
+  #ifdef LAND_DETAIL
   // The small page used while loading is grey. Give it the colour of the growth stage.
   if ( uLeafOn < 0.5 ) diffuseColor.rgb *= vDark.w > 2.5 ? vec3( 0.95, 0.56, 0.12 ) : vec3( 0.24, 0.65, 0.09 );
   #endif
@@ -114,9 +120,9 @@ export function cropMaterial() {
   m.name = 'crops';
   m.onBeforeCompile = (s, r) => {
     old.call(m, s, r);
-    Object.assign(s.uniforms, { uCropHeight: landHeight, uCropMask: swardUniforms.uMask }, leafUniforms, landUniforms, windUniforms, pressUniforms);
+    Object.assign(s.uniforms, { uCropHeight: landHeight, uCropMask: swardUniforms.uMask, uNoise: swardUniforms.uNoise }, leafUniforms, landUniforms, windUniforms, pressUniforms);
     s.vertexShader = VERT + s.vertexShader.replace('#include <project_vertex>', `${WIND}\n#include <project_vertex>`);
-    s.fragmentShader = `${soil ? `#define CROP_SOIL\n${LAND_GLSL}` : ''}${LEAF_GLSL}varying vec3 vCrop; varying vec4 vDark;\n${s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${COLOUR}`)
+    s.fragmentShader = `${soil ? `#define LAND_DETAIL\n${LAND_GLSL}` : ''}${MEADOW_PATTERN_GLSL}${LEAF_GLSL}varying vec3 vCrop; varying vec4 vDark;\n${s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${COLOUR}`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
       .replace('#include <alphatest_fragment>', LEAF_EDGE).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${leafLight('step( 0.0, vMapUv.y )')}`)}`; // lit like the field, no matter which side is seen
     coverShader(s, 0.5); insideCards(s);
@@ -145,7 +151,7 @@ const times = (c, k) => new T.Color(c).multiplyScalar(k).toArray();
 export function cropTile(level, { rr }) {
   const sk = new Sketch(), H = HIGH[level], shade = level > 1 ? 0.55 : 1;
   // Soil; between tall crops it lies in the shade
-  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + [0.065, 0.07, 0.08, 0.08][level] * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), () => times(SOIL[0], shade), () => times(SOIL[1], shade), 0.55);
+  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + [0, 0.07, 0.08, 0.08][level] * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), () => times(SOIL[0], shade), () => times(SOIL[1], shade), 0.55);
   if (!level) return cropPart(sk, level);
   const cell = ['', 'shoots', 'green', 'ripe'][level], tone = hue(['', '#8fce54', '#79ba48', '#eeb64a'][level]), dark = ['', '#93a34e', '#687844', '#ae7739'][level], q = new T.Quaternion(), eq = new T.Quaternion(), e = new T.Euler();
   if (level > 1) { // The thicket inside of a row, seen between the stalks from the side: closed, dark below
