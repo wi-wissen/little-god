@@ -25,6 +25,22 @@ const partsOf = (name) => { const other = VARIANTS[name], parts = unpack(file(`h
 
 /** Everybody who is finished, with the most triangles close by; a line for each */
 const LIMITS = {
+  'kambara-boy': 56500,
+  'kambara-girl': 58000,
+  'kambara-boy-2': 56500,
+  'kambara-girl-2': 63000,
+  'kambara-mason': 50000,
+  'kambara-farmer': 63000,
+  'kambara-weaver': 65500,
+  'kambara-trader': 65000,
+  'kambara-dyer': 70000,
+  'kambara-storyteller': 62000,
+  'kambara-scribe': 64000,
+  'kambara-priest': 69000,
+  'kambara-priestess': 74000,
+  'kambara-engineer': 66000,
+  'soldier-kambara-sword': 55000,
+  'soldier-kambara-bow': 55000,
   landlady: 56500,
   girl: 63000,
   boy: 56500,

@@ -1,6 +1,7 @@
 // The people in front of the tavern, one by one or playing their little scene.
 // self.demo(who, align, time, distance, angle, height, [x, y, z] of the point looked at, face) shows one still picture; who: 'scene' or a name of HUMANS.
 
+import { KAMBARI } from '../folk/scene/kambari.js';
 import * as T from 'three';
 import { building } from '../buildings/index.js';
 import { createMood, skyMood } from '../../dayTime.js';
@@ -39,7 +40,7 @@ HUMANS.push('fjell-herder');
 HUMANS.push('seidin-teamaster');
 HUMANS.push('lindra-spinner', 'seidin-flowerwife', 'ash-storyteller');
 HUMANS.push('lindra-priest', 'fjell-priest', 'seidin-priest', 'ash-priest', 'fjell-priestess', 'seidin-priestess', 'ash-priestess');
-HUMANS.push('boy');
+HUMANS.push('boy', ...Object.keys(KAMBARI));
 HUMANS.push('fjell-boy', 'fjell-girl', 'seidin-boy', 'seidin-girl', 'ash-boy', 'ash-girl');
 HUMANS.push('girl-2', 'boy-2', 'fjell-girl-2', 'fjell-boy-2', 'seidin-girl-2', 'seidin-boy-2', 'ash-girl-2', 'ash-boy-2');
 HUMANS.push('ash-shellwife', 'fjell-steadwife', 'seidin-orchardwife', 'ash-braider', 'fjell-singer', 'seidin-silkwife');

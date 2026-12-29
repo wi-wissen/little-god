@@ -15,6 +15,7 @@ import { Sim } from '../../src/sim/sim.js';
 import { YEAR } from '../../src/sim/data/people.js';
 import { DAY } from '../../src/sim/fixed.js';
 import { addPerson, addTown } from '../../src/sim/town.js';
+import { PEOPLES } from '../../src/sim/data/peoples.js';
 import { die } from '../../src/sim/systems/people/life.js';
 import { plan } from '../../src/render/near/levels.js';
 import { CAST, freeSlot, SLOTS, who } from '../../src/render/near/cast.js';
@@ -108,7 +109,7 @@ describe('twins', () => {
   const as = (slot, o = {}) => who({ id: 7, people: 'lindra', sex: 1, years: 30, type: 'woman', seed: 0.4, slot, ...o }), far = (a, b) => Math.hypot(...a.map((x, i) => Math.sqrt(x) - Math.sqrt(b[i])));
   it('one after the other they wear other clothes and other hair, and stay the same person', () => {
     for (let n = 0; n < SLOTS - 1; n++) { const a = as(n), b = as(n + 1); expect(b.person).toBe(a.person); expect(b.tint.skin).toEqual(a.tint.skin); expect(far(a.tint.wool, b.tint.wool)).toBeGreaterThan(0.1); expect(b.tint.hair).not.toEqual(a.tint.hair); }
-    for (const people of ['lindra', 'fjell', 'seidin', 'ash']) expect(new Set(Array.from({ length: SLOTS }, (_, n) => { const t = as(n, { people }).tint; return [t.wool, t.hair].join(); })).size).toBe(SLOTS);
+    for (const people of PEOPLES) expect(new Set(Array.from({ length: SLOTS }, (_, n) => { const t = as(n, { people }).tint; return [t.wool, t.hair].join(); })).size).toBe(SLOTS);
   });
   it('neighbours get other clothes as long as there are any', () => {
     const list = []; for (let i = 0; i < 24; i++) { const x = (i % 6) * 5, z = Math.floor(i / 6) * 5; list.push({ x, z, slot: freeSlot(list, x, z) }); }

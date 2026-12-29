@@ -37,7 +37,7 @@ export function lookTexture() {
   const sets = farSets(), width = SETS + 16 + sets.length, data = new Uint16Array(width * LOOKS * 4), c = new T.Color(), half = T.DataUtils.toHalfFloat;
   const put = (x, y, v) => v.forEach((q, i) => { data[(y * width + x) * 4 + i] = half(q); });
   for (let look = 0; look < LOOKS; look++) {
-    const type = KINDS[look >> 4], people = PEOPLES[(look >> 2) & 3], v = look & 3, t = traits(type, people, v), set = paints(people, v, type);
+    const type = KINDS[Math.floor((look >> 2) / PEOPLES.length)], people = PEOPLES[(look >> 2) % PEOPLES.length], v = look & 3, t = traits(type, people, v), set = paints(people, v, type);
     // Children wear the cheerful colours
     const bright = (name, q = set[name][0]) => { c.set(q); return type === 'child' && ['main', 'under', 'trim'].includes(name) ? c.offsetHSL(0, 0.12, 0.03) : c; };
     for (const name in PAINT) { const [good, dye = good, dark = good, glow = 0] = set[name], x = PAINT[name] * 3; put(x, look, [...bright(name).toArray(), 0]); put(x + 1, look, [...bright(name, dye).toArray(), 0]); put(x + 2, look, [...c.set(dark).toArray(), glow]); }

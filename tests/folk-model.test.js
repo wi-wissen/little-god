@@ -7,7 +7,7 @@ import { CROWD, FADE, plan, resolve } from '../src/render/models/folk/instances.
 import { expressionOf, mood } from '../src/render/models/folk/face.js';
 import { closeGeometry, closeReady, farGeometry, farSets, gearGeometry, nearGeometry } from '../src/render/models/folk/models.js';
 import { beast, bring, isAnimal } from '../src/render/models/folk/animals/index.js';
-import { lookOf, LOOKS, PAINT, paints } from '../src/render/models/folk/looks.js';
+import { lookOf, LOOKS, PAINT, paints, KINDS, PEOPLES } from '../src/render/models/folk/looks.js';
 import { CAST } from '../src/render/near/cast.js';
 
 await bring();
@@ -15,7 +15,7 @@ await bring();
 const triangles = (g) => g.index.count / 3;
 const visible = (look) => farGeometry().userData.shapes.filter((s) => s.looks.includes(look)).reduce((n, s) => n + s.count / 3, 0);
 
-const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'], HUMANS = ['man', 'woman', 'child', 'elder', 'priest', 'swordsman', 'archer', 'crew'];
+const HUMANS = ['man', 'woman', 'child', 'elder', 'priest', 'swordsman', 'archer', 'crew'];
 
 describe('figures', () => {
   it('has every type', () => expect(Object.keys(TYPES)).toEqual(expect.arrayContaining([...HUMANS, 'sheep', 'butterfly'])));
@@ -47,6 +47,16 @@ describe('figures', () => {
     for (const type of HUMANS) for (const people of PEOPLES) for (let v = 0; v < 4; v++) { const n = visible(lookOf(type, people, v)); expect(n, `${type} ${people} ${v}`).toBeGreaterThan(150); expect(n, `${type} ${people} ${v}`).toBeLessThanOrEqual(220); }
     expect(triangles(farGeometry())).toBeLessThanOrEqual(500);
     for (const k in farGeometry().attributes) expect(farGeometry().attributes[k].array.every(Number.isFinite), k).toBe(true);
+  });
+  it('each crowd variant has its own row and the matching complexion in the shader', () => {
+    const { image } = lookTexture(), seen = new Set();
+    for (const type of KINDS) for (const people of PEOPLES) for (let v = 0; v < 4; v++) {
+      const row = lookOf(type, people, v), at = (row * image.width + PAINT.skin * 3) * 4;
+      const skin = new T.Color(paints(people, v, type).skin[0]).toArray();
+      expect(Array.from(image.data.slice(at, at + 3))).toEqual(skin.map(T.DataUtils.toHalfFloat));
+      seen.add(row);
+    }
+    expect(seen.size).toBe(LOOKS); expect(LOOKS).toBe(KINDS.length * 5 * 4);
   });
   it('every look has all paints', () => {
     for (const type of Object.keys(TYPES)) for (const people of PEOPLES) for (let v = 0; v < 4; v++) expect(Object.keys(paints(people, v, type)).filter((k) => !(k in PAINT))).toEqual([]);
