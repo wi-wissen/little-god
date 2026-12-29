@@ -30,7 +30,8 @@ addEventListener('keydown', (e) => {
 });
 // whoever pulls the scroll bar, resizes the window or jumps with the tabulator does not come to rest between two pages either
 let rest = 0; const settle = () => { clearTimeout(rest); if (coarse.matches || turning || free()) return; rest = setTimeout(() => { if (turning || free()) return; const y = scrollY; if (y > stops().at(-1)) return; const near = stops().reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a)); if (Math.abs(near - y) > 2) to(near); }, 180); };
-let here = -1; addEventListener('resize', () => { if (!low.matches && !coarse.matches && here >= 0 && scrollY < end() - 4) scrollTo({ top: stops()[here], behavior: 'instant' }); look(); });
+const foot = () => root.style.setProperty('--foot', `${Math.ceil(document.querySelector('.foot').getBoundingClientRect().height)}px`); foot(); document.fonts?.ready.then(foot);
+let here = -1; addEventListener('resize', () => { foot(); if (!low.matches && !coarse.matches && here >= 0 && scrollY < end() - 4) scrollTo({ top: stops()[here], behavior: 'instant' }); look(); });
 dots.addEventListener('click', (e) => { const i = [...dots.children].indexOf(e.target.closest('a')); if (i >= 0) { e.preventDefault(); to(stops()[i]); } });
 
 function look() {

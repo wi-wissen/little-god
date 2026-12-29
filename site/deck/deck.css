@@ -8,7 +8,7 @@
 .page > .say { position: absolute; z-index: 2; left: var(--side); right: var(--side); bottom: clamp(30px, 7.5vh, 130px); }
 .page :is(h1, h2) { max-width: 10em; font-weight: 850; letter-spacing: -.032em; line-height: .9; text-wrap: balance; } .page h1 { font-size: var(--huge); } .page h2 { font-size: var(--big); }
 .page .say > p, .page.build .say p { max-width: 27em; margin-top: 1.35em; font-size: var(--lead); font-weight: 500; line-height: 1.4; }
-.page h1 + p { margin-top: 2.3em; } .page .acts { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .8em 1em; margin-top: 1.5em; font-size: var(--act); }
+.page .say h1 + p { margin-top: 1.9em; } .page .acts { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .8em 1em; margin-top: 1.5em; font-size: var(--act); }
 .page .acts > * { max-width: none; } .page .play, .page .second { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9em; min-width: 0; padding: 0 1.9em; border: 0; border-radius: .4em; font: 740 1em/1 Figtree, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .page .second { background: #fdf8ec; color: #1d1f24; } @media (hover: hover) { .page .second:hover { filter: var(--hover); } } .page .second:active { filter: var(--press); }
 .page a.go { font-weight: 650; font-size: var(--act); }
@@ -30,6 +30,7 @@
 .page:is(.folk, .build) > .say { top: clamp(100px, 15vh, 260px); } .page:is(.folk, .build) h2 { font-size: calc(var(--big) * .8); }
 .page.folk h2 { max-width: none; } .page.folk ul { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.4vw, 70px); } .page.folk li img { display: block; width: 100%; height: 40vh; object-fit: contain; object-position: 50% 100%; } .page.folk h3 { margin-top: .5em; font-size: calc(var(--lead) * 1.3); } .page.folk li p { margin-top: .5em; font-size: var(--act); line-height: 1.35; min-height: 5.4em; }
 .page.build > .say { display: grid; grid-template-columns: 1fr 1.9fr; gap: clamp(28px, 4vw, 120px); align-items: center; } .page.build img { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: cover; object-position: 0 0; border-radius: .6em; }
+@media (min-width: 861px) and (min-height: 521px) and (min-aspect-ratio: 4/5) { .page.build:last-child { height: calc(100svh - var(--foot, 0px)); } .page.build:last-child img { max-height: calc(86svh - 5.6vw - var(--foot, 0px)); } .page.build:last-child > .say { margin-top: 2.4vw; } } /* the last page has the foot in view, there is no picture to be cut */
 
 /* what follows below the pages is dark as well, whatever the browser prefers */
 body:has(.deck) { --side: clamp(20px, 5vw, 220px); --ground: #14161b; --mist: #1d2027; --plate: #30343d; --text: #fdf8ec; --muted: #b4b8bf; --line: #fdf8ec2b; --plate-hover: brightness(1.16); background: #14161b; }
