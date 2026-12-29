@@ -1,0 +1,72 @@
+/* The start screen: the painting (src/key), the logo in its sky, clear buttons in the bay, small things on the pavement */
+.title { position: fixed; inset: 0; z-index: 5; overflow: hidden auto; overscroll-behavior: none; display: grid; justify-items: center; align-content: start; grid-template-rows: auto auto auto 1fr auto; padding: max(1.4svh, var(--top)) calc(8px + var(--right)) max(1.6svh, var(--bottom)) calc(8px + var(--left)); touch-action: pan-y; }
+.title > .key { position: fixed; view-transition-name: world; }
+.title > :not(.key) { position: relative; }
+.title h1 { font-size: clamp(44px, 12vw, 92px); line-height: 1.05; pointer-events: none; }
+.title h1 img { display: block; width: min(80vw, 46svh, 560px); height: auto; filter: drop-shadow(0 4px 9px #1a0d0a80); }
+.title h1.drawn { translate: -1.4% 0; /* the lion stands in the middle */ isolation: isolate; }
+.ribbon { justify-self: center; padding: 5px 14px 7px; font: 800 calc(19px * var(--type))/1.15 var(--title); color: var(--stone); text-align: center; background: var(--bronze); border-radius: 9px; }
+.title .tagline { margin-top: .4svh; z-index: 1; font-size: min(19px * var(--type), 5.4vw); }
+.title-says { display: grid; gap: 6px; justify-items: center; } .title-says p { margin-top: 8px; max-width: 420px; padding: 10px 16px; border-radius: var(--r); background: var(--panel); line-height: 1.25; text-align: center; }
+/* the ways into the game */
+.boards { isolation: isolate; display: grid; gap: 8px; width: 280px; margin-top: 1.2svh; justify-items: stretch; align-self: start; }
+.boards button { min-height: 48px; padding: 5px 16px; font-size: calc(19px * var(--type)); line-height: 1.12; }
+.boards .key-main { min-height: 58px; line-height: 1.05; font-size: min(24px * var(--type), 7.4vw); }
+.boards .key-main[data-test='rejoin'] { font-size: min(21px * var(--type), 7vw); }
+.boards small { display: block; margin-top: 1px; font: 700 calc(15px * var(--type))/1.15 var(--words); letter-spacing: 0; }
+.edge { grid-row: 5; justify-self: end; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; padding: 0 12px 4px; margin-right: 8px; border-radius: var(--r); background: var(--stone); }
+.edge .short { display: none; } .edge > div { display: flex; gap: 2px; } .edge :is(button, .to-editor) { padding: 4px 11px; background: none; color: var(--text); font-size: calc(16px * var(--type)); font-weight: 700; } .edge .to-editor { display: grid; place-items: center; min-height: 44px; font-weight: 700; text-decoration: none; } @media (max-width: 699px), (max-height: 499px) { .edge .to-editor { display: none; } } .edge :is(button, .to-editor):hover { text-decoration: underline 2px; text-underline-offset: 6px; } .edge [aria-pressed='true'] { text-decoration: underline 3px var(--gold); text-underline-offset: 6px; }
+
+/* windows over the painting: one family with the boards */
+.title-box { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 24px 28px 26px; max-width: min(1080px, 100%); }
+.sheet { border-radius: 20px; background: var(--stone); color: var(--text); } .sheet, .title .modal { box-shadow: 0 18px 44px rgb(11 12 16 / 0.4); }
+.title:has(.sheet) { align-content: safe center; grid-template-rows: auto; gap: 10px; } .title:has(.sheet) h1 img { width: min(60vw, 25svh, 300px); } .title:has(.lobby) h1 { display: none; }
+/* a window stands alone in front of the picture */
+.title > :is(h1, .tagline, .title-says, .boards, .edge) { transition: opacity .25s; } .title:has(.modal) > :is(h1, .tagline, .title-says, .boards, .edge) { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.title-note { max-width: 420px; padding: 10px 14px; border-radius: var(--r); background: var(--stone-2); line-height: 1.25; }
+.sheet .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: min(620px, 100%); } .sheet .row > button { min-height: 54px; padding: 4px 10px; } .sheet .key-main { font-size: min(21px * min(var(--type), 1.15), 5vw); white-space: nowrap; }
+
+/* the five creatures: the light side, and with the choice the dark one beside it */
+.title-box, .choose { grid-template-columns: minmax(0, 1fr); } .choose { display: grid; gap: 14px; justify-items: center; width: 100%; } .choose .name { max-width: 100%; } .choose .name input { min-width: 0; flex: 0 1 220px; }
+.choose h2 { font-size: calc(clamp(25px, 3.6svh, 36px) * min(var(--type), 1.15)); }
+.species { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.title .species button { display: grid; justify-items: stretch; align-content: start; min-width: 0; padding: 0; background: none; border-radius: 16px; transition: translate .2s; }
+.beast { position: relative; display: block; overflow: hidden; border-radius: 16px; background: #b7a9ad; }
+.beast img { display: block; width: 100%; height: min(42svh, 330px); object-fit: cover; object-position: 50% 0; }
+.beast::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgb(20 23 28 / 0.12); }
+.species .kind { padding: 9px 2px 2px; font: 800 calc(20px * min(var(--type), 1.15))/1.1 var(--title); color: var(--text); }
+.species .kind { justify-self: center; padding: 4px 12px 5px; margin-top: 7px; border-radius: 8px; } .species [aria-checked='true'] { translate: 0 -4px; } .species [aria-checked='true'] .kind { background: var(--bronze); color: var(--stone); } .species [aria-checked='true'] .beast::after { box-shadow: inset 0 0 0 5px var(--gold); }
+.tempt { min-height: 1.4em; max-width: 34em; font-size: calc(20px * var(--type)); text-wrap: balance; }
+
+/* in a low window the creatures scroll, the way on stays; their names are above it from the start */
+@media (max-width: 479px) and (max-height: 640px) { .title:has(.choose) h1 { display: none; } .title-box .choose .beast img { height: 22svh; } }
+.choose .row { position: sticky; z-index: 2; bottom: 0; padding: 8px 0; background: var(--stone); } .choose .row::before { content: ''; position: absolute; inset: 0 -4px 100%; height: 14px; translate: 0 -100%; background: linear-gradient(transparent, var(--stone)); pointer-events: none; }
+
+/* entrance: logo, line, menu; nothing of it for those who want it calm */
+.opening h1 { animation: rise .55s cubic-bezier(.2, .8, .3, 1) both; } .opening .tagline { animation: rise .4s .4s both; } .opening .boards button { animation: hang .5s calc(.55s + var(--i, 0) * .06s) cubic-bezier(.3, 1.4, .5, 1) both; } .opening .edge { animation: rise .4s .95s both; }
+.boards button:nth-child(2) { --i: 1; } .boards button:nth-child(3) { --i: 2; } .boards button:nth-child(4) { --i: 3; } .boards button:nth-child(n + 5) { --i: 4; }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } } @keyframes hang { from { opacity: 0; translate: 0 -16px; } }
+.title-wait { padding-top: 5svh; } .title-wait .ribbon { max-width: 94vw; padding: 9px 18px 12px; font-size: min(22px * var(--type), 4.8vw); text-wrap: balance; animation: rise .4s both; }
+/* the painting gives way to the world of the game */
+.title-leave-active { transition: opacity .9s ease-in .1s; pointer-events: none; } .title-leave-to { opacity: 0; } .title-leave-active ~ .veil { display: none; }
+@media (prefers-reduced-motion: reduce) { .title *, .title::before { animation: none !important; } .title-leave-active { transition: none; } }
+.calm .title * { animation: none !important; } .calm .title-leave-active { transition: none; }
+
+/* many entries: two beside each other, so that the children below stay free */
+@media (max-height: 880px) and (min-aspect-ratio: 4/5) { .boards:has(> :nth-child(5)) { grid-template-columns: 1fr 1fr; gap: 6px 8px; width: 424px; } .boards:has(> :nth-child(5)) .key-main { grid-column: 1 / -1; } }
+@media (max-aspect-ratio: 4/5) {
+  .title { grid-template-rows: auto auto auto 1fr auto; } .title h1 img { width: min(76vw, 38svh, 560px); }
+  .boards { width: min(62vw, 300px); gap: 9px; } .title:not(:has(.boards > :nth-child(5))) .boards { margin-top: 13svh; }
+}
+@media (max-width: 639px) {
+  .title-box { padding: 14px 13px 18px; width: 100%; } .species { gap: 6px; } .species .kind { font-size: calc(15px * min(var(--type), 1.15)); padding-inline: 4px; } .beast img { height: min(27svh, 40vw); } .choose { gap: 11px; } .tempt { min-height: 2.7em; font-size: calc(18px * var(--type)); }
+  .edge { padding-inline: 2px; gap: 0; } .edge .long { display: none; } .edge .short { display: inline; } .edge > div { gap: 0; } .edge :is(button, .to-editor) { padding-inline: 5px; font-size: calc(14.5px * var(--type)); } .ribbon { font-size: calc(17px * var(--type)); }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .title:has(.boards > :nth-child(5)) h1 img { width: 42svh; } .boards:has(> :nth-child(5)) { gap: 4px 8px; } .title { padding-block: 4px; }
+  .title h1 img { width: min(36vw, 52svh); } .title .tagline { display: none; }
+  .boards { grid-template-columns: 1fr 1fr; width: min(430px, 60vw); gap: 8px 10px; margin-top: 4px; } .boards button:last-child:nth-child(even) { grid-column: 1 / -1; } .boards:not(:has(> :nth-child(3))) { width: 280px; } .boards .key-main { grid-column: 1 / -1; min-height: 52px; font-size: calc(23px * var(--type)); } .boards button { min-height: 44px; padding-block: 4px; font-size: calc(17px * var(--type)); }
+  .title:has(.sheet) h1 { display: none; } .title-box { padding: 12px 20px 16px; } .beast img { height: 30svh; } .choose { gap: 8px; } .tempt { font-size: calc(17px * var(--type)); }  .species .kind { padding-block: 2px; margin-top: 4px; font-size: calc(17px * var(--type)); } .species [aria-checked='true'] { translate: none; }
+}
+@media (max-width: 359px) { .free .choice, .title .free .name, .free .rival { grid-template-columns: 1fr; gap: 3px; } }
+@media (max-width: 479px) { .choose .row { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .choose .row .key-main { grid-column: 1 / -1; } }

@@ -1,0 +1,91 @@
+@import './fonts.css';
+@import './menu.css';
+@import './hud.css';
+@import './cards.css';
+@import './quiet.css';
+
+/* Flat, solid, few: marble and ink, the gold of the lion's mane for the one thing that counts now, sea, lagoon and leaf for the areas, red only for danger. No edges, no gloss; 8 px grid, one radius.
+   Two sides, one set of names: light (marble plates, ink words) and dark (ink plates, cream words). Which one: ui/side.js. Contrasts of both: tests/ui/style.test.js */
+:root {
+  --ink: #22262c; --gold: #eeb34a; --sea: #1f68c8; --teal: #0c7f7d; --leaf: #467f1c; --red: #c9272d; --on-fill: #ffffff; /* the same on both sides; on gold always ink */
+  /* plate, button on a plate, line, trough; words, quieter words */
+  --stone: #fbf9f3; --stone-2: #e9e4d7; --stone-3: #aca797; --deep: #d8d2c3; --text: #22262c; --muted: #4a5059;
+  /* what is chosen: a full turn of plate and word (--bronze under --stone). Also numbers and signs that stand out */
+  --bronze: #22262c; --bad: #a81c22; --good: #33610f; --cold: #17509c; --mana: #17509c; --shine: #22262c; --ember: #c9272d; --ember-dark: #c9272d;
+  --hover: brightness(0.94); --press: brightness(0.87); --float: 0 1px 2px rgb(20 30 34 / 0.24), 0 5px 16px rgb(20 30 34 / 0.2); --shade: rgb(226 237 243 / 0.86); --mist: rgb(34 38 44 / 0.08);
+  --tile: var(--stone-2); --line: var(--stone-3); /* the same under a name that no part of the page changes */
+  color-scheme: light;
+  --type: 1; /* size of the texts, see ui/settings.js */
+  --r: 12px;
+  --title: Besley, Georgia, serif; --title-weight: 800; --words: Figtree, 'Trebuchet MS', sans-serif; --panel: var(--stone);
+  --spring: linear(0, 0.36 8%, 0.78 17%, 1.04 27%, 1.07 34%, 1.03 45%, 0.998 60%, 1);
+  --top: max(8px, env(safe-area-inset-top)); --right: max(8px, env(safe-area-inset-right)); --bottom: max(8px, env(safe-area-inset-bottom)); --left: max(8px, env(safe-area-inset-left));
+}
+/* and the bars of a scene, on both sides: as in the cinema nothing shines beside the picture */
+.scene-bar, :root[data-side='dark'] {
+  --stone: #1d1f24; --stone-2: #3a3e47; --stone-3: #6d727e; --deep: #0c0d10; --text: #fdf8ec; --muted: #cfccc4;
+  --bronze: #fdf8ec; --bad: #ffa78d; --good: #b8dc86; --cold: #a9c9ea; --mana: #a4d2ff; --shine: #eeb34a;
+  --hover: brightness(1.16); --press: brightness(1.32); --float: 0 0 0 1px rgb(253 248 236 / 0.13), 0 5px 16px rgb(6 8 12 / 0.36); --shade: rgb(14 15 18 / 0.82); --mist: rgb(253 248 236 / 0.09);
+  color-scheme: dark;
+}
+@media (min-width: 1024px) and (min-height: 600px) { :root { --top: 20px; --right: 20px; --bottom: 20px; --left: 20px; } }
+* { box-sizing: border-box; }
+html:has(.boot) body { background: none; }
+html, body, #app { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--stone); color: var(--text); font: 500 calc(17px * var(--type))/1.35 var(--words); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--title); font-weight: var(--title-weight); letter-spacing: -0.01em; margin: 0; }
+p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+b { font-weight: 700; }
+
+/* one flat shape, one colour */
+button { min-height: 44px; min-width: 44px; padding: 4px 16px; border: 0; border-radius: var(--r); background: var(--stone-2); color: var(--text); font: 700 calc(17px * var(--type))/1.2 var(--words); cursor: pointer; touch-action: manipulation; transition: transform 0.4s var(--spring), filter 0.12s; }
+button[aria-pressed='true'] { background: var(--bronze); color: var(--stone); }
+/* the main thing of a view, once */
+button.bronze { background: var(--gold); color: var(--ink); }
+button:disabled, button[aria-disabled='true'] { cursor: default; background: none; color: var(--muted); box-shadow: inset 0 0 0 2px var(--stone-3); }
+@media (hover: hover) { button:not(:disabled, [aria-disabled='true']):hover { filter: var(--hover); } }
+button:not(:disabled, [aria-disabled='true']):active { transform: scale(0.96); transition-duration: 0.06s; filter: var(--press); }
+/* a light ring with a dark one around it: seen on marble, ink, sand and sea */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+.scene-bar :focus-visible, :root[data-side='dark'] :focus-visible { outline-color: #fff; box-shadow: 0 0 0 3px var(--ink); }
+
+/* solid signs (ui/art/bodies.js): a lit, s shaded, w light, c accent, k ink, n cut out. Without colours of their own they are of the colour of the words */
+.icon { width: 24px; height: 24px; flex: none; overflow: visible; }
+.icon.mark, .icon:not(.body) { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.icon.house { stroke-width: 2.2; fill: color-mix(in srgb, currentColor 22%, transparent); }
+.body .a { fill: var(--i-a, currentColor); } .body .s { fill: var(--i-s, var(--i-a, currentColor)); } .body .w { fill: var(--i-w, var(--back, var(--stone))); } .body .c { fill: var(--i-c, currentColor); } .body .k { fill: var(--i-k, var(--back, var(--stone))); } .body .n { fill: var(--back, var(--stone)); }
+.body :is(.as, .ws, .ks, .ns) { fill: none; stroke-linecap: round; stroke-linejoin: round; } .body .as { stroke: var(--i-a, currentColor); } .body .ws { stroke: var(--i-w, var(--back, var(--stone))); } .body .ks { stroke: var(--i-k, var(--back, var(--stone))); } .body .ns { stroke: var(--back, var(--stone)); }
+/* things of the world keep their colour everywhere on a plate … */
+.i-food { --i-a: #e0a02f; --i-s: #b87a1c; } .i-wood { --i-a: #75818c; --i-s: #56616b; --i-w: #fbe3b4; --i-c: #cfa04f; } .i-ore { --i-a: #8796a3; --i-s: #566472; --i-c: #3f7fc4; --i-w: #d5dfe6; } .i-people { --i-a: #4c8a1f; --i-s: #2f5b12; }
+[class*='i-mood'] { --i-a: var(--gold); --i-s: #cf9130; --i-k: var(--ink); } .i-mana { --i-a: #2f7fe0; --i-s: #1757ab; } .i-tribute { --i-a: var(--gold); --i-s: #b27a1f; --i-w: #fff; } .i-star { --i-a: #e5a537; --i-s: #b87a1c; }
+:root[data-side='dark'] { .i-people { --i-a: #86c04b; --i-s: #5b9426; } .i-mana { --i-a: #7db9ff; --i-s: #3f8ae6; } .i-wood { --i-a: #9aa6b0; --i-s: #77838e; } .i-food { --i-a: #f0b445; --i-s: #c98a26; } }
+/* … but on gold and on what is chosen there is one colour only */
+:is(button.bronze, button[aria-pressed='true'], .plain-signs) .icon { --i-a: currentColor; --i-s: currentColor; --i-w: var(--back); --i-c: currentColor; --i-k: var(--back); }
+button { --back: var(--stone-2); } button.panel { --back: var(--stone); } button.bronze { --back: var(--gold); } button[aria-pressed='true'] { --back: var(--bronze); }
+
+.world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.portrait { flex: none; width: 56px; height: 56px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-feature-settings: 'lnum'; font-variant-numeric: lining-nums; }
+.note { color: var(--muted); font-size: calc(15px * var(--type)); }
+.lacking { color: var(--bad); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--deep); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--bronze); transition: width 0.3s; }
+/* what runs short or turns bad is striped, too: red and green look alike to many */
+:is(.bar.low i, .bar i.bad, .scale i.bad, .needs .low .pillar i) { background-image: repeating-linear-gradient(135deg, var(--stripe, rgb(255 255 255 / 0.5)) 0 3px, transparent 3px 7px) !important; }
+:root[data-side='dark'] { --stripe: rgb(40 8 4 / 0.62); }
+.broken { position: fixed; inset: auto 0 0; margin: 0; padding: 14px; background: var(--ember-dark); color: var(--on-fill); text-align: center; z-index: 50; }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.25s, transform 0.25s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(6px); }
+/* from one side to the other */
+.turning :is(.ui, .title, .ed-ui, .modal, .ui *, .title *) { transition: background-color 0.45s, color 0.45s, fill 0.45s, stroke 0.45s; }
+@media (prefers-contrast: more) {
+  :root { --muted: #22262c; --stone-3: #4a5059; }
+  :root[data-side='dark'] { --muted: #fdf8ec; --stone-3: #b9b6ae; }
+  .panel, .modal, .title-box, .feed li, .hint, .tip, .day-panel, .places-panel { outline: 2px solid var(--text); outline-offset: -2px; }
+  button { box-shadow: inset 0 0 0 1.5px var(--muted); }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:not(:disabled, [aria-disabled='true']):active { transform: none; } }
+.calm button { transition: none; } .calm button:not(:disabled, [aria-disabled='true']):active { transform: none; }

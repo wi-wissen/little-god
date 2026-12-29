@@ -1,0 +1,34 @@
+{
+  "name": "little-god",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "author": "Julian Dorn",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "balance": "node scripts/balance.mjs",
+    "player": "node scripts/player.mjs",
+    "rush": "node scripts/rush.mjs",
+    "campaign": "node scripts/play/all.js",
+    "shots": "node scripts/shots.mjs",
+    "ui:buildings": "node scripts/ui/buildings.mjs",
+    "site:pictures": "node scripts/site/pictures.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "three": "^0.188.0",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "ajv": "^8.20.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

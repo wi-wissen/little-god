@@ -1,0 +1,18 @@
+node_modules
+dist/
+test-results/
+playwright-report/
+/shots/
+.claude/
+.DS_Store
+__pycache__/
+scripts/people/work/
+site/legal.json
+.env.local
+scripts/creatures/work/
+# large pictures for paper: npm run site:pictures 'print-*'
+site/extras/paper/heft-*.jpg
+scripts/audio/work/
+# papers and press kit: node scripts/site/extras.mjs makes them, they are published as files of the release `extras`
+public/extras/*.pdf
+public/extras/*.zip

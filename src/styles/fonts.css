@@ -1,0 +1,7 @@
+/* Besley speaks for headings, numbers and big buttons, Figtree for everything one reads. Both under the SIL Open Font License, texts in public/fonts. */
+@font-face { font-family: Besley; src: url('/fonts/besley-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Besley; src: url('/fonts/besley-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: Figtree; src: url('/fonts/figtree-latin-wght-normal.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Figtree; src: url('/fonts/figtree-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 300 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+/* editor.css and net.css still ask for the font of before: they get the new one under the old name until they follow */
+@font-face { font-family: 'Alegreya Sans'; src: url('/fonts/figtree-latin-wght-normal.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }

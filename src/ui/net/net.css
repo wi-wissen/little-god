@@ -1,0 +1,140 @@
+/* Playing together: lobby, strip of the gods, notes, greetings, end. Loaded only when it is needed, after all others.
+   Marble and ink as everywhere (styles/main.css, both sides from the same names): no boxes in boxes, equal widths, a filled disc is a god, gold only for the one thing to do now. */
+.god-dot { position: relative; flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--god); color: #22262c; box-shadow: inset 0 0 0 1.5px rgb(20 23 28 / 0.3); --back: var(--god); }
+:root[data-side='dark'] .god-dot { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.3); }
+.god-dot .icon { width: 18px; height: 18px; color: inherit; --i-a: currentColor; --i-s: currentColor; stroke-width: 3.4; }
+/* the pattern of the people fills the disc; the sign of the team or the line then sits at its lower edge, on ink */
+.god-dot .mark { grid-area: 1 / 1; width: 100%; height: 100%; clip-path: circle(calc(50% - 2px)); fill: none; stroke: currentColor; stroke-width: 3.6; } .god-dot .mark:is(.zigzag, .steps) path:first-child { stroke-width: 4.4; stroke-linejoin: miter; } .god-dot .mark.dots path:first-child { stroke-width: 6.4; stroke-linecap: round; } .god-dot .mark .under { stroke-width: 2.8; }
+.god-dot.marked .icon { position: absolute; right: -6px; bottom: -4px; box-sizing: border-box; width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--text); color: var(--stone); --back: var(--text); box-shadow: 0 0 0 1.5px var(--stone); }
+
+/* ---------- lobby ---------- */
+.title-box:has(.lobby) { max-width: min(1020px, calc(100vw - 24px)); width: 100%; padding: 22px 28px 0; } .title-box:has(.lobby-over, .loading) { max-width: min(560px, calc(100vw - 24px)); }
+.title-box:has(.lobby-parts) > :not(.lobby) { display: none; } .title:has(.lobby-parts) { grid-template-columns: minmax(0, 1fr); scroll-padding-bottom: 96px; }
+.lobby { width: 100%; display: grid; gap: 18px; text-align: left; }
+.lobby header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .lobby header button { flex: none; padding-inline: 18px; }
+.lobby h2 { font-size: calc(32px * min(var(--type), 1.15)); line-height: 1.1; } .lobby h2:focus { outline: none; box-shadow: none; }
+.lobby h3 { font-size: calc(20px * min(var(--type), 1.15)); line-height: 1.2; }
+.lobby .loading { text-align: center; padding: 8px 0 34px; font-size: calc(19px * var(--type)); } .lobby .loading small { display: block; margin-top: 8px; color: var(--muted); font-size: calc(16px * var(--type)); }
+.lobby-over { display: grid; gap: 20px; padding: 0 0 28px; font-size: calc(18px * var(--type)); } .lobby-over .row { grid-auto-flow: row; width: 100%; } .lobby-over .row button { font: 800 calc(19px * min(var(--type), 1.15))/1.15 var(--title); white-space: normal; }
+.title .lobby .line-lost { padding: 11px 16px; border-radius: var(--r); background: var(--red); color: var(--on-fill); font-weight: 600; } .lobby > .line-lost:last-child { margin-bottom: 28px; }
+.lobby-parts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px 40px; align-items: start; }
+.lobby-parts > div { display: grid; gap: 26px; align-content: start; min-width: 0; } .lobby section { display: grid; gap: 10px; align-content: start; min-width: 0; }
+/* what one chooses from stands in columns of the same width */
+.pick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.title .lobby .pick button { padding: 4px 6px; border-radius: var(--r); } .pick.teams button { display: flex; align-items: center; justify-content: center; gap: 8px; } .pick.teams .icon { width: 22px; height: 22px; }
+.lobby .choice { grid-template-columns: calc(84px * var(--type)) minmax(0, 1fr); gap: 8px; } .lobby .choice > div:first-child { grid-column: 1 / -1; } .lobby .choice { font-size: calc(16px * var(--type)); } .lobby .choice > div { gap: 8px; } .lobby .choice button { padding: 4px 6px; font-size: calc(17px * min(var(--type), 1.15)); }
+
+/* how the others find the room */
+.title .lobby .invite { padding: 0; background: none; } .invite .note:empty { display: none; } .title .lobby .invite p:first-child { color: var(--muted); }
+.title .room-code { display: flex; flex-wrap: wrap; gap: 0 0.42em; font: 800 calc(38px * min(var(--type), 1.15))/1.15 var(--words); letter-spacing: 0.05em; user-select: text; -webkit-user-select: text; }
+.title .lobby .invite .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; } .title .lobby .invite .row button:not(.bronze) { background-color: var(--stone-2); } .title .lobby .invite .row button { min-height: 48px; padding: 4px 6px; }
+.qr { width: min(210px, 100%); border-radius: var(--r); box-shadow: 0 0 0 1px var(--stone-2); }
+
+/* who plays: a portrait in a ring of the colour */
+.seats { display: grid; }
+.title .lobby .seats li { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 6px 0; background: none; border-radius: 0; } .title .lobby .seats li + li { border-top: 2px solid var(--stone-2); }
+.net-beast { flex: none; display: block; overflow: hidden; background: #b7a9ad; } .net-beast img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.title .seats .net-beast { width: 52px; height: 52px; border-radius: 50%; border: 4px solid var(--god); background: var(--god); box-shadow: 0 0 0 1.5px rgb(20 23 28 / 0.3); } .title .seats .net-beast img { border-radius: 50%; object-position: 50% 6%; } :root[data-side='dark'] .title .seats .net-beast { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25); }
+.seats .god-dot { width: 36px; height: 36px; } .seat-face { flex: none; position: relative; } .seats .seat-face .god-dot { position: absolute; right: -5px; bottom: -3px; width: 26px; height: 26px; box-shadow: 0 0 0 2px var(--stone); }
+.seats span:not(.god-dot) { flex: 1; min-width: 0; line-height: 1.25; } .seats b { font: 800 calc(18px * min(var(--type), 1.15))/1.25 var(--title); } .seats small { display: block; color: var(--muted); font-size: calc(15px * var(--type)); }
+.seat-mark { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--leaf); color: var(--on-fill); } .seat-mark .icon { width: 18px; height: 18px; stroke-width: 4; } .seats .off .seat-mark { background: var(--red); } .seats .off small { color: var(--bad); }
+.title .lobby .seats .free-seat { min-height: 52px; color: var(--muted); box-shadow: none; }
+
+/* the own god */
+.pick.colours { grid-auto-columns: 44px; gap: 0; justify-content: space-between; max-width: 340px; }
+.title .lobby .pick.colours button { min-height: 44px; padding: 0; display: grid; place-items: center; background: none; border-radius: 50%; box-shadow: none; } .pick.colours .god-dot { width: 32px; height: 32px; }
+.title .lobby .pick.colours button[aria-pressed='true'] .god-dot { box-shadow: 0 0 0 3px var(--stone), 0 0 0 6px var(--text); } .pick.colours button:disabled .god-dot { opacity: 0.4; }
+.lobby .species { gap: 10px; padding: 6px 6px 0; } .title .title-box .lobby .species button:is([aria-pressed]) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 0; background: none; color: var(--text); font-size: calc(15px * min(var(--type), 1.15)); text-align: center; }
+.title .lobby .species .net-beast { width: 100%; aspect-ratio: 1; border-radius: var(--r); } .species button > span { max-width: 100%; padding: 1px 9px 2px; border-radius: 7px; }
+.title .title-box .lobby .species button[aria-pressed='true'] .net-beast { box-shadow: 0 0 0 3px var(--stone), 0 0 0 6px var(--bronze); } .species button[aria-pressed='true'] > span { background: var(--bronze); color: var(--stone); }
+
+/* the land */
+.lobby .steps > div { grid-template-columns: 56px 56px 56px; grid-auto-columns: auto; justify-content: start; align-items: center; } .lobby .steps button { font-size: calc(24px * min(var(--type), 1.15)); line-height: 1; } .steps b { text-align: center; font: 800 calc(24px * min(var(--type), 1.15))/1 var(--title); }
+.title .lobby .land .computer { display: grid; grid-template-columns: 28px 1fr 44px; align-items: center; gap: 4px 12px; padding: 10px 0 0; border-top: 2px solid var(--stone-2); border-radius: 0; background: none; } .computer b { font: 800 calc(18px * min(var(--type), 1.15))/1.2 var(--title); }
+.three { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.title .lobby select { min-width: 0; width: 100%; min-height: 46px; padding: 4px 8px; border: 0; border-radius: var(--r); background: none; box-shadow: inset 0 0 0 2px var(--stone-3); color: var(--text); font: 600 calc(16px * min(var(--type), 1.15)) var(--words); appearance: none; padding-right: 22px; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: right 15px center, right 9px center; background-repeat: no-repeat; } .lobby select option { background: var(--stone); color: var(--text); }
+.lobby .land > button { min-height: 48px; }
+
+/* ready: always in view */
+.title .lobby footer { position: sticky; bottom: calc(-1 * max(1.6svh, var(--bottom))); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0 -28px; padding: 14px 28px 18px; background: var(--stone); border-radius: 0 0 20px 20px; box-shadow: 0 -2px 0 var(--stone-2); }
+.lobby footer p { flex: 1000 1 calc(120px * var(--type)); min-width: 0; line-height: 1.25; }
+.title .ready-button { flex: 1 0 auto; min-height: 58px; min-width: 210px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: var(--r); font: 800 calc(21px * min(var(--type), 1.15))/1.1 var(--title); } .title .ready-button[aria-pressed='true'] { background: var(--leaf); color: var(--on-fill); --back: var(--leaf); }
+@media (max-width: 760px) { .lobby-parts { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 359px) { .lobby .choice { grid-template-columns: minmax(0, 1fr); gap: 5px; } }
+@media (max-width: 639px), (max-height: 480px) {
+  .title:has(.lobby-parts) { padding: 0; align-items: stretch; } .title .title-box:has(.lobby-parts) { max-width: none; border-radius: 0; box-shadow: none; background: var(--stone); align-content: start; padding: calc(var(--top) + 6px) calc(8px + var(--right)) 0 calc(8px + var(--left)); }
+  .title .lobby footer { bottom: 0; gap: 12px; margin: 0 -16px; padding: 9px 16px calc(9px + env(safe-area-inset-bottom)); border-radius: 0; } .lobby h2 { font-size: calc(26px * min(var(--type), 1.15)); } .title .ready-button { min-width: 150px; }
+}
+@media (max-width: 1023px) { .title .lobby .pick.teams button { padding-inline: 4px; gap: 6px; } }
+@media (max-width: 479px) { .lobby h2 { font-size: min(22px * var(--type), 5.7vw); } .lobby header button { padding-inline: 14px; } .title .lobby .pick.teams button { flex-direction: column; gap: 3px; padding-block: 7px; line-height: 1.15; } .title .room-code { font-size: calc(33px * min(var(--type), 1.1)); } .lobby footer p { font-size: calc(16px * min(var(--type), 1.15)); } .lobby .species { gap: 9px; padding-inline: 5px; } .pick.colours { max-width: none; } .title .lobby .species button > span { padding-inline: 5px; } }
+@media (min-width: 761px) and (max-width: 1023px) { .title .room-code { font-size: calc(31px * min(var(--type), 1.1)); } }
+@media (max-width: 359px) { .title .room-code { font-size: min(28px * var(--type), 9vw); } .title .ready-button { min-width: 124px; } .title .lobby .pick button { padding-inline: 2px; font-size: calc(16px * min(var(--type), 1.05)); } .title .lobby select { padding-inline: 5px 18px; font-size: calc(14px * min(var(--type), 1.05)); background-position: right 11px center, right 5px center; } }
+@media (max-height: 480px) { .title .ready-button { min-height: 48px; } .title .lobby footer { padding-top: 6px; } .lobby { gap: 12px; } }
+
+/* wide: who plays, the own god and the land beside each other, so that the host sees his computers without scrolling */
+@media (min-width: 1200px) {
+  .title-box:has(.lobby-parts) { max-width: min(1260px, calc(100vw - 24px)); } .lobby-parts { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.1fr); gap: 36px; } .lobby-parts > div:last-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; }
+}
+/* short words get less of the row, so that the long one keeps away from its arrow */
+@media (max-width: 479px), (min-width: 1200px) { .three { grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.15fr) minmax(0, 0.92fr); } } @media (min-width: 360px) and (max-width: 479px) { .title .lobby select { padding-inline: 6px 24px; } }
+
+/* a world of somebody's own */
+.own-world, .world-card { display: grid; gap: 8px; min-width: 0; } .title .lobby .world-card { gap: 6px; padding: 14px 16px; border-radius: var(--r); background: var(--stone-2); line-height: 1.3; } .world-card small { color: var(--muted); font-size: calc(15px * var(--type)); }
+.world-name { font: 800 calc(20px * min(var(--type), 1.15))/1.2 var(--title); } .world-card, .world-list button, .own-world p { overflow-wrap: anywhere; } .world-about { max-height: 5.2em; overflow-y: auto; white-space: pre-line; color: var(--muted); scrollbar-width: thin; scrollbar-color: var(--stone-3) transparent; }
+.world-card progress { appearance: none; display: block; width: 100%; height: 10px; margin: 8px 0 2px; border: 0; border-radius: 5px; overflow: hidden; background: var(--deep); } .world-card progress::-webkit-progress-bar { background: var(--deep); } .world-card progress::-webkit-progress-value { background: var(--bronze); transition: width 0.3s; } .world-card progress::-moz-progress-bar { background: var(--bronze); }
+.world-wrong { color: var(--bad); font-weight: 600; }
+.world-list { display: grid; gap: 8px; max-height: 214px; overflow-y: auto; } .title .lobby .world-list button { width: 100%; min-height: 48px; padding: 7px 16px; text-align: left; } .world-list small { display: block; font-weight: 500; color: var(--muted); font-size: calc(15px * var(--type)); }
+.world-file { position: relative; display: flex; align-items: center; min-height: 48px; padding: 7px 16px; border-radius: var(--r); background: var(--stone-2); font-weight: 700; cursor: pointer; } .world-file:focus-within { outline: 3px solid var(--text); outline-offset: 3px; } @media (hover: hover) { .world-file:hover { filter: var(--hover); } }
+.world-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+
+/* ---------- strip of the gods, beside the quick ways ---------- */
+.gods { position: relative; }
+.gods-open { display: flex; align-items: center; gap: 2px; padding: 0 8px; }
+.god-chip { display: grid; place-items: center; width: 30px; height: 36px; border-bottom: 3px solid transparent; } .god-chip.me { border-color: currentColor; }
+.god-chip .god-dot { width: 24px; height: 24px; } .god-chip.away .god-dot, .god-chip.gone .god-dot { opacity: 0.8; box-shadow: 0 0 0 3px var(--bad); } .god-chip.slow .god-dot { box-shadow: 0 0 0 3px var(--gold); } .gods-open[aria-expanded='true'] .god-chip:is(.away, .gone) .god-dot { box-shadow: 0 0 0 3px var(--red); }
+.gods-panel { position: absolute; z-index: 8; top: calc(100% + 8px); right: 0; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 190px); overflow: auto; overscroll-behavior: contain; padding: 8px 16px; box-shadow: var(--float); }
+.gods-panel li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px 12px; min-height: 60px; padding: 8px 0; } .gods-panel li + li { border-top: 2px solid var(--stone-2); }
+.gods-panel li > span:nth-child(2), .town-owner span { line-height: 1.25; } :is(.gods-panel, .town-owner) b { font: 800 calc(17px * min(var(--type), 1.15))/1.25 var(--title); } .gods-panel small, .town-owner small { display: block; color: var(--muted); font-size: calc(15px * var(--type)); }
+.gods-panel .square[aria-expanded='true'] { background: var(--bronze); color: var(--stone); --back: var(--bronze); } .gods-panel .square[aria-expanded='true'] .icon { --i-a: currentColor; }
+.gift { grid-column: 1 / -1; display: grid; gap: 8px; padding-bottom: 4px; } .gift .icon { width: 24px; height: 24px; } .gift .pick button { display: grid; place-items: center; padding: 4px; } .gift .wide { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.town-owner { display: grid; gap: 10px; } .town-owner > p { display: flex; align-items: center; gap: 12px; }
+@media (min-width: 1280px) and (min-height: 600px) { .gods-open { min-height: 48px; } }
+@media (max-width: 639px) { .shared .book-row { position: relative; } .gods { position: static; } .gods-panel { right: auto; left: 0; } }
+.shared .quests:not(:has(.quest-list)) { max-width: min(320px, calc(100vw - 210px)); }
+.shared .book-row:has(.quest-list) .gods { display: none; }
+
+/* ---------- notes: why the world stands still, wishes, greetings ---------- */
+.net-notes { display: grid; justify-items: start; gap: 8px; max-width: min(440px, 100%); }
+.ui.shared .net-note { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 56px; padding: 6px 6px 6px 14px; border: 0; border-radius: var(--r); box-shadow: var(--float); font-weight: 600; line-height: 1.25; }
+.net-note p { flex: 1 1 calc(122px * var(--type)); min-width: 0; padding-right: 8px; } .net-note small { display: block; color: var(--muted); font-size: calc(15px * var(--type)); font-weight: 500; } .net-note button { flex: none; margin-left: auto; padding: 4px 16px; }
+.greets { display: grid; justify-items: start; gap: 8px; } .greets li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 16px 6px 10px; border-radius: var(--r); box-shadow: var(--float); line-height: 1.25; pointer-events: none; animation: greet 0.35s ease-out; }
+.greets b { margin-right: 6px; } @keyframes greet { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- greetings around the left thumb, above the creature ---------- */
+.ui.shared .greet-spot { position: absolute; left: calc(var(--left) + (var(--beast) - 52px) / 2); bottom: calc(var(--bottom) + var(--foot) + var(--beast) + 10px); z-index: 5; width: 52px; height: 52px; }
+.greet-spot > .round { width: 52px; height: 52px; } .greet-spot > .round .icon { width: 28px; height: 28px; }
+.greet-ring button { position: absolute; left: var(--x); bottom: var(--y); width: 68px; height: 68px; margin: 0 0 -8px -8px; padding: 0; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 50%; box-shadow: var(--float); font-size: calc(13px * min(var(--type), 1.05)); line-height: 1.1; animation: greet-out 0.16s ease-out; }
+.greet-ring .icon { width: 26px; height: 26px; } @keyframes greet-out { from { opacity: 0; transform: scale(0.5); } }
+.shared .thought { left: 0; } .ui.shared .thought { bottom: calc(100% + 76px); } .shared:has(.greet-spot.open) .thought { display: none; }
+@media (max-width: 1023px) { .ui.shared .troops { left: calc(var(--left) + 66px); } }
+@media (max-width: 639px) and (min-height: 481px) { .shared.has-card .greet-spot { display: none; } }
+/* lying: beside the creature, so that the notes above stay free */
+@media (max-height: 480px) { .greet-ring { --down: calc(var(--foot) + var(--beast) + 10px); --aside: 14px; } }
+@media (max-height: 640px) {
+  .greet-ring button { width: 64px; height: 64px; margin: 0 0 -6px -6px; left: calc(68px * var(--col) + var(--aside, 0px)); bottom: calc(68px * var(--line) - var(--down, 0px)); --line: 0; } .greet-ring button:nth-child(-n + 3) { --line: 1; }
+  .greet-ring button:nth-child(3n + 1) { --col: 1; } .greet-ring button:nth-child(3n + 2) { --col: 2; } .greet-ring button:nth-child(3n) { --col: 3; }
+}
+/* small and upright: two rows over the button, so that the column of the powers stays free */
+@media (max-height: 640px) and (min-height: 481px) { .greet-ring button { left: calc(68px * var(--col) - 62px); bottom: calc(68px * var(--line) + 66px); } }
+.greet-spot > .round[aria-disabled='true'] { opacity: 0.55; }
+.has-duel .greet-spot, .has-tool .greet-spot, .has-menu .greet-spot { display: none; }
+
+/* ---------- end ---------- */
+.results { display: grid; gap: 8px; } .ui.shared .results li { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r); background: var(--stone-2); box-shadow: none; }
+.results h3 { display: flex; align-items: center; gap: 8px; margin: 0; } .results p { display: flex; align-items: center; gap: 12px; line-height: 1.25; } .results small { display: block; color: var(--muted); font-size: calc(15px * var(--type)); }
+/* who has won: a full turn of plate and word */
+.ui.shared .results .won { background: var(--bronze); color: var(--stone); } .ui.shared .results .won :is(h3, small) { color: inherit; } .results .won .icon { --i-a: currentColor; --i-s: currentColor; }
+.pause button small { display: block; font-weight: 500; font-size: calc(14px * var(--type)); color: var(--muted); }
+
+@media (prefers-contrast: more) { .net-note, .greets li, .gods-panel, .greet-ring button { outline: 2px solid var(--text); outline-offset: -2px; } }
+@media (prefers-reduced-motion: reduce) { .greets li, .greet-ring button { animation: none; } }
+.calm .greets li, .calm .greet-ring button { animation: none; }

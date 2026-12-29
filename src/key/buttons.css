@@ -1,0 +1,10 @@
+/* Buttons of the key visual, for start screen and website: .key-main (the gold of the lion's mane, one per view) and .key-board (marble, ink on the dark side).
+   Flat and quiet: one colour, one shape; in a list all have the same width. Colours and fonts come from styles/main.css and styles/fonts.css where these are there. */
+.key-main, .key-board { position: relative; border: 0; border-radius: 12px; cursor: pointer; text-decoration: none; font-family: Besley, Georgia, serif; font-weight: 800; letter-spacing: -.01em; text-align: center; color: var(--text, #22262c); background: var(--stone, #fbf9f3); transition: transform .4s cubic-bezier(.3, 1.5, .5, 1), filter .12s; -webkit-tap-highlight-color: transparent; }
+.key-main { background: #eeb34a; color: #22262c; }
+@media (hover: hover) { :is(.key-main, .key-board):hover { filter: var(--hover, brightness(.94)); } }
+:is(.key-main, .key-board):active { transform: scale(.97); transition-duration: .06s; filter: var(--press, brightness(.87)); }
+:is(.key-main, .key-board):focus-visible { outline: 3px solid #22262c; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+@media (prefers-contrast: more) { .key-main, .key-board { outline: 2px solid #22262c; } }
+@media (prefers-reduced-motion: reduce) { .key-main, .key-board { transition: none; } :is(.key-main, .key-board):active { transform: none; } }
+@media (forced-colors: active) { .key-main, .key-board { border: 2px solid; } }

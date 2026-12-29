@@ -1,0 +1,3 @@
+# The raw drawings and sounds are only fetched when asked for: git lfs pull --include "raw/**" --exclude ""
+[lfs]
+	fetchexclude = raw/**

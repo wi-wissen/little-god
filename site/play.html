@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="%LANG%" data-lang="%LANG%" data-root="%ROOT%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="%LIGHT%" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="%DARK%" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/brand/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/brand/favicon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link vite-ignore rel="manifest" href="%ROOT%site.webmanifest">
+%HEAD%
+<title>%NAME%</title>
+<style>
+/* the page before the game is there; the game itself is always a picture and keeps its own colours */
+@view-transition { navigation: auto; }
+html { background: %LIGHT%; } .boot { position: fixed; inset: 0; margin: auto; width: 160px; }
+@media (prefers-color-scheme: dark) { html { background: %DARK%; } }
+</style>
+</head>
+<body>
+<div id="app"><img class="boot" src="/brand/lion.svg" alt=""></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

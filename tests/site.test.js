@@ -1,0 +1,164 @@
+// The website without a browser: every page in both languages, made the same way as for the build.
+
+import { facts } from '../scripts/site/plugin.js';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { describe, expect, it } from 'vitest';
+import { BRAND } from '../src/brand.js';
+import { LANGS, ROUTES, link, other, pagesOf, up } from '../site/routes.js';
+import { PICTURES, mail } from '../site/html.js';
+import { LANG_KEY, PAGES, play, render, GROUND, render404 } from '../site/shell.js';
+import common from '../site/text/common.js';
+import { SHOTS as HOME } from '../site/home/shots.js';
+import { STAGES, take } from '../site/home/take.js';
+import { COUNT } from '../site/home/reel.js';
+import { SHOTS as REST } from '../site/shots.js';
+import { recognise, SIGNS } from '../src/game/signs.js';
+import { DEEDS, LIGHTS } from '../site/pages/home.js';
+import { FIGURES, MAPS, SCENES, SCREENS, SHEETS, STAGED } from '../site/pictures.js';
+
+const SHOTS = [...HOME, ...REST];
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), LEGAL = { name: 'A <b>', address: ['Street 1', 'Town'], email: 'a@example.org' }, FULL = { site: 'https://example.org/god', rooms: 'wss://example.org', legal: LEGAL };
+const all = (has) => pagesOf(has).filter((id) => id !== 'play').flatMap((id) => LANGS.map((lang) => [id, lang, render(id, lang, has)])), attr = (html, name) => [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
+/** Folder that an address leads to, seen from a page */
+const lands = (id, lang, href) => new URL(href, `https://x.test/base/${ROUTES[id][lang]}`).pathname.replace('/base/', '');
+
+describe('website', () => {
+  it('has every route and every text in both languages', () => {
+    const folders = Object.values(ROUTES).flatMap((r) => LANGS.map((l) => r[l]));
+    expect(new Set(folders).size).toBe(folders.length); for (const f of folders) expect(f).toMatch(/^([a-z0-9-]+\/)*$/);
+    for (const texts of [common, ...Object.values(PAGES).map((p) => p.text)]) expect(Object.keys(texts.de).sort()).toEqual(Object.keys(texts.en).sort());
+    expect(Object.keys(PAGES).sort()).toEqual(Object.keys(ROUTES).filter((id) => id !== 'play').sort());
+    expect([up(''), up('de/'), up('de/x/')]).toEqual(['./', '../', '../../']); expect(link('creatures', 'home', 'de', 'en')).toBe('../');
+  });
+  it.each([['bare', {}], ['full', FULL]])('leads somewhere with every link (%s)', (_, has) => {
+    const folders = new Set(pagesOf(has).flatMap((id) => LANGS.map((l) => ROUTES[id][l])));
+    for (const [id, lang, html] of all(has)) for (const href of [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])) {
+      if (html.includes(`<a class="out" rel="noopener" href="${href}">`)) { expect(href).toMatch(/^https:/); continue; }
+      if (/^https:\/\/github\.com\/wi-wissen\/little-god\/releases\/download\/extras\/((cover|label|leaflet)-(de|en)\.pdf|press-kit\.zip)$/.test(href)) continue; // files of the release
+      if (html.includes(`href="${href}" download=`)) { expect(existsSync(`${ROOT}/public/${lands(id, lang, href)}`), href).toBe(true); continue; }
+      if (href.startsWith('#')) expect(html, `${id} ${lang} ${href}`).toContain(`id="${href.slice(1)}"`); else expect(folders, `${id} ${lang} ${href}`).toContain(lands(id, lang, href));
+    }
+  });
+  it('takes name and address from the environment only', () => {
+    const env = { LEGAL_NAME: 'A', LEGAL_ADDRESS: 'Street 1 | Town', LEGAL_EMAIL: 'a@example.org' };
+    expect(facts({}).legal).toBeNull(); expect(facts({ LEGAL_NAME: ' ' }).legal).toBeNull(); expect(facts(env).legal.address).toEqual(['Street 1', 'Town']);
+    expect(() => facts({ LEGAL_NAME: 'A' })).toThrow('LEGAL_ADDRESS');
+    expect(render('privacy', 'de', FULL)).toContain('Impressum');
+  });
+  it('shows the e-mail address to people, not to machines that collect them', () => {
+    const html = render('legal', 'de', FULL), bare = html.replaceAll(/<[^>]*>/g, '').replaceAll('&#64;', '@').replaceAll('&#46;', '.'); expect(html).not.toMatch(/mailto|a@example|@example\.org/); expect(bare).not.toContain('a@example.org');
+    const seen = mail('a.b@ex.org').replaceAll(/<i class="x"[^>]*>[^<]*<\/i>/g, '').replaceAll(/<[^>]*>/g, '').replaceAll('&#64;', '@').replaceAll('&#46;', '.'); expect(seen).toBe('a.b@ex.org');
+    const code = /data-m="(\w+)"/.exec(html)[1]; expect(new TextDecoder().decode(Uint8Array.from(code.match(/../g).reverse(), (h) => parseInt(h, 16) ^ 23))).toBe('a@example.org');
+  });
+  it('says on every page that AI has helped', () => { for (const [id, lang, html] of all({})) expect(html, `${id} ${lang}`).toContain(common[lang]['foot.ai']); });
+  it('offers playing together and the legal notice with the page on privacy only when there is something behind them', () => {
+    const bare = all({}).map((p) => p[2]).join(''), full = all(FULL).map((p) => p[2]).join('');
+    for (const l of LANGS) for (const id of ['together', 'privacy', 'legal']) { expect(bare).not.toContain(`${ROUTES[id][l]}"`); expect(full).toContain(`${ROUTES[id][l]}"`); }
+    expect(render('privacy', 'de', { legal: LEGAL })).not.toContain('180'); expect(render('privacy', 'de', FULL)).toContain('180'); expect(render('legal', 'en', FULL)).toContain('A &lt;b>');
+  });
+  it('pairs the languages and keeps the page when switching', () => {
+    for (const [id, lang, html] of all(FULL)) {
+      for (const l of LANGS) expect(html).toContain(`<link rel="alternate" hreflang="${l}" href="https://example.org/god/${ROUTES[id][l]}">`);
+      expect(html).toContain(`<link rel="canonical" href="https://example.org/god/${ROUTES[id][lang]}">`); expect(html).toContain(`<html lang="${lang}"`);
+      const to = /<a class="lang" href="([^"]*)"/.exec(html)[1]; expect(lands(id, lang, to)).toBe(ROUTES[id][other(lang)]);
+    }
+  });
+  it('asks no other host for anything', () => {
+    for (const [id, lang, html] of all({})) expect([...html.replaceAll(/<a class="(out|load)"[^>]*>/g, '').matchAll(/(?:src|href|srcset|content)="[^"]*\/\/[^"]*"/g)].map((m) => m[0]), `${id} ${lang}`).toEqual([]);
+    const css = readFileSync(`${ROOT}/site/site.css`, 'utf8').replaceAll('http://www.w3.org/2000/svg', '') + ['site/main.js', 'site/sky.js', 'site/home/home.js', 'site/base.css', 'site/bar.js', 'site/home/home.css', 'site/home/soul.js'].map((f) => readFileSync(`${ROOT}/${f}`, 'utf8')).join(''); expect(css).not.toMatch(/https?:/);
+  });
+  it('has headings in order, one h1, alt texts, and pictures that exist', () => {
+    for (const [id, lang, html] of all(FULL)) {
+      const levels = [...html.matchAll(/<h([1-6])[ >]/g)].map((m) => +m[1]), where = `${id} ${lang}`; expect(levels.filter((l) => l === 1), where).toHaveLength(1); levels.reduce((a, b) => { expect(b - a, `${where} h${a} h${b}`).toBeLessThanOrEqual(1); return b; });
+      for (const [img] of html.matchAll(/<img [^>]*>/g)) { expect(img, where).toMatch(/ alt="/); expect(img).toMatch(/ width="\d+" height="\d+"/); }
+      for (const set of [...attr(html, 'srcset'), ...attr(html, 'imagesrcset')]) for (const part of set.split(', ')) expect(existsSync(`${ROOT}/public/${lands(id, lang, part.split(' ')[0])}`), part).toBe(true);
+      expect(html).not.toMatch(/undefined|NaN|\[object|\{name\}/); expect(/<meta name="description" content="([^"]*)"/.exec(html)[1].length, where).toBeLessThan(200);
+    }
+  });
+  it('makes all its pictures from the list', () => {
+    const made = [...SHEETS.flatMap((s) => s.one ? [s.name] : Object.keys(s.pair).map((k) => `${s.name}-${k}`)), ...FIGURES.flatMap((f) => (f.frames ? f.frames.map((_, i) => `${f.name}-${i}`) : [f.name])), ...SCREENS.map((s) => s.name), ...SHOTS.filter((s) => !s.film || s.melt).map((s) => s.name), ...[...SCENES, ...STAGED, ...MAPS].flatMap((s) => s.sides.map((k) => [s.name, k.side].filter(Boolean).join('-')))];
+    made.push('take-0', 'take-0-tall', ...STAGES.map((_, i) => `age-${i}`)); // out of the living page: scripts/site/take.mjs
+    expect(Object.keys(PICTURES).sort()).toEqual(made.sort());
+  });
+  it('poses a moment for every staged picture, and none for nothing', () => {
+    const posesOf = (file) => [...readFileSync(`${ROOT}/site/studio/${file}.js`, 'utf8').matchAll(/^ {2}'?([a-z-]+)'?\(k?\) \{/gm)].map((m) => m[1]), views = posesOf('views');
+    for (const land of new Set(STAGED.map((s) => s.land))) {
+      const all = STAGED.filter((s) => s.land === land).map((s) => s.stage), own = posesOf(land);
+      expect(own.sort()).toEqual(all.filter((s) => !views.includes(s)).sort()); expect(new Set(all).size).toBe(all.length);
+    }
+    for (const v of views) expect(STAGED.some((s) => s.stage === v), v).toBe(true);
+  });
+  it('shows the whole life of the creature in one take: it grows, turns wicked and good again, and never stands still', () => {
+    const at = Array.from({ length: 11 }, (_, i) => take(i / 10)); at.reduce((a, b) => { expect(b.grow).toBeGreaterThanOrEqual(a.grow); return b; });
+    expect(at[0].grow).toBe(0); expect(at[10]).toMatchObject({ grow: 1, soul: 1, close: 0 }); expect(Math.min(...at.map((a) => a.soul))).toBeLessThan(0.05); expect(Math.max(...at.map((a) => a.close))).toBeGreaterThan(0.85);
+    for (let i = 1; i < 11; i++) expect(['grow', 'soul', 'close'].reduce((n, k) => n + Math.abs(at[i][k] - at[i - 1][k]), 0), `tenth ${i}`).toBeGreaterThan(0.15);
+    for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true); expect(existsSync(`${ROOT}/public/site/take.mp4`)).toBe(true);
+  });
+  it('is light: the first view of the home page on a phone stays far below 700 kB, and the creature comes later', () => {
+    const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, hero = /<section class="hero"[^]*?<\/section>/.exec(html)[0], eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
+    expect(eager.map((s) => s.replace(/^.*(brand|site)\//, ''))).toEqual(['logo.svg', 'hero-1600.webp']); expect(hero).toContain('preload="none"');
+    const first = size('site/hero-tall-720.avif') + size('site/hero-tall.mp4') + size('brand/logo.svg') + ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0) + Buffer.byteLength(html); expect(first).toBeLessThan(700_000); expect(size('site/hero.mp4')).toBeLessThan(2_500_000);
+    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import { ACTS, FREE, take } from './take.js';"]); expect(js).toContain("import('./soul.js')");
+  });
+  it('lets every deed on the home page turn the soul, answered by one of the two, and one window stays lit', () => {
+    const js = readFileSync(`${ROOT}/src/render/models/creature/hero/acts.js`, 'utf8'); for (const [name, [way, small, act, who, face]] of Object.entries(DEEDS)) { expect(Math.abs(way), name).toBeGreaterThan(0.1); for (const a of [small, act]) expect(js, a).toMatch(new RegExp(`\\b${a}\\b`)); expect(existsSync(`${ROOT}/public/site/${who}-${face}-256.webp`), name).toBe(true); }
+    for (const form of ['wide', 'tall']) { expect(LIGHTS[form].length, form).toBeGreaterThan(5); expect([...render('home', 'en', {}).matchAll(new RegExp(`<i class="${form}"[^>]* data-last`, 'g'))]).toHaveLength(1); }
+  });
+  it('is light on the other pages too: the first view on a phone stays below 600 kB, films and miracles come later', () => {
+    const size = (f) => statSync(`${ROOT}/public/${f}`).size, fonts = ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0);
+    for (const [id, lang, html] of all(FULL)) if (id !== 'home') {
+      const eager = [...html.matchAll(/<picture[^>]*>(?:(?!<\/picture>)[^])*?fetchpriority="high"[^]*?<\/picture>/g)].map((m) => m[0]); expect(eager.length, id).toBeLessThanOrEqual(1);
+      // three pixels per point on 390 points of an upright window
+      const first = eager.map((p) => /type="image\/avif" srcset="([^"]*)"/.exec(p)[1].split(', ').map((s) => s.split(' ')).map(([f, w]) => [lands(id, lang, f), parseInt(w)])).map((l) => (l.find(([, w]) => w >= 1170) ?? l.at(-1))[0]).reduce((n, f) => n + size(f), 0);
+      expect(first + fonts + size('brand/logo.svg') + Buffer.byteLength(html), `${id} ${lang}`).toBeLessThan(600_000);
+    }
+    for (const n of ['grow', 'turn']) for (const form of ['', '-tall']) expect(size(`site/${n}${form}.mp4`), n + form).toBeLessThan(3_000_000);
+    const html = render('creatures', 'en', FULL); expect(html.match(/<video/g)).toHaveLength(2); expect(html).not.toMatch(/<video(?![^>]*preload="none")/); expect(render('how', 'en', FULL).match(/data-srcset=/g).length).toBeGreaterThanOrEqual(12);
+  });
+  it('has nothing left of the line between good and evil, and one gold button in every first view at most', () => {
+    const files = readdirSync(`${ROOT}/site`, { recursive: true }).filter((f) => /\.(js|css|md|html)$/.test(f)).map((f) => [f, readFileSync(`${ROOT}/site/${f}`, 'utf8')]); expect(files.length).toBeGreaterThan(40);
+    for (const [f, s] of files) expect(s, f).not.toMatch(/--seam|class="two|pull\(.*seam|--mood/);
+    for (const [id, lang, html] of all(FULL)) { const first = html.slice(html.indexOf('<main'), html.indexOf('</section>')); expect(first.match(/class="play"/g)?.length ?? 0, `${id} ${lang}`).toBeLessThanOrEqual(1); expect(html, id).toMatch(/<a class="play/); }
+  });
+  it('lets the sky understand every sign it shows', () => {
+    const html = render('how', 'de', {}); for (const [key, s] of Object.entries(SIGNS)) { expect(html).toContain(`data-sign="${key}"`); expect(recognise(s.points.map((p) => ({ x: p.x * s.aspect * 200, y: p.y * 200 })))?.key).toBe(key); }
+  });
+  it('knows the old addresses of the game, also that of the editor', () => {
+    for (const q of ['?land=beach', '?a=1&lang=de', '?room=abc', '?editor=1']) { const went = []; vm.runInNewContext(/<script>([^]*?)<\/script>/.exec(render('home', 'en', {}))[1], { URL, location: { search: q, hash: '', replace: (to) => went.push(to) } , document: { referrer: '', documentElement: { classList: { add() {} }, style: { setProperty() {} } } }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null }, navigator: { language: 'en' } }); expect(went[0], q).toMatch(/play\/\?/); }
+  });
+  it('sends to the language of the visitor once, and never in a circle', () => {
+    const step = (lang, { chosen = null, browser = 'de-DE', from = '', id = 'home', search = '?a=1' } = {}) => {
+      const html = id === 'play' ? play('%HEAD%', lang) : render(id, lang, {}), script = /<script>([^]*?)<\/script>/.exec(html)[1], went = [], root = { classList: { add() {} }, style: { setProperty() {} } };
+      vm.runInNewContext(script, { URL, localStorage: { getItem: (k) => (k === LANG_KEY ? chosen : null) }, sessionStorage: { getItem: () => null }, navigator: { language: browser }, document: { referrer: from, documentElement: root }, location: { origin: 'https://x.test', search, hash: '', replace: (to) => went.push(to) } }); return went;
+    };
+    expect(step('en')).toEqual(['./de/?a=1']); expect(step('en', { browser: 'fr' })).toEqual([]); expect(step('en', { chosen: 'en' })).toEqual([]); expect(step('en', { chosen: 'de', browser: 'en' })).toEqual(['./de/?a=1']);
+    expect(step('en', { from: 'https://x.test/de/' })).toEqual([]); expect(step('en', { from: 'https://other.test/' })).toEqual(['./de/?a=1']); for (const chosen of [null, 'en', 'de']) expect(step('de', { chosen, browser: 'en' })).toEqual([]);
+    // the game: the address decides, an invitation goes to the language of the guest, ?lang= wins
+    expect(step('en', { id: 'play' })).toEqual(['../spielen/?a=1']); expect(step('en', { id: 'play', search: '?lang=en' })).toEqual([]); expect(step('de', { id: 'play', browser: 'en' })).toEqual([]);
+    expect(step('de', { id: 'play', browser: 'en', search: '?room=AB' })).toEqual(['../play/?room=AB']); expect(step('en', { id: 'play', search: '?room=AB' })).toEqual(['../spielen/?room=AB']); expect(step('en', { id: 'play', from: 'https://x.test/play/' })).toEqual([]);
+    // the game once lay at the root
+    expect(step('en', { search: '?land=beach', browser: 'en' })).toEqual(['./play/?land=beach']); expect(step('en', { search: '?room=AB' })).toEqual(['./spielen/?room=AB']); expect(step('en', { search: '?room=AB', browser: 'en' })).toEqual(['./play/?room=AB']); expect(step('en', { search: '?lang=en&room=AB' })).toEqual(['./play/?lang=en&room=AB']);
+  });
+  it('is readable in light and in dark, with one set of colours for both, and gold only on the main button', () => {
+    const css = readFileSync(`${ROOT}/site/base.css`, 'utf8'), own = ['site.css', 'home/home.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''), set = (from) => { const at = css.indexOf(from); expect(at, from).toBeGreaterThan(0); return Object.fromEntries([...css.slice(at, css.indexOf('}', at)).matchAll(/--([\w-]+): (#[0-9a-f]{6})\b/g)].map((m) => [m[1], m[2]])); };
+    const light = set('--ground: #'), dark = set('@media (prefers-color-scheme: dark) { :root {'), fixed = set('--ink: #');
+    const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const [name, c] of Object.entries({ light, dark })) for (const [word, on] of [['text', 'ground'], ['text', 'mist'], ['text', 'plate'], ['muted', 'ground'], ['muted', 'mist']]) expect(ratio(c[word], c[on]), `${name}: ${word} on ${on}`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(fixed.ink, fixed.gold)).toBeGreaterThanOrEqual(4.5); expect(ratio(fixed.cream, fixed.night)).toBeGreaterThanOrEqual(4.5); expect(GROUND).toEqual({ light: light.ground, dark: dark.ground });
+    expect([...css.matchAll(/([^{}]*)\{[^{}]*background(?:-color)?: var\(--gold\)/g)].map((m) => m[1].trim().split('\n').pop())).toEqual(['.play']); expect(own).not.toMatch(/background(?:-color)?: var\(--gold\)/);
+    // no brown, no orange: every colour of a surface is neutral, cool or the gold (what the drawn sheep and seeds need is inside pictures)
+    for (const hex of new Set((css + own).replace(/url\("data:[^"]*"\)/g, '').match(/#[0-9a-f]{6}\b/g))) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); if (hex !== fixed.gold) expect(r - b, hex).toBeLessThan(26); }
+  });
+  it('tells the browser both colours of the page and brings its own two fonts', () => {
+    const html = render('home', 'de', FULL); for (const c of Object.values(GROUND)) expect(html).toContain(`<meta name="theme-color" content="${c}" media=`);
+    const fonts = [...html.matchAll(/rel="preload" href="[./]*(fonts\/[\w-]+\.woff2)"/g)].map((m) => m[1]); expect(fonts).toHaveLength(2); for (const f of fonts) expect(existsSync(`${ROOT}/public/${f}`), f).toBe(true); expect(fonts.reduce((s, f) => s + statSync(`${ROOT}/public/${f}`).size, 0)).toBeLessThan(60_000);
+  });
+  it('knows a page for lost visitors in both languages', () => { const html = render404({ site: 'https://example.org/god' }); expect(html).toContain('href="/god/"'); expect(html).toContain(`href="/god/${ROUTES.home.de}"`); expect(html).toContain('lang="de"'); expect(html).toContain(BRAND.name); });
+
+  it('has a picture for sharing on every page', () => {
+    for (const id of Object.keys(PAGES)) for (const lang of LANGS) { const [, file] = render(id, lang, { ...FULL, site: 'https://example.org/' }).match(/og:image" content="https:\/\/example\.org\/([^"]+)"/); expect(existsSync(new URL(`../public/${file}`, import.meta.url)), `${id} ${file}`).toBe(true); }
+  });
+});

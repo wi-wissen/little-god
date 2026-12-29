@@ -1,0 +1,17 @@
+/* The key visual (scene.js): good lies below, evil above it, and --seam (0 … 1) is where the line stands. Only transforms move with it. */
+@property --seam { syntax: '<number>'; inherits: true; initial-value: .5; }
+.key {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='480' viewBox='0 0 48 480'%3E%3Cpath d='M24 0C46 40 44 84 26 120S4 196 16 240 42 312 34 360 6 440 24 480H48V0Z'/%3E%3C/svg%3E");
+  --thread: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='480' viewBox='0 0 48 480'%3E%3Cg fill='none'%3E%3Cpath d='M24 0C46 40 44 84 26 120S4 196 16 240 42 312 34 360 6 440 24 480' stroke='%23211d1b' stroke-opacity='.5' stroke-width='3.6'/%3E%3Cpath d='M24 0C46 40 44 84 26 120S4 196 16 240 42 312 34 360 6 440 24 480' stroke='%23ffc463' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E");
+  position: absolute; inset: 0; overflow: hidden; contain: strict; container-type: size; background: #3a2a24; --half: 5cqh;
+}
+.key-side { position: absolute; inset: 0; overflow: hidden; }
+.key-evil { transform: translateX(calc(var(--seam) * 100cqw - var(--half))); width: calc(100% + var(--half)); -webkit-mask: var(--wave) 0 0 / auto 100% no-repeat, linear-gradient(#000 0 0) calc(var(--half) * 2 - 1px) 0 no-repeat; mask: var(--wave) 0 0 / auto 100% no-repeat, linear-gradient(#000 0 0) calc(var(--half) * 2 - 1px) 0 no-repeat; }
+.key-in { position: absolute; inset: 0; background: var(--tiny) 50% 60% / cover; }
+.key-evil .key-in { right: auto; width: 100cqw; transform: translateX(calc(var(--half) - var(--seam) * 100cqw)); }
+.key-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.key-line { position: absolute; inset: 0 auto 0 0; width: calc(var(--half) * 2); background: var(--thread) 0 0 / 100% 100%; transform: translateX(calc(var(--seam) * 100cqw - var(--half))); }
+.key-live, .key-air { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.key-live { opacity: 0; transition: opacity .8s; } .is-live .key-live { opacity: 1; }
+.is-live :is(.key-side, .key-line) { visibility: hidden; transition: visibility 0s .9s; } /* the living picture covers them */
+@media (max-aspect-ratio: 4/5) { .key-in { background-image: var(--tiny-tall); background-position: 50% 50%; } .key-in img { object-position: 50% 50%; } }

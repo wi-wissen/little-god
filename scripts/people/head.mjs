@@ -1,0 +1,14 @@
+// What every drawn head has in common: which points of the base mesh form lids, lips, profile and nostrils. A person's own file only measures where they lie.
+
+/** Rings around the opening of the eye, from the rim outwards: distance from the drawn edge and height over the ball, above and below. */
+export const LIDS = [{ from: [11465, 11466], up: [0, 0.0010], low: [0, 0.0008], tip: 0 }, { from: [6787, 6786], up: [0.0012, 0.0027], low: [0.0012, 0.0021], tip: 0.0011 }, { from: [6789, 6788], up: [0.0030, 0.0031], low: [0.0026, 0.0019], tip: 0.0026 }, { from: [11515, 11514], up: [0.0043, 0.0019], low: [0.0042, 0.0018], tip: 0.004 }, { from: [6874, 6873], up: [0.0058, 0.0041], low: [0.006, 0.0018], tip: 0.0058 }];
+/** Rings of the mouth, from the skin around the lips to behind the line where they meet. */
+export const LIPS = [{ from: [362, 7118], k: 0, up: 0.003, low: 0.0002, out: 0.0024 }, { from: [455, 7214], k: 0, up: 0.0045, low: 0.0014 }, { from: [466, 7222], k: 0.18, up: 0.005, low: 0.0029 }, { from: [467, 7223], k: 0.4, up: 0.0045, low: 0.0037 }, { from: [509, 7257], k: 0.62, up: 0.0034, low: 0.0034 }, { from: [468, 7224], k: 0.84, up: 0.0017, low: 0.002 }, { from: [474, 7229], k: 1.05, up: 0, low: -0.0008 }];
+/** Points on the middle line: forehead to the root of the nose, bridge to the tip, tip to the base, up to the upper lip, lower lip to the chin, under the chin to the throat. */
+export const PROFILE = [[1013, 5554, 1015, 983, 5243, 251, 5192, 244, 3750, 5320, 237, 234, 227, 220, 169, 136], [136, 132, 133, 134, 135, 131, 5063, 164, 201, 291, 5134, 294], [294, 5054, 297, 302, 307, 312, 317], [317, 343, 5072, 5342, 362], [5337, 491, 724, 733, 5162, 5211, 5171, 5225, 5296], [5296, 783, 787, 791, 797, 803, 809]];
+/** Where on the undeformed base mesh ear, face, neck and skull are. */
+export const INSIDE = { ear: ([x, y, z]) => x > 0.66 && z < 0.62 && z > 0.05 && y > 6.75 && y < 7.75, face: ([, y, z]) => z > 0.6 && y > 6.12 + (1.4 - z) * 0.75, neck: ([, y, z]) => y > 5.7 && y < 6.1 + (1.4 - z) * 0.75 && y < 6.9, skull: ([, y]) => y > 7.6 };
+/** The six lines of the profile with their points. */
+export const profile = (lines) => lines.map((line, i) => ({ v: PROFILE[i], line }));
+/** How often the mesh is split at a place: twice around eyes, mouth and nose, once on the rest of the face and the ears. Heights in metres; size: 1 = grown-up. */
+export const fine = ({ eye, mouth, nose, chin, top, size = 1, ear = 0.078 }) => ([x, y, z]) => { x = Math.abs(x); if (z > 0.05 * size && (Math.hypot((x - eye[0]) / (0.036 * size), (y - eye[1]) / (0.021 * size)) < 1 || Math.hypot(x / (0.058 * size), (y - mouth) / (0.026 * size)) < 1 || Math.hypot(x / (0.028 * size), (y - nose) / (0.022 * size)) < 1)) return 2; return y > chin && (z > 0.02 || x > ear) && y < top ? 1 : 0; };

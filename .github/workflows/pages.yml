@@ -1,0 +1,43 @@
+# Builds the website with the game and puts it on GitHub Pages, after every push to main and by hand.
+# Settings > Secrets and variables > Actions. All of it is optional:
+#   secrets LEGAL_NAME, LEGAL_ADDRESS, LEGAL_EMAIL, LEGAL_HOST: legal notice and page on privacy (all left out without them)
+#   variable VITE_ROOMS: server for playing together
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SITE_URL: https://little-god.wi7.net/
+          VITE_ROOMS: ${{ vars.VITE_ROOMS }}
+          LEGAL_NAME: ${{ secrets.LEGAL_NAME }}
+          LEGAL_ADDRESS: ${{ secrets.LEGAL_ADDRESS }}
+          LEGAL_EMAIL: ${{ secrets.LEGAL_EMAIL }}
+          LEGAL_HOST: ${{ secrets.LEGAL_HOST }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,26 @@
+export default {
+  en: {
+    title: '{name} – Play together', description: 'Up to four gods in one world, friends or computers. One opens a room, the others come through a link.',
+    h: 'Up to four gods. One world. Good luck.', p: 'Open a room and invite friends. The computer fills any empty seats.',
+    'link.h': 'One link and you’re in.', 'link.p': 'Share the link, room code or QR code. No account needed.', 'name.p': 'Pick a people, colour and creature. You could be “Fjell in blue”.',
+    'hands.alt': 'The hands of four gods over one village', 'code': '7K3F 9QF2 BXM4', 'code.p': 'That is what a room looks like. This one is empty.', 'greet.wave': 'Hello', 'greet.thanks': 'Thanks', 'greet.help': 'Help', 'greet.attack': 'Attack', 'greet.peace': 'Peace', 'greet.bow': 'Respect',
+    'link.alt': 'The lobby of the game: room code, the gods at the table with their creatures and colours, choice of people, side and land',
+    'sun.h': 'Under the sun', 'sun.p': 'Choose the same symbol to team up and share food, wood and ore.', 'moon.h': 'Under the moon', 'moon.p': 'That’s where the others sit. If you trust nobody, choose no sign at all and play for yourself.',
+    'play.h': 'What it’s like with several gods',
+    '1.h': 'You see each other’s hands.', '1.p': 'The hands of the others move over the land. That one has been hovering over your sheep for a while now.', '2.h': 'Six greetings instead of a chat.', '2.p': 'Hello, thanks, help, attack, peace and respect. Gods never had much more to say to each other.',
+    '3.h': 'Somebody has to put the kids to bed?', '3.p': 'Everyone may pause three times per game, for the whole table.', '4.h': 'Connection gone?', '4.p': 'The others wait half a minute, then a computer god looks after your town. When you come back it is yours again.',
+    '5.h': 'Too few people?', '5.p': 'Computer gods fill up the seats. You decide how they think and how good they are at it.', '6.h': 'That can’t have been it.', '6.p': 'One tap opens a new room with the same table, and the others are asked right away.',
+  },
+  de: {
+    title: '{name} – Zusammen spielen', description: 'Bis zu vier Götter in einer Welt, Freunde oder Computer. Einer macht einen Raum auf, die anderen kommen über einen Link dazu.',
+    h: 'Bis zu vier Götter. Eine Welt. Viel Glück.', p: 'Eröffne einen Raum und lade Freunde ein. Freie Plätze übernimmt der Computer.',
+    'link.h': 'Ein Link, und du bist drin.', 'link.p': 'Teile den Link, den Raumcode oder den QR-Code. Ihr braucht kein Konto.', 'name.p': 'Wähl Volk, Farbe und Kreatur. Schon bist du zum Beispiel „Fjell in Blau“.',
+    'hands.alt': 'Die Hände von vier Göttern über einem Dorf', 'code': '7K3F 9QF2 BXM4', 'code.p': 'So sieht ein Raum aus. In diesem hier ist keiner.', 'greet.wave': 'Hallo', 'greet.thanks': 'Danke', 'greet.help': 'Hilfe', 'greet.attack': 'Angriff', 'greet.peace': 'Frieden', 'greet.bow': 'Respekt',
+    'link.alt': 'Der Vorraum im Spiel: Raumcode, die Götter am Tisch mit Kreatur und Farbe, Auswahl von Volk, Seite und Land',
+    'sun.h': 'Unter der Sonne', 'sun.p': 'Wählt dasselbe Zeichen, um euch zu verbünden. So könnt ihr Nahrung, Holz und Erz teilen.', 'moon.h': 'Unter dem Mond', 'moon.p': 'Da sitzen die anderen. Wenn du keinem traust, nimm gar kein Zeichen und spiel für dich.',
+    'play.h': 'So ist es mit mehreren Göttern',
+    '1.h': 'Ihr seht eure Hände.', '1.p': 'Die Hände der anderen ziehen übers Land. Die eine schwebt jetzt schon eine Weile über deinen Schafen.', '2.h': 'Sechs Grüße statt Chat.', '2.p': 'Hallo, Danke, Hilfe, Angriff, Frieden und Respekt. Mehr hatten Götter sich noch nie zu sagen.',
+    '3.h': 'Jemand muss die Kinder ins Bett bringen?', '3.p': 'Jeder darf dreimal pro Partie Pause machen, für den ganzen Tisch.', '4.h': 'Leitung weg?', '4.p': 'Die anderen warten eine halbe Minute, dann hütet ein Computergott deine Stadt. Kommst du zurück, gehört sie wieder dir.',
+    '5.h': 'Zu wenig Leute?', '5.p': 'Computergötter füllen die Plätze. Ihr bestimmt, wie sie denken und wie gut sie das können.', '6.h': 'Das kann es nicht gewesen sein.', '6.p': 'Ein Tipp öffnet einen neuen Raum mit derselben Runde, und die anderen werden gleich gefragt.',
+  },
+};

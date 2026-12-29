@@ -1,0 +1,54 @@
+// Step 2: openings of the eyes, levels of detail, atlas, bones per point, length and direction of the fur.
+import { BONES, REST } from '../../src/render/models/creature/hero/skeleton.js';
+import { charts } from './charts.mjs';
+import { add, atan2, cross, dot, flip, hypot, lerp, mul, smooth, sub, unit } from './more.mjs';
+import { arc } from './step-paint.mjs';
+import { body, byBlob, camera, inner, neighbours, normals, partsOf, poser, skeleton, weights } from './shape.mjs';
+import { thin } from './thin.mjs';
+
+export const SIZE = 2048;
+/** Triangles of the levels: near, common, small, far */
+export const LEVELS = [13500, 7200, 3200, 1100];
+/** Place of a point around the ball of an eye: 1 on the edge of the drawn opening. e: ball at rest, s: side; reach: what lies further out than so many radii is not lid but nose or brow */
+export const around = (E, c, s, q) => { const d = sub(q, c), z = d[2], x = d[0] * s, a = atan2(x, z) - E.turn, b = atan2(d[1], hypot(x, z)), v = b - a * E.slant; return z < 0 || hypot(...d) > E.r * (E.reach ?? 1.45) ? 9 : hypot(a / E.wide, v / (v > 0 ? E.up : E.low)); };
+
+/** S.snug: a second head pulls the openings of the eyes long; their edge slides back over the face to this place around the ball (1 = drawn opening) */
+function snug(S, shapes, tri, open, N) {
+  const seen = new Map(); for (let t = 0; t < open.length; t += 3) for (let k = 0; k < 3; k++) { const a = open[t + k], b = open[t + (k + 1) % 3], q = a < b ? `${a}|${b}` : `${b}|${a}`; seen.set(q, (seen.get(q) ?? 0) + 1); } const rim = new Set(); for (const [q, c] of seen) if (c === 1) q.split('|').forEach((x) => rim.add(+x));
+  S.wicked.forEach((A, w) => { const p = shapes[S.ages.length + w], old = p.slice(), sk = skeleton(A), E = A.eye, Yw = body(A, S.blobs(A)), up = sk.D.head[1] - sk.rest.head[1]; for (const s of [1, -1]) {
+    const c = add(sk.rest.head, sub(s > 0 ? E.at : flip(E.at), sk.D.head)), corner = add(sk.rest.head, sub(s > 0 ? A.lip.corner : flip(A.lip.corner), sk.D.head)), polar = (i) => { const d = [old[i * 3] - c[0], old[i * 3 + 1] - c[1], old[i * 3 + 2] - c[2]], a = atan2(d[0] * s, d[2]) - E.turn, v = atan2(d[1], hypot(d[0], d[2])) - a * E.slant, x = a / E.wide, y = v / (v > 0 ? E.up : E.low); return { k: hypot(x, y), t: atan2(y, x), l: hypot(...d) }; };
+    const near = []; for (let t = 0; t < tri.length; t += 3) { const q = [0, 1, 2].map((k) => { const j = tri[t + k] * 3; return [old[j], old[j + 1], old[j + 2]]; }); if (Math.min(...q.map((x) => hypot(...sub(x, c)))) < E.r * 6) near.push(q); }
+    const cell = (d) => [Math.min(47, Math.floor((atan2(d[0], d[2]) / Math.PI + 1) * 24)), Math.min(23, Math.floor((atan2(d[1], hypot(d[0], d[2])) / Math.PI + 0.5) * 24))], bins = Array.from({ length: 48 * 24 }, () => []); // sorted by direction
+    for (const q of near) { const l = q.map((x) => cell(sub(x, c))), u = l.map((x) => x[0]), v = l.map((x) => x[1]), u0 = Math.min(...u), u1 = Math.max(...u), wrap = u1 - u0 > 24, pole = Math.max(...v) > 21 || Math.min(...v) < 2; for (let y = Math.max(0, Math.min(...v) - 1); y <= Math.min(23, Math.max(...v) + 1); y++) for (let x = 0; x < 48; x++) if (pole || (wrap ? x <= Math.max(...u.filter((k) => k < 24)) + 1 || x >= Math.min(...u.filter((k) => k >= 24)) - 1 : x >= u0 - 1 && x <= u1 + 1)) bins[y * 48 + x].push(q); }
+    const hit = (d) => { let best = 1e9; const [bx, by] = cell(d); for (const [u, v, x] of bins[by * 48 + bx]) { const e = sub(v, u), f = sub(x, u), h = cross(d, f), q = dot(e, h); if (Math.abs(q) < 1e-9) continue; const o = sub(c, u), a = dot(o, h) / q; if (a < -1e-4 || a > 1.0001) continue; const g = cross(o, e), b = dot(d, g) / q; if (b < -1e-4 || a + b > 1.0001) continue; const z = dot(f, g) / q; if (z > E.r * 0.5 && z < best) best = z; } return best; };
+    // the edge gets its new place, the skin around it follows as a stretched cloth would; the mouth and all below it, and what lies further off, holds
+    const m = p.length / 3, move = new Float64Array(m * 3), free = new Uint8Array(m), at = (i) => [old[i * 3], old[i * 3 + 1], old[i * 3 + 2]]; for (let i = 0; i < m; i++) { if (old[i * 3] * s < 0) continue; const { l } = polar(i), far = hypot(...sub(at(i), corner)) / E.r; if (l > E.r * 4.8 || far < 0.9 || old[i * 3 + 1] + up - Yw.line(old[i * 3]) < E.r * 0.4 || Math.abs(hit(mul(sub(at(i), c), 1 / l)) - l) > E.r * 0.06) continue; free[i] = 1; }
+    for (const i of rim) { if (!free[i]) continue; const { k, t } = polar(i); free[i] = 0; if (k <= S.snug) continue; const a = Math.cos(t) * E.wide * S.snug, y = a + E.turn, b = Math.sin(t) * (t > 0 ? E.up : E.low) * S.snug + a * E.slant, d = [s * Math.sin(y) * Math.cos(b), Math.sin(b), Math.cos(y) * Math.cos(b)], z = hit(d); if (z > E.r * 5) continue; for (let n = 0; n < 3; n++) move[i * 3 + n] = c[n] + d[n] * z - old[i * 3 + n]; }
+    const todo = []; for (let i = 0; i < m; i++) if (free[i]) todo.push(i); for (let r = 0; r < 700; r++) for (const i of todo) for (let n = 0; n < 3; n++) { let x = 0; for (let j = N.at[i]; j < N.at[i + 1]; j++) x += move[N.to[j] * 3 + n]; move[i * 3 + n] = x / Math.max(1, N.at[i + 1] - N.at[i]); }
+    for (const i of [...todo, ...rim]) { const v = [move[i * 3], move[i * 3 + 1], move[i * 3 + 2]], big = hypot(...v); if (big < 1e-3 || old[i * 3] * s < 0) continue; const q = add(sub(at(i), c), v), l = hypot(...q), d = mul(q, 1 / l), z = hit(d), w = Math.min(1, big / (E.r * 0.1)); for (let n = 0; n < 3; n++) p[i * 3 + n] = c[n] + d[n] * (Math.abs(z - l) < E.r * 1.2 ? l + (z - l) * w : l); } } });
+}
+
+export default async function step({ S, keep, take, say }) {
+  const { shapes, tri, twin } = take('shape'), A = S.ages, last = A.length - 1, Y = body(A[last], S.blobs(A[last])), n = shapes[0].length / 3, N = neighbours(n, tri), K = weights(Y, { p: shapes[last], tri, twin }, N), P = (a, i) => [shapes[a][i * 3], shapes[a][i * 3 + 1], shapes[a][i * 3 + 2]];
+  const sk = skeleton(A[last]), E = A[last].eye, ball = [1, -1].map((s) => add(sk.rest.head, sub(s > 0 ? E.at : flip(E.at), sk.D.head))), eyeAt = (i) => Math.min(around(E, ball[0], 1, P(last, i)), around(E, ball[1], -1, P(last, i)));
+  const seen = Float32Array.from({ length: n }, (_, i) => eyeAt(i)), open = []; for (let t = 0; t < tri.length; t += 3) if (Math.min(seen[tri[t]], seen[tri[t + 1]], seen[tri[t + 2]]) > 1.12) open.push(tri[t], tri[t + 1], tri[t + 2]);
+  if (S.snug) { snug(S, shapes, tri, open, N); keep('shape', { ...take('shape'), shapes }); }
+  const parts = partsOf(K), fine = byBlob(Y, shapes[last], { nose: 3, nostril: 3, under: 2.6, pad: 2.6, orb: 2.4, socket: 2.4, bridge: 2, chin: 1.7, brow: 1.7, cheek: 1.6, jowl: 1.6, skull: 0.9, ear: 1.5, shell: 1.2, ftoe: 1.7, htoe: 1.7, tail: 0.8, ...S.dense }, 0.75);
+  for (let i = 0; i < n; i++) if (seen[i] < 1.4) fine[i] *= 2; // the rim of the eye must stay where it is
+  const care = (i) => (fine[i] * (parts[i * 7 + 6] > 0.5 ? 1.15 : 1)) ** 3, [top] = thin({ shapes, tri: Uint32Array.from(open) }, [(S.levels ?? LEVELS)[0]], care); say(`${top.tri.length / 3} triangles near`);
+  const lead = (i) => { let b = 0; for (let k = 1; k < 4; k++) if (K.W[i * 4 + k] > K.W[i * 4 + b]) b = k; const m = BONES[K.I[i * 4 + b]]; return /^ear/.test(m) ? 6 : /^(head|jaw)/.test(m) ? 5 : /^tail/.test(m) ? 4 : /^(arm|fore|hand|fing)/.test(m) ? (m.endsWith('L') ? 0 : 1) : /^(leg|shin|foot|toe)/.test(m) ? (m.endsWith('L') ? 2 : 3) : 7; };
+  const at = charts(shapes[last], top.tri, lead, (t) => { const h = t.reduce((s, i) => s + parts[i * 7 + 6], 0) / 3, ear = t.some((i) => lead(i) === 6); return lerp(1, ear ? 1.3 : 2.1, h); }, SIZE); say(`${at.pieces} pieces, ${at.scale.toFixed(2)} picture points per pixel of the drawing`);
+  const levels = [{ tri: top.tri, chart: at.chart }, ...thin({ shapes, tri: top.tri, chart: at.chart, uvOf: at.uvOf }, (S.levels ?? LEVELS).slice(1), care)]; say('levels', levels.map((l) => l.tri.length / 3).join(', '));
+  // points of the atlas: a point on a seam lies there several times; sorted so that far levels use the first ones
+  const order = new Map(), lists = levels.map(({ tri: T, chart }) => Array.from(T, (i, k) => at.uvOf[i].get(chart[(k / 3) | 0]))); for (const l of [...lists].reverse()) for (const u of l) if (!order.has(u)) order.set(u, order.size);
+  const points = [...order.keys()], from = Uint32Array.from(points, (u) => at.uv[u][2]), uv = Float32Array.from(points.flatMap((u) => [at.uv[u][0], at.uv[u][1]])), index = lists.map((l) => Uint32Array.from(l, (u) => order.get(u)));
+  // fur
+  const lip = A[last].lip, D2 = poser(A[last], K, 0)(shapes[last]), lips = (i) => { const [x, y, z] = [Math.abs(D2[i * 3]), D2[i * 3 + 1], D2[i * 3 + 2]], t = Math.min(1, x / lip.corner[0]), line = lip.y + (lip.corner[1] - lip.y) * t * t, off = Math.hypot(Math.abs(y - line), Math.max(0, x - lip.corner[0]) * 1.4, Math.max(0, lip.back - z)); return smooth(4, 13, off); }; // short at the edge of the lips: the smile stays a clean line
+  const length = byBlob(Y, shapes[last], S.furry ?? {}, 1); for (let i = 0; i < n; i++) length[i] *= smooth(1.04, 1.32, seen[i]) * lips(i); if (S.gulletOfAdult) inner(S, shapes, last, N, K).forEach((d, i) => { length[i] *= 1 - d; });
+  // softBrow: short fur on the brows of every age, so that they stay one arc
+  if (S.softBrow) for (let a = 0; a < A.length; a++) { const C = camera(A[a], 'head')(poser(A[a], K, A[a].views.head.nod ?? 0)(shapes[a])), F = poser(A[a], K, 0)(normals(shapes[a], tri), true); for (let i = 0; i < n; i++) if (F[i * 3 + 2] > 0.05 && C[i * 3 + 1] < A[a].views.head.cut - A[a].views.head.box[1]) length[i] *= 1 - 0.7 * arc(A[a], C[i * 3], C[i * 3 + 1], S, 3); }
+  const nor = normals(shapes[last], tri); let flow = new Float64Array(n * 3); const nose = add(sk.rest.head, sub(A[last].head.nose[0], sk.D.head)), dir = Object.fromEntries(BONES.map((b) => { const r = REST[b] ?? REST[b.slice(0, -1)]; return [b, r && (/R$/.test(b) ? flip(r) : r)]; }));
+  for (let i = 0; i < n; i++) { const p = P(last, i); let d = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = K.W[i * 4 + k], b = BONES[K.I[i * 4 + k]]; if (!w) continue; const v = /^(head|jaw)/.test(b) ? unit(add(sub(p, nose), [0, -0.3 * hypot(...sub(p, nose)), -20])) : /^ear/.test(b) ? unit(sub(p, sk.rest[b])) : /^(hips|spine|chest|neck)/.test(b) ? unit([p[0] * 0.004, -0.95, -0.45]) : /^(hand|fing|toe)/.test(b) ? unit(add(dir[b], [0, -0.4, 0])) : dir[b]; d = add(d, v, w); } const m = nor.subarray(i * 3, i * 3 + 3); d = add(d, m, -dot(d, m)); flow.set(d, i * 3); }
+  for (let r = 0; r < 12; r++) { const q = flow.slice(); for (let i = 0; i < n; i++) { let d = [0, 0, 0]; for (let j = N.at[i]; j < N.at[i + 1]; j++) for (let k = 0; k < 3; k++) d[k] += q[N.to[j] * 3 + k]; const m = nor.subarray(i * 3, i * 3 + 3); d = add(d, m, -dot(d, m)); d = mul(d, 1 / Math.max(1e-6, hypot(...d))); flow.set(d, i * 3); } }
+  keep('mesh', { from, uv, index, K, seen, length, flow, tri: Uint32Array.from(open) }); void cross;
+}

@@ -1,0 +1,236 @@
+import { describe, it, expect } from 'vitest';
+import { DAY, M } from '../../src/sim/fixed.js';
+import { YEAR } from '../../src/sim/data/people.js';
+import { addGod } from '../../src/sim/gods.js';
+import { addTown, addBuilding, addPerson } from '../../src/sim/town.js';
+import { MIRACLES } from '../../src/sim/data/miracles.js';
+import { saveGame, loadGame } from '../../src/sim/serialize.js';
+import { plantTree, plantRock } from '../../src/sim/systems/flora.js';
+import { launch } from '../../src/sim/systems/physics.js';
+import { addCreature } from '../../src/sim/systems/creature.js';
+import { lifeOf, shielded, manaOf, miraclesOf, lastMiracle } from '../../src/sim/systems/miracles.js';
+import { ignite } from '../../src/sim/systems/fire.js';
+import { smallTown } from './towns.js';
+
+// The whole state holds whole numbers only, and no −0 (JSON would lose it).
+function guardWhole(sim) {
+  const walk = (v, path) => {
+    if (typeof v === 'number') { if (!Number.isSafeInteger(v) || Object.is(v, -0)) throw new Error(`${path} = ${Object.is(v, -0) ? '-0' : v}`); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], `${path}.${k}`);
+  };
+  walk(sim.sys, 'sys'); walk(sim.gods, 'gods');
+  for (const e of sim.entities.values()) walk(e, `${e.kind}#${e.id}`);
+}
+
+/** A town with every miracle and a foreign village 60 m beside it. */
+function world(o = {}) {
+  const w = smallTown({ people: 0, ...o });
+  Object.assign(w.sim.options, { free: 1 });
+  w.god = w.sim.gods[0]; w.god.mana = 20000;
+  addGod(w.sim);
+  w.foe = w.sim.add({ kind: 'town', god: 1, people: 'lindra', name: 'foe', x: w.at.x, z: w.at.z - 50 * M, stock: { food: 500, wood: 0, ore: 0 }, mood: 50, hungry: 0 });
+  // No border here, except where a test draws one: the foes stand right beside the town
+  w.sim.cache.influence = null;
+  /** Prepare and cast; all events until it is over */
+  w.cast = (miracle, mode, x, z, more = {}, ticks = 1) => {
+    w.sim.command({ type: 'prepare', god: 0, miracle }); w.sim.step();
+    w.sim.command({ type: 'miracle', god: 0, mode, x, y: w.sim.terrain.heightAt(x, z) + 6000, z, vx: 0, vy: 0, vz: 0, ...more });
+    return w.go(ticks);
+  };
+  w.go = (n) => { const all = []; for (let i = 0; i < n; i++) { w.sim.step(); all.push(...w.sim.events); } return all; };
+  return w;
+}
+const of = (events, type) => events.filter((e) => e.type === type);
+const spot = (w) => ({ x: w.at.x + 34 * M, z: w.at.z - 6 * M });
+
+describe('casting', () => {
+  it('needs the miracle, the mana and the own border; mana is taken when it is cast', () => {
+    const w = world(), { sim, god } = w, p = (miracle) => sim.check({ type: 'prepare', god: 0, miracle });
+    sim.options.free = 0;
+    expect(p('water')).toBe(null);
+    expect(p('fire')).toBe('err.miracle.locked');
+    expect(p('constructor')).toBe('err.miracle.unknown');
+    god.unlocked.push('fire');
+    expect(p('fire')).toBe(null);
+    god.mana = 700;
+    expect(p('water')).toBe('err.miracle.mana');
+    god.mana = 1000;
+    const cast = { type: 'miracle', god: 0, mode: 'pour', x: w.at.x, z: w.at.z };
+    expect(sim.check(cast)).toBe('err.miracle.none');
+    expect(sim.check({ type: 'repeat', god: 0 })).toBe('err.miracle.none');
+    sim.command({ type: 'prepare', god: 0, miracle: 'water' }); sim.step();
+    expect(god.hand.miracle).toBe('water');
+    expect(god.mana).toBe(1000);
+    const tree = plantTree(sim, w.at.x + 40 * M, w.at.z);
+    expect(sim.check({ type: 'grab', god: 0, target: tree.id })).toBe('err.hand.full');
+    sim.cache.influence = { has: (g, x) => x < w.at.x + 10 * M };
+    expect(sim.check({ ...cast, x: w.at.x + 20 * M })).toBe('err.influence');
+    expect(sim.check({ ...cast, mode: 'throw' })).toBe('err.number');
+    sim.command(cast); sim.step();
+    expect(god.mana).toBe(250);
+    expect(god.hand.miracle).toBeUndefined();
+    expect(lastMiracle(sim, 0)).toBe('water');
+    god.mana = 5000;
+    sim.command({ type: 'repeat', god: 0 }); sim.step();
+    expect(god.hand.miracle).toBe('water');
+    sim.command({ type: 'prepare', god: 0, miracle: '' }); sim.step();
+    expect(god.hand.miracle).toBeUndefined();
+    expect(god.mana).toBe(5000);
+    expect(manaOf('meteor')).toBe(7500);
+    expect(miraclesOf(sim, 0).find((m) => m.key === 'heal')).toMatchObject({ tribute: 20000, unlocked: false, ready: false });
+  });
+  it('a thrown one flies over the border and lands where it was thrown', () => {
+    const w = world(), { sim } = w;
+    sim.cache.influence = { has: (g, x) => x < w.at.x + 30 * M };
+    const e = of(w.cast('water', 'throw', w.at.x + 28 * M, w.at.z, { vx: 1500, vy: 800 }, 60), 'miracleHit');
+    expect(e.length).toBe(1);
+    expect(e[0].x).toBeGreaterThan(w.at.x + 45 * M);
+  });
+});
+
+describe('miracles', () => {
+  it('water: grows trees and fields, seeds, puts fires out; thrown it spreads, poured it is strong on one spot', () => {
+    for (const mode of ['throw', 'pour']) {
+      const w = world(), { sim } = w, { x, z } = spot(w), near = plantTree(sim, x + M, z, { size: 200 }), far = plantTree(sim, x + 14 * M, z, { size: 200 });
+      const field = addBuilding(sim, w.town, 'field', x, z + 12 * M, 0), f = ignite(sim, x + M, z);
+      expect(f.on).toBe(near.id);
+      const all = w.cast('water', mode, x, z, { y: sim.terrain.heightAt(x, z) + 500 }, 100);
+      expect(of(all, 'fireOut').some((e) => e.id === f.id && e.quenched)).toBe(true);
+      if (mode === 'throw') { expect(near.size).toBeGreaterThan(430); expect(far.size).toBeGreaterThan(210); } else { expect(near.size).toBeGreaterThan(800); expect(far.size).toBeLessThan(205); }
+      if (mode === 'throw') expect(field.ripe).toBeGreaterThan(200);
+      expect(of(all, 'deed').some((e) => e.key === 'treeWatered')).toBe(true);
+      expect(of(all, 'miracleEnd').length).toBe(1);
+      expect(sim.count('miracle')).toBe(0);
+    }
+  });
+  it('heal: 60 life for everybody within 10 m, and the creature', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w), a = addPerson(sim, w.town, x + 5 * M, z), b = addPerson(sim, w.town, x + 25 * M, z), c = addCreature(sim, { x: x - 3 * M, z, species: 'cow' });
+    a.hp = 20; b.hp = 20; c.hp = 100;
+    const all = w.cast('heal', 'throw', x, z, {}, 20);
+    expect(a.hp).toBe(80); expect(b.hp).toBe(20); expect(c.hp).toBeGreaterThanOrEqual(700);
+    expect(of(all, 'deed').filter((e) => e.key === 'healed').length).toBe(1);
+  });
+  it('shield: a dome catches 2000 damage for 60 s', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w);
+    const { id } = of(w.cast('shield', 'pour', x, z, {}, 1), 'miracle')[0];
+    expect(shielded(sim, x + 5 * M, z, 300)).toBe(0);
+    expect(shielded(sim, x + 5 * M, z, 300, { x, z })).toBe(300);
+    expect(shielded(sim, x + 25 * M, z, 300)).toBe(300);
+    expect(sim.get(id).hp).toBe(1700);
+    expect(shielded(sim, x, z, 2000)).toBe(300);
+    w.go(1);
+    expect(sim.get(id)).toBeUndefined();
+    w.cast('shield', 'pour', x, z, {}, 599);
+    expect(shielded(sim, x, z, 10)).toBe(0);
+    w.go(3);
+    expect(shielded(sim, x, z, 10)).toBe(10);
+  });
+  it('a dome protects from miracles and turns foreign rocks away', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w), p = addPerson(sim, w.town, x, z);
+    sim.gods[1].mana = 20000;
+    w.cast('shield', 'pour', x, z, {}, 1);
+    const rock = plantRock(sim, x + 30 * M, z, { size: 800 });
+    launch(sim, rock, { x: x + 30 * M, y: sim.terrain.heightAt(x, z) + 9 * M, z, vx: -2500, vy: 300, vz: 0 }, 1);
+    let hits = of(w.go(30), 'shieldHit');
+    expect(hits.length).toBeGreaterThan(0);
+    expect(Math.abs(rock.x - x)).toBeGreaterThan(12 * M);
+    sim.command({ type: 'prepare', god: 1, miracle: 'meteor' }); sim.step();
+    sim.command({ type: 'miracle', god: 1, mode: 'pour', x, z });
+    hits = of(w.go(30), 'shieldHit');
+    expect(hits.length).toBeGreaterThan(0);
+    expect(p.hp).toBe(100);
+  });
+  it('a gust blows foreign people over, not the own ones', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w), own = addPerson(sim, w.town, x + 3 * M, z), foe = addPerson(sim, w.foe, x - 3 * M, z), was = foe.x;
+    w.cast('shield', 'throw', x, z, {}, 40);
+    expect(was - foe.x).toBeGreaterThan(3 * M);
+    expect(foe.hp).toBeGreaterThan(70);
+    expect(own.act).not.toBe('down');
+    expect(own.hp).toBe(100);
+  });
+  it('fire: skips when thrown, becomes a carpet when poured, burns people and houses', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w);
+    const thrown = of(w.cast('fire', 'throw', x, z, { vx: 700, vy: 200 }, 150), 'flames');
+    expect(thrown.length).toBeGreaterThanOrEqual(3);
+    expect(thrown.at(-1).x).toBeGreaterThan(thrown[0].x + 6 * M);
+    const p = world(), house = addBuilding(p.sim, p.foe, 'villa', spot(p).x + 14 * M, z, 0), man = addPerson(p.sim, p.foe, x + 1 * M, z);
+    const all = p.cast('fire', 'pour', x, z, {}, 5);
+    for (let i = 1; i < 30; i++) { p.sim.command({ type: 'hand', god: 0, x: x + i * 600, z }); all.push(...p.go(1)); }
+    all.push(...p.go(100));
+    expect(of(all, 'flames').length).toBeGreaterThanOrEqual(3);
+    expect(man.hp).toBeLessThan(100);
+    expect(house.hp).toBeLessThan(200);
+  });
+  it('lightning: jumps over eight foes with 120 each and spares the own people beside them', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w), foes = Array.from({ length: 10 }, (_, i) => addPerson(sim, w.foe, x + i * 1500, z)), own = addPerson(sim, w.town, x + 4 * M, z + M);
+    const all = w.cast('lightning', 'throw', x, z, {}, 40), strikes = of(all, 'strike');
+    expect(strikes.length).toBe(8);
+    expect(new Set(strikes.map((s) => s.target)).size).toBe(8);
+    expect(foes.filter((p) => !sim.get(p.id)).length).toBeGreaterThanOrEqual(8);
+    expect(sim.get(own.id)).toBe(own);
+    // Poured, several flashes go into the same target
+    const p = world(), house = addBuilding(p.sim, p.foe, 'villa', x, z, 0);
+    expect(of(p.cast('lightning', 'pour', x, z, {}, 30), 'strike').length).toBe(3);
+    expect(house.hp).toBeLessThan(50 + 1);
+  });
+  it('meteor: 600 in the middle, less outside, nothing beyond 12 m', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w), mid = addBuilding(sim, w.foe, 'villa', x, z, 0), side = addBuilding(sim, w.foe, 'altar', x + 15 * M, z, 0), far = addBuilding(sim, w.foe, 'villa', x, z - 24 * M, 0);
+    const was = side.hp, all = w.cast('meteor', 'throw', x, z, { vy: -1000 }, 30);
+    expect(of(all, 'destroyed').map((e) => e.id)).toEqual([mid.id]);
+    expect(was - side.hp).toBeGreaterThan(150);
+    expect(was - side.hp).toBeLessThan(500);
+    expect(far.hp).toBe(406);
+    expect(of(all, 'deed').every((e) => e.key !== 'healed')).toBe(true);
+  });
+});
+
+describe('sacrifice', () => {
+  it('in the basin of the own altar: mana at once and very evil', () => {
+    const w = world(), { sim, god } = w, altar = [...sim.all('building')].find((b) => b.type === 'altar'), g = sim.terrain.heightAt(altar.x, altar.z);
+    god.mana = 0;
+    const give = (e, more = {}) => { sim.command({ type: 'grab', god: 0, target: e.id }); sim.step(); sim.command({ type: 'release', god: 0, x: altar.x, y: g + 500, z: altar.z, vx: 0, vy: 0, vz: 0, ...more }); return w.go(30); };
+    const p = addPerson(sim, w.town, w.at.x, w.at.z + 9 * M), all = give(p);
+    expect(of(all, 'sacrifice')).toMatchObject([{ god: 0, mana: 3000, kind: 'person', altar: altar.id }]);
+    expect(of(all, 'deed').map((e) => e.key)).toEqual(['sacrificed']);
+    expect(god.alignment).toBe(-20);
+    expect(sim.get(p.id)).toBeUndefined();
+    const cow = sim.add({ kind: 'animal', x: w.at.x, z: w.at.z + 9 * M, rot: 0 });
+    // Dropped from above
+    expect(of(give(cow, { y: g + 12 * M }), 'sacrifice')).toMatchObject([{ mana: 500, kind: 'animal' }]);
+    // Beside the basin nothing happens
+    const q = addPerson(sim, w.town, w.at.x, w.at.z + 9 * M);
+    expect(of(give(q, { x: altar.x + 8 * M, y: 0 }), 'sacrifice').length).toBe(0);
+    expect(sim.get(q.id)).toBe(q);
+  });
+  it('whoever has more years ahead gives more; a child gives no more than it always did', () => {
+    const w = world(), { sim } = w, of = (years) => lifeOf(sim, addPerson(sim, w.town, w.at.x, w.at.z, { days: (years * YEAR) / DAY }));
+    expect([18, 34, 35, 59, 60, 85].map(of)).toEqual([3000, 3000, 2000, 2000, 1000, 1000]);
+    expect([1, 10, 17].map(of)).toEqual([2000, 2000, 2000]);
+  });
+});
+
+/** Everybody casts everything among each other's houses. */
+function storm(sim, at, i) {
+  if (i % 9) return;
+  const keys = Object.keys(MIRACLES), key = keys[(i / 9) % keys.length], god = (i / 9) % 2;
+  sim.gods[god].mana = 20000;
+  sim.command({ type: 'prepare', god, miracle: key });
+  const x = at.x + ((i * 7919) % 70000) - 35000, z = at.z + ((i * 4177) % 60000) - 20000;
+  sim.command({ type: 'miracle', god, mode: i % 18 ? 'pour' : 'throw', x, y: 20 * M, z, vx: ((i * 13) % 1600) - 800, vy: 300, vz: ((i * 29) % 1600) - 800 });
+}
+
+describe('a storm of miracles', () => {
+  it('goes on the same after loading and keeps to whole numbers', () => {
+    const w = world({ people: 30, homes: 4 }), { sim } = w;
+    for (let i = 0; i < 12; i++) addPerson(sim, w.foe, w.at.x - 20 * M + i * M, w.at.z - 20 * M);
+    for (let i = 0; i < 100; i++) { storm(sim, w.at, i); sim.step(); }
+    expect(sim.count('miracle')).toBeGreaterThan(2);
+    expect(sim.count('fire')).toBeGreaterThan(2);
+    guardWhole(sim);
+    const other = loadGame(JSON.parse(JSON.stringify(saveGame(sim))));
+    other.cache.influence = null;
+    expect(other.hash()).toBe(sim.hash());
+    for (let i = 100; i < 400; i++) { for (const s of [sim, other]) { storm(s, w.at, i); s.step(); } if (i % 25 === 0) expect(other.hash()).toBe(sim.hash()); }
+    expect(other.hash()).toBe(sim.hash());
+    guardWhole(sim);
+  });
+});

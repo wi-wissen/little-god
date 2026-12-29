@@ -1,0 +1,13 @@
+{
+  "compare": {"sheet": "head-articles", "box": [6, 6, 1914, 1074], "logo": "right-top", "top": 0.1},
+  "alternatives": {"sheet": "head-articles", "box": [1926, 6, 3834, 1074], "logo": "left-bottom", "top": 0.6},
+  "windows": {"sheet": "head-articles", "box": [6, 1086, 1914, 2154], "logo": "left-bottom", "top": 0.4},
+  "linux": {"sheet": "head-articles", "box": [1926, 1086, 3834, 2154], "logo": "left-top", "top": 0.1},
+  "buy": {"sheet": "head-more", "box": [6, 6, 1914, 1074], "logo": "left-bottom", "top": 0.0},
+  "genre": {"sheet": "head-more", "box": [1926, 6, 3834, 1074], "logo": "left-top", "top": 0},
+  "fatadeum": {"picture": "top-fatadeum", "logo": "right-top", "top": 0.1},
+  "raising": {"picture": "top-raising", "logo": "right-top", "top": 0.1},
+  "psychology": {"picture": "top-psychology", "logo": "left-top", "top": 0.1},
+  "extras": {"sheet": "head-more", "box": [6, 1086, 1914, 2154], "logo": "left-top", "top": 0.1},
+  "press": {"sheet": "head-more", "box": [1926, 1086, 3834, 2154], "logo": "left-bottom", "top": 0.1}
+}
