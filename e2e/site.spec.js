@@ -46,14 +46,15 @@ for (const reducedMotion of ['no-preference', 'reduce']) test.describe(`pages th
     test.skip(info.project.name === 'mobile', 'fingers have the snapping of the browser');
     await page.route(/\/soul-[^/]*\.js$/, (r) => r.abort()); // the pictures take its place: drawn in software the creature holds up a window of this size for half a minute
     for (const size of [{ width: 2560, height: 1300 }, { width: 1280, height: 720 }]) {
-      await page.setViewportSize(size); await page.goto(`/${ROUTES[id].en}`); const ids = await page.locator('.page').evaluateAll((l) => l.map((e) => e.id)); expect(ids.length).toBeGreaterThanOrEqual(5); await page.mouse.move(400, 400); await expect.poll(() => whole(page)).toBe(ids[0]);
-      for (const next of ids.slice(1)) { await page.waitForTimeout(250); await page.mouse.wheel(0, 100); await expect.poll(() => whole(page), { message: `${id} ${size.width} down to ${next}` }).toBe(next); }
-      for (const next of ids.toReversed().slice(1, 4)) { await page.waitForTimeout(250); await page.mouse.wheel(0, -100); await expect.poll(() => whole(page), { message: `${id} ${size.width} up to ${next}` }).toBe(next); }
+      await page.setViewportSize(size); await page.goto(`/${ROUTES[id].en}`); const ids = await page.locator('.page').evaluateAll((l) => l.map((e) => e.id)); expect(ids.length).toBeGreaterThanOrEqual(5); await page.mouse.move(400, 400); await expect.poll(() => whole(page)).toBe(ids[0]); if (id === 'home') await expect(page.locator('#soul')).toHaveClass(/long/, { timeout: 60_000 });
+      const through = async (dir, v) => { for (let i = 0; i < 4; i++) { await expect(page.locator('#soul h2')).toBeInViewport(); await page.waitForTimeout(700); await page.mouse.wheel(0, 100 * dir); } await expect(page.locator('#soul input')).toHaveValue(v); await page.waitForTimeout(700); }; // from good to evil or back, only then comes the next page
+      for (const next of ids.slice(1)) { if (next === 'wide') await through(1, '0'); await page.waitForTimeout(250); await page.mouse.wheel(0, 100); await expect.poll(() => whole(page), { message: `${id} ${size.width} down to ${next}` }).toBe(next); }
+      for (const next of ids.toReversed().slice(1, id === 'home' ? 6 : 4)) { if (next === 'five') await through(-1, '100'); await page.waitForTimeout(250); await page.mouse.wheel(0, -100); if (next === 'soul') { await expect(page.locator('#soul input')).toHaveValue('0'); await expect(page.locator('#soul h2')).toBeInViewport(); continue; } await expect.poll(() => whole(page), { message: `${id} ${size.width} up to ${next}` }).toBe(next); }
     }
   });
   test('keys turn the pages, and wherever one lets go of the scroll bar, one page fills the window', async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'no keys, no scroll bar'); await page.goto('/'); await page.keyboard.press('PageDown'); await expect.poll(() => whole(page)).toBe('advice'); await page.waitForTimeout(700); await page.keyboard.press('ArrowUp'); await expect.poll(() => whole(page)).toBe('hero');
-    for (const k of [1.4, 3.7, 6.55]) { await page.evaluate((n) => scrollTo({ top: n * innerHeight, behavior: 'instant' }), k); await expect.poll(() => whole(page), { message: `at ${k}` }).toBe(['advice', 'city', 'wide'][[1.4, 3.7, 6.55].indexOf(k)]); }
+    for (const k of [1.4, 3.7, 5.4]) { await page.evaluate((n) => scrollTo({ top: n * innerHeight, behavior: 'instant' }), k); await expect.poll(() => whole(page), { message: `at ${k}` }).toBe(['advice', 'city', 'five'][[1.4, 3.7, 5.4].indexOf(k)]); }
   });
   test('fingers rest on whole pages as well', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'needs a touch screen');
@@ -100,9 +101,11 @@ for (const lang of ['en', 'de']) test(`the game starts one folder deeper, in the
 
 const to = (page, id, way) => page.evaluate(([i, k]) => { const e = document.getElementById(i), r = e.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (r.height - innerHeight) * k, behavior: 'instant' }); }, [id, way]);
 for (const reducedMotion of ['no-preference', 'reduce']) test.describe(`the creature, motion: ${reducedMotion}`, () => { test.use({ contextOptions: { reducedMotion } });
-  test('goes from good to evil by itself, and stays where somebody puts it', async ({ page }) => {
-    await page.route(/\/soul-[^/]*\.js$/, (r) => r.abort()); /* pictures: the model is too slow in software */ await page.goto('/'); await to(page, 'soul', 0); await expect(page.locator('.soul-stage')).toHaveClass(/reels/, { timeout: 60_000 });
-    const soul = () => page.evaluate(() => window.creature.soul), slider = page.getByRole('slider', { name: /Nature/ }); await expect.poll(soul, { timeout: 30_000 }).toBeLessThan(0.1); await slider.fill('80'); await expect.poll(soul).toBeGreaterThan(0.75); await page.waitForTimeout(1500); expect(await slider.inputValue()).toBe('80');
+  test('turns evil on the way down and good on the way up, and the slider moves along', async ({ page }) => {
+    await page.route(/\/soul-[^/]*\.js$/, (r) => r.abort()); /* pictures: the model is too slow in software */ await page.goto('/'); await to(page, 'soul', 0); await expect(page.locator('#soul')).toHaveClass(/long/, { timeout: 60_000 });
+    const soul = () => page.evaluate(() => window.creature.soul), slider = page.getByRole('slider', { name: /Nature/ }); await page.waitForTimeout(1500); expect(await slider.inputValue()).toBe('100'); // nothing moves by itself
+    for (const [k, v] of [[0.5, 0.5], [1, 0], [0.25, 0.75], [0, 1]]) { await to(page, 'soul', k); await expect.poll(async () => Math.abs(await soul() - v), { message: `at ${k}` }).toBeLessThan(0.06); expect(Math.abs(await slider.inputValue() / 100 - v)).toBeLessThan(0.03); await expect(page.locator('#soul h2')).toBeInViewport(); }
+    await slider.fill('30'); await expect.poll(async () => Math.abs(await soul() - 0.3)).toBeLessThan(0.04); await page.waitForTimeout(700); expect(await slider.inputValue()).toBe('30');
   });
 });
 test('the living creature follows the slider', async ({ page }) => {
