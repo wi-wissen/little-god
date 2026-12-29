@@ -3,13 +3,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
-import { createHuman } from '../../../src/render/models/folk/scene/human.js';
+import { CAST } from '../../../src/render/near/cast.js';
+import { VARIANTS } from '../../../src/render/models/folk/scene/variants.js';
+import { createHuman, vary } from '../../../src/render/models/folk/scene/human.js';
 import { pack, unpack } from '../../../src/render/models/folk/scene/pack.js';
 import { doing } from '../../../src/render/models/folk/scene/doing.js';
 import { makeThin } from './thin.js';
 const thin = await makeThin();
-const names = ['boy', 'priestess', 'soldier-fjell-sword'];
-const parts = (name, suffix) => unpack(new Uint8Array(readFileSync('public/folk/human-' + name + suffix + '.bin')).buffer);
+const game = process.argv.includes('--game');
+const names = game
+  ? Object.keys(CAST).filter((n) => !CAST[n][5]?.later && CAST[n][5]?.story !== 'mira')
+  : ['boy', 'priestess', 'soldier-fjell-sword'];
+function parts(name, suffix) {
+  const other = VARIANTS[name],
+    base = other?.from ?? name;
+  const path = suffix === 'mid' ? 'mid/human-' + base : 'human-' + base + suffix;
+  const src = unpack(new Uint8Array(readFileSync('public/folk/' + path + '.bin')).buffer);
+  return other ? vary(src, other) : src;
+}
 const handPose = (h, curl) => {
   h.pose(0, { plain: true, face: {}, hands: { L: { curl }, R: { curl } } });
   h.object.updateMatrixWorld(true);
@@ -105,8 +116,9 @@ function poseCheck(h, moves) {
   };
 }
 for (const name of names) {
-  for (const variant of ['full', 'middle', 'light', 'middleHands', 'hybrid']) {
-    const src = parts(name, variant === 'full' ? '' : '-1');
+  for (const variant of game ? ['dialogue', 'near', 'mid'] : ['full', 'middle', 'light', 'middleHands', 'hybrid']) {
+    const src = parts(name, variant === 'full' || variant === 'dialogue' ? '' : variant === 'mid' ? 'mid' : '-1');
+    if (game) assert(src.teeth && src.maw && src.lashes, name + ' ' + variant);
     if (variant === 'middleHands' || variant === 'hybrid') {
       const high = parts(name, '');
       assert.deepEqual(high.extra.names, src.extra.names);

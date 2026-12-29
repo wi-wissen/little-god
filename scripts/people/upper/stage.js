@@ -1,5 +1,7 @@
 import { CameraRig } from '../../../src/game/CameraRig.js';
 import { RANGE } from '../../../src/render/near/levels.js';
+import { workerFiles } from '../../../src/render/near/figures.js';
+import { createNear } from '../../../src/render/near/index.js';
 import { makeThin } from './thin.js';
 import { makeTrials } from '../trio/preview.js';
 import { FIXED } from '../../../src/render/near/speakers.js';
@@ -37,16 +39,20 @@ export async function review(tier, mode) {
     return Object.assign(p, { named, rot: 0, anim: 'stand' });
   });
   const align = { at: () => 1 },
-    view = createPeople({
-      scene,
-      camera,
-      renderer,
-      quality,
-      sim,
-      world: {},
-      align,
-      hand: { x: 0, y: 90, z: 0, visible: false, holding: 0 },
-    });
+    view = createPeople(
+      {
+        scene,
+        camera,
+        renderer,
+        quality,
+        sim,
+        world: {},
+        align,
+        hand: { x: 0, y: 90, z: 0, visible: false, holding: 0 },
+      },
+      undefined,
+      (ctx, root) => createNear(ctx, root, { source: workerFiles() }),
+    ); // compare the original files, before the gameplay mapping
   // Omit the floating campaign markers. Only people contribute to renderer.info.
   const { near, far } = view.stats;
   view.stats.badges.add = () => {};

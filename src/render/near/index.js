@@ -4,7 +4,7 @@
 //   near.begin(frame dt, clock)   near.meet(r, pos, d, goodness)   near.show(r, …) → how much of the crowd figure is still drawn   near.end()
 
 import * as T from 'three';
-import { LIMITS, RANGE, TWINS, Change, Places, plan } from './levels.js';
+import { DIALOGUE, PORTRAITS, LIMITS, RANGE, TWINS, Change, Places, plan } from './levels.js';
 import { Steps, bitmap, createFigures, fading, flatten } from './figures.js';
 import { clasp, createLoad, needed, placeTool, sizeOfLoad } from './loads.js';
 import { GAITS, ease, mix, pace, play, playOf, stepOf, turnOf, turnOver } from './acts.js';
@@ -31,7 +31,7 @@ export function createNear(ctx, root, o = {}) {
   if (!browser && !o.source) return null;
   const tier = ctx.quality.tier in LIMITS ? ctx.quality.tier : 'low', limits = o.limits ?? LIMITS[tier], steps = new Steps(), group = new T.Group();
   group.name = 'near people'; root.add(group);
-  const figures = createFigures({ scene: group, world: ctx.scene, camera: ctx.camera, renderer: ctx.renderer, tier, steps, source: o.source, picture: o.picture ?? (browser ? bitmap : null) });
+  const figures = createFigures({ scene: group, world: ctx.scene, camera: ctx.camera, renderer: ctx.renderer, tier, steps, gameplay: true, source: o.source, picture: o.picture ?? (browser ? bitmap : null) });
   const places = new Places(limits.loaded, { open: (person) => figures.open(person), close: (thing) => { for (const n of known.values()) if (n.thing === thing) n.thing = null; for (const l of loads) if (l.thing === thing) l.thing = null; figures.close(thing); } }, limits.persons);
   /** @type {Map<number, any>} */ const known = new Map(), slots = new Map(), worn = new Map(); const loads = [], list = [], drawn = new Set();
   const eye = new T.Vector3(), last = new T.Vector3(), speed = new T.Vector3(), soon = new T.Vector3(), there = new T.Vector3(), goal = new T.Vector3();
@@ -46,7 +46,7 @@ export function createNear(ctx, root, o = {}) {
   /** How far from the middle of the picture: 1 at its edge, 2 outside */
   function offOf(pos) { OFF.set(pos.x, pos.y + 0.9, pos.z).applyMatrix4(SIGHT_OF); const o = max(Math.abs(OFF.x), Math.abs(OFF.y)); return OFF.z > 1 || o > 1.15 ? 2 : min(1, o); }
   /** Is this citizen there as a fine person already, and shown as one? */
-  function fine(id) { const n = known.get(id); return !!n?.thing?.levels.some((l) => l?.ready) && n.change.to < 2; }
+  function fine(id) { const n = known.get(id); return !!n?.thing?.levels.some((l) => l?.ready) && n.change.to !== 2; }
   const stats = { near: 0, middle: 0, posed: 0, poseMs: 0, places, figures, steps, known,
     /** Who stands closer than so many metres in the picture and is still a light figure? For the pictures of the website, which wait for them. */
     light: (within = RANGE.middle) => [...known.values()].filter((n) => n.frame === frame && n.gap < within && n.off < 1 && n.change.to === 2).map((n) => ({ id: n.id, type: n.type, person: n.who?.person ?? '', act: n.act, gap: n.gap })) };
@@ -147,7 +147,7 @@ export function createNear(ctx, root, o = {}) {
       if (r.dead) return;
       if (reach > RANGE.load && (tier === 'low' || reach > EARLY)) return; // a phone loads nobody before somebody is near
       const n = noteOf(r); n.met = frame; n.align = align; n.gap = d; n.type = r.type; n.off = 9; if (!n.who) { n.off = offOf(pos); return; }
-      const c = { id: r.id, person: n.who.person, who: n.who, align, set: n.who.set, slot: n.who.slot, soldier: n.who.soldier, d, reach, off: flying ? 0 : offOf(pos), x: pos.x, z: pos.z, a: atan2(pos.x - eye.x, pos.z - eye.z), level: n.change.to, close: n.close, fine: n.fine || !!n.args.named || stage.actors.has(r.id) || stage.wish.has(r.id), role: !!stage.actors.get(r.id)?.role || stage.wish.has(r.id), named: !!n.args.named }; n.off = c.off;
+      const c = { id: r.id, person: n.who.person, who: n.who, align, set: n.who.set, slot: n.who.slot, soldier: n.who.soldier, d, reach, off: flying ? 0 : offOf(pos), x: pos.x, z: pos.z, a: atan2(pos.x - eye.x, pos.z - eye.z), level: n.change.to === DIALOGUE ? 0 : n.change.to, close: n.close, fine: n.fine || !!n.args.named || stage.actors.has(r.id) || stage.wish.has(r.id), role: !!stage.actors.get(r.id)?.role || stage.wish.has(r.id), named: !!n.args.named }; n.off = c.off;
       if (reach <= RANGE.load) list.push(c); else { scout ??= c; if (!c.soldier && !(idle.get(c.person)?.d <= d)) idle.set(c.person, c); }
     },
     /**
@@ -164,7 +164,8 @@ export function createNear(ctx, root, o = {}) {
       let level = thing && name ? n.want : 2; const has = (l) => !!thing?.levels[l]?.ready;
       // A level that is still loading: the other one meanwhile
       if (level === 0 && !has(0)) level = has(1) ? 1 : 2; else if (level === 1 && !has(1)) level = has(0) && c.uses(0) ? 0 : 2;
-      if (c.k >= 1 && level === 0 && c.to !== 0 && stats.near >= limits.near) level = c.to;
+      if (c.k >= 1 && level === 0 && c.to !== 0 && c.to !== DIALOGUE && stats.near >= limits.near) level = c.to;
+      if (level === 0 && n.speaking && has(DIALOGUE)) level = DIALOGUE;
       c.step(level, dt, fresh);
       if (c.from === 2 && c.to === 2) { n.last = n.before = n.look = n.at = null; n.act = ''; return 16; }
 
@@ -202,7 +203,8 @@ export function createNear(ctx, root, o = {}) {
       // ---- the crowd fades by its own grid; the fine model of the crowd counts from the other side
       const crowd = c.share(2), upper = crowd > 0 && crowd < 16 && fine;
       const evil = figures.chill(thing, align); n.evil = n.evil === null || fresh ? evil : n.evil + (evil - n.evil) * ease(dt, 4);
-      for (const l of [0, 1]) {
+      let countedNear = false;
+      for (const l of [0, 1, DIALOGUE]) {
         const share = c.share(l), f = thing.levels[l]; if (!share || veil <= 0 || !f?.ready) continue;
         const { holder, uniforms: u } = f; f.human.setRank?.(r.rank ?? 4); h(f.human, n, pose);
         holder.position.set(pos.x, y, pos.z); holder.quaternion.setFromAxisAngle(UP, yaw); holder.scale.setScalar(scale);
@@ -214,7 +216,9 @@ export function createNear(ctx, root, o = {}) {
         u.uNear.value = share >= 16 || veil < 1 ? veil : (crowd ? upper : l !== c.to) ? -share / 16 : share / 16;
         const { hair, skin, wool, light } = n.who.tint; u.uTintHair.value.setRGB(...hair); u.uTintSkin.value.setRGB(...skin); u.uWear.value = n.who.night; if (wool) { const m = lumOf(wool) / light; u.uTintWool.value.set(wool[0] / m, wool[1] / m, wool[2] / m, 0.8); } else u.uTintWool.value.w = 0;
         if (u.uLamp) shineOn(u, lamp, ctx.camera.matrixWorldInverse);
-        drawn.add(f); if (l === 0) stats.near++; else stats.middle++;
+        drawn.add(f);
+        if (l === 1) stats.middle++;
+        else if (!countedNear) { stats.near++; countedNear = true; }
         if (l !== c.to && c.to !== 2) continue;
         const near = veil < 1 ? veil : crowd ? (upper ? -(16 - crowd) / 16 : (16 - crowd) / 16) : 1, put = (kind) => { const b = loadFor(n, thing, kind), o = b.kinds[kind]; b.uniforms.uNear.value = near; if (b.uniforms.uLamp) shineOn(b.uniforms, lamp, ctx.camera.matrixWorldInverse); b.group.position.set(pos.x, y, pos.z); b.group.rotation.y = yaw; b.group.scale.setScalar(scale); return o; };
         if (pose.grip && load !== 'none') { const o = put(load); o.position.copy(pose.grip); o.scale.setScalar(sizeOfLoad(human)); }
@@ -230,18 +234,33 @@ export function createNear(ctx, root, o = {}) {
       if (!wanted.length && !warm && scout && !places.list.length) wanted.push({ id: scout.id, person: scout.person, level: 2, face: true, close: false }); else if (wanted.length) warm = true;
       scout = null; stage.end(); shelter.end(); setting(); lanterns.end();
       for (const p of places.list) { const c = known.get(p.id)?.change; p.busy = !!c && known.get(p.id).frame === frame && !(c.from === 2 && c.to === 2); }
-      for (const n of known.values()) { n.want = 2; n.face = n.close = false; }
+      for (const n of known.values()) { n.want = 2; n.face = n.close = n.speaking = false; }
       places.assign(wanted, now);
       // With room left, the others follow, one of each person, so that the first drive to a village finds them made
       if (warm || places.list.some((p) => p.thing.levels[1]?.ready)) for (const c of [...idle.values()].sort((a, b) => a.d - b.d)) { const mine = places.list.some((p) => p.person === c.person); if (!mine && (places.list.length >= limits.loaded || new Set(places.list.map((p) => p.person)).size >= limits.persons)) break; if (!mine) { places.assign([c], now); wanted.push({ id: c.id, person: c.person, level: 2, face: false, close: false }); } }
-      let faces = 0; const order = [];
+      let faces = 0, portraits = 0; const order = [];
+      for (const p of places.list) if (p.thing.levels[DIALOGUE]) portraits++;
       for (const w of wanted) {
         const n = known.get(w.id), place = places.of(w.id); if (!n || !place || place.person !== w.person) continue;
         n.want = w.level; n.face = w.face; n.close = w.close; figures.chill(place.thing, n.align); figures.near(place.thing, w.close);
         if (w.level === 0) figures.want(place.thing, 0, false); figures.want(place.thing, 1, false); if (w.face) figures.want(place.thing, 0, false);
+        // Only a named speaker in close-up gets the original film model.
+        // Keep the normal pair ready for the next line, even if a download fails.
+        n.speaking = w.level === 0 && !!n.args.named && n.args.named === ctx.world?.voice?.who && !w.person.startsWith('mira-');
+        if (n.speaking && (place.thing.levels[DIALOGUE] || portraits < PORTRAITS)) {
+          if (!place.thing.levels[DIALOGUE]) portraits++;
+          figures.want(place.thing, DIALOGUE, false);
+          const job = place.thing.levels[DIALOGUE]?.job;
+          if (job) order.push(job);
+        }
         for (const l of w.level === 0 ? [0, 1] : [1, 0]) { const job = place.thing.levels[l]?.job; if (job) order.push(job); }
       }
       steps.sort(order);
+      // Finish the dissolve before releasing the speaker, including when zooming out.
+      for (const p of places.list) if (p.thing.levels[DIALOGUE]) {
+        const n = known.get(p.id);
+        if (!n?.speaking && !(p.busy && n?.change.uses(DIALOGUE))) figures.leave(p.thing, DIALOGUE);
+      }
       // Full faces that nobody needs any more
       for (const p of [...places.list].sort((a, b) => b.seen - a.seen)) if (p.thing.levels[0]) { const n = known.get(p.id); if (!warm || n?.face || (p.busy && n.change.uses(0)) || ++faces <= limits.spare) continue; figures.leave(p.thing, 0); }
       for (const p of places.list) for (const f of p.thing.levels) if (f?.holder && !f.priming) f.holder.visible = drawn.has(f);

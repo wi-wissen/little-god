@@ -1,15 +1,72 @@
 # Bewegte Figuren in Spielgröße lesbar halten
 
-Eine aufwendig gebaute Figur ist in der Spielwelt oft nur 80 Bildpunkte hoch. Welche Einzelheiten helfen dann noch, sie wiederzuerkennen? Diesen Ablauf haben wir in [Little God, Aufgabe 3](https://github.com/wi-wissen/little-god/issues/3) zuerst an Oda und danach an drei verschiedenen Körperformen ausprobiert. Er beschreibt einen Versuch. Die neuen Modelle werden bisher nur in der Testszene geladen.
+Eine aufwendig gebaute Figur ist in der Spielwelt oft nur 80 Bildpunkte hoch. Welche Einzelheiten helfen dann noch, sie wiederzuerkennen? Diesen Ablauf haben wir in [Little God, Aufgabe 3](https://github.com/wi-wissen/little-god/issues/3) zuerst an Oda und danach an drei verschiedenen Körperformen ausprobiert. Er beschreibt einen Versuch. Die ersten Abschnitte halten den Stand im Spiel fest. Weiter unten folgen die Vorversuche mit Oda, Nuri, Hromm und dem Jungen.
 
-## Mit der Kamera anfangen
+## Im Spiel eingesetzte Modelle
+
+Die 60 Figuren dieser Serie teilen sich 54 Grundmodelle. Die sechs weiteren Kinder verwenden die Geometrie anderer Kinder mit ihren eigenen Proportionen und Farben. Miras acht Altersstufen behalten ihre bisherige Zuordnung. Flaum und Ruß lädt die Berateransicht separat.
+
+| Situation | Datei in `public/folk/` | Dreiecke pro Figur |
+|---|---|---:|
+| Aktiver benannter Sprecher in der Nahstufe und Großaufnahmen im Finale | `human-<name>.bin` | rund 47.000–70.000 |
+| Unter 6 m | `human-<name>-1.bin` | 16.728–27.901 |
+| 6 bis unter 17 m | `mid/human-<name>.bin` | 7.398–9.938 |
+| 17 bis unter 45 m auf Hoch | `far.bin` mit `far-cloth.webp` | 1.000 |
+| Ab 45 m auf Hoch | zweite Stufe in `far.bin` | 220 |
+
+Für die Entscheidung zählt der Abstand jeder Person zur Kamera bei 40° vertikalem Blickwinkel. Beim Herauszoomen behält sie ihre Nahstufe bis 7,08 m und ihre Mittelstufe bis 20,06 m, damit kleine Kamerabewegungen keinen ständigen Wechsel auslösen. Rollen in kleinen gespielten Szenen erhalten die Mittelstufe bis 24 m. Die Obergrenzen für sichtbare Figuren können frühere Wechsel auslösen. Auf Hoch blenden die Fernstufen zwischen 40 und 45 m über, auf Mittel zwischen 29 und 34 m. Auf Niedrig folgt auf die Mittelstufe direkt die 220er-Stufe.
+
+Für einen Sprecher bleibt die normale Fassung verfügbar, bis die Filmfassung geladen ist. Beim Sprecherwechsel dürfen zwei Filmfassungen gleichzeitig geladen sein. Nach der Überblendung wird die alte freigegeben. Bei einem Ladefehler bleibt die normale Animation sichtbar. Alle drei Fassungen verwenden dasselbe Skelett.
+
+## Eine Serie bauen und prüfen
+
+1. **Gesichter zuerst.** Die Zahnkronen verwenden den vorhandenen Zahnbogen und die Bewegungen der Lippen und des Kiefers. Das Skript `mouths.mjs` rüstet ältere Dateien einmalig nach. Für eine erneute Änderung der Zahnform die Originale über `bake.mjs` neu erzeugen. Bei Soldaten die Lider und den Mundinnenraum aus der Filmfassung erhalten. Die Detaillierung von Waffen und Augen ist unabhängig von den Zähnen. Fünf Grundmodelle überschreiten bei offenem Mund die angestrebten 27.000 Dreiecke um bis zu 901.
+2. **Mittelstufe aus der fertigen Nahstufe ableiten.** Geöffnete Lider, Lächeln und Mundformen sind Teil der Prüfung. Die Vereinfachung erhält die bewegten Lidpunkte, Wimpern, Zahnkronen, den Mundinnenraum und die Hände. Die Handvorlage blieb unverändert. `middle.mjs` verdichtet auch die Punktdaten und prüft das Ergebnis nach dem erneuten Einlesen.
+3. **Fernfarben zusammenführen.** Haut, Haare, Kleidung und Schilde werden aus der aufgerichteten Figur auf eine gemeinsame Farbkarte übertragen. Die bestehende 1.000er-Geometrie bleibt die Grundlage. Bei Nuri, Hromm, dem Jungen und dem Schmied erzeugt Blender eine angepasste Kopfform. Die 220er-Stufe bleibt gleich. Die 3.000er-Probe und der separate TextureCraft-Schritt gehören zum Vorversuch.
+4. **Parallelisieren.** Für jeden Namen zuerst die Nahstufe abschließen. Erst danach die zugehörige Mittelstufe erzeugen. Die Farbkarten aus den fertigen Vollmodellen lassen sich unabhängig davon vorbereiten. Nur ein Prozess schreibt die gemeinsamen Ferndateien. Die [Bauanleitung](../../scripts/people/README.md) beschreibt Werkzeuge und Eingaben.
+
+```sh
+node scripts/people/mouths.mjs
+node scripts/people/middle.mjs
+node scripts/people/middle.mjs --check
+bash scripts/people/far-atlas.sh
+node scripts/people/upper/check-motion.mjs --game
+node_modules/.bin/vitest run tests/render/{mouths,middle,near,far,far-oda,soldier}.test.js
+```
+
+**Sichtkontrolle bei gleicher Spielgröße.** Die Aufnahme verwendet die Figurenauswahl des Spiels mit der Spielkamera, festem Licht und identischen Gesichtsausdrücken auf neutralem Grund. Für jede Revision denselben Aufnahmecode verwenden und die Streifen getrennt speichern. Der Vergleich fügt die Ausschnitte unvergrößert zusammen. Bei einer Bildschirmauflösung von 3.840 × 2.160 das Ergebnis im Vollbild ohne Rand ansehen.
+
+```sh
+export CHROMIUM=/usr/bin/chromium
+node scripts/people/upper/game.mjs /tmp/nachher
+node scripts/people/upper/compare.mjs /tmp/vorher /tmp/nachher /tmp/vergleich.jpg
+CITY=1 node scripts/people/upper/game.mjs /tmp/stadt 20 10 4
+```
+
+Die Stadtmessung friert die Testkarte `city` bei Startwert 1 und Schritt 700 ein. Sie zählt den Farbpass der Figuren bei 4K auf Hoch ohne Landschaft, Schatten und Spiegelungen. Der Zoom gilt für den anvisierten Bodenpunkt. Beim Zoom auf 20 m können deshalb Personen vor diesem Punkt schon die Mittelstufe verwenden. Bildzeiten auf dem Zielgerät separat mit der vollständigen Spielszene messen.
+
+### Messergebnis der Serie
+
+Die Vergleichsfassung stammt aus Commit `c29ba96`. Beide Läufe verwendeten dieselben 124 Einwohner, denselben Kamerapunkt (247,209 m und 235,667 m) und dieselbe Zoomfolge. Gezählt wurden die vom Figurenrenderer an WebGL übergebenen Dreiecke.
+
+| Zoom | Vorher | Nachher | Ersparnis | Zeichenaufrufe vorher und nachher |
+|---|---:|---:|---:|---:|
+| 4 m | 712.560 | 293.247 | 58,8 % | 269 |
+| 10 m | 465.669 | 212.625 | 54,3 % | 281 |
+| 20 m | 261.138 | 153.027 | 41,4 % | 151 |
+
+Die neue Farbkarte der Fernstufe belegt auf Hoch und Mittel zusätzlich 1,55 MB als WebP und rund 33 MiB im Grafikspeicher inklusive verkleinerter Texturstufen. Auf Niedrig wird sie nicht angefordert. Die Geometriedateien der neuen Mittelstufe benötigen zusammen 5,19 MB. Die bisherige Mittelstufe mit den überarbeiteten Gesichtern benötigt 10,06 MB und wird jetzt im Nahbereich eingesetzt. Die Anwendung lädt die Dateien nach Bedarf.
+
+## Vorversuche
+
+### Mit der Kamera anfangen
 
 1. **Eine häufige Spielsituation festlegen.** Auflösung, Sichtwinkel, Kamerahöhe und Qualitätsstufe mitschreiben. Eine Nahaufnahme als Referenz sichern. Dann für jede typische Entfernung eine Aufnahme mit den tatsächlich sichtbaren Nachbarn machen. Im Spiel zählen auch die Figuren hinter dem Altar.
 2. **Größe und Last messen.** Als erste Schätzung gilt bei perspektivischer Kamera `Bildhöhe in Pixeln × Körperhöhe / (2 × Tiefe × tan(vertikaler Bildwinkel / 2))`. Körperhöhe und Tiefe brauchen dieselbe Einheit. Eine 1,70 m große Figur belegt bei 1.080 Pixeln, 40° und 20 m frontal rund 126 Pixel, bei 60 m noch 42. Neigung und Haltung verändern diese Werte. Deshalb im fertigen Bild nachmessen. Für jede Stufe die sichtbaren Personen zählen und mit dem Dreiecksbudget multiplizieren. Überblendungen, Schatten und zusätzliche Zeichenaufrufe getrennt erfassen.
 3. **Den Vergleich fair halten.** Für jedes Paar dieselbe Pose, Kamera, Beleuchtung und Simulationszeit einfrieren. Erst die Stufe durch die normale Kamera bestimmen lassen, danach den Ausschnitt ohne Skalierung anzeigen. Eine Vergrößerung hilft bei der Fehlersuche. Die Entscheidung fällt in Spielgröße.
 4. **Eine Sache nach der anderen ändern.** Erst die bisherige Fassung sichern. Dann bei gleichem Budget eine neue Form testen, anschließend Farbe und zuletzt Kontaktschatten ergänzen. Für jeden weiteren Sprung prüfen, ob man die Person schneller erkennt oder störende Kanten verschwinden. Varianten ohne sichtbaren Gewinn aussortieren.
 
-## Vom Nahmodell zur Fernstufe
+### Vom Nahmodell zur Fernstufe
 
 | Wenn das Merkmal … | Vorgehen | Beispiel |
 |---|---|---|
@@ -27,7 +84,7 @@ Eine aufwendig gebaute Figur ist in der Spielwelt oft nur 80 Bildpunkte hoch. We
 
 **Schattierung prüfen.** Blender erzeugt für den Versuch eine separate UV-Abwicklung. TextureCraft berechnet über seine lokale MCP-Schnittstelle die Umgebungsverdeckung (AO) am vereinfachten Modell. Pro Punkt übernehmen wir einen Mittelwert und multiplizieren die Helligkeit mit `0,68 + 0,32 × AO`. Das begrenzt die zusätzliche Abdunklung auf 32 Prozent. Bereits gemalte Schatten können sonst zu dunkel werden. Die Kleidermuster stammen aus dem Nahmodell. AO liefert nur einen Teil des Kontrasts.
 
-## Was bei den drei Proben auffiel
+### Was bei den drei Proben auffiel
 
 | Probe | Beobachtung | Schluss für die nächste Figur |
 |---|---|---|
@@ -46,7 +103,7 @@ Der Versuch nutzt die Qualitätsstufe Hoch und eine Kamera mit 1.920 × 1.080 Pi
 
 **Empfehlung für die nächste Runde.** Die texturierte Fassung mit 1.000 Dreiecken zuerst im Spiel testen. Sie zeigt bereits den Großteil der sichtbaren Verbesserungen. Bei 20 m enthält die teurere Probe sowohl 3.000 Dreiecke als auch zusätzliche AO. Aus diesem Paar allein lässt sich der Anteil beider Änderungen nicht bestimmen. Eine eigene Stufe lohnt sich erst bei reproduzierbaren Vorteilen in Bewegung und vertretbarer gemessener Bildzeit.
 
-## Eine Serie aufteilen und freigeben
+### Eine Serie aufteilen und freigeben
 
 - Eine kleine Auswahl aus Kind, langem Gewand und Ausrüstung als Vergleichssatz behalten. Je Körperform ein Profil mit Projektionsgrenzen, beweglichen Teilen und Dreiecksbudgets pflegen. Beim nächsten ähnlichen Modell zuerst das Profil kopieren und die Maße prüfen.
 - Pro Figur ein Arbeitsverzeichnis. Die gemeinsame Vorlagenablage einmal vorbereiten. Anschließend können mehrere Prozesse die unabhängigen Modelle reduzieren, Texturen erzeugen und prüfen. Bei parallelen Läufen jeweils nur einen Teil der CPU-Kerne vergeben. Das Zusammenführen in gemeinsame Spieldateien und die Vergabe der Plätze im Texturbild erledigt eine einzige Stelle.
@@ -55,9 +112,9 @@ Der Versuch nutzt die Qualitätsstufe Hoch und eine Kamera mit 1.920 × 1.080 Pi
 
 Die [Versuchsanleitung und Skripte](../../scripts/people/trio/README.md) erzeugen die Modelle und den interaktiven Vergleich. Für ein anderes Spiel sind vor allem die Kameraaufnahme, das getrennte Budget je Teil und die Sichtprüfung übertragbar. Dateiformat, Gelenke und Shader sind projektspezifisch.
 
-## Nachtrag zur Nahstufe und zur Ausgabe in Originalgröße
+### Nachtrag zur Nahstufe und zur Ausgabe in Originalgröße
 
-**Für die Entscheidung zuerst PNGs in der gewählten Spielauflösung liefern.** Je Entfernung eine vollständige Aufnahme vorher und nachher. Für eine gemeinsame Tafel nur ausschneiden und pixelgenau nebeneinandersetzen. Keine Figur an die Größe einer Spalte oder eines Fensters anpassen. Auflösung, Kameraneigung und Zoom festhalten. Bei 100 Prozent Bildansicht entspricht ein Bildpunkt einem Pixel des Spielbilds gleicher Auflösung.
+**Für die Entscheidung zuerst ein Bild in der gewählten Spielauflösung liefern.** Je Entfernung eine vollständige Aufnahme vorher und nachher. Für eine gemeinsame Tafel nur ausschneiden und pixelgenau nebeneinandersetzen. Keine Figur an die Größe einer Spalte oder eines Fensters anpassen. Auflösung, Kameraneigung und Zoom festhalten. Bei 100 Prozent Bildansicht entspricht ein Bildpunkt einem Pixel des Spielbilds gleicher Auflösung.
 
 Für 1.920 × 1.080 Pixel verwenden wir die reguläre CameraRig mit dem voreingestellten Winkel, Blick auf den Boden der Testszene, 10 und 20 m Zoom. So flacht der Blick wie im Spiel ab. Die Kamera hat einen festen vertikalen Bildwinkel von 40°. Bei gleicher Höhe zeigt ein breiteres Bild mehr von den Seiten. Die Kamera und die normalen Entfernungsgrenzen bestimmen die dargestellte Stufe. Die Figuren stehen vor einfarbigem Hintergrund bei festem Licht.
 
@@ -71,7 +128,7 @@ CHROMIUM=/usr/bin/chromium node scripts/people/upper/capture.mjs scripts/people/
 
 Der Befehl erzeugt vier vollständige PNGs und Zähler je Entfernung. Für die spätere Leistungsprüfung dieselbe Spielszene über F3 auf dem Zielgerät messen. Auf Hoch sind die Schattenkarte größer und Wasserspiegelungen aktiv. Nur bei automatischer Grafikqualität passt das Spiel die interne Auflösung laufend an. Die Detailstufe der Figuren ist daher nur ein möglicher Faktor.
 
-## Bewegliche Teile vor dem Stufenwechsel prüfen
+### Bewegliche Teile vor dem Stufenwechsel prüfen
 
 Für den Jungen, Nuri und Hromm haben wir die Kamera auf 3.840 × 2.160 Pixel eingestellt. Die Werte sind Dreiecke pro Bild für alle drei zusammen in der Standpose. Jede Zeile beschreibt einen eigenen Kamerastand. Beim Sprechen und bei anderer Ausrüstung können zusätzliche Teile sichtbar sein.
 
