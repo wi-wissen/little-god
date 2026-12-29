@@ -68,7 +68,7 @@ export function pavingAt({ ring, yard, back, step }, x, z, d, { w, front, door, 
 }
 
 export function createGroundPainter(ctx) {
-  const own = new Uint8Array(N * N), court = new Uint8Array(N * N), care = new Uint8Array(CELLS * CELLS), soft = new Float32Array(CELLS * CELLS), other = new Float32Array(CELLS * CELLS);
+  const fields = new Uint8Array(N * N), cover = new Uint8Array(N * N), own = new Uint8Array(N * N), court = new Uint8Array(N * N), care = new Uint8Array(CELLS * CELLS), soft = new Float32Array(CELLS * CELLS), other = new Float32Array(CELLS * CELLS);
   const rim = ctx.quality?.tier === 'low' ? PLAIN : SLABS;
   let roads = -1, trod = -1, row = N, changed = 0, waited = WAIT, dirty = true, road = null, foot = null;
 
@@ -93,10 +93,10 @@ export function createGroundPainter(ctx) {
     }
     return to;
   }
-  /** Fields and building sites as earth, fading over a metre outside; paving and the distance to the walls of everything else. */
+  /** Fields and building sites as earth; paving and the distance to the walls of everything else. */
   function layOut() {
     const base = ctx.world.groundMask.base?.data;
-    own.fill(0); care.fill(0); court.fill(0); sites = unfinished();
+    fields.fill(0); cover.fill(0); own.fill(0); care.fill(0); court.fill(0); sites = unfinished();
     who.fill(0); if (base) for (let k = 0; k < base.length; k += 2) { base[k] = 255; base[k + 1] = 0; }
     const laid = [], least = new Float32Array(N * N).fill(99);
     for (const b of ctx.sim.all('building')) {
@@ -119,10 +119,24 @@ export function createGroundPainter(ctx) {
       }
       for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) {
         const dx = i + 0.5 - x, dz = j + 0.5 - z, u = Math.abs(dx * c - dz * s) - w, t = Math.abs(dx * s + dz * c) - d, out = Math.hypot(Math.max(0, u), Math.max(0, t));
+        // Soften the union, never the seam between two fields. Splat a 5 × 5 tent from each occupied metre.
+        if (b.type === 'field') {
+          const k = j * N + i;
+          if (u > 0 || t > 0 || fields[k]) continue;
+          fields[k] = 1;
+          for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+            if (i + dx < 0 || i + dx >= N || j + dz < 0 || j + dz >= N) continue;
+            const at = k + dz * N + dx;
+            cover[at] += (3 - Math.abs(dx)) * (3 - Math.abs(dz));
+          }
+          continue;
+        }
         const q = u < -0.6 && t < -0.6 ? 255 : v * Math.max(0, 1 - out / 1.4), k = j * N + i;
         if (q > own[k]) own[k] = q;
       }
     }
+    // The full kernel weighs 81. Keep ploughed earth inside the fringe of stalks.
+    for (let k = 0; k < cover.length; k++) if (cover[k] > 24) own[k] = Math.max(own[k], Math.min(255, (cover[k] - 24) * 5));
     const { id: land, places } = ctx.sim.def; for (const [name, from, to, half] of BEDS[land] ?? []) {
       const { x, z } = places[name]; for (let j = Math.floor(z / 1000 - half); j < z / 1000 + half; j++) for (let i = Math.floor(x / 1000 + from); i < x / 1000 + to; i++) own[j * N + i] = 255 * FIELD;
     }

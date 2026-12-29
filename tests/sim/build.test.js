@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { DAY, M, dist, rotate } from '../../src/sim/fixed.js';
 import { addTown, addBuilding } from '../../src/sim/town.js';
-import { BUILDINGS, fieldWorkers, workOf } from '../../src/sim/data/buildings.js';
+import { reap, tend } from '../../src/sim/work/fields.js';
+import { loadGame, saveGame } from '../../src/sim/serialize.js';
+import { BUILD, BUILDINGS, fieldWorkers, workOf } from '../../src/sim/data/buildings.js';
 import { checkPlace, damage, edgeDist, fertility, overlaps, refundOf } from '../../src/sim/systems/build.js';
 import { addHerd } from '../../src/sim/systems/animals.js';
 import { impressOf, previewImpress } from '../../src/sim/systems/impress.js';
@@ -159,6 +161,41 @@ describe('sites', () => {
 });
 
 describe('fields and highrises', () => {
+  it('keeps the height map and its version for placed and starting fields, including on reload', () => {
+    const { sim, town } = flat(), land = sim.terrain, z = C + 40 * M;
+    for (let i = 0; i < land.heights.length; i++) land.heights[i] = 5000 + Math.abs((i % 257) - 128) * 350;
+    const before = land.heights.slice(), version = land.version;
+    const site = siteOf(sim, order(sim, 'field', C, z, 512, { w: 27000, d: 18000 }));
+    expect(site.fert).toBe(fertility(sim, C, z));
+    addBuilding(sim, town, 'field', C, C - 40 * M);
+    expect(land.version).toBe(version);
+    expect(land.heights.every((y, i) => y === before[i])).toBe(true);
+    const loaded = loadGame(saveGame(sim));
+    expect(loaded.get(site.id).w).toBe(27000);
+    expect(loaded.terrain.heights.every((y, i) => y === before[i])).toBe(true);
+  });
+  it('accepts 268 per mille but rejects 269 even at just one end of the drag', () => {
+    const { sim } = flat(), z = C + 40 * M;
+    const rise = (slope) => { for (let i = 0; i < sim.terrain.heights.length; i++) sim.terrain.heights[i] = 5000 + Math.max(0, i % 257 - 132) * 2 * slope; };
+    const field = (w) => checkPlace(sim, 0, 'field', C, z, 0, w, 12000);
+    expect(BUILD.fieldSlope).toBe(268);
+    rise(268); expect(field(30000)).toBeNull();
+    rise(269); expect(field(12000)).toBeNull(); expect(field(30000)).toBe('err.build.slope');
+    expect(checkPlace(sim, 0, 'villa', C + 14000, z)).toBeNull();
+    expect(order(sim, 'field', C, z, 0, { w: 30000, d: 12000 }).some((e) => e.type === 'buildStart')).toBe(false);
+  });
+  it('allows shared sides only between fields and keeps their harvests independent', () => {
+    const { sim, town } = flat(), z = C + 40 * M;
+    const a = addBuilding(sim, town, 'field', C, z, 0, { w: 24000, d: 12000 });
+    const x = C + 6000, end = z + 14000;
+    expect(checkPlace(sim, 0, 'field', x, end - 1, 0, 12000, 16000)).toBe('err.build.space');
+    expect(checkPlace(sim, 0, 'field', x, end, 0, 12000, 16000)).toBeNull();
+    expect(checkPlace(sim, 0, 'villa', C, z - 6000 - BUILDINGS.villa.d / 2)).toBe('err.build.space');
+    const b = addBuilding(sim, town, 'field', x, end, 0, { w: 12000, d: 16000, ripe: 300 });
+    expect(tend(sim, a, 1000000000, fieldWorkers(a))).toBe(true);
+    reap(sim, a, a.crop);
+    expect([a.ripe, b.ripe, b.crop]).toEqual([0, 300, undefined]);
+  });
   it('fields are drawn in any size within the limits and know their fertility', () => {
     const { sim } = flat(), z = C + 40 * M, b = siteOf(sim, order(sim, 'field', C, z, 0, { w: 30 * M, d: 24 * M }));
     expect([b.w, b.d, fieldWorkers(b), b.fert, b.ripe]).toEqual([30 * M, 24 * M, 25, fertility(sim, C, z), 0]);

@@ -333,18 +333,44 @@ describe('delivered buildings', () => {
   });
   it('fields lie on their place in tiles of the given layout; far away they get simple', () => {
     addBuilding(w.sim, town, 'field', 256000, 290000, 512, { w: 30000, d: 18000 }); open();
-    const layout = (t) => source.fieldLayout(30, 18, 1).filter((q) => q.type === t).length, see = () => ['field_tile|', 'field_tile_far|', 'field_edge|', 'field_scarecrow|'].map(of), n = layout('field_tile'), k = layout('field_edge');
-    expect(n).toBeGreaterThan(20); expect(see()).toEqual([n, 0, k, 1]);
+    const n = source.fieldLayout(30, 18, 1).filter((q) => q.type === 'field_tile').length;
+    const see = () => ['field_tile|', 'field_tile_far|', 'field_scarecrow|'].map(of);
+    expect(n).toBe(40); expect(see()).toEqual([n, 0, 1]);
     const { matrices: m, count } = first('field_tile|'), a = Math.PI / 4;
     for (let i = 0; i < count; i++) { const x = m[i * 16 + 12] - 256, z = m[i * 16 + 14] - 290; expect(Math.abs(x * Math.cos(a) - z * Math.sin(a))).toBeLessThan(15); expect(Math.abs(x * Math.sin(a) + z * Math.cos(a))).toBeLessThan(9); }
     const go = (z) => { w.ctx.camera.position.set(256, 20, z); for (let i = 0; i < 4; i++) w.frame(); return see(); };
-    expect(go(290 + 120)).toEqual([n, 0, k, 1]); expect(go(290 + 170)).toEqual([n, n, k, 1]); // both kinds stand there while the shader swaps them
-    expect(first('field_tile|').fade[0]).toBe(FIELD_FAR.medium.crop); expect(first('field_tile_far|').fade[0]).toBe(-FIELD_FAR.medium.crop); expect(first('field_edge|').fade[0]).toBe(FIELD_FAR.medium.edge);
-    expect(go(290 + 215)).toEqual([0, n, k, 1]); expect(go(290 + 300)).toEqual([0, n, 0, 0]);
-    expect(go(290 + 257)).toEqual([0, n, 0, 0]); expect(go(290 + 250)).toEqual([0, n, k, 1]); expect(go(290 + 257)).toEqual([0, n, k, 1]); // no flicker at the limit
-    expect(go(290 + 30)).toEqual([n, 0, k, 1]);
-    for (const { crop, edge } of Object.values(FIELD_FAR)) expect(edge).toBeGreaterThan(crop);
+    expect(go(290 + 120)).toEqual([n, 0, 1]); expect(go(290 + 170)).toEqual([n, n, 1]); // both kinds stand there while the shader swaps them
+    expect(first('field_tile|').fade[0]).toBe(FIELD_FAR.medium.crop); expect(first('field_tile_far|').fade[0]).toBe(-FIELD_FAR.medium.crop); expect(first('field_scarecrow|').fade[0]).toBe(FIELD_FAR.medium.scarecrow);
+    expect(go(290 + 215)).toEqual([0, n, 1]); expect(go(290 + 300)).toEqual([0, n, 0]);
+    expect(go(290 + 257)).toEqual([0, n, 0]); expect(go(290 + 250)).toEqual([0, n, 1]); expect(go(290 + 257)).toEqual([0, n, 1]); // no flicker at the limit
+    expect(go(290 + 30)).toEqual([n, 0, 1]);
+    for (const { crop, scarecrow } of Object.values(FIELD_FAR)) expect(scarecrow).toBeGreaterThan(crop);
     expect(FIELD_FAR.low.crop - BAND).toBeGreaterThanOrEqual(110); expect(FIELD_FAR.medium.crop - BAND).toBeGreaterThanOrEqual(150);
+  });
+  it('anchors every rotated tile and the scarecrow to their own height, also after the ground changes', () => {
+    const land = w.sim.terrain;
+    const hill = (rise) => { for (let i = 0; i < land.heights.length; i++) land.heights[i] = 9000 + rise * ((i % 257) - 128); land.version++; };
+    hill(320);
+    addBuilding(w.sim, town, 'field', 256000, 290000, 512, { w: 20000, d: 14000 }); open();
+    const check = () => {
+      for (const key of ['field_tile|', 'field_scarecrow|']) {
+        const { matrices: m, count } = first(key);
+        expect(count).toBe(key === 'field_tile|' ? 20 : 1);
+        for (let i = 12; i < count * 16; i += 16) expect(m[i + 1]).toBeCloseTo(land.heightAt(Math.round(m[i] * 1000), Math.round(m[i + 2] * 1000)) / 1000, 2);
+      }
+    };
+    check(); hill(-200); for (let i = 0; i < 10; i++) w.frame(0.1); check();
+  });
+  it('adjoining fields share the soil at the join and soften only around their combined outline', () => {
+    addBuilding(w.sim, town, 'field', 256000, 290000, 0, { w: 24000, d: 12000 });
+    addBuilding(w.sim, town, 'field', 262000, 304000, 0, { w: 12000, d: 16000 });
+    open(); settle();
+    const soil = (x, z) => w.mask.data[(z * 512 + x) * 4 + 1];
+    for (let z = 290; z <= 306; z++) expect(soil(262, z)).toBe(255);
+    expect(soil(249, 304)).toBe(0);
+    expect(soil(249, 295)).toBeLessThan(255);
+    expect(soil(249, 295)).toBeGreaterThan(soil(249, 296));
+    expect(soil(249, 296)).toBeGreaterThan(0);
   });
   it('every tile that the shader still shows is there, at any distance', () => {
     addBuilding(w.sim, town, 'field', 256000, 290000, 300, { w: 40000, d: 30000 }); open();
@@ -363,7 +389,7 @@ describe('delivered buildings', () => {
     const lum = (a, i) => a.getX(i) * 0.21 + a.getY(i) * 0.72 + a.getZ(i) * 0.07;
     for (let level = 0; level < 4; level++) for (const open of [0, 1, 6, 15]) {
       const near = source.building('field_tile', 'lindra', level), { parts: [{ geometry: g, material }] } = farTile(level, open), { position: p, color: c, normal: n } = g.attributes; let top = 0, low = 9;
-      expect(material).toBe(near.parts[0].material); expect(p.count / 3).toBeLessThanOrEqual(240);
+      expect(material).toBe(near.parts[0].material); expect(p.count / 3).toBeLessThanOrEqual(open ? 120 : 40);
       for (const name of ['position', 'normal', 'uv', 'color', 'aEvil', 'aDark', 'aSway']) expect([name, g.attributes[name].itemSize, g.attributes[name].array.constructor, g.attributes[name].count]).toEqual([name, near.parts[0].geometry.attributes[name].itemSize, near.parts[0].geometry.attributes[name].array.constructor, p.count]);
       for (let i = 0; i < p.count; i++) {
         const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i) - 0.1 * Math.sin((p.getX(i) * Math.PI) / 2)], out = (open & 1 && x === -2) || (open & 2 && x === 2) || (open & 4 && z < -1.999) || (open & 8 && z > 1.999);

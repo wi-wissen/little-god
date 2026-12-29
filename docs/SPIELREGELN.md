@@ -135,7 +135,7 @@ Ges. = Gesinnung beim Setzen.
 | Universität | 2000 | 500 | 10 | 50 000 | 1200 | 45 | + | Zufriedenheit und Leistung der Umgebung |
 | Bad | 2500 | 1000 | 30 | 100 000 | 1400 | 30 | + | Pflege, Felder und Betriebe daneben langsamer |
 | Amphitheater | 5000 | 1500 | 60 | 200 000 | 2000 | 70 | + | sehr viel Vergnügen, Betriebe daneben langsamer |
-| Feld | 25 | 0 | 3–38 | 0 | 5 | 8 | 0 | Größe ziehbar |
+| Feld | 25 | 0 | 3–38 | 0 | 5 | 8 | 0 | 8–36 × 8–30 m, folgt dem Gelände bis 268 ‰ (rund 15°). Parallele Kanten rasten bis 1,2 m Abstand ein. Angrenzende Felder bleiben einzeln erntbar. |
 | Lager | 1500 | 0 | 3 | 0 | 80 | 60 | 0 | +20 000 Lager*, Felder und Betriebe daneben schneller |
 | Töpfer-/Pflanzen-/Statuenmarkt | 300 | 300 | 6 | 20/24/28 000 | 400 | 15 | 0 | Vergnügen |
 | Kornspeicher | 1500 | 500 | 8 | 30 000 | 160 | 30 | 0 | mehr Nahrung |

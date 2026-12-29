@@ -49,6 +49,7 @@ export function checkPlace(sim, god, type, x, z, rot = 0, w, d) {
     if (!mayAct(sim, god, x + o.x, z + o.z)) return 'err.build.influence';
   }
   // Ground: a net of points at most 3 m apart
+  const slope = type === 'field' ? BUILD.fieldSlope : BUILD.maxSlope;
   const nx = Math.ceil(t.w / (3 * M)), nz = Math.ceil(t.d / (3 * M));
   const s = isin(rot), c = icos(rot);
   let steep = false;
@@ -56,12 +57,12 @@ export function checkPlace(sim, god, type, x, z, rot = 0, w, d) {
     // As rotate(), but previews and test players ask thousands of times
     const lx = idiv(t.w * i, nx) - idiv(t.w, 2), lz = idiv(t.d * j, nz) - idiv(t.d, 2), px = x + Math.round((lx * c + lz * s) / TRIG), pz = z + Math.round((lz * c - lx * s) / TRIG);
     if (land.isWater(px, pz)) return 'err.build.water';
-    steep ||= land.isSteeper(px, pz, BUILD.maxSlope);
+    steep ||= land.isSteeper(px, pz, slope);
   }
   if (steep) return 'err.build.slope';
   let block = null;
   const own = idiv(t.w + t.d, 2);
-  sim.grid.scan(x, z, own + FAR + BUILD.gap, 'building', (b) => { if (!block && overlaps(box, b, BUILD.gap)) block = 'err.build.space'; });
+  sim.grid.scan(x, z, own + FAR + BUILD.gap, 'building', (b) => { if (!block && overlaps(box, b, type === 'field' && b.type === 'field' ? 0 : BUILD.gap)) block = 'err.build.space'; });
   if (block) return block;
   sim.grid.scan(x, z, own + 4 * M, 'mine', (e) => { if (edgeDist(box, e.x, e.z) < 3 * M) block = 'err.build.rock'; });
   if (!block) sim.grid.scan(x, z, own + 4 * M, 'rock', (e) => { if (loose(e) && edgeDist(box, e.x, e.z) < idiv(PHYSICS.radius.rock * e.size, 1000)) block = 'err.build.rock'; });
@@ -163,11 +164,10 @@ function clearGround(sim, b) {
   for (const res in found) leave(sim, b, res, found[res] - supply(b, res, found[res]));
 }
 
-/** Begin a building: clear and level the ground. The wood of trees and piles in the way goes into the site. */
+/** Begin a building: clear the ground and protect neighbouring foundations. The wood of trees and piles in the way goes into the site. */
 export function startSite(sim, town, type, x, z, rot, { w = BUILDINGS[type].w, d = BUILDINGS[type].d } = {}) {
-  const box = { x, z, w, d, rot }, keep = neighbourGround(sim, box), fert = type === 'field' ? { fert: fertility(sim, x, z) } : {};
+  const box = { x, z, w, d, rot }, keep = type === 'field' ? [] : neighbourGround(sim, box), fert = type === 'field' ? { fert: fertility(sim, x, z) } : {};
   const b = addBuilding(sim, town, type, x, z, rot, { site: newSite(), hp: siteHp(type), w, d, ...fert });
-  if (type === 'field') sim.terrain.flatten(x, z, w, d, rot, 1500);
   for (const [k, y] of keep) sim.terrain.heights[k] = y;
   clearGround(sim, b);
   sim.emit('buildStart', { id: b.id, building: type, town: town.id, god: town.god });
