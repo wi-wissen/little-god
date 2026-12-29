@@ -93,7 +93,7 @@ ${p.list([
     ['Achte auf die Puste.', 'Wer nicht mehr kann, blockt nur noch. Dann hilft der Wurf.'],
     ['Lob sie mittendrin.', 'Streicheln während des Kampfs macht ihr Lust auf den nächsten, und mit jedem Kampf durchschaut sie ihre Gegner besser.'],
   ])}
-<p>Sterben kann sie nicht. Geht ihr das Leben aus, liegt sie ${f.faint} da, wacht mit halber Kraft am Zentrum auf und braucht Ruhe. Im Gehege heilt sie am schnellsten. Der erste gewonnene Zweikampf bringt ${f.aim('duel')} Tribut.</p>`],
+<p>Sterben kann sie nicht. Geht ihr das Leben aus, liegt sie ${f.faint} da, wacht mit halber Kraft am Dorfplatz auf und braucht Ruhe. Im Gehege heilt sie am schnellsten. Der erste gewonnene Zweikampf bringt ${f.aim('duel')} Tribut.</p>`],
       ['Spielzeug', '', `<p>${p.game('toy.ball')}, ${p.game('toy.teddy')} und ${p.game('toy.doll')} kosten je ${f.price('toy.ball')} Tribut und liegen dann am Gehege. Wirf eines weg, und sie bringt es zurück. Den Ball fängt sie sogar, wenn er nah genug vorbeifliegt. Der Teddy macht sie dabei ein wenig sanfter, die Puppe ein wenig finsterer, der Ball nur müde. Nötig ist nichts davon, aber ein gelangweiltes Tier sucht sich sein Spielzeug sonst selbst, und meistens wohnt noch jemand darin.</p>`],
     ],
   }),
@@ -192,7 +192,7 @@ ${p.list([
     ['Watch the breath.', 'Whoever has none left can only block. Then it is time to throw.'],
     ['Praise it in the middle.', 'Stroking during the fight gives it a taste for the next one, and with each fight it sees through its opponents better.'],
   ])}
-<p>It cannot die. When its life runs out it lies there for ${f.faint}, wakes at the town centre with half its strength and needs rest. It heals fastest in its pen. The first duel you win brings ${f.aim('duel')} tribute.</p>`],
+<p>It cannot die. When its life runs out it lies there for ${f.faint}, wakes at the village square with half its strength and needs rest. It heals fastest in its pen. The first duel you win brings ${f.aim('duel')} tribute.</p>`],
       ['Toys', '', `<p>${p.game('toy.ball')}, ${p.game('toy.teddy')} and ${p.game('toy.doll')} cost ${f.price('toy.ball')} tribute each and then lie by the pen. Throw one and it fetches it. The ball it will even catch, if it flies past close enough. The teddy makes it a little gentler, the doll a little darker, and the ball just tired. None of this is necessary. But a bored animal will find toys of its own, and usually somebody is still living in them.</p>`],
     ],
   }),

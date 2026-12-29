@@ -19,7 +19,7 @@ export default {
   'err.build.rock': 'A rock is in the way. Why not lift it aside?',
   'err.build.door': 'Nobody could get through the door like this.',
   'err.build.target': 'That does not belong to your town.',
-  'err.build.centre': 'The town centre stays where it is.',
+  'err.build.centre': 'The village square stays where it is.',
   'job.refiner': 'Refiner',
   'err.build.size': 'This size does not work.',
   'err.build.storey': 'That cannot grow any higher.',
@@ -68,5 +68,5 @@ export default {
   'building.earthquake': 'Wonder of the earth­quake', 'building.earthquake.desc': 'Tears the ground open under walls.',
   'building.hurricane': 'Wonder of the hurricane', 'building.hurricane.desc': 'A storm that does as you please.',
   'building.volcano': 'Wonder of the volcano', 'building.volcano.desc': 'Fire from the deep, wherever you need it.',
-  'building.centre': 'Town centre', 'building.centre.desc': 'The heart of the town and its first store.',
+  'building.centre': 'Village square', 'building.centre.desc': 'The heart of the town and its first store.',
 };

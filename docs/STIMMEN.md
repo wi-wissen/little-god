@@ -78,3 +78,5 @@ Mit 9 bis 13 (Land 1 bis 3) spricht Mira mit der Kinderstimme oben, ab 15 (Land 
 ## Aufnehmen und einbauen
 
 `scripts/audio/speech/` nimmt jede Szene aus `docs/kampagne/heimkehr/dialoge.csv` als Dialog auf, schneidet sie in Zeilen und schreibt mit `src/audio/speech.json`, wann welches Wort beginnt. Das Spiel hebt damit das gesprochene Wort hervor. Ändert sich eine Zeile, nimmt `all.py` nur ihre Szene neu auf. `tests/game/music.test.js` meldet, wenn Text und Aufnahme verschieden viele Wörter haben.
+
+Sollen nur die fehlenden Zeilen dazukommen, reichen `all.py '(de|en)-' new` und `install.py add`; alle vorhandenen Aufnahmen bleiben dann, wie sie sind. Die Hinweise auf Tasten (`{pull}`, `{turn}`, `{zoom}`) stehen nur im Text und werden nicht gesprochen.

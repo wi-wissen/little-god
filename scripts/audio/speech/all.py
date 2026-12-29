@@ -2,7 +2,7 @@
 # a scene with one new line is recorded as a whole, so that the answers fit each other.
 import glob,json,os,re,sys,time,collections,hashlib,urllib.request as u
 from concurrent.futures import ThreadPoolExecutor as T
-from scene import scene,C,V,voice
+from scene import scene,C,V,ROOT,voice
 BASE=dict(flaum='[cheerful]',russ='[firm, commanding]')
 RULES=[('flüster','[whispering]'),('tonlos','[whispering, broken]'),('mit vollem Mund','[with mouth full]'),('lacht','[laughing]'),('gähnt','[yawning]'),('außer Atem','[out of breath]'),('enttäuscht','[disappointed]'),('Über den ganzen Platz','[shouting]'),('vom Turm gegenüber','[shouting]'),('zur Mauer hinauf','[shouting]'),('ruft','[shouting]'),('gerufen','[shouting]'),('laut von unten','[shouting]'),('Erschöpft','[exhausted]'),('Sanft','[gentle]'),('leise','[quietly]'),('Fast zu sich','[quietly]')]
 # Mira's general calls are recorded for every age she has on the journey: any.fire.age9 …
@@ -46,6 +46,8 @@ def go(j):
     print('MISSING',j[0],flush=True)
 if __name__=='__main__':
     have=there();J=[j for j in jobs if re.match(sys.argv[1],j[0]) and any(key(j[1],x) not in have for x in j[2])]
+    # 'new': only scenes with a line the game has no recording of; then install.py add
+    if 'new' in sys.argv:G=json.load(open(ROOT+'src/audio/speech.json'));J=[j for j in J if any(x[0] not in G[j[1]] for x in j[2])]
     print(len(J),'scenes,',sum(len(C[x[0]][j[1]]) for j in J for x in j[2]),'characters',flush=True)
     if 'dry' in sys.argv:[print(j[0],len(j[2])) for j in J];sys.exit()
     a=used();limit=int(os.environ.get('SPEECH_LIMIT','140000'));print('credits',a,flush=True)

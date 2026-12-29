@@ -9,7 +9,7 @@ export const de = {
     top: { alt: 'Die Stadt eines bösen Gottes am Abend, dunkle Häuser unter schweren Wolken', caption: 'Dieselbe Stadt, nur eine andere Regierung. Der Regen ist inbegriffen.' },
     glance: [[`−100 bis +100`, 'Punkte hat die Waage, angefangen wird bei null'], [`±${f.side}`, 'ab hier giltst du als gut oder böse'], [`+${f.joyWork} %`, 'arbeiten glückliche Leute mehr, sobald die Waage über null steht'], [f.young, 'Mana bringt ein junger Mensch im Becken auf einen Schlag']],
     s: [
-      ['Wo du stehst', '', `<p class="first">Die Münze oben rechts zeigt es: eine Blüte auf der einen, ein Auge auf der anderen Seite, und die Linie dazwischen wandert. Tipp darauf, dann steht die Zahl daneben. Auch das Zentrum verrät dich. Je entschiedener du bist, desto höher steht es auf seinem Sockel, geschmückt mit Perlen oder mit Dornen.</p>
+      ['Wo du stehst', '', `<p class="first">Die Münze oben rechts zeigt es: eine Blüte auf der einen, ein Auge auf der anderen Seite, und die Linie dazwischen wandert. Tipp darauf, dann steht die Zahl daneben. Auch der Dorfplatz verrät dich. Je entschiedener du bist, desto höher steht er auf seinem Sockel, geschmückt mit Perlen oder mit Dornen.</p>
 <p>Von allein bewegt sich die Waage nicht. Was du getan hast, bleibt, bis du etwas anderes tust. Nur ein Gebäude, das du wieder abreißt, hat es für die Waage nie gegeben. Dein Stand zieht mit dir ins nächste Land.</p>
 ${p.pair('heft-city', 'Eine Stadt von oben', 'Dieselbe Stadt, vom selben Hügel aus gesehen. Links regiert jemand, den man mag.', { cls: 'wide' })}`],
       ['Was zählt', 'Alle Taten, die das Spiel bucht, in Punkten der Waage.', `${p.table('Taten und ihre Punkte', ['Tat', { h: 'Punkte', num: true }], [
@@ -51,7 +51,7 @@ export const en = {
     top: { alt: 'The town of an evil god in the evening, dark houses under heavy clouds', caption: 'The same town under new management. The rain is included.' },
     glance: [['−100 to +100', 'points on the scale, and you begin at nought'], [`±${f.side}`, 'from here on you count as good or evil'], [`+${f.joyWork}%`, 'more work from happy people, as soon as the scale is above nought'], [f.young, 'mana at one stroke from one young person in the basin']],
     s: [
-      ['Where you stand', '', `<p class="first">The coin at the top right tells you: a blossom on one side, an eye on the other, and a line between them that wanders. Tap it for the number. The town centre gives you away as well. The more decided you are, the higher it stands on its base, adorned with pearls or with thorns.</p>
+      ['Where you stand', '', `<p class="first">The coin at the top right tells you: a blossom on one side, an eye on the other, and a line between them that wanders. Tap it for the number. The village square gives you away as well. The more decided you are, the higher it stands on its base, adorned with pearls or with thorns.</p>
 <p>The scale never moves by itself. What you have done stays until you do something else. Only a building you pull down again was never there as far as the scale is concerned. Where you stand comes with you into the next land.</p>
 ${p.pair('heft-city', 'A town from above', 'The same town, seen from the same hill. On the left somebody rules who is liked.', { cls: 'wide' })}`],
       ['What counts', 'Every deed the game keeps a record of, in points on the scale.', `${p.table('Deeds and their points', ['Deed', { h: 'Points', num: true }], [

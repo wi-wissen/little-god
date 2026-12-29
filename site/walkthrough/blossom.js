@@ -55,7 +55,7 @@ export default {
           { h: 'Schrecken aus der Ferne', at: [10, 5, 3], p: 'Wirf alle 45 Sekunden einen Felsen neben den Platz von Seidenhafen und einen neben das Dorf, das noch steht. Die Decke der Kreatur legst du ab Minute sechs nach Seidenhafen, Rolle „Kampf“.', why: 'Nach einer halben Stunde liegt die Schwelle bei 7.700 statt 17.000 und wandert nicht mehr. Schon das leert die Stadt, nur dauert es ohne Soldaten siebzig bis achtzig Minuten.' },
           { h: 'Waffenhaus um Minute 27', at: [1], p: 'Spar ab Minute 20 Erz, bau das Waffenhaus und leg danach 1.200 zurück.', why: 'Sechzig Schwertkämpfer kosten genau so viel.' },
           { h: 'Drei Fahnen um Minute 36', at: [2], pic: 'flags', p: 'Stell drei Züge zu zwanzig am Ostrand auf und warte, bis mindestens fünfzig bereit sind.', why: 'Vierzig Bogenschützen treffen auf dreißig Meter. Bis zum Platz kommt nur an, wer in einer Menge läuft.' },
-          { h: 'Der Angriff', at: [7, 10], pic: 'street', p: 'Sammle alle westlich der Mauer bei der Bühne, tipp jede Fahne und dann das Zentrum an. Die Kreatur geht vorneweg auf die Schützen.', why: 'Deine Felsen haben die Stadt bis dahin halb geleert. Meist gehörte sie uns schon nach diesem ersten Angriff, um Minute 41.' },
+          { h: 'Der Angriff', at: [7, 10], pic: 'street', p: 'Sammle alle westlich der Mauer bei der Bühne, tipp jede Fahne und dann den Dorfplatz an. Die Kreatur geht vorneweg auf die Schützen.', why: 'Deine Felsen haben die Stadt bis dahin halb geleert. Meist gehörte sie uns schon nach diesem ersten Angriff, um Minute 41.' },
           { h: 'Falls es schiefgeht', at: [2, 10], p: 'Stell sofort drei neue Fahnen auf und greif in derselben Weise noch einmal an, etwa zehn Minuten später.', why: 'Die erste Welle nimmt die Bogenschützen mit, und die wachsen nur langsam nach. Der zweite Angriff gelang bei uns immer. Häuser bleiben dabei stehen, und das ist ja der Sinn der Sache.' },
         ],
       },
@@ -68,7 +68,7 @@ export default {
         { id: 'q2', h: 'Das Wandertheater', at: [6, 1], pic: 'stage', when: 'nach 16 Minuten',
           ask: 'Die Tänzerin des Wandertheaters hat sich den Fuß verstaucht. Die Musikanten spielen den Auftakt schon zum zweiten Mal.',
           good: 'Schick deine Kreatur zur Bühne. Den Rest macht sie von selbst, sobald jemand in der Nähe steht.',
-          evil: 'Wähl deine Kreatur und tipp auf dein Stadtzentrum, erst einmal für die Vorschau, dann noch einmal. Sie tanzt bei dir, und das Publikum zieht hinterher.',
+          evil: 'Wähl deine Kreatur und tipp auf deinen Dorfplatz, erst einmal für die Vorschau, dann noch einmal. Sie tanzt bei dir, und das Publikum zieht hinterher.',
           reward: '40.000 Tribut. Gut mögen dich Seidenhafen und Teehügel mehr, böse macht dein Platz 600 Eindruck mehr.' },
         { id: 'q5', h: 'Die Verlosung', at: [12], pic: 'draw', when: 'nach 19 Minuten',
           ask: 'Am Kai ist noch ein Marktstand frei, drei Leute wollen ihn, der Hafenmeister lost. Der Händler betet hinter den Fässern um ein bisschen Nachhilfe.',
@@ -87,7 +87,7 @@ export default {
       tribute: {
         h: 'Tribut: nichts ausgeben', p: 'Knapp die Hälfte davon gibst du im nächsten Land aus, und dann bist du froh darum. Auf dem bösen Weg sind es am Ende gut 900.000.',
         rows: [['Mitgebracht vom Hohen Fjell', 528000], ['Vier Nebenaufträge', 160000], ['Ioshi überholt', 15000], ['Beide Dörfer gewonnen', 15000], ['Zehn Beter', 5000], ['Eine Tat bis „immer“ gelobt', 4000], ['75, dann 150 Einwohner', 17000], ['Drei Orte gewonnen', 15000], ['Ruf ganz am guten Ende', 50000], ['Sieg', 150000]],
-        but: 'Hier greift dich lange niemand an. Verlierst du bis zum Sieg keinen Menschen, kommen {unharmedTribute} dazu. Gewinnt deine Kreatur einen Kampf gegen Ioshis Löwen, sind das noch einmal {duelTribute}. Er ist ein gutes Stück größer. Wenn es schiefgeht, steht sie nach einer Minute wieder am Stadtzentrum.',
+        but: 'Hier greift dich lange niemand an. Verlierst du bis zum Sieg keinen Menschen, kommen {unharmedTribute} dazu. Gewinnt deine Kreatur einen Kampf gegen Ioshis Löwen, sind das noch einmal {duelTribute}. Er ist ein gutes Stück größer. Wenn es schiefgeht, steht sie nach einer Minute wieder am Dorfplatz.',
       },
       tips: [
         'Tipp auf Seidenhafen, und du siehst beide Zahlen nebeneinander. Sobald deine höher ist, bekommst du 15.000 Tribut und Ioshi Kopfschmerzen.',
@@ -167,7 +167,7 @@ export default {
           { h: 'Terror from afar', at: [10, 5, 3], p: 'Every 45 seconds throw a rock down beside the square of Silkhaven and one beside whichever village is left. From minute six on the creature’s blanket lies in Silkhaven, role “Fight”.', why: 'After half an hour the threshold is down from 17,000 to 7,700 and stays there. That alone empties the town, only without soldiers it takes seventy to eighty minutes.' },
           { h: 'An armoury around minute 27', at: [1], p: 'Save ore from minute 20 on, build the armoury and then put 1,200 aside.', why: 'That is exactly what sixty swordsmen cost.' },
           { h: 'Three flags around minute 36', at: [2], pic: 'flags', p: 'Set up three platoons of twenty at the eastern edge and wait until at least fifty are ready.', why: 'Forty archers hit at thirty metres. Only those who run in a crowd ever reach the square.' },
-          { h: 'The attack', at: [7, 10], pic: 'street', p: 'Gather everyone west of the wall near the stage, tap each flag and then the centre. The creature goes ahead, straight for the archers.', why: 'By then your rocks have half emptied the town. Mostly it was ours after this first attack, around minute 41.' },
+          { h: 'The attack', at: [7, 10], pic: 'street', p: 'Gather everyone west of the wall near the stage, tap each flag and then the village square. The creature goes ahead, straight for the archers.', why: 'By then your rocks have half emptied the town. Mostly it was ours after this first attack, around minute 41.' },
           { h: 'If it goes wrong', at: [2, 10], p: 'Set up three new flags at once and attack again in the same way, about ten minutes later.', why: 'The first wave takes the archers with it, and they are slow to grow back. For us the second attack always worked. The houses stay whole, and that is the point of it, after all.' },
         ],
       },
@@ -180,7 +180,7 @@ export default {
         { id: 'q2', h: 'The travelling players', at: [6, 1], pic: 'stage', when: 'after 16 minutes',
           ask: 'The dancer of the travelling theatre has sprained her ankle. The musicians are playing the opening for the second time.',
           good: 'Send your creature to the stage. It does the rest by itself as soon as somebody is standing close by.',
-          evil: 'Choose your creature and tap your own town centre, once for the preview, then once more. It dances at your place, and the audience follows.',
+          evil: 'Choose your creature and tap your own village square, once for the preview, then once more. It dances at your place, and the audience follows.',
           reward: '40,000 tribute. The good way makes Silkhaven and Tea Hill like you more, the evil way gives your square 600 more impressiveness.' },
         { id: 'q5', h: 'The draw', at: [12], pic: 'draw', when: 'after 19 minutes',
           ask: 'One market stall on the quay is still free, three people want it, and the harbourmaster draws lots. Behind the barrels the trader is praying for a little help.',
@@ -199,7 +199,7 @@ export default {
       tribute: {
         h: 'Tribute: spend nothing', p: 'You will spend nearly half of it in the next land and be glad you have it. On the evil way you end up with a good 900,000.',
         rows: [['Brought from the High Fjell', 528000], ['Four side quests', 160000], ['Ioshi overtaken', 15000], ['Both villages won', 15000], ['Ten worshippers', 5000], ['One deed praised until “always”', 4000], ['75, then 150 people', 17000], ['Three places won', 15000], ['Reputation at the very good end', 50000], ['Victory', 150000]],
-        but: 'For a long time nobody attacks you here. If you have not lost a single person by the time you win, that is {unharmedTribute} more. If your creature wins a fight against Ioshi’s lion, that is another {duelTribute}. He is a good deal bigger. If it goes wrong, yours is back on its feet at the town centre after a minute.',
+        but: 'For a long time nobody attacks you here. If you have not lost a single person by the time you win, that is {unharmedTribute} more. If your creature wins a fight against Ioshi’s lion, that is another {duelTribute}. He is a good deal bigger. If it goes wrong, yours is back on its feet at the village square after a minute.',
       },
       tips: [
         'Tap Silkhaven and you see both numbers side by side. As soon as yours is higher, you get 15,000 tribute and Ioshi gets a headache.',
