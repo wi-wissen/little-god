@@ -30,10 +30,10 @@ function scene() {
 
 describe('local player hand', () => {
   it('starts in white on the right, handles valid choices and ignores invalid ones', () => {
-    expect(handLook).toEqual({ side: 'right', surface: 'white', sign: 'star' });
+    expect(handLook).toEqual({ side: 'right', surface: 'white' });
     setHand('surface', 'black'); setHand('surface', 'navy'); setHand('side', 'unknown');
     expect(settings.hand.surface).toBe('black');
-    expect(handLook).toEqual({ side: 'right', surface: 'black', sign: 'star' });
+    expect(handLook).toEqual({ side: 'right', surface: 'black' });
   });
 
   it('keeps the index on the pointer, and the wrist on the selected side at each zoom', () => {
@@ -56,11 +56,10 @@ describe('local player hand', () => {
     view.dispose();
   });
 
-  it('changes the material and mark live and maps alignment continuously through neutral', () => {
+  it('changes the material live and maps alignment continuously through neutral', () => {
     const { update, sim, uniforms, view } = scene();
     update(42); expect(uniforms.style.value).toBe(2);
     setHand('surface', 'black'); update(42); expect(uniforms.style.value).toBe(1);
-    setHand('sign', 'leaf');
     for (const [surface, color] of Object.entries(SKIN)) {
       setHand('surface', surface);
       for (const value of [-1000, -250, 0, 250, 1000]) {

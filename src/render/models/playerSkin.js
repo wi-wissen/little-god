@@ -4,7 +4,7 @@ import { handLook, SKIN } from '../handLook.js';
 import { seeded } from '../kit/random.js';
 
 // Draw the mark in the same rest coordinates as the skin, before the joints bend.
-function symbol(leaf) {
+function symbol() {
   if (typeof document === 'undefined') return null;
 
   const c = document.createElement('canvas');
@@ -60,66 +60,25 @@ function symbol(leaf) {
   };
   g.save();
   g.translate(-0.04, -0.15);
-  if (!leaf) {
-    for (let i = 0; i < 4; i++) {
-      g.rotate(Math.PI / 2);
-      arc(0.37, 0.23, 1.34, 0.035);
-      arc(0.455, 0.42, 1.15, 0.011);
-      dot(0.343, 0.343, 0.024);
-      g.save();
-      g.rotate(Math.PI / 4);
-      line(0, 0.17, 0, 0.29, 0.034);
-      g.restore();
-      dot(0, 0.585, 0.023);
-    }
-    spoke(0, 0, 0.57, 0.53);
-    g.globalCompositeOperation = 'destination-out';
-    spoke(0, 0, 0.29, 0.26);
-    g.globalCompositeOperation = 'source-over';
-    dot(0, 0, 0.038);
-    dot(0, -0.725, 0.044);
-    line(0, 0.62, 0, 0.83, 0.021);
-    spoke(0, 0.83, 0.104, 0.05);
-  } else {
-    const leaf = (x, y, angle, len, w) => {
-      g.save();
-      g.translate(x, y);
-      g.rotate(angle);
-      g.scale(w, len);
-      path(
-        [
-          ['moveTo', 0, 0],
-          ['bezierCurveTo', -1, 0.28, -0.38, 0.83, 0, 1],
-          ['bezierCurveTo', 0.2, 0.7, 1, 0.46, 0, 0],
-        ],
-        0,
-        true,
-      );
-      g.restore();
-    };
-    spoke(0, 0.18, 0.32, 0.24);
-    for (let j of [-1, 1]) {
-      g.save();
-      g.scale(j, 1);
-      path(
-        [
-          ['moveTo', 0, -0.72],
-          ['bezierCurveTo', 0.01, -0.19, 0.51, -0.26, 0.507, 0.32],
-        ],
-        0.036,
-      );
-      leaf(0.02, -0.48, -0.17, 0.39, 0.118);
-      leaf(0.13, -0.31, -1.23, 0.42, 0.127);
-      leaf(0.24, -0.17, -0.18, 0.37, 0.11);
-      leaf(0.39, 0.01, -0.65, 0.32, 0.105);
-      leaf(0.46, 0.19, 0.33, 0.32, 0.11);
-      dot(0.19, 0.42, 0.035);
-      g.restore();
-    }
-    dot(0, -0.79, 0.041);
-    dot(0, 0.6, 0.046);
-    spoke(0, 0.745, 0.077, 0.046);
+  for (let i = 0; i < 4; i++) {
+    g.rotate(Math.PI / 2);
+    arc(0.37, 0.23, 1.34, 0.035);
+    arc(0.455, 0.42, 1.15, 0.011);
+    dot(0.343, 0.343, 0.024);
+    g.save();
+    g.rotate(Math.PI / 4);
+    line(0, 0.17, 0, 0.29, 0.034);
+    g.restore();
+    dot(0, 0.585, 0.023);
   }
+  spoke(0, 0, 0.57, 0.53);
+  g.globalCompositeOperation = 'destination-out';
+  spoke(0, 0, 0.29, 0.26);
+  g.globalCompositeOperation = 'source-over';
+  dot(0, 0, 0.038);
+  dot(0, -0.725, 0.044);
+  line(0, 0.62, 0, 0.83, 0.021);
+  spoke(0, 0.83, 0.104, 0.05);
   g.restore();
   for (const [x, z, a, l] of [
     [-0.58, 0.62, -0.2, 0.86],
@@ -387,8 +346,7 @@ function lights(uniforms) {
 }
 
 export function playerSkin(detail) {
-  const star = symbol(false),
-    leaf = symbol(true);
+  const star = symbol();
   const uniforms = {
     pad: { value: new T.Vector4() },
     cursor: { value: new T.Vector4(0, 0, 0, 0) },
@@ -407,15 +365,13 @@ export function playerSkin(detail) {
     cursor: uniforms.cursor.value,
     pad: uniforms.pad.value,
     update(good) {
-      const { surface, sign } = handLook;
+      const { surface } = handLook;
       uniforms.style.value = surface === 'white' ? 2 : surface === 'black' ? 1 : 0;
       uniforms.tone.value.setHex(SKIN[surface] ?? 0x111117);
       uniforms.mood.value = good * 2 - 1;
-      uniforms.markMap.value = sign === 'leaf' ? leaf : star;
     },
     dispose() {
       star?.dispose();
-      leaf?.dispose();
       dust.material.dispose();
     },
   };
