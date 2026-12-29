@@ -205,7 +205,7 @@ export class Engine {
       this.input.update(dt);
       this.tour.update(dt);
       this.tools.ambient?.follow(dt);
-      this.rig.update(dt);
+      this.rig.update(heard); // keys move the land as far with few pictures a second
       this.finale.update(dt);
       this.farewell.update(dt);
       this.knocks.update(heard);

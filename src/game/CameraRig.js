@@ -35,6 +35,8 @@ const nearness = (dist) => smooth(clamp((FLAT_FROM - dist) / (FLAT_FROM - MIN_DI
 /** 0 overview … 1 face to face */
 const intimacy = (dist) => smooth(clamp((MIN_DIST - dist) / (MIN_DIST - CLOSE_DIST), 0, 1));
 const mix = (a, b, k) => a + (b - a) * k;
+/** Longest step of a movement (s) */
+const STEP = 0.05;
 const RING = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]];
 
 export class CameraRig {
@@ -337,11 +339,11 @@ export class CameraRig {
     if (f.t >= 1) this.flight = null;
   }
 
-  /** Keys and screen edges, with a soft start and stop. */
+  /** Keys and screen edges, with a soft start and stop. The way is the exact sum over the time, so it is the same with few and many pictures. */
   steer(dt) {
-    const v = this.speed, w = this.drive, k = this.calm.matches ? 1 : 1 - Math.exp(-dt * 11);
+    const now = this.speed, w = this.drive, k = this.calm.matches ? 1 : 1 - Math.exp(-dt * 11), v = { x: 0, z: 0, turn: 0, tilt: 0, zoom: 0 };
     let active = false, wish = false;
-    for (const a in v) { if (w[a]) wish = true; v[a] += (w[a] - v[a]) * k; if (Math.abs(v[a]) < 0.004 && !w[a]) v[a] = 0; if (v[a]) active = true; }
+    for (const a in v) { if (w[a]) wish = true; v[a] = w[a] + (this.calm.matches ? 0 : ((now[a] - w[a]) * k) / (dt * 11)); now[a] += (w[a] - now[a]) * k; if (Math.abs(now[a]) < 0.004 && !w[a]) now[a] = 0; if (v[a]) active = true; }
     if (wish) this.flight = this.glide = null;
     if (!active) return;
     if (this.wheel) this.wheel.p = null;
@@ -359,32 +361,35 @@ export class CameraRig {
     this.keep(e);
   }
 
-  /** Apply to the camera; call once per frame. @param {number} [dt] seconds */
+  /** Apply to the camera; call once per frame. @param {number} [dt] seconds, long ones are taken in steps */
   update(dt = 0) {
-    if (dt > 0) {
-      if (this.flight) this.fly(dt);
-      this.steer(dt);
-      const { wheel: w, glide: g } = this;
-      if (w) {
-        const step = Math.abs(w.left) < 0.002 ? w.left : w.left * (1 - Math.exp(-dt * 16));
-        w.p ??= this.under(w.nx, w.ny);
-        w.left -= step;
-        this.zoomNow(Math.exp(step), w.nx, w.ny, w.p);
-        if (!w.left) this.wheel = null;
-      }
-      if (g) {
-        const e = this.eye, k = Math.exp(-dt * 5), x = e.x + g.x * dt, z = e.z + g.z * dt;
-        this.place(x, Math.max(e.y, this.floor(x, z)), z, this.dist);
-        this.keep(e);
-        g.x *= k; g.z *= k;
-        if (Math.hypot(g.x, g.z) < this.dist * 0.02) this.glide = null;
-      }
-    }
-    // Somebody walks into the camera: it gives way
-    if (dt > 0 && this.things && this.dist < MIN_DIST) { const e = this.eye, f = this.free(e.x, e.y, e.z), k = 1 - Math.exp(-dt * 7); this.shift((f.x - e.x) * k, (f.z - e.z) * k); }
+    if (dt > 0) for (let n = Math.ceil(dt / STEP), i = 0; i < n; i++) this.move(dt / n);
     const e = this.eye, d = this.dir(0, 0);
     this.camera.position.set(e.x, e.y, e.z);
     this.camera.lookAt(e.x + d.x, e.y + d.y, e.z + d.z);
     this.camera.updateMatrixWorld();
+  }
+
+  /** What moves by itself. */
+  move(dt) {
+    if (this.flight) this.fly(dt);
+    this.steer(dt);
+    const { wheel: w, glide: g } = this;
+    if (w) {
+      const step = Math.abs(w.left) < 0.002 ? w.left : w.left * (1 - Math.exp(-dt * 24));
+      w.p ??= this.under(w.nx, w.ny);
+      w.left -= step;
+      this.zoomNow(Math.exp(step), w.nx, w.ny, w.p);
+      if (!w.left) this.wheel = null;
+    }
+    if (g) {
+      const e = this.eye, k = Math.exp(-dt * 5), x = e.x + g.x * dt, z = e.z + g.z * dt;
+      this.place(x, Math.max(e.y, this.floor(x, z)), z, this.dist);
+      this.keep(e);
+      g.x *= k; g.z *= k;
+      if (Math.hypot(g.x, g.z) < this.dist * 0.02) this.glide = null;
+    }
+    // Somebody walks into the camera: it gives way
+    if (this.things && this.dist < MIN_DIST) { const e = this.eye, f = this.free(e.x, e.y, e.z), k = 1 - Math.exp(-dt * 7); this.shift((f.x - e.x) * k, (f.z - e.z) * k); }
   }
 }

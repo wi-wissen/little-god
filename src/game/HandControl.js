@@ -3,7 +3,8 @@
 // Input tells what the pointer does (point, press, begin, end, tap, abort); this class turns it into commands and writes
 // engine.world.hand every frame. Besides the shared fields { x, y, z, pose, holding, visible } it sets `at` { x, y, z }, the
 // place where the hand itself is drawn: x, y, z belong to the foot of the held thing, which hangs below the hand and
-// for a moment flies on alone after a throw.
+// for a moment flies on alone after a throw. A free hand is always on the line of sight of the pointer (handPlace.js), whatever its height;
+// `mark` { x, z } is the place on the ground it means, `fit` the share of its size for which the edge of the picture leaves room.
 //
 // Staying still: a tree, a rock with ore or a ripe field gives its wood, ore or grain to a hand that rests on it for STAY_S without
 // moving. A tree or rock is taken hold of as always and stays where it is until the pointer moves (then it is lifted and carried)
@@ -22,6 +23,7 @@ import { BUILDINGS } from '../sim/data/buildings.js';
 import { WALL } from '../sim/data/influence.js';
 import { BOWL, aimAt } from './aim.js';
 import { Ahead } from './handAhead.js';
+import { fitAt, leadOf, restAt } from './handPlace.js';
 import { hint } from './hud.js';
 import { timeKey } from './timeWord.js';
 import { footOf, pickEntity, pickGround, sizeOf, surfaceAt } from './pick.js';
@@ -127,11 +129,13 @@ export class HandControl {
     this.shaken = false;
     /** Where the press began; share of the wait on a field, written by Input */
     this.start = null; this.staying = 0;
-    /** Where the hand is drawn, and what is left of the last jump (fades away) */
+    /** Where the hand is drawn, and what is left of the last jump (fades away; of a free hand only its height) */
     this.at = { x: 256, y: 0, z: 256 };
     this.off = { x: 0, y: 0, z: 0 };
     /** Over what it is: a change lets it glide. @type {number|string} */
     this.source = 0;
+    /** Line of sight of the pointer; the pointer of a held thing is outside, the thing waits at the edge */
+    this.ray = null; this.out = false;
     this.sent = null;
     /** Only when playing together: what the hand shows before its commands have run */
     this.ahead = engine.net ? new Ahead(this) : null;
@@ -193,7 +197,8 @@ export class HandControl {
 
   /** @param {number} [now] ms, clock of the pointer events */
   look(now = (this.samples.at(-1)?.t ?? 0) + this.pointer.idle * 1000) {
-    const { rig, sim } = this.engine, p = this.pointer, ray = rig.ray(p.nx, p.ny);
+    const { rig, sim } = this.engine, p = this.pointer, lead = this.carry ? leadOf(p) : p, ray = this.ray = rig.ray(lead.nx, lead.ny);
+    this.out = !!lead.out;
     this.ground = pickGround(ray, sim.terrain);
     this.entity = pickEntity(ray, sim, { ground: this.ground, slack: rig.pixel(this.view.h) * REACH[p.touch ? 'touch' : 'mouse'], kinds: this.carry ? ONLY_BUILDINGS : null, skip: this.god?.hand.holds, open: this.plain && !chosenPlatoon(this.engine) });
     this.float = this.act !== 'land' && this.plain ? pickFloat(ray, this.engine.world, { pixel: rig.pixel(this.view.h), touch: p.touch, end: this.ground?.s, entity: this.entity }) : null;
@@ -499,7 +504,7 @@ export class HandControl {
 
   /** Let the miracle loose: a flick throws it, otherwise it pours down here. */
   castMiracle({ vx, vy, vz }) {
-    const { sim } = this.engine, x = inLand(this.at.x), z = inLand(this.at.z);
+    const { sim } = this.engine, { spot } = this, x = inLand(spot.x), z = inLand(spot.z);
     if (!this.ground) return;
     this.report();
     this.engine.command('miracle', { x, y: Math.max(whole(this.at.y), sim.terrain.heightAt(x, z)), z, vx: Math.round(vx * 100), vy: Math.round(vy * 100), vz: Math.round(vz * 100), mode: vx || vy || vz ? 'throw' : 'pour' });
@@ -639,7 +644,7 @@ export class HandControl {
   report() {
     const h = this.god?.hand;
     if (!h) return;
-    const x = inLand(this.at.x), z = inLand(this.at.z);
+    const { spot } = this, x = inLand(spot.x), z = inLand(spot.z);
     if (this.sent && (this.ahead ? this.engine.unsent(this.sent) : this.engine.sim.queue.includes(this.sent))) { this.sent.x = x; this.sent.z = z; return; }
     // the place told last may still be on its way
     const known = this.ahead && this.engine.waits(this.sent) ? this.sent : h;
@@ -652,9 +657,12 @@ export class HandControl {
 
   // ---------- every frame ----------
 
-  /** Where the hand wants to be: { x, y, z }, or null when the pointer shows the sky. */
-  goal() {
-    const { sim, rig } = this.engine, { ground, entity, carry } = this, touch = this.pointer.touch;
+  /** The place on the ground that the hand means: under the pointer, or where the held thing goes. */
+  get spot() { return this.carry || this.act === 'sky' ? this.at : (this.act !== 'land' && this.entity) || this.ground || this.at; }
+
+  /** Where the hand wants to be: { x, y, z }, or null when the pointer shows the sky. @param {number} [lift] metres a free hand is still higher */
+  goal(lift = 0) {
+    const { sim } = this.engine, { ground, entity, carry, ray } = this, touch = this.pointer.touch;
     if (this.act === 'sky') { const { rig } = this.engine, r = rig.ray(this.pointer.nx, this.pointer.ny), s = Math.min(rig.dist, 60); return { x: r.ox + r.dx * s, y: r.oy + r.dy * s, z: r.oz + r.dz * s }; }
     if (carry?.stay != null) return { x: carry.stand.x, y: carry.stand.y + carry.grip, z: carry.stand.z };
     if (carry) {
@@ -662,25 +670,30 @@ export class HandControl {
       if (!g) return null;
       return { x: clamp(g.x, 0, LAND), y: g.y + (aimed ? 0 : clearOf(g.s, touch)) + carry.grip, z: clamp(g.z, 0, LAND) };
     }
-    if (this.float) return this.float;
-    // over a thing: right on it, along the ray, so that nothing changes on the screen; otherwise above the ground
-    if (entity && this.act !== 'land') return { x: entity.x, y: Math.max(entity.y, surfaceAt(sim.terrain, entity.x, entity.z) + 0.6), z: entity.z };
-    if (!ground) return null;
-    return { x: ground.x, y: ground.y + (this.act === 'land' ? 0.3 : clamp(rig.dist * 0.012, 0.5, 2.5) + (this.loaded || this.charged ? 2 : 0)), z: ground.z };
+    // over a thing it is right on it, otherwise above the ground, and always on the line of sight
+    const { float: f } = this, to = f ? Math.hypot(f.x - ray.ox, f.y - ray.oy, f.z - ray.oz) : (entity && this.act !== 'land' ? entity : ground)?.s;
+    return to === undefined ? null : restAt(ray, to, sim.terrain, { loaded: !!(this.loaded || this.charged), lift });
   }
 
-  /** Let the hand glide from there to its goal instead of jumping. */
+  /** Let the hand glide from there to its goal instead of jumping. A free hand is under the pointer at once, only its height glides. */
   settleFrom(from) {
     const g = this.goal();
-    if (g) this.off = { x: from.x - g.x, y: from.y - g.y, z: from.z - g.z };
+    if (g) this.off = this.carry ? { x: from.x - g.x, y: from.y - g.y, z: from.z - g.z } : { x: 0, y: Math.max(0, from.y - g.y), z: 0 };
     this.at.x = from.x; this.at.y = from.y; this.at.z = from.z;
   }
 
   place() {
-    const g = this.goal();
+    const { carry } = this, g = this.goal(carry ? 0 : this.off.y);
     if (!g) return false;
-    const source = this.carry ? `${this.carry.id} ${this.aimed?.id ?? 0}` : this.float?.id ?? this.entity?.id ?? 0;
-    if (source !== this.source) { this.source = source; if (this.engine.world.hand.visible) this.settleFrom(copy(this.at)); }
+    if (!carry) { this.source = 0; Object.assign(this.at, g); return true; }
+    const source = `${carry.id} ${this.aimed?.id ?? 0}${this.out ? ' out' : ''}`;
+    if (source !== this.source) {
+      const back = !this.out && String(this.source).endsWith(' out');
+      this.source = source;
+      if (this.engine.world.hand.visible) this.settleFrom(copy(this.at));
+      // the pointer has come back into the picture: the thing is there at once
+      if (back) this.off.x = this.off.z = 0;
+    }
     this.at.x = g.x + this.off.x; this.at.y = g.y + this.off.y; this.at.z = g.z + this.off.z;
     return true;
   }
@@ -703,11 +716,19 @@ export class HandControl {
     return code && code !== 'err.hand.empty' ? 0 : aimed.altar;
   }
 
+  /** Room for the hand at the edge of the picture, see fitAt. */
+  fit() {
+    const { rig } = this.engine, { nx, ny } = this.pointer, e = rig.eye;
+    return fitAt(nx, ny, Math.hypot(this.at.x - e.x, this.at.y - e.y, this.at.z - e.z), rig.camera);
+  }
+
   write() {
     const { hand } = this.engine.world, { loose, carry } = this;
     const p = carry ? shifted(this.foot(), carry.off) : loose ? this.looseAt() : this.at;
     hand.x = p.x; hand.y = p.y; hand.z = p.z;
-    hand.at = this.at;
+    hand.at = this.at; hand.mark = this.spot;
+    // empty, it gives way at the edge; with something in it, it goes along with the thing
+    hand.free = !carry; hand.fit = carry ? 1 : this.fit();
     if (this.ahead) hand.miracle = this.charged;
     hand.holding = carry?.id ?? loose?.id ?? 0;
     hand.pose = this.pose();
@@ -717,7 +738,7 @@ export class HandControl {
 
   /** Every frame before drawing: writes engine.world.hand. @param {number} dt seconds */
   update(dt) {
-    const { pointer: p, carry, tool } = this, { hand } = this.engine.world, fade = Math.exp(-dt * 15);
+    const { pointer: p, carry, tool } = this, { hand } = this.engine.world, fade = Math.exp(-dt * 15), quick = Math.exp(-dt * 30);
     if (!this.god) { hand.visible = false; return; }
     // of several things the next one moves up with the next step
     if (carry && !this.engine.sim.get(carry.id) && !this.more.length) { this.carry = null; this.act = this.act === 'carry' ? '' : this.act; }
@@ -725,7 +746,8 @@ export class HandControl {
     // a finger leaves nothing behind that hovers, except things still in the hand
     if (p.touch && !p.down && p.idle > 0.5) p.on = false;
     let shown = p.on || !!this.carry;
-    this.off.x *= fade; this.off.y *= fade; this.off.z *= fade;
+    // to the side a held thing catches up at once with a new aim, it must not trail the pointer
+    this.off.x *= quick; this.off.y *= fade; this.off.z *= quick;
     if (this.carry?.phase === 'lower') {
       const c = this.carry, { from, ...to } = c.base, k = (c.t = Math.min(1, c.t + dt / LOWER_S)) ** 2;
       this.at.x = from.x + (to.x - from.x) * k; this.at.z = from.z + (to.z - from.z) * k; this.at.y = from.y + (to.y - from.y) * k + c.grip;
