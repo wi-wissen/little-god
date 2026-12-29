@@ -4,7 +4,9 @@ import { newHud } from '../../src/game/hud.js';
 import { ToolBox } from '../../src/game/tools/index.js';
 import { StrokeMeter, orderCreature } from '../../src/game/tools/creature.js';
 import { CREATURE } from '../../src/sim/data/creature.js';
-import { snapToRoad } from '../../src/game/tools/snap.js';
+import { rotate } from '../../src/sim/fixed.js';
+import { checkPlace } from '../../src/sim/systems/build.js';
+import { snapToField, snapToRoad } from '../../src/game/tools/snap.js';
 import { addTown, addBuilding, addPerson } from '../../src/sim/town.js';
 import { addCreature } from '../../src/sim/systems/creature.js';
 import { Sim } from '../../src/sim/sim.js';
@@ -110,6 +112,41 @@ describe('building', () => {
     expect(north.z).toBeLessThan(276000); expect(north.z).toBeGreaterThan(270000);
     expect(Math.abs(north.x - 250000)).toBeLessThan(600);
     expect(snapToRoad(g.sim, 250000, 240000, BUILDINGS.villa.d)).toBe(null);
+  });
+  it('joins a partial side on a drag and submits the same L shown in the preview', () => {
+    g.sim.cache.influence = null;
+    addBuilding(g.sim, g.town, 'field', 256000, 290000, 0, { w: 24000, d: 12000 });
+    g.tools.place('field');
+    const t = g.tools.tool;
+    t.setRot(0); t.down({ x: 255.6, z: 295.6 }, null, L); t.stretch(267600, 311600);
+    expect(t.at).toEqual({ x: 262000, z: 304000, rot: 0, w: 12000, d: 16000 });
+    expect(t.code).toBe('');
+    t.confirm();
+    expect(g.sent()[0]).toMatchObject(t.at);
+  });
+  it.each([83, 512, 1221])('joins a rotated field without intersecting it (%i)', (rot) => {
+    g.sim.cache.influence = null;
+    const b = addBuilding(g.sim, g.town, 'field', 256000, 290000, rot, { w: 24000, d: 12000 });
+    const off = rotate(17600, 0, rot), p = { x: b.x + off.x, z: b.z + off.z, w: 12000, d: 12000, rot };
+    const q = snapToField(g.sim, p);
+    expect(Math.hypot(q.x - b.x, q.z - b.z)).toBeCloseTo(18000, -1);
+    expect(checkPlace(g.sim, 0, 'field', q.x, q.z, rot, p.w, p.d)).toBeNull();
+  });
+  it('shows the slope error during the drag, with the rim following the hill', () => {
+    const land = g.sim.terrain;
+    g.sim.cache.influence = null;
+    for (let i = 0; i < land.heights.length; i++) land.heights[i] = 3000 + Math.max(0, i % 257 - 128) * 900;
+    g.tools.place('field');
+    const t = g.tools.tool;
+    t.setRot(0); t.down({ x: 242, z: 285 }, null, L); t.stretch(252000, 297000);
+    const mesh = t.ghost.parts.get('foot').mesh;
+    expect(mesh.material.uniforms.bad.value).toBe(0);
+    t.stretch(266000, 297000);
+    expect(t.code).toBe('err.build.slope');
+    expect(mesh.material.uniforms.bad.value).toBe(1);
+    const { position: p, glow } = mesh.geometry.attributes;
+    for (let i = 0; i < p.count; i++) if (glow.getX(i) > 0) expect(p.getY(i)).toBeCloseTo(land.heightAt(p.getX(i) * 1000, p.getZ(i) * 1000) / 1000 + 0.22, 3);
+    expect(t.confirm()).toBe(false); expect(g.sent()).toHaveLength(0);
   });
   it('fields are drawn as a rectangle in whole metres', () => {
     g.sim.cache.influence = null; // the corner lies beyond the border

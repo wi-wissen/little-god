@@ -105,6 +105,16 @@ def knock(hit):
 
 
 # 3. A talk with a choice. If you do nothing for four minutes, Fips makes up his own mind.
+# Walking past the altar on his own is not an answer from the player.
+carried = False
+
+def brought_to(place, radius):
+    global carried
+    if held("who:fips"):
+        carried = True
+        return False
+    return carried and near("who:fips", place, radius) == 1
+
 @on("start")
 def fips_has_had_enough():
     wait_until(lambda: done("q2"))
@@ -112,8 +122,8 @@ def fips_has_had_enough():
     look_at("who:fips")
     say("fips", "Ich bin Olberts Glöckner. Ich läute, damit er einschläft. Seit Wochen frage ich mich, ob es daran liegt.", "I am Olbert's bell-ringer. I ring to help him fall asleep. For weeks I have been wondering whether that is the problem.")
     answer = choice(
-        good=(lambda: near("who:fips", "olberts_bed", 14) == 1, line("flaum", "Trag ihn nach Hause. Olbert braucht jemanden, der nicht läutet.", "Carry him home. Olbert needs somebody who does not ring.")),
-        evil=(lambda: near("who:fips", "altar", 12) == 1, line("russ", "Stell ihn an deinen Altar. Ein Glöckner, der abends für dich läutet, das hat etwas.", "Put him at your altar. A bell-ringer who rings for you at night, that has a certain something.")),
+        good=(lambda: brought_to("olberts_bed", 14), line("flaum", "Trag ihn nach Hause. Olbert braucht jemanden, der nicht läutet.", "Carry him home. Olbert needs somebody who does not ring.")),
+        evil=(lambda: brought_to("altar", 12), line("russ", "Stell ihn an deinen Altar. Ein Glöckner, der abends für dich läutet, das hat etwas.", "Put him at your altar. A bell-ringer who rings for you at night, that has a certain something.")),
         timeout="4m")
     if answer == "good":
         add_alignment(10)

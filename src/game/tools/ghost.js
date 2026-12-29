@@ -26,6 +26,13 @@ void main() {
   if (filled >= 0.0 && floor_ > 0.5) a = p.w * 0.5 + 0.5 < filled ? 0.62 : 0.1;
   // The cross is pale: whoever does not see red sees red as dark as grass
   gl_FragColor = vec4(mix(color, vec3(1.0, 0.93, 0.86), 0.8 * bad * floor_ * cross_), a * strength);
+  // The fertility tint can match the grass. Trace a light line with a dark inner edge on the ground.
+  if (filled >= 0.0 && floor_ > 0.5) {
+    vec2 inset = (1.0 - abs(p.zw)) / max(fwidth(p.zw), vec2(0.0001));
+    float edge = min(inset.x, inset.y);
+    vec3 ink = mix(vec3(1.0, 0.97, 0.75), vec3(0.03, 0.12, 0.04), smoothstep(1.0, 1.8, edge));
+    gl_FragColor = mix(vec4(ink, 0.94), gl_FragColor, smoothstep(2.0, 3.0, edge));
+  }
   // Undecided: hardly a curtain, but a pale line on a dark one at its foot, a pixel and a half each unless far away. One of them shows on every ground
   // Settled in its favour: a second pair at the upper edge, two hoops instead of one, for whoever sees green as grass
   if (thin > 0.5) {

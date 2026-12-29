@@ -11,7 +11,7 @@ import { fieldYield, surroundings } from '../../sim/readings.js';
 import { GroundTool, isTouch, mm } from './base.js';
 import { asksFor, goodSpots } from '../spots.js';
 import { WORSE, fertile, fillOf } from './ghost.js';
-import { fieldRot, snapToRoad } from './snap.js';
+import { fieldRot, snapToField, snapToRoad } from './snap.js';
 
 /** Can the building stand there? '' = yes */
 export const placeError = (sim, god, type, x, z, rot, w, d) => checkPlace(sim, god, type, x, z, rot, w, d) ?? '';
@@ -175,6 +175,7 @@ export class FieldTool extends Placing {
     const { w, d } = BUILDINGS[this.type];
     Object.assign(this.at, { x, z, w, d });
     if (!this.manual) this.at.rot = fieldRot(this.sim, x, z, viewRot(this.engine));
+    if (this.type === 'field') Object.assign(this.at, snapToField(this.sim, this.at));
     this.placed = true;
     this.settle();
   }
@@ -201,6 +202,7 @@ export class FieldTool extends Placing {
     if (Math.abs(l.x) < TAP && Math.abs(l.z) < TAP) { this.hover(from.x, from.z); return; }
     const size = drawnSize(this.type), w = fit(l.x, size.w), d = fit(l.z, size.d), o = rotate(Math.sign(l.x || 1) * (w / 2), Math.sign(l.z || 1) * (d / 2), at.rot);
     Object.assign(at, { w, d, x: from.x + o.x, z: from.z + o.z });
+    if (this.type === 'field') Object.assign(at, snapToField(this.sim, at));
     this.settle();
   }
   up(_ground, _entity, ev) { this.from = this.before = null; if (!this.touch) this.confirm(this.keep || !!ev?.shiftKey); }

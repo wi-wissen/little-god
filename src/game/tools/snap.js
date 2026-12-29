@@ -1,5 +1,7 @@
 // Where outlines like to lie: with the door towards a road, fields side by side, roads joined to roads.
 
+import { rotate } from '../../sim/fixed.js';
+import { overlaps } from '../../sim/work/shape.js';
 import { roadCells } from '../../sim/nav.js';
 import { N } from '../../sim/navgrid.js';
 import { ROAD } from '../../sim/data/nav.js';
@@ -53,4 +55,30 @@ export function fieldRot(sim, x, z, view) {
   if (!f) return view;
   const turn = Math.round((view - f.rot) / 1024);
   return (((f.rot + turn * 1024) % 4096) + 4096) % 4096;
+}
+
+/** Join parallel fields along a side, lining up nearby ends too. Keep the chosen size and allow partial joins. */
+export function snapToField(sim, at) {
+  const pull = 1200;
+  let best = null, distance = Infinity;
+  for (const b of sim.near(at.x, at.z, 50000, 'building')) {
+    if (b.type !== 'field' || (b.rot - at.rot) % 1024) continue;
+    const p = rotate(at.x - b.x, at.z - b.z, -at.rot), across = (b.rot - at.rot) % 2048 !== 0;
+    const w = across ? b.d : b.w, d = across ? b.w : b.d;
+    for (const side of ['x', 'z']) {
+      const along = side === 'x' ? 'z' : 'x', reach = (side === 'x' ? w + at.w : d + at.d) / 2;
+      const gap = Math.abs(Math.abs(p[side]) - reach);
+      if (gap > pull || gap >= distance || Math.abs(p[along]) >= (side === 'x' ? d + at.d : w + at.w) / 2) continue;
+      const end = Math.abs(side === 'x' ? d - at.d : w - at.w) / 2;
+      const q = { ...p };
+      if (Math.abs(Math.abs(p[along]) - end) <= pull) q[along] = Math.sign(p[along] || 1) * end;
+      // Rounding a rotated offset to millimetres can put it a little inside the neighbour.
+      for (let pad = 0; pad <= 4; pad++) {
+        q[side] = Math.sign(p[side]) * (reach + pad);
+        const o = rotate(q.x, q.z, at.rot), pos = { x: b.x + o.x, z: b.z + o.z };
+        if (!overlaps({ ...at, ...pos }, b)) { best = pos; distance = gap; break; }
+      }
+    }
+  }
+  return best;
 }

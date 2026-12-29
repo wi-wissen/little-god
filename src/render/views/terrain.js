@@ -9,11 +9,11 @@ import { surfacesWanted } from '../models/surfaces.js';
 import { createWays } from '../nature/ways.js';
 import { AFAR_GLSL, createAfar } from '../nature/afar.js';
 import { lookOf } from '../nature/looks.js';
-import { MEADOW_GLSL, meadowUniforms, swardUniforms } from '../nature/meadow.js';
+import { MEADOW_GLSL, MEADOW_PATTERN_GLSL, SAMPLE_MEADOW_GLSL, meadowUniforms, swardUniforms } from '../nature/meadow.js';
 import { GUST_GLSL, windUniforms } from '../nature/wind.js';
 import { RINGS_GLSL, SEA_GLSL, seaUniforms } from '../nature/sea.js';
 import { createSlopeMap } from './slopeMap.js';
-import { FREE_GLSL, MIST_GLSL, glsl, patchShader } from './landscapeShared.js';
+import { MIST_GLSL, glsl, patchShader } from './landscapeShared.js';
 
 export const MASK_N = 512;
 const TRAIL_N = 256;
@@ -34,10 +34,9 @@ uniform sampler2D uMask; uniform sampler2D uTurf; uniform sampler2D uSlope;
 uniform float uLandTime; uniform float uSnowLine;
 uniform float uRing; uniform float uDew; // mist of the morning
 // Colours of the land (nature/looks.js): dark and light tones; patch: herbs and flowers seen from afar, a = share
+${MEADOW_PATTERN_GLSL}
 ${MEADOW_GLSL}
 uniform vec3 uSand[2]; uniform vec3 uStone[2]; uniform vec3 uSoil; uniform float uAshes; uniform vec3 uAshAt; uniform vec3 uPath;
-const mat2 LAND_ROT = mat2(0.8, 0.6, -0.6, 0.8);
-${FREE_GLSL}
 ${MIST_GLSL}
 #ifdef LAND_DETAIL
 varying float vGust;
@@ -75,26 +74,14 @@ uniform float uNet; // light playing on the ground of shallow water
 const COLOR = `
 vec2 lq = vLandPos.xz;
 float lh = vLandPos.y;
-vec2 lr = LAND_ROT * lq;
+${SAMPLE_MEADOW_GLSL}
 float landAlign = texture2D(uAlignMap, lq / uLandSize).r;
 vec4 mask = texture2D(uMask, lq / uLandSize);
 #ifdef LAND_DETAIL
 vec4 base = texture2D(uBase, lq / uLandSize);
 #endif
 float wall = 2.0 - 4.0 * mask.a; // metres to the next one, at most 2
-vec4 big = texture2D(uNoise, lq * 0.0031 + 0.13);
-// The choice between the copies must change slowly and evenly, or the ground looks like creased cloth
-vec4 mid = freeTexture(uNoise, lr * 0.029, textureLod(uNoise, lq * 0.0021 + 0.37, 4.0).r * 0.6);
-// Fine patterns fade out before their repetition could show as rows
-float eye = length(vViewPosition);
 float close = 1.0 - smoothstep(45.0, 150.0, eye);
-float near = 1.0 - smoothstep(110.0, 270.0, eye);
-#ifdef LAND_DETAIL
-vec4 fine = vec4(0.5);
-if (near > 0.002) fine = mix(fine, freeTexture(uNoise, lq * 0.21, mid.g), near); // not read where nothing of it is seen
-#else
-vec4 fine = mid.gbar;
-#endif
 float e = 1.0 - smoothstep(0.1, 0.5, landAlign);
 e = clamp(e + (mid.g - 0.5) * 2.4 * e * (1.0 - e), 0.0, 1.0); // the border frays
 float joy = smoothstep(0.5, 0.95, landAlign);
@@ -108,11 +95,8 @@ if (max(rimAt.x, rimAt.y) > 0.00001) {
 }
 vec3 landN = vec3(slope.x, sqrt(max(0.0, 1.0 - dot(slope.xy, slope.xy))), slope.y);
 float steep = slope.z + (mid.r - 0.5) * 0.07;
-// From afar the pattern of the meadow is a little larger and calmer; what is seen there comes from nature/afar.js
-float afar = smoothstep(110.0, 230.0, eye);
-// Blown sand turns soft earlier, where its patches would begin to look like scraps of paper
+// Blown sand turns soft earlier than the meadow, where its patches would begin to look like scraps of paper
 float duneAfar = smoothstep(60.0, 125.0, eye);
-vec4 wide = mix(mid, texture2D(uNoise, lr * 0.0093 + 0.51), afar * 0.4);
 #ifdef LAND_DETAIL
 float distant = smoothstep(55.0, 125.0, eye) * uAfarOn, thick = 1.0, wood = 0.0;
 vec4 tuffet = vec4(0.5), tuffet2 = vec4(0.5), painted = vec4(0.5, 0.5, 0.5, 0.0);
@@ -120,7 +104,6 @@ if (distant > 0.004) { tuffet = texture2D(uAfar, lq / 80.0 + (mid.rg - 0.5) * 0.
 #endif
 
 // Meadow in two tones, dry and lush places; evil: sodden olive and straw (nature/meadow.js, the grass takes its colour there, too)
-float tone = toneOf(big, wide, fine);
 float green = greenOf(lq, lh, big, wide);
 vec3 meadow = meadowOf(tone, green, joy, big, wide, fine, mid.r, afar);
 // Ash of the fires: around one place or on the edges of the land
