@@ -111,14 +111,13 @@ const SPIKE = ['#6b5a49', '#efe5cf'], NAIL = ['#8d5f4a', '#a87a60'];
 const spike = (bone, [a, b, r], size) => strand(bone, [a, a.map((x, i) => x * 0.45 + b[i] * 0.55 + [0, r * 0.75, r * 0.3][i]), b], [r * 1.2, r * 0.86, 0.4], [0, size], SPIKE, { ring: 0.07, seg: 5, n: 6 });
 /** The tip comes nearer to the root */
 const short = (p, q, k) => p.map((x, i) => x + (q[i] - x) * k);
-const CROWN = [[[0, 678, 294], [0, 794, 264], 18], [[0, 686, 234], [0, 788, 172], 16.5], [[0, 676, 194], [0, 736, 112], 15], [[25, 684, 292], [40, 776, 276], 11], [[29, 682, 248], [60, 772, 208], 13], [[47, 668, 278], [92, 738, 250], 11], [[56, 650, 262], [116, 694, 236], 9], [[28, 674, 208], [62, 744, 146], 12]];
 const BACK = [['chest', [0, 622, 138], [0, 660, 72], 14], ['chest', [108, 592, 138], [170, 638, 100], 14], ['armL', [154, 566, 150], [226, 610, 116], 15], ['armL', [190, 536, 140], [252, 554, 104], 12], ['chest', [56, 600, 76], [82, 636, 18], 11], ['spine', [66, 580, 40], [90, 612, -16], 11], ['spine', [80, 554, 20], [102, 576, -48], 13]];
 /** Golden cracks in the fur of the shoulders, traced on the wicked sheet: from the side [z, y], from the front [x, y] */
 export const veins = [
   { view: 'side', line: [[156, 575], [117, 561], [65, 547], [31, 526], [-4, 496], [-16, 478]] }, { view: 'side', line: [[156, 575], [133, 536], [123, 513], [100, 483], [88, 453]] },
   { view: 'front', line: [[143, 565], [168, 547], [205, 508]] }, { view: 'front', line: [[124, 543], [134, 526], [155, 463], [173, 399]] }
 ];
-/** Nails when good, claws when wicked; tusks from the corners of the mouth; spikes of bone only on the wicked adult */
+/** Nails when good, claws when wicked; tusks from the corners of the mouth; spikes on the back and arms only on the wicked adult */
 export function hard(A, list) {
   const a = ages.indexOf(A), k = [0.62, 0.8, 1][a], out = [], one = (s, p) => [p[0] * s, p[1], p[2]];
   for (const b of list) { // claws grow out at the front of the curled fingers and at the ends of the toes
@@ -127,7 +126,6 @@ export function hard(A, list) {
     if (toe) out.push(strand(b.bone, [[x, y + r * 0.72, z - r * 0.1], [x, y + r * 0.62, z + r * 0.42], [x, y + r * 0.3, z + r * 0.78]], [r * 0.45, r * 0.5, r * 0.4], [1, 0], NAIL, { flat: 0.3, seg: 2, n: 7 })); }
   const F = [{ x: 27, z: 301, long: 9, wide: 3.6 }, { x: 27, z: 335, long: 14, wide: 4.4 }, { x: 34, z: 383, long: 26, wide: 7.6, drop: 9 }][a], move = [[0, -372, -56], [0, -237, -22], [0, 0, 0]][a], put = (p) => p.map((v, i) => v * (i === 0 ? k : 1) + move[i]);
   out.push(...mouth(A, list, { set: 'ape', even: true, inset: 0.32, roof: [0.74, 0.1], young: [1, 0.5, 0][a], out: { up: F } }));
-  for (const [p, q, r] of CROWN) for (const s of p[0] ? [1, -1] : [1]) out.push(spike('head', [one(s, put(p)), one(s, put(short(p, q, 0.7))), r * k * 0.86], a === 2 ? 1 : 0));
   for (const [bone, p, q, r] of BACK) for (const s of p[0] ? [1, -1] : [1]) out.push(spike(s > 0 ? bone : bone.replace(/L$/, 'R'), [one(s, put(p)), one(s, put(short(p, q, 0.74))), r * k * 0.9], a === 2 ? 1 : 0));
   return out;
 }

@@ -127,12 +127,11 @@ export const shag = { n: 830, from: 0.4, loose: 0.42, match: true, plain: true, 
     if (a === 2 && /^(arm|fore)/.test(b)) return /^arm/.test(b) ? [0.8, 0.95, 0.7, 3] : [0.75, 0.8, 0.9, 3]; if (/^(shin|fore)/.test(b)) return [0.4, 0.6, 0.6]; if (/^(leg|arm)/.test(b)) return [0.75, 0.85, 0.7, 4];
     if (/^(head|jaw|neck)/.test(b) && p[1] < A3[a][0] && p[2] > A3[a][1]) return a ? (a === 2 && /^(neck|chest)/.test(b) ? [1.2, 1.2, 1.4, 1] : [1, 1.1, 1.3, 1]) : [0.8, 1, 1.2, 1]; if (a === 2 && /^(hips|spine|chest)/.test(b) && p[2] < 0) return [1, 1.3, 1, 1, 2]; return /^(neck|chest)/.test(b) ? [1.2, 1.1, 1] : /^hips/.test(b) ? [0.9, 1, 0.9] : [1, 1, 1]; } };
 
-const HORN = [[17, 726, 72], [18, 740, 79], [18, 755, 83], [14.5, 768, 83], [9, 779, 79]];
 /** Shreds of skin at the bite in his left ear (`scar` in the behaviour file), beside the joint of the ear */
 const SHRED = [[[22, 60, -5], [30, 61, -9], [38, 56, -12]], [[18, 48, -1], [26, 47, -5], [34, 49, -10]], [[19, 36, -2], [28, 32, -5], [39, 33, -10]], [[21, 29, -3], [30, 23, -7], [36, 24, -11]]];
-/** Claws, teeth; two small horns and shreds of the ear only on the wicked adult */
+/** Claws and teeth, with shreds of the ear only on the wicked adult */
 export function hard(A, list) {
-  const a = ages.indexOf(A), [k, y, z] = [[1.4, -640, 150], [1.2, -412, 178], [1, 0, 0]][a], line = HORN.map((p) => [p[0] * k, p[1] + y, p[2] + z]);
-  return [...claws(list, [13, 12, 18][a], [2.8, 2.6, 3.4][a], [0, 0.1, 0.45][a]), ...mouth(A, list, { set: 'dog', inset: [0.38, 0.34, 0.27][a], young: [1, 0.5, 0][a], out: { up: [{ x: 23, z: 339, long: 10, wide: 4, drop: 8 }, { x: 18, z: 351, long: 13, wide: 3.8, drop: 9 }, { x: 19, z: 138, long: 27, wide: 5, drop: 13 }][a] } }), ...[1, -1].map((s) => strand('head', line.map((p) => [p[0] * s, p[1], p[2]]), [9.2, 8.4, 6.8, 4.4, 0.4].map((r) => r * k), [0, [0, 0, 1][a]], ['#3a2f2c', '#171110'], { ring: 0.15, seg: 24, n: 10 })), ...SHRED.map((l) => strand('earL', l.map((p) => add(A.J.earL, p, k)), [11 * k, 8 * k, 1.5], [0, [0, 0, 1][a]], ['#6b3b33', '#3d2320'], { seg: 5, n: 6, flat: 0.1 }))];
+  const a = ages.indexOf(A), k = [1.4, 1.2, 1][a];
+  return [...claws(list, [13, 12, 18][a], [2.8, 2.6, 3.4][a], [0, 0.1, 0.45][a]), ...mouth(A, list, { set: 'dog', inset: [0.38, 0.34, 0.27][a], young: [1, 0.5, 0][a], out: { up: [{ x: 23, z: 339, long: 10, wide: 4, drop: 8 }, { x: 18, z: 351, long: 13, wide: 3.8, drop: 9 }, { x: 19, z: 138, long: 27, wide: 5, drop: 13 }][a] } }), ...SHRED.map((l) => strand('earL', l.map((p) => add(A.J.earL, p, k)), [11 * k, 8 * k, 1.5], [0, [0, 0, 1][a]], ['#6b3b33', '#3d2320'], { seg: 5, n: 6, flat: 0.1 }))];
 }
 export const eyes = { iris: ['#ffc02a', '#dc8410', '#8a4d0a'], fire: ['#f6eda6', '#d8c65a', '#5a4d17'], lid: ['#cdb3a8', '#8a7068'], wide: 0.64, cross: 0.2, straight: 1, edge: 'soft', pupil: 0.95, smile: 0.12, grin: 0.68, squint: 0.3, even: true };

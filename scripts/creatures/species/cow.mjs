@@ -127,7 +127,7 @@ const HORNS = [
 horned();
 export function hard(A, list) {
   const H = HORNS[ages.indexOf(A)], side = (l, s) => l.map((p) => [p[0] * s, p[1], p[2]]), rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), gold = add(H.line[0], add(H.line[1], H.line[0], -1), 0.62);
-  return [...mouth(A, list, { set: 'cow', inset: 0.34, reach: 0.78, hump: 0.26, roof: [0.74, 0.1], young: [1, 0.5, 0][ages.indexOf(A)], out: { low: [{ x: 43, z: 330, long: 6, drop: 2, wide: 2.8 }, { x: 35, z: 337, long: 8, drop: 2, wide: 3.4 }, { x: 38, z: 150, long: 13, drop: 3, wide: 5.2 }].map((o) => ({ ...o, spread: 0.25, back: 0.1, near: 1 }))[ages.indexOf(A)] } }), ...[1, -1].flatMap((s) => [
+  return [...mouth(A, list, { set: 'cow', inset: 0.34, reach: 0.78, hump: 0.26, roof: [0.74, 0.1], young: [1, 0.5, 0][ages.indexOf(A)] }), ...[1, -1].flatMap((s) => [
     { ...strand('head', side(H.line, s), H.r, [1, 1], ['#e9cdb0', '#fbeee6'], { ring: 0, seg: 26, n: 10, rings: [5, 8, 11, 13], groove: 0.91 }), bad: { line: side(H.bad, s), r: H.rb, c: ['#1f1713', '#dba63c'].map(rgb), ring: 0 } },
     strand('head', side([H.line[0], gold], s), [H.r[0] * 1.1, H.r[1] * 1.12], [1, 0], ['#c98a2c', '#e9b758'], { seg: 3, n: 12 })
   ])];

@@ -1,7 +1,7 @@
 // The lion, measured from scripts/drawings/tiere/creature-lion.webp with grid.py. All numbers are pixels of the drawing:
 // x from the middle of the front view (to his left), y up from the ground line, z from the hip in the side view (ahead).
 import { smooth } from '../more.mjs';
-import { both, claws, ear, egg, limb, paw, strand, tail, trunk, whiskers } from '../plan.mjs';
+import { both, claws, ear, egg, limb, paw, tail, trunk, whiskers } from '../plan.mjs';
 import { mouth } from '../mouth.mjs';
 
 const G = [494, 1052, 1972];
@@ -92,11 +92,10 @@ export const mane = [
     tufts: tufts([22, 512, 116], [150, 470, -4], 1.3), tail: { len: 158, wide: 14, open: 0.5, from: 'tail4' } }
 ];
 
-const HORN = [[48, 790, 48], [82, 800, 46], [114, 830, 28], [126, 872, -6], [116, 908, -44], [90, 930, -80]];
-/** Claws, teeth; horns only on the wicked adult */
+/** Claws, teeth and whiskers */
 export function hard(A, list) {
-  const a = ages.indexOf(A), F = [{ x: 25, z: 330, long: 10, wide: 4.4 }, { x: 20, z: 357, long: 13, wide: 4.4 }, { x: 24, z: 146, long: 30, wide: 6, drop: 10 }][a], [k, y, z] = [[0.75, -430, 160], [0.8, -345, 180], [1, 0, 0]][a], line = HORN.map((p) => [p[0] * k, p[1] + y, p[2] + z]);
-  return [...claws(list, [15, 15, 26][a], [3, 3, 4.6][a], [0, 0.1, 0.5][a]), ...mouth(A, list, { set: 'cat', young: [1, 0.5, 0][a], out: { up: F } }), ...[1, -1].map((s) => strand('head', line.map((p) => [p[0] * s, p[1], p[2]]), [25, 24, 20.5, 15.5, 8.5, 0.5].map((r) => r * k), [0, [0, 0, 1][a]], ['#3a2e2a', '#16100f'], { ring: 0.17, seg: 26, n: 10 })), ...whiskers(A)];
+  const a = ages.indexOf(A), F = [{ x: 25, z: 330, long: 10, wide: 4.4 }, { x: 20, z: 357, long: 13, wide: 4.4 }, { x: 24, z: 146, long: 30, wide: 6, drop: 10 }][a];
+  return [...claws(list, [15, 15, 26][a], [3, 3, 4.6][a], [0, 0.1, 0.5][a]), ...mouth(A, list, { set: 'cat', young: [1, 0.5, 0][a], out: { up: F } }), ...whiskers(A)];
 }
 export const eyes = { edge: 'soft', wide: 0.68, pupil: 0.86, cross: -0.07, tender: 0.5, leer: 1.5, rim: 0.34, iris: ['#e08a14', '#96470c', '#3d1a08'], fire: ['#f6eda6', '#d8c65a', '#5a4d17'], lid: ['#b9813f', '#8a6a4c'] };
 /** Inside of the mouth, which no drawing shows */
