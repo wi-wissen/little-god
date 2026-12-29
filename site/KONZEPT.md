@@ -21,8 +21,4 @@
 | **Götter leben, solange jemand glaubt.** | Das Dorf bei Nacht. Beim Rollen geht Fenster um Fenster aus, die Schrift verblasst. Eines bleibt an. | Daran kann man verlieren. |
 | **Jemand hat dir Licht angelassen.** | Dasselbe Dorf am Morgen, der Knopf. | Hin da. |
 
-## Regeln
-- **Keine Vergleiche:** kein Vorher/Nachher, keine Hälften, kein Gut gegen Böse als Aufbau. Eine Welt, ein Tier, und was man tut, hat Folgen.
-- Ein Gold-Knopf je Ansicht, sonst sieht nichts wie ein Knopf aus, was keiner ist.
-- Alles Große ist aus dem Spiel. Gemalt sind nur die Gesichter der Beraterinnen und Götter, wie im Spiel auch.
-- Hell und dunkel nach dem Browser gilt für die Seite zwischen den Bildern; die Bilder bleiben, wie das Spiel sie zeigt.
+Was für das Aussehen aller Seiten gilt, steht in [README.md](README.md).

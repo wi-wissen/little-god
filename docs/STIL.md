@@ -16,14 +16,14 @@ Die Gesinnung verschiebt alles stufenlos (Wert `a` von 0 böse bis 1 gut), nicht
 | Stadt | Girlanden, Blumenkästen, bunte Tücher, Laternen am Abend | heller Stein, Ziegel | gleiche Grundfarben, nass und verwittert, Moos, Eisen, Spitzbögen, steile Türme, durchnässte Banner, trübes Kerzenlicht |
 | Menschen | winken, tanzen auf dem Platz, Kinder laufen der Hand nach | arbeiten | knien, ziehen im Gleichschritt mit erhobenen Armen, weichen ehrfürchtig zurück |
 | Kreatur | heller Mantel, Blüten im Geweih, aufrechte Ohren | sandfarben | massig, gehörnt, eigene Fellfarbe, nass und dunkel, blassgelbe Schlitzaugen, gemeines Grinsen |
-| Hand | warm, goldene Funken | Stein und Haut | grau, Krallen, Eisglanz |
+| Hand | warm, goldene Funken | Stein und Haut | grau, Krallen, kalter Glanz |
 
 Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dunkel heißt Kontrast, nicht Schwarz.
 
 ## Formen
 
-- **Proportion:** Menschen mit echten Proportionen, Kopf 6 bis 8 % größer, aus der Nähe mit fein ausgearbeiteten Gesichtern und Mimik
- . Klare Gesten (winken, tragen, beten, jubeln, fliehen); aus Spielhöhe zählt die Silhouette.
+- **Proportion:** Menschen mit echten Proportionen, Kopf 6 bis 8 % größer, aus der Nähe mit fein ausgearbeiteten Gesichtern und Mimik.
+  Klare Gesten (winken, tragen, beten, jubeln, fliehen); aus Spielhöhe zählt die Silhouette.
 - **Bauten:** Grundkörper aus Putz und Naturstein, Ziegeldächer mit gemalter Reihenstruktur, keine exakt geraden Linien. Jede
   Bauart hat eine Silhouette, die man aus 80 m erkennt. Böse Fassung über Formveränderung (Dach streckt sich, Dornen wachsen),
   nicht als zweites Modell.
@@ -39,41 +39,32 @@ Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dun
 | Kuh | birnenförmig, schwer, wiegender Schritt | sanft, stur, gutmütig | kaut, wedelt Fliegen weg, setzt sich plump |
 | Tiger | lang und geschmeidig, tiefer Schwerpunkt, schleicht | verspielt, eigensinnig | lauert Schafen auf, ohne sie zu fressen |
 
-  Als Jungtier große Augen, großer Kopf, tapsig; ausgewachsen eindrucksvoll. Abnahme je Art durch den Autor.
+  Als Jungtier große Augen, großer Kopf, tapsig; ausgewachsen eindrucksvoll.
 - **Hand:** schmale Finger mit drei Gliedern, Bronzereif, Haltung je Aktion (offen, greifen, zeigen, streicheln, schlagen).
 
-## Farben
+## Worum es geht
 
-| Rolle | Gut | Böse |
-|---|---|---|
-| Wiese hell / dunkel | `#8fa845` / `#5d7434` | `#4a3f37` / `#35302c` |
-| Sand, Weg | `#d9c393`, `#c4a678` | `#3d332f` |
-| Fels, Schnee | `#8a7b6b`, `#f3efe8` | `#262324`, Lava `#d4501c` |
-| Putz, Marmor | `#efe3cb`, `#f3ead8` | `#57504c`, `#35302f` |
-| Ziegel | `#b8623c` | `#2a2425` |
-| Meer | `#2b6f8c` | `#1a1a22` |
-| Horizont / Himmel | `#f3cf9e` / `#5f93bb` | `#8a4a34` / `#2b2527` |
-| Festfarben | `#ff5d73` `#ffd23f` `#3fa7e0` `#7ccf4f` | – |
+Du bist ein Gott und kannst tun, was du willst, gut und böse. Deine Kreatur ist der Spiegel deiner Seele. Flaum und Ruß reden dir ins Gewissen. Götter werden geboren und
+vergehen, wenn niemand mehr an sie glaubt. Das ist der Kern für Webseite, Startbild und Texte. Gut und Böse sind dort Folgen, kein Gestaltungsprinzip: keine
+Hell-Dunkel-Vergleiche, keine halbierten Gesichter, keine Vorher-nachher-Bilder. Ausnahme ist das Handbuch, das beide Formen zeigen muss.
 
-**Worum es geht** (Autor, 26.12.2026): Du bist ein Gott und kannst tun, was du willst, gut und böse. Deine Kreatur ist der Spiegel deiner Seele. Flaum und Ruß reden dir ins Gewissen. Götter werden
-geboren und vergehen, wenn niemand mehr an sie glaubt. Das ist der Kern für Webseite, Startbild und Texte. Gut und Böse sind Folgen, kein Gestaltungsprinzip: keine Hell-Dunkel-Vergleiche, keine halbierten
-Gesichter, keine Vorher-nachher-Bilder.
+Das Startbild kommt aus dem Spiel. Neu aufnehmen: `node scripts/key/shoot.mjs`, dann `python3 scripts/key/web.py`. Der Himmel bleibt frei für Logo und Knöpfe.
 
-Das Startbild (seit 29.12.2026) kommt aus dem Spiel: Ein Löwenjunges sitzt abends am Meer und wartet auf seinen Gott. Es ersetzt das in Gut und Böse geteilte Gemälde. Neu aufnehmen:
-`node scripts/key/shoot.mjs`, dann `python3 scripts/key/web.py`. Der Himmel bleibt frei für Logo und Knöpfe. Wellen und Mähne bewegt `src/key/alive.js`.
+## Oberfläche: „Marmor und Tinte“
 
-Oberfläche des Spiels, „Marmor und Tinte“: Schrift *Besley* (Titel, Zahlen) und *Figtree* (Text), lokal in `public/fonts/`, beide OFL. Farben aus
-dem Logo: Tintenschwarz `#22262c`, Marmor `#fbf9f3`, das warme Gold der Mähne `#eeb34a` nur für die eine Sache, um die es gerade geht, Meerblau für
-Wunder, Blaugrün für das Zentrum, Blattgrün für Gutes, Rot nur für Gefahr. Leitgedanke des Autors (26.12.2026): eines Gottes würdig, also Klarheit,
-Erhabenheit, Übersicht. Kein Holz, keine Nägel, kein Stoff, kein Braun oder Orange auf Knöpfen und Flächen, keine Kanten, kein Glanz. Was zusammengehört, ist gleich breit
-und gleich rund. Zeichen sind gefüllte Formen (`src/ui/art/bodies.js`), Bauten zeigen ihr eigenes Bild (`npm run ui:buildings`, nach Änderungen an Modellen wiederholen).
-Der Hauptknopf sagt, was geschieht und kostet („Villa bauen, 320 Holz“). Zwei Seiten, hell und dunkel, mit denselben Namen in `src/styles/main.css`:
-wie im Browser, immer hell, immer dunkel oder nach der Tageszeit (`src/ui/side.js`). Gut und Böse zeigen nur die Münze mit der Naht und der Löwe. Wer acht Sekunden nur zusieht,
-sieht nur die Welt (`src/ui/quiet.js`, abschaltbar). Logo:
-`public/brand/`, auf Bildern und Dunkel `logo.svg`, auf Hell `logo-light.svg`, einfarbig `logo-mono.svg`.
-Wenige Elemente, das Meiste erledigt die Hand in der Welt.
+Eines Gottes würdig, also Klarheit, Erhabenheit, Übersicht. Wenige Elemente, das Meiste erledigt die Hand in der Welt.
+
+- **Farben** stehen in `src/styles/main.css`, hell und dunkel mit denselben Namen. Gold nur für die eine Sache, um die es gerade geht, Rot nur für Gefahr, Meerblau für Wunder,
+  Blattgrün für Gutes. Festfarben der Welt: `#ff5d73` `#ffd23f` `#3fa7e0` `#7ccf4f`.
+- **Flächen** sind flach und ruhig: kein Holz, kein Stoff, kein Braun oder Orange, kein Glanz. Was zusammengehört, ist gleich breit und gleich rund.
+- **Schrift:** *Besley* (Titel, Zahlen) und *Figtree* (Text), lokal in `public/fonts/`, beide OFL.
+- **Zeichen** sind gefüllte Formen (`src/ui/art/bodies.js`), Bauten zeigen ihr eigenes Bild (`npm run ui:buildings`, nach Änderungen an Modellen wiederholen).
+- Der Hauptknopf sagt, was geschieht und kostet („Villa bauen, 320 Holz“).
+- **Logo** in `public/brand/`: auf Bildern und Dunkel `logo.svg`, auf Hell `logo-light.svg`, einfarbig `logo-mono.svg`.
 
 ## Technik
+
+Zahlen sind Zielwerte; feste Grenzen stehen in den Tests.
 
 - **Baukasten `src/render/kit/`**: `merge()` (Teile mit Eckfarben zu einem Netz), `gable()`,
   `rbox()`, `rough()`, `inst()` (Instanzen), `M(gut, böse)` (Material mit zwei Farben), Canvas-Texturen mit festem Seed.
@@ -88,12 +79,8 @@ Wenige Elemente, das Meiste erledigt die Hand in der Welt.
 ## Gesicht und Gesinnung
 
 - Die Kreatur spiegelt den Spieler. Böse heißt gemein, selbstgefällig und stolz darauf, nie traurig oder leidend.
-- Gut ist warm (Abendsonne, Gold). Böse ist nasskaltes Wetter in einem verlassenen, kargen Moor (`scripts/drawings/welt/moor.webp`, im Spiel
-  heller als dort): tiefe Wolken, Niesel, Nebel, Torf, Heidekraut, Moos. Kein Blaustich, kein Frost, kein Neon.
-- **Häuser behalten ihre Grundfarbe**, nur nass, verwittert und kälter. Farben bleiben unterscheidbar, auch von oben. Wenige Fenster mit schwachem
-  Kerzenlicht. Böse Bürger tragen dunkle Nachtfarben, Figuren der Geschichte, Priester und Soldaten Schwarz mit Silber, nie Blau. Kreaturen behalten ihre Fellfarbe, nur nass und dunkel; die Hand bleibt, wie sie ist.
-- Tag und Nacht laufen für beide Seiten gleich. Böse ist ein Wetter, keine Tageszeit.
-- Ohren werden mit dem Kopf modelliert, tragen Fell und haben eigene Knochen; keine angesetzten Scheiben.
-- Augen: Mandelform mit gezeichneten Lidern statt aufgesetzter Kugeln, wenig Weiß, dunkler Rand.
-- Brauen sind Fellzeichnung auf einer beweglichen Stirn (`frown`), das Lächeln hebt Wangen und Mundwinkel (`grin`).
-- Jede Art wird in Nahaufnahme geprüft: gut, neutral, böse, Brüllen, Scham, Schlaf und als Junges.
+- Gut ist warm (Abendsonne, Gold). Böse ist nasskaltes Wetter in einem kargen Moor (`scripts/drawings/welt/moor.webp`, im Spiel heller als dort), ohne Blaustich, Frost und Neon.
+  Es ist ein Wetter, keine Tageszeit: Tag und Nacht laufen für beide Seiten gleich.
+- **Alles behält seine Grundfarbe** und bleibt auch von oben unterscheidbar: Häuser und Fell werden nur nass, verwittert und kälter. Böse Bürger tragen dunkle Nachtfarben,
+  Figuren der Geschichte, Priester und Soldaten Schwarz mit Silber.
+- Ohren, Augen und Brauen gehören zum Kopf und bewegen sich mit ihm, nichts wirkt angesetzt. Wie man sie baut: `scripts/creatures/README.md`.

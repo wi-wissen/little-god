@@ -2,6 +2,7 @@
 
 Ein Mensch hatte die Idee und traf die Entscheidungen. Geschrieben und gebaut haben mehrere KI-Agenten, die gleichzeitig an demselben Repo arbeiteten.
 Hier steht, was sich dabei bewährt hat, kurz und so, dass es auch für andere Spiele taugt.
+Das sind Erfahrungen, keine Vorschriften: Verbindlich ist nur [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 | Seite | Inhalt |
 |---|---|

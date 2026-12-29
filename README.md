@@ -29,7 +29,7 @@ How to take part: [CONTRIBUTING.md](CONTRIBUTING.md). The documents are in Germa
 | Document | Content |
 |---|---|
 | [docs/SPIELREGELN.md](docs/SPIELREGELN.md) | Rules and starting values |
-| [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) | Structure, fixed rules, data model |
+| [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) | Structure, how the simulation works, data model |
 | [docs/STIL.md](docs/STIL.md) | Art style, colours, procedural models, performance |
 | [docs/KAMPAGNE.md](docs/KAMPAGNE.md) | Story, peoples, lands |
 | [docs/SKRIPTE.md](docs/SKRIPTE.md), [docs/WELTEN.md](docs/WELTEN.md) | Scripts for lands and worlds, file format of worlds |
