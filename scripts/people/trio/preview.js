@@ -89,6 +89,7 @@ export async function makeTrials(pool) {
         s.fragmentShader
           .replace('void main() {', transfer + 'void main() {')
           .replace('farFace(diffuseColor.rgb);', '')
+          .replace('diffuseColor.rgb = farDress(diffuseColor.rgb);', '')
           .replace('diffuseColor.rgb = vFar;', 'diffuseColor.rgb = paint(vFar);');
     };
     trials[goal] = { geometry, material };

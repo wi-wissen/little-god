@@ -74,7 +74,7 @@ export function head(groups, look, w, h, output, dir, profile) {
             ? 1
             : 0.67 + 0.34 * Math.abs(ray.direction.dot(new Vector3(...n)) / len) + (0.18 * n[1]) / len;
       high = d;
-      res = { col, light };
+      res = { col, light, part: g.part };
     }
   }
   const depth = new Float32Array(w * h);
@@ -92,6 +92,7 @@ export function head(groups, look, w, h, output, dir, profile) {
         depth[y * w + x] = high;
       }
     }
+  if (!dir) return depth;
   const p = [],
     tri = [],
     n = [],
