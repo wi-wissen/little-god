@@ -19,7 +19,7 @@ export default {
   'err.build.rock': 'Ein Fels ist im Weg. Heb ihn doch beiseite.',
   'err.build.door': 'So kommt niemand mehr zur Tür hinaus.',
   'err.build.target': 'Das gehört nicht zu deiner Stadt.',
-  'err.build.centre': 'Das Stadtzentrum bleibt stehen.',
+  'err.build.centre': 'Der Dorfplatz bleibt erhalten.',
   'job.refiner': 'Veredler',
   'err.build.size': 'Diese Größe geht nicht.',
   'err.build.storey': 'Das lässt sich nicht aufstocken.',
@@ -68,5 +68,5 @@ export default {
   'building.earthquake': 'Wunderbau des Erdbebens', 'building.earthquake.desc': 'Lässt den Boden unter Mauern reißen.',
   'building.hurricane': 'Wunderbau des Wirbel­sturms', 'building.hurricane.desc': 'Ein Sturm, der tut, was du willst.',
   'building.volcano': 'Wunderbau des Vulkans', 'building.volcano.desc': 'Feuer aus der Tiefe, wo du es brauchst.',
-  'building.centre': 'Stadt­zentrum', 'building.centre.desc': 'Herz der Stadt mit dem ersten Lager.',
+  'building.centre': 'Dorfplatz', 'building.centre.desc': 'Herz der Stadt mit dem ersten Lager.',
 };
