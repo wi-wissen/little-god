@@ -170,8 +170,8 @@ describe('website', () => {
     const css = readFileSync(`${ROOT}/src/key/rise.css`, 'utf8'), html = play(readFileSync(`${ROOT}/site/play.html`, 'utf8'), 'de'); expect(html).toContain('class="isle"'); expect(html).toContain('@keyframes rise-up'); expect(html).not.toContain('%RISE');
     const steps = [...css.matchAll(/(?:from|to) \{([^}]*)\}/g)].map((m) => m[1]); expect(steps.length).toBeGreaterThan(4); for (const s of steps) expect(s).toMatch(/^ transform: [^;]*; $/);
   });
-  it('has the painting of the start screen in enough points for a large monitor', () => {
-    for (const side of ['good', 'evil']) for (const [form, list] of Object.entries(WIDTHS)) for (const w of list) expect(existsSync(`${ROOT}/public/brand/key/${side}-${form}-${w}.avif`), `${side} ${form} ${w}`).toBe(true); expect(Math.max(...WIDTHS.wide)).toBe(3840);
+  it('has the picture of the start screen in enough points for a large monitor', () => {
+    for (const [form, list] of Object.entries(WIDTHS)) for (const w of list) expect(existsSync(`${ROOT}/public/brand/key/shore-${form}-${w}.avif`), `${form} ${w}`).toBe(true); expect(Math.max(...WIDTHS.wide)).toBe(3840);
   });
   it('tells the browser both colours of the page and brings its own two fonts', () => {
     const html = render('home', 'de', FULL); for (const c of Object.values(GROUND)) expect(html).toContain(`<meta name="theme-color" content="${c}" media=`);

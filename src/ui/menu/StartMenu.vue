@@ -32,7 +32,7 @@ export default {
     /** Nothing but the entries: they stand in the picture without a panel */
     plain() { return !this.window || !['choose', 'free', 'code'].includes(this.window); },
   },
-  watch: { /** Back from a window the keyboard stands where it was */ window(now, was) { if (now && !was) this.from = document.activeElement?.dataset.test; else if (!now && this.from) this.$nextTick(() => this.$el.querySelector?.(`[data-test="${this.from}"]`)?.focus({ preventScroll: true })); }, loading(on) { if (on) this.$refs.scene.leave(); else this.$refs.scene?.back(); } },
+  watch: { /** Back from a window the keyboard stands where it was */ window(now, was) { if (now && !was) this.from = document.activeElement?.dataset.test; else if (!now && this.from) this.$nextTick(() => this.$el.querySelector?.(`[data-test="${this.from}"]`)?.focus({ preventScroll: true })); }, },
   mounted() { this.timer = setTimeout(this.open, 1500); for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, this.open, { once: true }); },
   beforeUnmount() { clearTimeout(this.timer); for (const type of ['pointerdown', 'keydown']) window.removeEventListener(type, this.open); },
   methods: { landName, setLang, open() { this.opening = false; } },
@@ -41,7 +41,7 @@ export default {
 
 <template>
   <main class="title" :class="{ opening, 'is-loading': loading }">
-    <KeyScene ref="scene" />
+    <KeyScene />
     <!-- the drawn logo says one name; under another name the name is written -->
     <h1 :class="{ drawn: brand.name === brand.drawn }"><img v-if="brand.name === brand.drawn" :src="`${base}brand/logo.svg`" alt="" width="1192" height="770"><span :class="{ sr: brand.name === brand.drawn }">{{ brand.name }}</span></h1>
     <div v-if="loading" class="title-wait"><Rising /><p role="status" class="loading ribbon">{{ $t('menu.loading') }}</p></div>
