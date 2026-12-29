@@ -99,8 +99,8 @@ Dazu Nebenaufträge, Einwohner- und Eindruckziele. Auf beiden Wegen gibt es imme
 **Was mitkommt:** Tribut, Freischaltungen, Gesinnung, Kreatur mit allem Gelernten, Merker (`flag`). Menschen und Rohstoffe beginnen je Land neu
 mit den genannten Zahlen; im Auftakt sieht man die Boote oder den Zug ankommen.
 
-**Ausklang eines Landes** (`out.g`, `out.b`, `out.n`): Es zählt der Weg, den mindestens drei von vier der gelösten Nebenaufträge des Landes genommen haben. Sind sie gemischt, entscheidet die Gesinnung (ab +35 gut, bis −35 böse, sonst mittel);
-widerspricht sie den Aufträgen deutlich, bleibt es beim mittleren. Das Ende der Kampagne (`end.…`) richtet sich weiter allein nach der Gesinnung.
+**Ausklang eines Landes** (`out.g`, `out.b`, `out.n`) und Ende der Kampagne (`end.…`): Es zählt die Gesinnung in diesem Moment, ab +35 gut, bis −35 böse, sonst mittel.
+Die besonderen Abschiede in Land 4 und 5 gehen vor.
 
 **Gleich schnell:** Gut wächst früh und wirbt an mehreren Orten zugleich, Böse braucht Vorlauf für Erz, Waffenhaus und Züge und gewinnt dann rasch. Beide Zeiten stehen auf jeder Seite
 und sind Zielwerte für die Testspieler, keine gemessenen Werte. Eine Stadt mit 60 Menschen leert sich nach Abschnitt 7 in rund 44 min, bei doppeltem Eindruck in 36.
@@ -116,14 +116,14 @@ Orte sind Meter auf dem Quadrat 512 × 512, Norden bei z = 0, Gott 0 ist der Spi
 2. Ein Ereignis `eN` spricht seine gleichnamige Zeile, falls es sie gibt.
 3. Der zuerst erfüllte Weg zählt, danach ist der Auftrag zu. Beide zahlen gleich viel Silber.
 4. Aufträge laufen bis zum Ende des Landes. Wer einen liegen lässt, verliert nichts. Fristen stehen ausdrücklich dabei (`until=`).
-5. Höchstens drei Aufträge (seit Heimkehr 2.0, sonst hält ein liegen gelassener Gefallen die nächste Bitte auf) zugleich offen; der nächste wartet, bis einer fertig oder 6 min alt ist. Nie während eines Angriffs beginnen.
+5. Höchstens drei Aufträge zugleich offen; der nächste wartet, bis einer fertig oder 6 min alt ist. Nie während eines Angriffs beginnen.
 6. Sprechzeilen überspringbar, nie zwei zugleich, keine hält das Spiel an. Einzige Ausnahme: Auftakt, Ausklang, Enden.
 
-## 5. Was den Regeln noch fehlt
+## 5. Besondere Regeln der Kampagne
 
-Vorschläge mit Zahlen (alle E). Ohne R1 bis R5 lassen sich die Seiten nicht bauen, der Rest ist nützlich.
+Die Kürzel R1 bis R13 stehen auch im Code. Die Zahlen stammen aus der Planung; es gelten `src/sim/data/` und SPIELREGELN.md.
 
-| | Regel | Vorschlag |
+| | Regel | Inhalt |
 |---|---|---|
 | R1 | **Benannte Figuren** (`who`): Mira, Oda, Bero … | normale Personen mit `named`. Altern im Land nicht (ein Lebensjahr dauert 120 s, Mira wäre sonst mitten im Land alt), sterben nicht, höchstens benommen, wechseln nicht die Stadt, zählen als Einwohner. |
 | R2 | **Fundstücke** (`relic`): Tisch, Bank, Löffel, Trommel … | neue Art Ding für die Hand, 20 bis 300 kg, überall greifbar, auch außerhalb des Einflusses; unzerstörbar; im Meer kehrt es nach 10 s an seinen Ausgangsort zurück. Fremde NPCs mit `named` darf die Hand ebenso überall aufnehmen. |
