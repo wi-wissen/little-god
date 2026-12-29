@@ -1,4 +1,4 @@
-// Pictures of pages of the website, to look at them: node scripts/site/look.mjs <folder of a build> <folder for the pictures> <page> ...   e.g. dist /tmp de/blog/
+// Pictures of pages of the website, to look at them: node scripts/site/look.mjs <folder of a build> <folder for the pictures> <page> ...   e.g. dist /tmp artikel/
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
