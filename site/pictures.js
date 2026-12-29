@@ -10,9 +10,6 @@ export const FIGURES = [
   { name: 'flaum-figure', kind: 'advisor', id: 'flaum', angle: 0.32, high: 0.02, lens: 18, mood: 'happy', time: 2.1, look: [-0.25, 0], width: 1000, widths: [420, 1000], quality: 60 },
   { name: 'russ-figure', kind: 'advisor', id: 'russ', angle: -0.3, high: 0.02, lens: 18, mood: 'calm', time: 2.4, look: [0.2, 0], width: 1000, widths: [420, 1000], quality: 60 },
   // the hands of the three other gods, each with the skin and the sleeve of the game
-  { name: 'hand-hromm', kind: 'godhand', margin: 0.09, id: 'hromm', act: 'grab', angle: 0.9, high: 0.12, width: 1400, widths: [560, 1400], quality: 60 },
-  { name: 'hand-ioshi', kind: 'godhand', margin: 0.09, id: 'ioshi', act: 'open', angle: -1.0, high: 0.12, width: 1400, widths: [560, 1400], quality: 60 },
-  { name: 'hand-tezca', kind: 'godhand', margin: 0.09, id: 'tezca', act: 'carry', angle: 0.9, high: 0.12, width: 1400, widths: [560, 1400], quality: 60 },
 ];
 export const SCENES = [
   // the eight lands from above, the last one as bad as its god keeps it
@@ -149,3 +146,6 @@ export const SHEETS = [
   ...ON_PAGES.map((name) => ({ name: `top-${name}`, one: true, whole: true, widths: [480, 1000, 1900], quality: 52, pair: { good: { sheet: `raw/blog/${HEADERS[name].sheet}.webp`, box: HEADERS[name].box } } })),
   ...['hromm', 'ioshi', 'tezca'].map((g, i) => ({ name: `god-${g}`, whole: true, widths: [480, 682], pair: { good: { sheet: 'raw/goetter/set-gods.webp', box: [i * 683, 1366, i * 683 + 682, 2048] } } })),
 ];
+/** The home page at the size of a large monitor: of every land the moment in which most happens, and the warriors on the beach */
+const HOME = { size: [3840, 2160], widths: [960, 1920, 3840], quality: 48, thin: 1920 };
+export const SPLASH = [...Object.entries({ beach: 'table', cove: 'fire', fjell: 'opening', highfjell: 'ring', blossom: 'opening', lake: 'wonder', black: 'wolf', lindra: 'boats' }).map(([land, stage]) => { const s = STAGED.find((q) => q.name === `heft-${land}-${stage}`); return { ...s, ...HOME, name: `p-${land}`, sides: [{ good: s.sides[0].good }], ...(land === 'beach' ? { to: [-1.8, 4.6, 0] } : {}) /* the words need the left */ }; }), { ...SCENES.find((s) => s.name === 'heft-gods'), ...HOME, name: 'p-gods', sides: [{ good: 1 }] }];

@@ -1,24 +1,29 @@
-# Konzept der Startseite
+# Konzept der Website
 
-**Worum es geht (Wort des Autors):** Wir sind ein Gott und tun, was wir wollen. Die Kreatur ist der Spiegel unserer Seele. Zwei Beraterinnen reden uns ins Gewissen. Götter werden geboren und vergehen, wenn niemand mehr an sie glaubt.
+**Worum es geht (Wort des Autors):** eine Seite, wie sie heute jemand macht, der ein aktuelles Computerspiel anpreist. Das Spiel ist der Star. Wer sie öffnet, soll es in fünf Sekunden sehen und mit einem Klick spielen.
 
-## Drei Ideen
-1. **Das Leben eines Gottes.** Die Seite beginnt damit, dass du Gott bist, und endet damit, dass keiner mehr an dich glaubt, bis auf ein Fenster. Der letzte Knopf rettet dich. *Stark:* ein Bogen mit Anfang und Ende, der
-   Spielregel und Gefühl zugleich ist. *Schwach:* Wer nur liest, tut nichts, und ein Spiel, in dem man zusieht, verkauft sich nicht.
-2. **Acht Taten.** Die Seite ist ein Spielzeug: Man tut etwas, und das Tier verändert sich. *Stark:* zeigt in zehn Sekunden, was das Spiel ist. *Schwach:* allein ein Gag ohne Welt, ohne Grund weiterzulesen.
-3. **Ein Tag in einer Aufnahme.** Ein Film aus dem Spiel, den das Rollen vor- und zurückspult. *Stark:* Kino. *Schwach:* viele Megabyte, auf dem Handy ruckelig, und der Besucher ist Zuschauer, nicht Gott.
+## Bauweise
+Startseite, Kreaturen, Welt und der Anfang der Anleitung sind **Seiten zum Umblättern** (`site/deck/`): Jede füllt das Fenster, auf dem Handy wie auf 32 Zoll. Ein Dreh am Rad, eine Taste oder ein Wisch ist eine Seite weiter, zwei angeschnittene Bilder stehen nie zusammen.
 
-**Gewählt: 1 als Weg, 2 als Herz.** Vom Film bleibt das erste Bild, das sich bewegt.
+- **Ein Bild, eine Überschrift, höchstens zwei Sätze.** Zwischen den Bildern steht kein Textblock.
+- **Große Bilder, nah dran.** Jede Seite ist eine eigene Aufnahme aus dem laufenden Spiel mit 3840 × 2160 Punkten. Es passiert etwas, und der Himmel ist nicht die Hauptsache.
+- **Schrift wächst mit dem Fenster** und steht unten links auf einer eigenen Abdunklung. Nur beim Löwen am Meer steht sie rechts, weil er links sitzt.
+- **Umblättern ist keine Animation.** Mit „Animationen reduzieren“ wechselt die Seite sofort, aber sie wechselt.
+- **Knöpfe sind flach:** eine Form, eine Farbe, kein Rahmen, kein Schatten. Gold ist nur der Knopf zum Spielen.
 
-## Der Weg von oben nach unten
-| | Was man sieht | Was man versteht |
-|---|---|---|
-| **Du bist jetzt Gott.** | Das Spiel, bildschirmfüllend und in Bewegung. Ein Satz, ein Knopf. | Ich bin der Gott, und keiner schreibt mir etwas vor. |
-| **Mach, was du willst.** | Große Verben, dahinter wechselt das Spielbild: regnen lassen, Schafe werfen, bauen, Meteore, heilen, erobern. Bunt gemischt, nicht nach Moral sortiert. | Das alles geht. |
-| **Es schaut dir dabei zu.** | Das echte Tier aus dem Spiel, lebendig, sein Blick folgt dem Zeiger. Rollen lässt es wachsen, vom Welpen bis über die Dächer. Taten formen es. | Wachsen tut es von allein. Was es wird, bin ich. |
-| **Zwei reden dir ins Gewissen.** | Flaum und Ruß, jede ganz und für sich, im Gespräch über dich. Sie haben gesehen, was du eben getan hast. | Jemand hat zu allem eine Meinung. |
-| **Drei andere wollen auch geglaubt werden.** | Hromm, Ioshi, Tezca und die acht Länder. | Es gibt Gegner, Umfang, ein Ziel. |
-| **Götter leben, solange jemand glaubt.** | Das Dorf bei Nacht. Beim Rollen geht Fenster um Fenster aus, die Schrift verblasst. Eines bleibt an. | Daran kann man verlieren. |
-| **Jemand hat dir Licht angelassen.** | Dasselbe Dorf am Morgen, der Knopf. | Hin da. |
+## Startseite
+| Seite | Was man sieht |
+|---|---|
+| **Du bist jetzt Gott.** | Abend in der Stadt, der Löwe überragt die Dächer, die Hand streichelt ihn. Der Knopf zum Spielen. |
+| Bauer, Meteor, Vulkan, Stadt | Vier Dinge, die man tun kann, jedes auf einer Seite. |
+| Die Kreatur | Das echte Tier aus dem Spiel. Sechs Taten zum Anklicken, es verändert sich sofort, Flaum oder Ruß sagt etwas dazu. |
+| Fünf Kreaturen, acht Länder | Je eine Seite mit Namen zur Auswahl, Bild und Worte wechseln. |
+| Drei Götter | Die Gegner. |
+| **Der Platz ist noch frei.** | Der Löwe am Meer, noch einmal der Knopf. |
+
+## Regeln
+- Alles Große ist aus dem Spiel. Gemalt sind nur Gesichter und das Titelbild am Ende.
+- Kein Knopf ohne Inhalt: Ein Trailer bekommt seinen Knopf, wenn es ihn gibt.
+- Ohne Skript stehen alle Bilder und Worte untereinander da.
 
 Was für das Aussehen aller Seiten gilt, steht in [README.md](README.md).

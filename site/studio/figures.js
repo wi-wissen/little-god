@@ -4,7 +4,6 @@
 import * as T from 'three';
 import { createCreature } from '../../src/render/models/creature/index.js';
 import { createHand } from '../../src/render/models/hand.js';
-import { createHands } from '../../src/render/ending/hands.js';
 import { advisorInSteps } from '../../src/render/models/advisors.js';
 import { FolkInstances } from '../../src/render/models/folk.js';
 import { load as loadAnimal } from '../../src/render/models/folk/animals/index.js';
@@ -44,11 +43,6 @@ const KINDS = {
   hand: async () => {
     const h = await once('hand', () => createHand());
     return { object: h.object, size: 5, set({ good = 1, act = 'open', time = 1 }) { h.setAlignment(good); h.object.traverse((o) => { if (o.isPoints) o.visible = false; }); h.setPose('open'); for (let i = 0; i < 120; i++) h.update(1 / 60); h.setPose(act); for (let i = 0; i < time * 60; i++) h.update(1 / 60); } };
-  },
-  /** A hand of one of the other gods, as it lies in the endings of the game */
-  godhand: async ({ id }) => {
-    const g = new T.Group(), all = await once(id, async () => { const it = createHands(g, null, 1); it.root = g; while (!it.make([id])); return it; }), { group, model } = all.all.get(id); group.visible = true;
-    return { object: all.root, size: 5, own: true, set({ act = 'open' }) { model.setPose(act); for (let i = 0; i < 120; i++) model.update(1 / 60); group.traverse((o) => { if (o.isPoints) o.visible = false; }); } };
   },
   advisor: async ({ id }) => {
     const m = await once(id, async () => { const it = advisorInSteps(id, await load(`advisor-${id}`), Object.fromEntries(['skin', 'folds', 'hair', 'loops', 'dress'].map((k) => [k, texture(`../advisors/${id}-${k}`, k !== 'folds')])), {}); for (;;) { const n = it.next(); if (n.done) return n.value; } });

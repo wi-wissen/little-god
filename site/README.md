@@ -2,26 +2,31 @@
 
 Static pages in English and German, made at build time by `scripts/site/plugin.js` from plain functions; no framework, no game code, no request to another host.
 
-## The home page: the life of a god
-You are free, your creature mirrors you, two spirits talk to your conscience, three others envy you, and without anybody who believes there is no god. The page tells it in that order, as seven scenes in one place; the first and the last one are the same street, seen by the same camera (`KONZEPT.md`).
+## Home page, creatures, world, how to play: pages that fill the window
+Built like the page of a game of today (`KONZEPT.md`): one picture out of the game, one heading, two sentences at most, and one turn of the wheel is one page.
 
 | | |
 |---|---|
-| `pages/home.js`, `text/home.js` | markup and words; what each deed does to the creature (`DEEDS`), which windows go out (`LIGHTS`) |
-| `home/home.js`, `home/home.css` | scenes that stay while one scrolls, film, deeds; its own script and looks; type, colours, button, head and foot come from `base.css` |
-| `home/soul.js`, `home/view.js` | the living creature: the model of the game in front of a picture out of the game, both seen by one camera. Loaded when it comes near |
-| `home/shots.js` | every still and film: land, hour, camera, who stands where. `node scripts/site/home.mjs [name …]` makes them out of the running game (`studio/film.js`) |
+| `deck/deck.css`, `deck/deck.js` | the pages: `.deck > section.page > .shot + .say`; wheel, keys, dots; `.pick` is a page with a row of names, each with its picture and its words |
+| `pages/home.js`, `text/home.js` | markup and words; what each deed does to the creature (`DEEDS`) |
+| `home/home.js`, `home/home.css` | what only the home page has: the living creature and its deeds, the three gods |
+| `home/soul.js`, `home/view.js` | the living creature: the model of the game in front of a picture out of the game, both seen by one camera. Loaded when it comes near; without WebGL `home/reel.js` shows pictures of it (`scripts/site/take.mjs`) |
+| `home/promo.js` | the large pictures (`p-*`, 3840 × 2160): land, hour, camera, who stands where. `SPLASH` in `pictures.js` has those of the lands |
 
-The story of fading gods is a story, the page promises no rule that is not in `docs/SPIELREGELN.md`. The small faces of the two are `public/textures/advisors/` at 256 px. The first view on a phone stays below 700 kB, film included.
+- The words stand at the bottom left, on the shade that `.shot::after` brings, so the subject of a picture belongs to the right of the middle and into the upper two thirds. `.end` and `.sail` are the other way round.
+- Sizes of type in a deck grow with the window (`--huge`, `--big`, `--lead`, `--act` in `deck.css`).
+- **Turning a page is not a movement.** Reduced motion takes away what glides and drifts, never the pages. Fingers have the snapping of the browser. A window lower than 520 px shows its pages as high as their words.
+- Everything stands in the page without script, one below the other. The first view on a phone stays below 700 kB.
+- `node scripts/site/home.mjs --draft p-lion` shows a picture small and soon, `--raw` takes it, `--again` writes the files from what was taken.
 
 ## The other pages: one idea each
 No template. Every page takes one thing out of the game and lets it carry the page (`pages/<name>.js`, its styles stand together in `site.css`):
 
 | Page | Idea |
 |---|---|
-| Creatures | Five cubs in one meadow. While one scrolls they grow over the roofs, then they take after their god (two films, `grow` and `turn`). Then each at what it does best |
-| The world | A voyage. Eight lands as they rise out of the sea, all with the same horizon, from one morning to the next; the hands of three gods; four peoples |
-| How to play | What a hand is for, in four pictures; then the sky as a sheet of paper: draw the sign of a miracle and it happens (`sky.js`, recognised by the code of the game) |
+| Creatures | A deck: five cubs, the same five grown up, the same five under a bad god, then each at what it does best, how they learn and work, the lion at the sea |
+| The world | A deck: the way home over the sea, then a page for each of the eight lands; three gods, four peoples, the editor |
+| How to play | A deck: the hand at the supper table, then what a hand is for on four pages; then the sky as a sheet of paper: draw the sign of a miracle and it happens (`sky.js`, recognised by the code of the game) |
 | Together | Four hands of four gods over one village; the code of a room, the greetings, sun and moon as large signs |
 | Blog | News from above: headlines, large. Paintings are labelled as illustrations |
 | Extras | The DVD case stands there and can be turned; wallpapers straight out of the game |
@@ -31,8 +36,7 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 
 - No page compares good and evil side by side, except the special issue: a handbook has to show both shapes of a thing.
 - `how` is the short version and points to the handbook; what needs numbers or tables belongs there.
-- **No shade behind words.** Pictures are taken with a calm part for them (`shots.js`): ink on a bright sky, cream on a night. `node scripts/site/contrast.mjs` measures every word on every page against what really lies behind it.
-- Everything stands in the page without script, one below the other. Reduced motion or data saving: no films, no pinned scenes.
+- **No shade behind words** outside the decks. Pictures are taken with a calm part for them (`shots.js`): ink on a bright sky, cream on a night. `node scripts/site/contrast.mjs` measures every word on every page against what really lies behind it.
 
 ## Where is what
 | | |
@@ -44,7 +48,7 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 | `shell.js`, `html.js` | frame of a page, head, foot, 404; pictures with all sizes |
 | `base.css`, `bar.js` | what all pages share: fonts, colours, the gold button, head and foot, remembered language |
 | `site.css`, `main.js`, `sky.js` | looks and movement of the pages below the home page |
-| `shots.js` | their stills, films and the wallpapers out of the running game: `node scripts/site/home.mjs [name …]` |
+| `shots.js` | their stills and the wallpapers out of the running game: `node scripts/site/home.mjs [name …]` |
 | `pictures.js` | all other pictures: figures out of the models, lands from above, the interface, paintings |
 
 ## Look: what a new page needs to know
@@ -61,18 +65,17 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 | `--gold` | only for `.play`, and for the ring around what has the focus |
 | `--side` | distance of the words to the edge of the window; from 1920 px on it grows, so that they keep 1744 px in the middle. Do not give it another value on `<body>`, head and foot use it |
 | `--rim` | the same without growing (20 to 88 px), for the inside of a column |
-| `--go` | one hundredth of the way through a scene that stays: `height: calc(100svh + 280 * var(--go))`, never `380svh` |
 | `--hover`, `--press`, `--plate-hover` | what a button does under the pointer, as in the game: a little darker (a plate on dark ground: lighter), smaller while pressed |
 | `--huge`, `--big`, `--lead` | sizes: `h1` of a page, `h2`, first lines under a heading |
 | `--soft` | the curve of every movement |
 
 **Type:** Besley 780 for `h1` to `h3`, large and close (`--huge`, `--big`), 1.4 to 1.9 rem for `h3`. Figtree for all the rest, 17 px and up, 400 for text and 650 to 760 for what is pressed. One `h1` per page. Lines of text up to about 40em.
 
-**Head** (`.bar`, `bar.js`): transparent over the first view, in the colour of the text. If the first view is a picture, say on the page in which colour: `.p-name { --top: var(--ink); }`. Leave 104 px free at the top (`.title` does so). After that it is dark and stays, on the way down as well; if the first section has a `.pin`, it waits until that scene lets go. Anchors keep 88 px free (`scroll-padding-top`), so a rail that sticks starts at 88 px. Below 860 px the ways are in a menu.
+**Head** (`.bar`, `bar.js`): always there. On a deck it lies on the pictures; elsewhere it is transparent over the first view, in the colour of the text, and dark after that. If the first view is a picture, say on the page in which colour: `.p-name { --top: var(--ink); }`. Leave 104 px free at the top (`.title` does so). Anchors keep 88 px free (`scroll-padding-top`), so a rail that sticks starts at 88 px. Below 860 px the ways are in a menu.
 
 **Entries of head and foot:** `NAV` and `FOOT` in `shell.js`, words `nav.<id>` in `text/common.js`, a shorter one for the head as `nav.<id>.top`. An entry shows only if `routes.js` has an address for it and the build has what it `needs`. `guide` and `walkthrough` are prepared: add their addresses and they stand in head, menu and foot.
 
-**Words on pictures:** never on roofs, trees, fur or faces, and never with a dark cloud or a gradient behind them. In this order: take a picture with a calm part (`shots.js`: the camera looks a little higher) and write in ink on a bright sky or in cream on a night; put the words beside or under the picture; put a light plate behind them (`--ground`, 8 px round), as the answers in the sky of "How to play". `node scripts/site/contrast.mjs en <page>` measures against what really lies there, 4.5 at least.
+**Words on pictures** outside the decks: never on roofs, trees, fur or faces, and never with a dark cloud or a gradient behind them. In this order: take a picture with a calm part (`shots.js`: the camera looks a little higher) and write in ink on a bright sky or in cream on a night; put the words beside or under the picture; put a light plate behind them (`--ground`, 8 px round), as the answers in the sky of "How to play". `node scripts/site/contrast.mjs en <page>` measures against what really lies there, 4.5 at least.
 
 **Parts** (`html.js`, `pages/parts.js`, looks in the first block of `site.css`):
 
@@ -91,15 +94,15 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 | `.last` | end of a page with the button |
 
 - Gold at most once in a first view. What stands side by side is equally wide.
-- **Everything is flat.** Buttons are one shape in one colour: no shadow, no gloss, no edge, no frame, and all of them answer the pointer in the same way. No shadow behind words or pictures either. `tests/site.test.js` looks. Frames only around fields one writes in, and in forced colours.
-- **Pictures that fill the window change like slides.** Two such scenes in a row are `<section class="… slide"><div class="stay"><div class="pin">` (`base.css`): the next one comes up over the one that stays, set off by the way but at its own pace, so no window rests on two halves. `--next` on a scene says how long the one after it stays. The same holds for the deeds of a god and for the lands of the voyage. `e2e/site.spec.js` stops everywhere and looks. Before and after plain ground the page scrolls as usual, and a low window (creatures) keeps its pictures one below the other.
+- **Everything is flat.** Buttons are one shape in one colour: no shadow, no gloss, no edge, no frame, and all of them answer the pointer in the same way. No shadow behind pictures either. `tests/site.test.js` looks. Frames only around fields one writes in, and in forced colours.
+- **Pictures that fill the window stand in a deck**, never two of them in the ordinary flow of a page, so no window rests on two halves. `e2e/site.spec.js` turns the wheel, with and without motion, and looks.
 - **While something is loaded** the island rises out of the sea (`src/key/rise.js`): on the first page of the game, over the picture of the start screen and between two lands. Only `transform` moves in it, because the page itself is busy.
-- **Every width counts,** from the phone to 32 inches. In a larger window pictures may fill it, but words keep their width and ways through scenes do not get longer. From 2100 px on things that stood one below the other stand side by side.
+- **Every width counts,** from the phone to 32 inches (2560 × 1300 inside the browser). In a larger window pictures may fill it, but words in columns keep their width. A deck grows as a whole. From 2100 px on things that stood one below the other stand side by side.
 - No brown, no orange, no wood on surfaces; no wavy or split edges. `tests/site.test.js` checks colours and contrasts.
 - What is painted carries the label `drawn`. Everything else comes out of the running game or its models.
 
 ## Pictures
-`node scripts/site/home.mjs [name …]` takes the stills and films, `npm run site:pictures [name …]` everything in `pictures.js`. After new models run both. The interface (`SCREENS`: lobby and world editor, in both languages) is photographed by `scripts/site/screens.mjs`; the lobby needs the server from the repository game-rooms (`ROOMS_DIR`). Case, leaflet, label, press kit: `node scripts/site/extras.mjs`, after the wallpapers.
+`node scripts/site/home.mjs [name …]` takes the stills, `npm run site:pictures [name …]` everything in `pictures.js`. After new models run both. The interface (`SCREENS`: lobby and world editor, in both languages) is photographed by `scripts/site/screens.mjs`; the lobby needs the server from the repository game-rooms (`ROOMS_DIR`). Case, leaflet, label, press kit: `node scripts/site/extras.mjs`, after the wallpapers.
 
 ## Building
 - `VITE_SITE_URL=https://example.org/` whole addresses for search engines and previews, sitemap, robots.txt
