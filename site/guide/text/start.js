@@ -21,7 +21,7 @@ export const de = {
   ], 'Rührst du acht Sekunden lang nichts an, verblasst alles und du hast freie Sicht. Bei der ersten Bewegung ist es wieder da.')}`],
       ['Zehn Minuten, acht Handgriffe', 'Die Zeiten sind Richtwerte. Wichtiger ist die Reihenfolge.', `${p.steps([
     ['Minute 0: Umsehen.', `Zieh das Gelände unter der Hand entlang und zoome an die Häuser heran. Such Feld, Wald und Altar. Klick auf einen Bewohner, um zu sehen, wo er wohnt und was ihm fehlt.`],
-    ['Minute 1: Zwei Bäume ausreißen.', `Greif einen Baum und zieh sofort, damit er mit den Wurzeln herauskommt. Setz ihn am Zentrum ab. Ein ausgewachsener Baum bringt ${f.tree} Holz. Für eine Villa brauchst du ${f.villa}.`],
+    ['Minute 1: Zwei Bäume ausreißen.', `Greif einen Baum und zieh sofort, damit er mit den Wurzeln herauskommt. Setz ihn am Dorfplatz ab. Ein ausgewachsener Baum bringt ${f.tree} Holz. Für eine Villa brauchst du ${f.villa}.`],
     ['Minute 2: Die erste Villa.', `Öffne ${p.game('ui.build')} und zieh die ${p.game('building.villa')} an eine Straße, möglichst auf einen Hügel. Sie hat ${f.beds} Betten. Nur wenn ein Bett frei ist, kann ein Kind zur Welt kommen.`],
     ['Minute 3: Bauleute.', `Setz zwei Erwachsene neben der Baustelle ab. Sie werden Baumeister. Mit einer vollen Mannschaft von ${p.n(f.crew)} Leuten steht die Villa in ${f.time}.`],
     ['Minute 4: Ein Bauer, ein Förster.', `Setz je eine Person am Feld und am Waldrand ab, höchstens ${f.near} Meter entfernt. So arbeiten beide als Jünger mit voller Kraft. Ohne Auftrag schaffen sie ${f.free} Prozent. Ein Bauer erntet täglich ${f.farmer} Nahrung für ${f.feeds} Menschen. Ein Förster liefert ${f.forester} Holz.`],
@@ -29,7 +29,7 @@ export const de = {
     ['Minute 6: Ein Beter.', `Setz jemanden neben dem Altarbecken ab. Solange dein Jünger betet, bekommst du etwa ein Mana pro Sekunde für deine Wunder. Mit Essens- und Schlafpausen sind das knapp zweihundert am Tag.`],
     ['Minute 7 bis 10: Noch eine Villa.', `Bau die nächste Villa, bevor alle Betten belegt sind. Setz abseits von Wald und Feld einen Mann höchstens ${f.family} Meter von einer Frau entfernt ab. Als Familiengründer verdoppelt er die Chance auf Nachwuchs in seinem Haus.`],
   ])}
-${p.scene('heft-tree', 'Die Hand trägt einen ausgerissenen Baum über die Wiese zur Stadt', 'Bauholz im Direktversand. Am Zentrum absetzen, nicht werfen: Was fliegt, landet nicht im Lager.')}
+${p.scene('heft-tree', 'Die Hand trägt einen ausgerissenen Baum über die Wiese zur Stadt', 'Bauholz im Direktversand. Am Dorfplatz absetzen, nicht werfen: Was fliegt, landet nicht im Lager.')}
 <p>Nach gut sechs Minuten wird es dunkel, und die Arbeit ruht für ${f.night}. Nutz die Zeit für den nächsten Bauplatz, oder dreh das Tempo hoch.</p>`],
       ['Was am Anfang schiefgeht', '', `${p.beside(p.list([
     ['Leute fallen lassen.', 'Wer beim Loslassen schwungvoll weiterzieht, wirft. Ein sanft abgesetzter Mensch ist ein Jünger, ein geworfener liegt erst einmal auf der Nase. Halt die Hand still, dann loslassen.'],
@@ -73,7 +73,7 @@ export const en = {
   ], 'Touch nothing for eight seconds and all of this fades to leave you the view. The first movement brings it back.')}`],
       ['Ten minutes, eight moves', 'Do not mind the clock too much. The order matters more.', `${p.steps([
     ['Minute 0: look around.', `Drag the ground to move around and zoom in on the houses. Find the field, forest and altar. Select a villager to see where they live and what they need.`],
-    ['Minute 1: pull up two trees.', `Grab a tree and pull straight away to uproot it. Set it down at the town centre. A mature tree gives you ${f.tree} wood. A villa costs ${f.villa}.`],
+    ['Minute 1: pull up two trees.', `Grab a tree and pull straight away to uproot it. Set it down at the village square. A mature tree gives you ${f.tree} wood. A villa costs ${f.villa}.`],
     ['Minute 2: the first villa.', `Open ${p.game('ui.build')} and drag the ${p.game('building.villa').toLowerCase()} next to a road, ideally on a hill. It adds ${f.beds} beds. A baby can only be born if there’s a spare bed.`],
     ['Minute 3: builders.', `Set two adults down beside the site to make them builders. A full crew of ${p.n(f.crew)} can finish the villa in ${f.time}.`],
     ['Minute 4: a farmer and a forester.', `Put one person by the field and another by the forest, within ${f.near} metres. Assigned workers are called disciples. They work at full speed, compared with ${f.free} per cent for volunteers. Each day a farmer grows ${f.farmer} food, enough for ${f.feeds} people. A forester gathers ${f.forester} wood.`],
@@ -81,7 +81,7 @@ export const en = {
     ['Minute 6: a worshipper.', `Place someone beside the altar basin. While they pray, you get about one mana per second to spend on miracles. With breaks for meals and sleep, that’s just under two hundred a day.`],
     ['Minutes 7 to 10: another villa.', `Build a second villa before all the beds fill up. Away from fields and trees, put a man down within ${f.family} metres of a woman. As a family founder he doubles the chance of a birth in his household.`],
   ])}
-${p.scene('heft-tree', 'The hand carries an uprooted tree across the meadow towards the town', 'Timber, delivered in person. Set it down at the centre and do not throw it: what flies in does not go into the store.')}
+${p.scene('heft-tree', 'The hand carries an uprooted tree across the meadow towards the town', 'Timber, delivered in person. Set it down at the village square and do not throw it: what flies in does not go into the store.')}
 <p>It gets dark after a little over six minutes, and work stops for ${f.night}. Use the time to choose the next plot, or speed things up.</p>`],
       ['What goes wrong early on', '', `${p.beside(p.list([
     ['Dropping people.', 'If your hand is still moving when you let go, that is a throw. Somebody set down gently becomes a disciple. Somebody thrown lands on their nose, at best. Hold still, then let go.'],

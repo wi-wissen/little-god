@@ -15,6 +15,6 @@ export default {
   'err.army.armoury': 'Dafür brauchst du ein Waffenhaus.', 'err.army.archery': 'Dafür brauchst du ein Bogenhaus.', 'err.army.siegeworks': 'Dafür brauchst du ein Belagerungswerk.',
   'err.army.full': 'Mehr Züge kann dieses Haus nicht versorgen.', 'err.army.engine': 'Es wird schon eine Maschine gebaut.', 'err.army.people': 'Niemand ist frei.', 'err.army.poor': 'Dafür reichen die Vorräte nicht.',
   'err.army.platoon': 'Das ist kein eigener Zug.', 'err.army.flee': 'Der Zug flieht und hört nicht.', 'err.army.unready': 'Die Maschine ist noch nicht fertig.', 'err.army.target': 'Das ist kein Ziel.',
-  'err.army.truce': 'Noch gilt die Waffenruhe.', 'err.army.centre': 'Ein Zentrum fällt nur an Fußtruppen.', 'err.army.wall': 'Gegen Mauern helfen nur Kreatur, Katapult und Felsen.', 'err.army.arrows': 'Erst ab Stufe 5 schießen sie Brandpfeile.',
+  'err.army.truce': 'Noch gilt die Waffenruhe.', 'err.army.centre': 'Ein Dorfplatz fällt nur an Fußtruppen.', 'err.army.wall': 'Gegen Mauern helfen nur Kreatur, Katapult und Felsen.', 'err.army.arrows': 'Erst ab Stufe 5 schießen sie Brandpfeile.',
   'err.army.merge': 'Verschmelzen lassen sich nur Züge gleicher Art, nie Katapulte.', 'err.army.link': 'So würden sie im Kreis laufen.',
 };
