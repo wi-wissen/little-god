@@ -3,9 +3,10 @@
 // corrective shapes keep the teeth behind the lips as the jaw opens.
 import * as T from 'three';
 import assert from 'node:assert/strict';
-export const keepPortrait = (name) => /^(mira-|russ$|flaum$)/.test(name);
+import { reduce } from './reduce.mjs';
+export const keepPortrait = (name) => /^(russ|flaum)$/.test(name);
 
-function crowns(name, source) {
+export function crowns(name, source) {
   const { uv, skinIndex } = source.attributes;
   const rows = [[], []];
   for (let i = 0; i < uv.count; i++) {
@@ -24,12 +25,16 @@ function crowns(name, source) {
     weights = [],
     bones = [];
   const shapes = source.morphAttributes.position.map(() => []);
+  // The same slightly tilted incisors persist as Mira grows. The changing arch
+  // comes from the fitted head. The small gap closes as her canines come in.
+  const mira = /^mira-(\d+)$/.exec(name);
+  const young = mira ? Math.max(0, Math.min(1, (15 - Number(mira[1])) / 6)) : 0;
   let seed = 123;
-  for (const c of name) seed = Math.imul(seed, 31) + c.charCodeAt(0);
+  for (const c of mira ? 'mira' : name) seed = Math.imul(seed, 31) + c.charCodeAt(0);
   const jitter = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2147483648 - 1;
   // A moustache hides the top row in a shallow speaking pose.
-  const closeUp = name === 'soldier-fjell-sword' || name === 'priestess';
-  const drop = name === 'soldier-fjell-sword' ? 0.0038 : name === 'priestess' ? 0.0003 : 0.0013;
+  const closeUp = keepPortrait(name) || !!mira || name === 'soldier-fjell-sword' || name === 'priestess';
+  const drop = name === 'soldier-fjell-sword' ? 0.0038 : name === 'priestess' ? 0.0003 : mira ? 0.0011 - young * 0.0004 : 0.0013;
   for (const low of [0, 1]) {
     const row = rows[low],
       sign = low ? -1 : 1;
@@ -45,7 +50,8 @@ function crowns(name, source) {
           for (const [i, s] of [-1, -0.67, 0, 0.67, 1].entries()) {
             const edge = Math.abs(s),
               gap = closeUp ? 0.004 + 0.055 * (1 - h) ** 4 + 0.038 * h ** 3 : 0.014 + 0.052 * (1 - h) ** 4 + 0.12 * h ** 3;
-            const x = side * (left + width * (0.5 + s * 0.5 * (1 - gap)));
+            const spacing = tooth === 0 && !low ? young * 0.009 * (1 - s) * 0.5 : 0;
+            const x = side * (left + spacing + width * (0.5 + s * 0.5 * (1 - gap)));
             const u = 22 * (1 + x),
               v = 3 * h,
               a = Math.min(43, Math.floor(u)),
@@ -67,7 +73,7 @@ function crowns(name, source) {
             const tip =
               tooth === 2
                 ? closeUp
-                  ? 0.0015 * edge ** 1.65 - 0.00047
+                  ? 0.0015 * edge ** 1.65 - 0.00047 + 0.00075 * young
                   : 0.00195 * edge - 0.0008
                 : closeUp
                   ? 0.00142 * edge ** 3
@@ -78,7 +84,7 @@ function crowns(name, source) {
             positions[p - 1] += -0.00015 - (closeUp ? 0.00065 : 0.0009) * edge ** 3 + s * yaw - 0.00038 * (1 - h) ** 5;
             coords.push(side * (tooth + 0.5 + 0.498 * s), low ? -h - 0.05 : h);
             weights.push(1, 0, 0, 0);
-            bones.push(skinIndex.getX(0), 0, 0, 0);
+            if (skinIndex) bones.push(skinIndex.getX(0), 0, 0, 0);
             if (i && j) {
               const d = base + j * 5 + i;
               if (sign * side > 0) index.push(d - 6, d - 5, d - 1, d - 5, d, d - 1);
@@ -93,8 +99,11 @@ function crowns(name, source) {
   g.setIndex(index);
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   g.setAttribute('uv', new T.Float32BufferAttribute(coords, 2));
-  g.setAttribute('skinIndex', new T.Uint16BufferAttribute(bones, 4));
-  g.setAttribute('skinWeight', new T.Float32BufferAttribute(weights, 4));
+  // Advisor heads are attached rigidly and have no vertex weights.
+  if (skinIndex) {
+    g.setAttribute('skinIndex', new T.Uint16BufferAttribute(bones, 4));
+    g.setAttribute('skinWeight', new T.Float32BufferAttribute(weights, 4));
+  }
   g.computeVertexNormals();
   g.morphTargetsRelative = true;
   g.morphAttributes.position = shapes.map((shape) => new T.Float32BufferAttribute(shape, 3));
@@ -109,6 +118,13 @@ export function fitMouth(name, full, near, fullExtra, nearExtra) {
   if (!fullExtra.crowns) full.teeth = crowns(name, full.teeth);
   fullExtra.crowns = nearExtra.crowns = true;
   near.teeth = full.teeth;
+  if (name.startsWith('mira-')) {
+    // At 24 and 27 the larger hairstyle leaves less room for the face.
+    // These limits include the open mouth in the 27k budget.
+    const target = Number(name.slice(5)) >= 24 ? 3359 : 4100;
+    near.face = full.face.clone();
+    near.face.setIndex(reduce(full.face, target, fullExtra.moves));
+  }
   if (name.startsWith('soldier-')) {
     for (const k of ['face', 'maw', 'lashes']) near[k] = full[k];
     nearExtra.lightweight = true;

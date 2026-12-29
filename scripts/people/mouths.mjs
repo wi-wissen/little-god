@@ -11,11 +11,14 @@ const names = readdirSync(dir)
 for (const name of names) {
   if (keepPortrait(name) || (process.argv[2] && !process.argv.slice(2).includes(name))) continue;
   const pair = ['', '-1'].map((level) => new URL('human-' + name + level + '.bin', dir));
-  const [full, near] = pair.map((url) => unpack(new Uint8Array(readFileSync(url)).buffer));
-  if (full.extra.crowns && near.extra.crowns) continue;
+  const input = pair.map((url) => readFileSync(url));
+  const [full, near] = input.map((b) => unpack(new Uint8Array(b).buffer));
+  const ready = full.extra.crowns;
+  // Refresh Mira's reduced face after the in-between ages have been warped.
+  if (ready && near.extra.crowns && !name.startsWith('mira-')) continue;
   fitMouth(name, full, near, full.extra, near.extra);
-  const output = [full, near].map((p) => tightenParts(p).data);
-  for (const [i, url] of pair.entries()) writeFileSync(url, output[i]);
+  const output = [ready ? input[0] : tightenParts(full).data, tightenParts(near).data];
+  for (const [i, url] of pair.entries()) if (!input[i].equals(output[i])) writeFileSync(url, output[i]);
   console.log(
     name,
     output.map((a) => a.length),

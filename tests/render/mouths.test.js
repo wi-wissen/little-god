@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { unpack } from '../../src/render/models/folk/scene/pack.js';
 
 const dir = new URL('../../public/folk/', import.meta.url);
-const nearFiles = readdirSync(dir).filter((f) => /^human-(?!mira-).*?-1\.bin$/.test(f));
+const nearFiles = readdirSync(dir).filter((f) => /^human-.*?-1\.bin$/.test(f));
 
 // Visible teeth are more useful than a non-empty geometry buffer.
 // Cast frontal rays at the central incisor of a speaking or smiling face.
@@ -60,4 +60,27 @@ it.each(nearFiles)('%s keeps distinct crowns and an animated jaw', (file) => {
   expect(bottom).toBeLessThan(-0.004);
   expect(exposedHeight(parts, { grin: 0.86, ah: 0.12 })).toBeGreaterThan(1.5);
   if (file === 'human-soldier-fjell-sword-1.bin') expect(exposedHeight(parts, { smile: 0.38, ah: 0.5 })).toBeGreaterThan(1);
+});
+
+// Compare both position and displacement. Index order changes during packing.
+function blinkPoints({ face, extra }) {
+  const pos = face.attributes.position;
+  const blink = face.morphAttributes.position[extra.moves.indexOf('blink')];
+  const points = [];
+  const delta = new Vector3();
+  for (let i = 0; i < blink.count; i++) {
+    if (delta.fromBufferAttribute(blink, i).length() > 0.0005)
+      points.push([pos.getX(i), pos.getY(i), pos.getZ(i), ...delta.toArray()].join(','));
+  }
+  return points.sort();
+}
+
+it.each(nearFiles.filter((file) => file.startsWith('human-mira-')))('%s keeps dialog eyelids and teeth through growth', (file) => {
+  const read = (f) => unpack(new Uint8Array(readFileSync(new URL(f, dir))).buffer);
+  const full = read(file.replace('-1.bin', '.bin'));
+  const near = read(file);
+  const blink = blinkPoints(full);
+  expect(blink.length).toBeGreaterThan(0);
+  expect(blinkPoints(near)).toEqual(blink);
+  expect(exposedHeight(full, { grin: 0.86, ah: 0.12 })).toBeGreaterThan(1.5);
 });

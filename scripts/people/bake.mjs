@@ -110,10 +110,11 @@ for (const [name, spec] of Object.entries(PEOPLE)) {
   }
   const extra = { height: spec.height, joints: Object.fromEntries(names.map((n) => [n, { at: J[n].at.map(r4), to: J[n].to.map(r4) }])), names, moves: MOVES, eyes: eyes.map((e) => ({ at: e.at.map(r4), r: r4(e.r) })), head: head.map(r4), look: spec.look, waist: r4(clothes.waist) };
   // hands: the open end of the bare arm keeps seven points, else it becomes a spike below the sleeve (arms.mjs mends finished files)
-  // Full dialogue geometry and the standard near view. Generate the 6–17 m level with middle.mjs afterwards.
+  // fitMouth builds Mira's near face directly from her dialogue face to keep all eyelid movements.
+  // After between.mjs for the in-between ages, refresh with mouths.mjs before running middle.mjs.
   const levels = [];
   for (const [level, share] of [[0, 1], [1, 0.42]]) {
-    const L = {}, few = level ? spec.sheet.body?.far ?? {} : {}; for (const [n, m] of Object.entries(G)) { if (few[n] === 0) continue; const q = level ? (n === 'hands' ? (h) => thinHands(h, few.hands ?? HANDS[1], J) : thin)(m, few[n] ?? (n === 'face' ? 3000 : Math.max(LEAST[n] ?? 0, Math.round(m.tri.length * share))), n === 'face' ? (v) => (m.p[v][2] > head[2] + 0.03 && m.p[v][1] > head[1] - 0.12 ? 6 : 1) : undefined, true) : m; L[n] = geometry(q); }
+    const L = {}, few = level ? spec.sheet.body?.far ?? {} : {}; for (const [n, m] of Object.entries(G)) { if (few[n] === 0 || (level && n === 'face' && name.startsWith('mira-'))) continue; const q = level ? (n === 'hands' ? (h) => thinHands(h, few.hands ?? HANDS[1], J) : thin)(m, few[n] ?? (n === 'face' ? 3000 : Math.max(LEAST[n] ?? 0, Math.round(m.tri.length * share))), n === 'face' ? (v) => (m.p[v][2] > head[2] + 0.03 && m.p[v][1] > head[1] - 0.12 ? 6 : 1) : undefined, true) : m; L[n] = geometry(q); }
     levels.push({ L, meta: { ...extra } });
   }
   fitMouth(name, levels[0].L, levels[1].L, levels[0].meta, levels[1].meta);

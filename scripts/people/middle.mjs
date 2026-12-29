@@ -2,8 +2,7 @@
 // No arguments rebuild all human models. The two advisors have their own pipeline.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { BufferAttribute } from 'three';
-import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
+import { reduce } from './reduce.mjs';
 import { CAST } from '../../src/render/near/cast.js';
 import { createHuman } from '../../src/render/models/folk/scene/human.js';
 import { unpack } from '../../src/render/models/folk/scene/pack.js';
@@ -17,40 +16,6 @@ const source = new URL('../../public/folk/', import.meta.url);
 const out = new URL('mid/', source);
 
 const size = (g) => g.index.count / 3;
-function reduce(g, count, moves) {
-  if (count >= size(g)) return g.index;
-  const { position, normal, uv } = g.attributes;
-  const lock = new Uint8Array(position.count);
-  // Keep the entire moving eyelid. A surviving blink morph alone does not ensure the eye closes.
-  const blink = moves && g.morphAttributes.position[moves.indexOf('blink')];
-  const attrs = [
-    [normal, 0.16],
-    [uv, 0.4],
-  ];
-  if (moves) for (const move of ['ah', 'oh', 'smile']) attrs.push([g.morphAttributes.position[moves.indexOf(move)], 6]);
-  const weights = attrs.flatMap(([a, w]) => (a ? Array(a.itemSize).fill(w) : []));
-  const aux = new Float32Array(position.count * weights.length);
-  let at = 0;
-  for (let i = 0; i < position.count; i++) {
-    if (blink && Math.hypot(blink.getX(i), blink.getY(i), blink.getZ(i)) > 0.0005) lock[i] = 1;
-    for (const [a] of attrs) if (a) for (let k = 0; k < a.itemSize; k++) aux[at++] = a.getComponent(i, k);
-  }
-  const [ix] = MeshoptSimplifier.simplifyWithAttributes(
-    g.index.array,
-    position.array,
-    3,
-    aux,
-    weights.length,
-    weights,
-    lock,
-    count * 3,
-    0.15,
-    ['Permissive'],
-  );
-  assert(ix.length && ix.length % 3 === 0 && ix.every((i) => i < position.count));
-  return new BufferAttribute(ix, 1);
-}
-
 // Count the actual eyes, equipment, rank ornaments and cold-side clothes.
 // The pose solver may adjust clothes, so evaluate a disposable copy.
 function budget(parts) {
@@ -109,7 +74,6 @@ function simplify(parts) {
   throw Error('Cannot fit triangle budget ' + budget(parts));
 }
 
-await MeshoptSimplifier.ready;
 if (!check) mkdirSync(out, { recursive: true });
 for (const name of names.length ? names : models) {
   assert(models.includes(name), 'Unknown base model ' + name);
