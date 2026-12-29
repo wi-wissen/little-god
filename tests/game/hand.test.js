@@ -139,6 +139,20 @@ describe('mouse', () => {
     expect(g.sent()).toEqual([]);
   });
 
+  it('frees a trapped villager with one tap before the vines hurt them', () => {
+    const { sim, at } = smallTown({ people: 1 }), person = sim.list('person')[0];
+    const g = makeEngine({ sim, land: [at.x / 1000, at.z / 1000] });
+    cast(sim, 0, 'overgrowth', { x: person.x, z: person.z, mode: 'throw' });
+    g.step();
+    expect(person.vines).toBeTruthy();
+    const p = g.on(person);
+    g.fire('pointerdown', ...p, L); g.time += 40; g.fire('pointerup', ...p);
+    g.step();
+    expect(person.vines).toBeUndefined();
+    sim.run(130);
+    expect(person.hp).toBe(100);
+  });
+
   it('cuts the vines on a building with a single tap', () => {
     const { sim, at } = smallTown({ people: 0 });
     const g = makeEngine({ sim, land: [at.x / 1000, at.z / 1000] });

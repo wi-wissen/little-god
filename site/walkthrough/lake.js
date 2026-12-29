@@ -36,7 +36,7 @@ export default {
       }, {
         h: 'So überlebt die Stadt', lead: 'Die Reihenfolge ist jedes Mal dieselbe. Üb sie beim ersten Angriff, er verzeiht noch etwas.', pic: 'engine',
         steps: [
-          { h: 'Wildwuchs in die Mitte', at: [2], p: 'Sobald sie auf 130 Meter heran sind, wirfst du ihn vor die Füße des Trupps, etwa zehn Meter voraus. Er kostet {overgrowthMana} Mana und hält Soldaten und Katapulte im Umkreis von zwölf Metern für 18 Sekunden fest. Halte Abstand zu deinen Häusern, sonst schließen die Ranken sie ein.' },
+          { h: 'Wildwuchs in die Mitte', at: [2], p: 'Sobald sie auf 130 Meter heran sind, wirfst du ihn vor die Füße des Trupps, etwa zehn Meter voraus. Er kostet {overgrowthMana} Mana und hält Menschen und Katapulte im Umkreis von zwölf Metern bis zu 18 Sekunden fest. Nach drei Sekunden nehmen die Gefangenen Schaden. Halte Abstand zu deinen Häusern, sonst schließen die Ranken sie ein.' },
           { h: 'Blitz auf den Rest', p: 'Für {lightningMana} Mana springt er auf acht Leute und tötet jeden.' },
           { h: 'Kreatur und Schwerter', at: [2], p: 'Die Kreatur wartet am Ostrand, Rolle „Kampf“. Tipp jede Fahne und dann den fremden Trupp an.' },
           { h: 'Felsen auf das Katapult', p: 'Das ist der wichtigste Punkt dieser Seite. Es bleibt 70 Meter vor der Stadt stehen und schießt von dort vier Minuten lang ein großes Gebäude nach dem anderen um, auch wenn alle Schwertkämpfer längst tot sind. Drei bis vier Felsen von oben, und es ist Kleinholz.' },
@@ -95,7 +95,7 @@ export default {
       ],
       mistakes: [
         ['Das Katapult ignoriert', 'Der häufigste Grund, warum bei uns eine Stadt unterging. Kein Schwertkämpfer mehr zu sehen, alle atmen auf, und dann fällt ein Bad.'],
-        ['Wildwuchs auf die eigenen Leute', 'Er unterscheidet nicht. Sind deine Schwerter schon dran, nimm den Blitz.'],
+        ['Wildwuchs auf die eigenen Leute', 'Auch grüne Ranken können sie töten. Sind deine Schwerter schon dran, nimm den Blitz.'],
         ['Mana für Kleinigkeiten', 'Ein Regen auf das Feld kostet dich vielleicht den Wildwuchs. Ausnahme ist der Regen für Umi.'],
         ['Alle zur Fahne gerufen', 'Zur Fahne läuft jeder, der gerade nichts zu tun hat, und das sind nach dem Wunderbau zwanzig Baumeister auf einmal. Uns blieben auf dem bösen Weg einmal drei, und zwanzig Minuten lang wurde nichts fertig. Behalt mindestens zehn auf den Baustellen, notfalls lös den Zug wieder auf, sobald die Boote weg sind.'],
         ['Zu spät gerüstet', 'Ohne vierzig Schwerter um Minute 41 haben wir fast jeden Durchgang verloren.'],
@@ -156,7 +156,7 @@ export default {
       }, {
         h: 'How the town survives', lead: 'The order is the same every time. Practise it on the first attack, which still forgives a few things.', pic: 'engine',
         steps: [
-          { h: 'Overgrowth into the middle', at: [2], p: 'As soon as they are within 130 metres, throw it at the feet of the troop, some ten metres ahead. It costs {overgrowthMana} mana and holds soldiers and catapults within twelve metres for 18 seconds. Keep clear of your houses or the vines will block them too.' },
+          { h: 'Overgrowth into the middle', at: [2], p: 'As soon as they are within 130 metres, throw it at the feet of the troop, some ten metres ahead. It costs {overgrowthMana} mana and traps people and catapults within twelve metres for up to 18 seconds. Trapped people start taking damage after three seconds. Keep clear of your houses or the vines will block them too.' },
           { h: 'Lightning on the rest', p: 'For {lightningMana} mana it jumps to eight people and kills each of them.' },
           { h: 'Creature and swords', at: [2], p: 'The creature waits at the eastern edge with the role “Fight”. Tap each flag and then the foreign troop.' },
           { h: 'Rocks on the catapult', p: 'This is the most important point on the page. It stops 70 metres short of your town and from there knocks down one big building after another for four minutes, even when every swordsman is long dead. Three or four rocks from above and it is firewood.' },
@@ -215,7 +215,7 @@ export default {
       ],
       mistakes: [
         ['The catapult ignored', 'The most common reason why a town of ours went under. No swordsman left in sight, everyone breathes again, and then the baths fall down.'],
-        ['Overgrowth on your own people', 'It makes no distinction. If your swords are already at it, use lightning.'],
+        ['Overgrowth on your own people', 'Even green vines can kill them. If your swords are already at it, use lightning.'],
         ['Mana for small change', 'A shower on the field may cost you Overgrowth. The rain for Umi is the exception.'],
         ['Called everybody to the flag', 'Whoever has nothing to do runs to the flag, and once the wonder is finished that means twenty builders at a stroke. On the evil way it once left us with three, and for twenty minutes nothing got finished. Keep at least ten on the building sites, and if need be disband the platoon as soon as the boats are gone.'],
         ['Armed too late', 'Without forty swords by minute 41 we lost nearly every time.'],

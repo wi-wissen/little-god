@@ -11,7 +11,8 @@ import { touch } from '../../work/sites.js';
 import { deed } from '../alignment.js';
 import { isRooted, plantTree, treeFits } from '../flora.js';
 import { inInfluence } from '../influence.js';
-import { ownerOf } from './harm.js';
+import { interrupt } from '../people/life.js';
+import { harm, ownerOf } from './harm.js';
 import { underForeignDome } from './shield.js';
 
 const W = MIRACLES.overgrowth;
@@ -35,7 +36,7 @@ function sow(sim, m) {
 
 function grow(sim, m) {
   const w = W.pour;
-  if (m.mode !== 'pour' || (sim.tick - m.from) % w.every) return;
+  if ((sim.tick - m.from) % w.every) return;
   sow(sim, m);
   const before = m.seen.length;
   for (const t of sim.near(m.x, m.z, m.r, 'tree')) {
@@ -59,13 +60,18 @@ function bind(sim, m) {
     if (building) {
       if (e.site || BUILDINGS[e.type].wonder || edgeDist(e, m.x, m.z) > m.r) continue;
     } else {
-      if (e.kind !== 'engine' && !(e.kind === 'person' && e.platoon)) continue;
+      if (e.kind !== 'engine' && e.kind !== 'person') continue;
+      if (isHidden(e)) continue;
       if (e.fly || e.door || e.heldBy !== undefined || dist2(e.x, e.z, m.x, m.z) > m.r ** 2) continue;
     }
     const god = owner(sim, e);
     if (allied(sim, god, m.god) || underForeignDome(sim, m.god, e.x, e.z)) continue;
     // A second hit renews the binding without charging another deed or letting the older roots release it.
     if (!e.vines) deed(sim, m.god, building ? 'blockaded' : 'entangled');
+    if (e.kind === 'person') {
+      if (!e.vines && !e.platoon) interrupt(sim, e);
+      e.vineTick ??= sim.tick + W.throw.delay;
+    }
     e.vines = m.id;
     m.seen.push(e.id);
     if (building) touch(sim);
@@ -76,7 +82,21 @@ function bind(sim, m) {
   }
 }
 
+// A new throw takes over the same timer. It neither stacks damage nor restarts the rescue window.
+function tighten(sim, m) {
+  const w = W.throw;
+  for (const id of m.seen) {
+    const p = sim.get(id);
+    if (p?.vines !== m.id || p.kind !== 'person') continue;
+    p.vineTick ??= m.from + w.delay;
+    if (sim.tick < p.vineTick) continue;
+    p.vineTick = sim.tick + w.every;
+    harm(sim, p, w.damage, 'overgrowth', m.god);
+  }
+}
+
 function release(sim, e) {
+  if (e.kind === 'person') e.vineTick = undefined;
   e.vines = undefined;
   if (e.kind === 'building') touch(sim);
 }
@@ -92,7 +112,10 @@ export const cutVines = {
 export const overgrowth = {
   ticks: (m) => W[m.mode].ticks,
   land: bind,
-  tick: grow,
+  tick(sim, m) {
+    if (m.mode === 'throw') tighten(sim, m);
+    else grow(sim, m);
+  },
   end(sim, m) {
     if (m.mode === 'throw') for (const id of m.seen) {
       const e = sim.get(id);

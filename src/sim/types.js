@@ -54,7 +54,8 @@ export {};
  * @property {number} [breed] home: progress towards the next child in ticks
  *
  * @typedef {Object} Person
- * @property {number} [vines] id of the miracle binding this soldier
+ * @property {number} [vines] id of the miracle binding this person
+ * @property {number} [vineTick] next tick at which the vines tighten
  * @property {number} id @property {'person'} kind @property {number} town @property {number} x @property {number} z @property {number} rot
  * @property {0|1} sex @property {number} born tick (may be negative) @property {number} hp 0 … 100
  * @property {number} home building id or 0

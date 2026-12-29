@@ -16,11 +16,13 @@ import { beastAt, centreOf, preyOf, threatsTo, townsOf } from './view.js';
 
 const ready = (sim, god, key, keep = 0) => hasMiracle(sim, god, key) && sim.gods[god].mana >= MIRACLES[key].mana + keep;
 const near = (at) => ({ x: at.x, z: at.z });
+const ownInReach = (sim, god, at) => sim.nearest(at.x, at.z, MIRACLES.overgrowth.throw.r, 'person', (p) => !p.door && isFree(p) && sim.get(p.town)?.god === god);
 
 /** Help that cannot wait: fire, enemies, wounded. @returns {boolean} errand */
 export function rescue(sim, god, s, v) {
   const { town } = v;
-  const blocked = v.own.find((b) => b.vines && inInfluence(sim, god, b.x, b.z));
+  const trapped = sim.count('miracle') && sim.nearest(town.x, town.z, 110 * M, 'person', (p) => p.vines && p.town === town.id && inInfluence(sim, god, p.x, p.z));
+  const blocked = trapped || v.own.find((b) => b.vines && inInfluence(sim, god, b.x, b.z));
   if (blocked) return errand(s, [{ go: [blocked.x, blocked.z] }, { do: { type: 'cutVines', target: blocked.id } }]);
   if (sim.count('fire') && ready(sim, god, 'water')) {
     const f = sim.nearest(town.x, town.z, 110 * M, 'fire', (e) => inInfluence(sim, god, e.x, e.z) && !!sim.nearest(e.x, e.z, 14 * M, 'building', (b) => b.town === town.id));
@@ -31,7 +33,8 @@ export function rescue(sim, god, s, v) {
   if (foes.length && !(s.nowhere.foe > sim.tick)) {
     const foe = foes[0], from = inInfluence(sim, god, foe.x, foe.z) ? near(foe) : borderTowards(sim, god, town, foe.x, foe.z);
     for (const key of ['overgrowth', 'lightning', 'fire', 'shield']) {
-      if ((key === 'overgrowth' && foe.kind !== 'platoon') || !ready(sim, god, key)) continue;
+      if (!ready(sim, god, key)) continue;
+      if (key === 'overgrowth' && (foe.kind !== 'platoon' || ownInReach(sim, god, foe))) continue;
       s.nowhere.foe = sim.tick + R.strike[s.skill];
       const at = key === 'shield' ? town : foe;
       return errand(s, conjure(key, key === 'shield' ? near(town) : from, at.x, at.z, key === 'overgrowth'));
@@ -80,7 +83,10 @@ export function strike(sim, god, s, v) {
     // A village is to be frightened, not destroyed; whoever comes anyway is left alone
     const ratio = claimOf(sim, prey.town, god).ratio;
     if (ratio > 1000) continue;
-    if (foreign) for (const key of m.strikes) if (ready(sim, god, key, R.reserve)) return errand(s, conjure(key, from, b.x, b.z, key === 'overgrowth'));
+    if (foreign) for (const key of m.strikes) {
+      if (!ready(sim, god, key, R.reserve) || (key === 'overgrowth' && ownInReach(sim, god, b))) continue;
+      return errand(s, conjure(key, from, b.x, b.z, key === 'overgrowth'));
+    }
     if (!m.rocks || (!foreign && ratio < 500)) continue;
     const rock = loose(sim, god, 'rock', from.x, from.z, 90 * M, (e) => e.size >= 700);
     if (rock) return errand(s, throwAt(rock, from, b.x, b.z));

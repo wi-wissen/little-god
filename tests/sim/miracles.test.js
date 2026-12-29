@@ -182,7 +182,10 @@ describe('miracles', () => {
     const w = world(), { sim } = w, { x, z } = spot(w);
     const tree = plantTree(sim, x, z), field = addBuilding(sim, w.town, 'field', x + 12 * M, z, 0);
     field.ripe = 100;
+    const farmer = addPerson(sim, w.town, x, z);
     const events = w.cast('overgrowth', 'pour', x, z, {}, 42);
+    expect(farmer.vines).toBeUndefined();
+    expect(farmer.hp).toBe(100);
     const young = of(events, 'sprout').map((e) => sim.get(e.id));
     expect(young).toHaveLength(4);
     expect(tree.size).toBeGreaterThanOrEqual(740);
@@ -194,7 +197,7 @@ describe('miracles', () => {
     expect(sim.sys.alignment[0].fine).toBeGreaterThan(0);
     guardWhole(sim);
   });
-  it('binds by wall distance, stops a working building, spares people and can be cut or outlasted', () => {
+  it('binds by wall distance, stops work without impact damage and can be cut or outlasted', () => {
     const w = world(), { sim } = w, { x, z } = spot(w);
     const mid = addBuilding(sim, w.town, 'field', x, z, 0), side = addBuilding(sim, w.foe, 'altar', x + 15 * M, z, 0), far = addBuilding(sim, w.foe, 'villa', x, z - 24 * M, 0);
     const civilian = addPerson(sim, w.foe, x, z), hp = [mid, side, civilian].map((e) => e.hp);
@@ -202,7 +205,8 @@ describe('miracles', () => {
     w.cast('overgrowth', 'throw', x, z, { vy: -1000 }, 10);
     expect(mid.vines).toBeTruthy();
     expect(side.vines).toBe(mid.vines);
-    expect([far.vines, civilian.vines]).toEqual([undefined, undefined]);
+    expect(far.vines).toBeUndefined();
+    expect(civilian.vines).toBe(mid.vines);
     expect([mid, side, civilian].map((e) => e.hp)).toEqual(hp);
     expect(info(sim, mid.town).fields).not.toContain(mid);
     expect(sim.sys.alignment[0].fine).toBeLessThan(0);
@@ -237,7 +241,43 @@ describe('miracles', () => {
     w.go(50);
     expect(target.vines).toBeUndefined();
   });
-  it('holds soldiers and their engine in place without injury', () => {
+  it.each([-1000, 1000])('one throw can kill civilians on both sides and soldiers at alignment %i', (alignment) => {
+    const w = world(), { sim } = w, { x, z } = spot(w);
+    w.god.alignment = alignment;
+    const home = addPerson(sim, w.town, x, z), away = addPerson(sim, w.foe, x + M, z), saved = addPerson(sim, w.town, x, z + M);
+    const soldier = menOf(sim, addPlatoon(sim, w.foe, 'sword', 10, x, z))[0];
+    const m = cast(sim, 0, 'overgrowth', { x, z, mode: 'throw' });
+    sim.step();
+    expect(home.vines).toBe(m.id);
+    const pos = [home.x, home.z], late = addPerson(sim, w.town, x, z);
+    w.go(29);
+    expect([home.x, home.z, home.hp, away.hp, soldier.hp]).toEqual([...pos, 100, 100, 100]);
+    w.go(1);
+    expect([home.hp, away.hp, soldier.hp, saved.hp, late.hp]).toEqual([90, 90, 90, 90, 100]);
+    expect(sim.sys.alignment[0].deeds.killed).toBeUndefined();
+    sim.command({ type: 'cutVines', target: saved.id, god: 0 });
+    w.go(1);
+    expect(saved.vineTick).toBeUndefined();
+    const copy = loadGame(saveGame(sim));
+    const deaths = of(w.go(89), 'died').filter((e) => e.cause === 'overgrowth' && e.by === 0);
+    expect(deaths.map((e) => e.id)).toEqual(expect.arrayContaining([home.id, away.id, soldier.id]));
+    expect(sim.sys.alignment[0].deeds.killed).toBeTruthy();
+    copy.run(89);
+    expect(copy.get(away.id)).toBeUndefined();
+    expect(copy.get(saved.id).hp).toBe(90);
+    expect(late.hp).toBe(100);
+    guardWhole(sim);
+  });
+  it('tightens on the original schedule without doubling damage on a second hit', () => {
+    const w = world(), { sim } = w, { x, z } = spot(w), p = addPerson(sim, w.town, x, z);
+    const hit = () => cast(sim, 0, 'overgrowth', { x, z, mode: 'throw' });
+    hit(); w.go(21);
+    hit(); w.go(10);
+    expect(p.hp).toBe(90);
+    w.go(30);
+    expect(p.hp).toBe(60);
+  });
+  it('holds soldiers and their engine in place while a shield saves the crew', () => {
     const w = world(), { sim } = w, { x, z } = spot(w);
     const q = addPlatoon(sim, w.foe, 'catapult', 10, x, z), e = engineOf(sim, q), p = menOf(sim, q)[0];
     w.cast('overgrowth', 'throw', x, z, { vy: -1000 }, 10);
@@ -245,7 +285,10 @@ describe('miracles', () => {
     expect(sim.check({ type: 'grab', god: 0, target: p.id })).toBe('err.hand.held');
     const positions = () => [p.x, p.z, p.hp, e.x, e.z, e.hp], before = positions();
     q.order = 'move'; q.to = [x + 25 * M, z]; q.path = q.to.slice();
+    Object.assign(sim.gods[1].hand, { x, z });
+    const dome = cast(sim, 1, 'shield', { mode: 'pour', x, z });
     w.go(60);
+    expect(dome.hp).toBeLessThan(MIRACLES.shield.pour.hp);
     expect(positions()).toEqual(before);
     w.go(160);
     expect(e.vines).toBeUndefined(); expect(e.x).not.toBe(x);
@@ -263,11 +306,19 @@ describe('miracles', () => {
     addPlatoon(sim, w.foe, 'sword', 10, x, z);
     expect(rescue(sim, 0, mind, lookAt(sim, town))).toBe(true);
     expect(queue().find((s) => s.cast).throwOnly).toBe(true);
+    const civilian = addPerson(sim, town, x, z);
+    const other = newMind({ mind: 'cunning', skill: 2 });
+    expect(rescue(sim, 0, other, lookAt(sim, town))).toBe(true);
+    expect(other.hand.q).toContainEqual({ do: { type: 'prepare', miracle: 'lightning' } });
     cast(sim, 1, 'overgrowth', { x, z, mode: 'throw' });
     sim.step();
     expect(rescue(sim, 0, mind, lookAt(sim, town))).toBe(true);
+    expect(queue().find((s) => s.do).do).toEqual({ type: 'cutVines', target: civilian.id });
+    sim.command({ type: 'cutVines', target: civilian.id, god: 0 }); sim.step();
+    expect(rescue(sim, 0, mind, lookAt(sim, town))).toBe(true);
     const cmd = queue().find((s) => s.do).do;
     expect(cmd.type).toBe('cutVines');
+    expect(sim.get(cmd.target).kind).toBe('building');
     expect(sim.check({ god: 0, ...cmd })).toBeNull();
   });
   it('loads retired purchases, held, repeated, queued and falling miracles', () => {

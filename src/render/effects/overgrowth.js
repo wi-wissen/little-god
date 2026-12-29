@@ -1,6 +1,8 @@
 // One draw for the roots, climbing stems and folded leaves. Position stores the coordinates
 // along the stem (y), round its bark (x) or across a leaf (x, z). Growth runs from base to tip.
 import * as T from 'three';
+import { MIRACLES } from '../../sim/data/miracles.js';
+import { TICKS_PER_SECOND } from '../../sim/fixed.js';
 import { Batch, END, PLACE, fxMaterial } from './shared.js';
 import { clamp } from '../kit/random.js';
 
@@ -119,12 +121,16 @@ export function drawVines(vines, r, sim, ground, calm) {
     if (e?.vines !== r.id) continue;
     const x = e.x / 1000, z = e.z / 1000, y = ground(x, z), height = Math.max(1.7, (e.h ?? 1700) / 1000);
     const rot = (e.rot ?? 0) * Math.PI / 2048, c = Math.cos(rot), s = Math.sin(rot);
-    const w = (e.w ?? 750) / 2000, d = (e.d ?? 750) / 2000, n = e.kind === 'building' ? 16 : e.kind === 'engine' ? 7 : 3;
+    // Draw the stems inward just before each hit, then relax. Renewed bindings keep the same beat.
+    const left = e.vineTick === undefined || calm ? Infinity : e.vineTick - sim.tick - (r.age - r.stepAge) * TICKS_PER_SECOND;
+    const phase = clamp(left / MIRACLES.overgrowth.throw.every);
+    const span = phase === 1 ? 1 : 1 - 0.32 * Math.sin(Math.PI * phase ** 0.45) ** 6;
+    const w = (e.w ?? 750) * span / 2000, d = (e.d ?? 750) * span / 2000, n = e.kind === 'building' ? 16 : e.kind === 'engine' ? 7 : 3;
     for (let i = 0; i < n; i++) {
       const angle = 6.283 * (i + 0.5) / n, u = Math.sin(angle), v = Math.cos(angle), scale = 1 / Math.max(Math.abs(u), Math.abs(v));
       const dx = (u * w * c + v * d * s) * scale, dz = (v * d * c - u * w * s) * scale;
       const h = height * (0.72 + 0.24 * Math.sin(i * 5 + id)), width = clamp(height * 0.05, 0.1, 0.32);
-      add(x + dx, y - 0.15, z + dz, width, x + dx * 0.67, y + h, z + dz * 0.67, width * 2.8, i + id, 0.18 + i % 4 * 0.08);
+      add(x + dx, y - 0.15, z + dz, width, x + dx * 0.67, y + h, z + dz * 0.67, width * 2.8 * span, i + id, 0.18 + i % 4 * 0.08);
     }
   }
   // The initial burst recedes, leaving only active bindings. A moving hand sows

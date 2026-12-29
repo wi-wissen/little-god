@@ -23,7 +23,7 @@ export const MIRACLES = {
   overgrowth: {
     mana: 4000, tribute: 150000, sign: 'sprout',
     pour: { r: 10 * M, ticks: 40, every: 5, trees: 4, tries: 12, size: 250, growth: 80, field: 100 },
-    throw: { r: 12 * M, ticks: 180 },
+    throw: { r: 12 * M, ticks: 180, delay: 30, every: 10, damage: 10 },
   },
 };
 export const MIRACLE_KEYS = Object.keys(MIRACLES);
