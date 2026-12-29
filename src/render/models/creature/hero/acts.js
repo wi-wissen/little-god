@@ -105,5 +105,8 @@ const RAISE = {
 /** All actions of a species. @param {Record<string, any>} [own] @returns {Record<string, { len?: number, rate: number, spin?: (t: number) => number, up: Function, quad: Function }>} */
 export function acts(own = {}) {
   const all = {}; for (const [n, A] of Object.entries(ACTIONS)) all[n] = { len: A.len, rate: A.rate, up: (t, o) => { const f = up(A.pose(t, o)); if (FIRM.has(n)) f.plantF = 1; return RAISE[n]?.(f, t, o) ?? f; }, quad: QUAD[n] };
+  // The legacy run already tips the whole torso onto all fours. The rig now
+  // supplies that rotation as the standing pose gives way to the gallop.
+  all.run.up = () => up({ armL: [0.1, 0.3, 0], armR: [0.1, 0.3, 0], foreL: 0.2, foreR: 0.2 });
   return { ...all, ...EXTRA, ...own };
 }

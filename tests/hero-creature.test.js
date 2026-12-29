@@ -35,6 +35,19 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
   it('every action runs at every age: finite, near the ground, never far below it', () => {
     for (const g of [0, 0.45, 0.72, 1]) for (const a of c.actions) { settle(a, g, 6); for (let i = 0; i < 40; i++) { c.update(0.1); const l = Object.values(P()); for (const p of l) if (!Number.isFinite(p.x + p.y + p.z)) throw new Error(`${a} at ${g}`); const low = Math.min(...['toeL', 'toeR', 'fingL', 'fingR', 'hips', 'head'].map((b) => P()[b].y)); expect(low, `${a} at ${g}`).toBeGreaterThan(-0.02 * c.height); expect(low, `${a} at ${g}`).toBeLessThan(0.45 * c.height); } }
   });
+  if (!HEROES[kind].stands) it('lowers the head gradually when dropping to all fours to run', () => {
+    for (const action of ['idle', 'walk']) {
+      settle(action, 0.45, 80);
+      c.play('run');
+      const head = P().head.clone(), start = head.y;
+      for (let frame = 0; frame < 36; frame++) {
+        c.update(1 / 60);
+        expect(head.distanceTo(P().head)).toBeLessThan(0.1 * c.height);
+        head.copy(P().head);
+      }
+      expect(head.y).toBeLessThan(start - 0.1 * c.height);
+    }
+  });
   if (!HEROES[kind].stands) it('keeps elbows back, knees forward and limb lengths fixed through a teenage gallop', () => {
     settle('idle', 0.45, 80);
     const limbs = [];
