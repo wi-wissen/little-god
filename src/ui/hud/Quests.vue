@@ -41,7 +41,7 @@ export default {
   methods: {
     countOf, full, spoken,
     /** A quest that is measured by one thing alone counts like this thing */
-    whole: (q) => countOf(q.parts.length === 1 && q.parts[0].goal === q.goal ? q.parts[0] : q),
+    whole: (q) => countOf(q.parts.length === 1 && q.parts[0].goal === q.goal ? q.parts[0] : q, true),
     look() { const e = this.$refs.list; this.more = !!e && e.scrollHeight - e.scrollTop - e.clientHeight > 8; },
     toggle() { this.open = !this.open; },
     key(e) { if (e.code === 'Escape' && this.open) { this.open = false; this.$refs.button.focus(); } },

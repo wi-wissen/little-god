@@ -125,6 +125,21 @@ button.panel[aria-expanded='true'] .icon { --i-a: currentColor; --i-s: currentCo
 .feed :is(.good, .bad) > :is(p, button) { padding-left: 42px; }
 .feed :is(.good, .bad)::before { content: '!'; position: absolute; left: 11px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--red); color: #fff; font: 800 15px/22px var(--words); text-align: center; pointer-events: none; }
 .feed .good::before { content: '✓'; background: var(--leaf); }
+/* The settings in the upper right corner, in one line with the stores, the pause and the tasks; narrow pictures reach them through the pause */
+.gear { display: none; }
+@media (min-width: 760px) and (min-height: 481px) {
+  .gear { display: grid; position: absolute; z-index: 8; top: var(--top); right: var(--right); }
+  .corner-right { right: calc(var(--right) + 52px); align-items: flex-start; } .corner-left { right: calc(var(--right) + var(--coin) + 164px); }
+}
+@media (min-width: 1280px) and (min-height: 600px) {
+  .gear { width: 48px; height: 48px; } .corner-right { right: auto; } .corner-right > [data-test='pause'], .speed { margin-top: 12px; } .corner-left { right: calc(50% + 108px); } .corner-left .book-row { right: calc(var(--right) + 56px); }
+}
+@media (min-width: 1280px) and (max-width: 1365px) and (min-height: 600px) { .quest-button > .icon { display: none; } }
+.slow { flex-wrap: wrap; padding: 8px 8px 8px 14px; pointer-events: auto; }
+/* the view for developers: small, dark, always readable, the world stays in sight */
+.dev-view { position: fixed; z-index: 30; left: var(--left); top: calc(var(--top) + 100px); width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - var(--top) - 220px); overflow: auto; padding: 10px 12px; border-radius: 10px; background: rgb(16 19 23 / 0.86); color: #f3f1ea; font: calc(13px * var(--type))/1.35 ui-monospace, Menlo, Consolas, monospace; user-select: text; -webkit-user-select: text; }
+.dev-view svg { display: block; width: 100%; height: 44px; fill: none; stroke: #8fc7ea; stroke-width: 1; } .dev-view svg path { vector-effect: non-scaling-stroke; } .dev-view .aim { stroke: #eeb34a; stroke-dasharray: 3 3; }
+.dev-view dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 8px 0 0; } .dev-view dt { color: #b9bfc6; } .dev-view dd { margin: 0; overflow-wrap: anywhere; } .dev-view button { min-height: 44px; }
 .waiting { display: flex; align-items: center; gap: 9px; } .waiting .icon { --i-a: var(--leaf); --i-s: #2c5510; }
 .hint { position: absolute; transform: translate(-50%, -100%); width: max-content; max-width: 240px; padding: 7px 13px; border-radius: 9px; background: #22262c; color: #fff; font-weight: 700; font-size: calc(16px * var(--type)); line-height: 1.25; text-align: center; box-shadow: var(--float); }
 .hint.fade-enter-from, .hint.fade-leave-to { transform: translate(-50%, -80%); }
@@ -380,11 +395,18 @@ button.panel[aria-expanded='true'] .icon { --i-a: currentColor; --i-s: currentCo
 
 /* an open card on a wide picture: what hangs on the right edge steps aside to its left, whoever speaks stays beside both */
 @media (min-width: 640px) and (min-height: 481px) {
-  .has-card { --aside: calc(var(--right) + var(--card) + 12px); }
-  .has-card .powers-column { right: var(--aside); } .has-card .hand-modes { right: calc(var(--aside) + var(--gable) + 14px); }
-  .has-card .dialogue { left: var(--left); right: calc(var(--aside) + var(--miracle) + 20px); bottom: calc(var(--bottom) + var(--gable) + 24px); transform: none; width: auto; max-width: 600px; margin-inline: auto; }
+  .ui > .card { right: calc(var(--right) + var(--gable) + 26px); }
+  /* a second column would lie under the card */
+  .has-card .powers-column { overflow: clip; overflow-clip-margin: 12px; } .has-card .powers-column .town-signs .tag { right: -10px; max-width: calc(var(--gable) + 20px); }
+  .has-card { --aside: calc(var(--right) + var(--gable) + 26px + var(--card) + 12px); } .has-card .hand-modes { right: var(--aside); }
+  .has-card .dialogue { left: var(--left); right: var(--aside); bottom: calc(var(--bottom) + var(--gable) + 24px); transform: none; width: auto; max-width: 600px; margin-inline: auto; }
 }
-@media (min-width: 640px) and (max-width: 1023px) and (min-height: 481px) { .has-card .troops { right: calc(var(--aside) + var(--miracle) + 16px); } .has-card .dialogue { grid-template-columns: auto 1fr; } .has-card .dialogue-buttons { grid-column: 1 / -1; justify-self: end; display: flex; gap: 8px; } .has-card.has-troops .dialogue { bottom: calc(var(--bottom) + 190px); } }
+/* with more room whoever speaks stays where they are, and the card ends above them */
+@media (min-width: 1280px) and (min-height: 600px) {
+  .ui.has-card .dialogue:not(.aside) { left: 50%; right: auto; bottom: var(--bottom); transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); margin-inline: 0; }
+  .has-card.has-troops .dialogue:not(.aside) { bottom: calc(var(--bottom) + 84px); }
+}
+@media (min-width: 640px) and (max-width: 1023px) and (min-height: 481px) { .has-card .troops { right: var(--aside); } .has-card .dialogue { grid-template-columns: auto 1fr; } .has-card .dialogue-buttons { grid-column: 1 / -1; justify-self: end; display: flex; gap: 8px; } .has-card.has-troops .dialogue { bottom: calc(var(--bottom) + 190px); } }
 
 @media (prefers-reduced-motion: reduce) { .ui *, .switch * { transition: none !important; } .scene-bar { animation: none; } }
 .calm .ui *, .calm .switch * { transition: none !important; } .calm .scene-bar { animation: none; }

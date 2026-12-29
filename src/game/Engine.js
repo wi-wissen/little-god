@@ -23,6 +23,8 @@ import { orderTroops, platoonOf } from './tools/army.js';
 import { orderCreature } from './tools/creature.js';
 import { poseNumber } from '../render/views/hands.js';
 import { SIZE } from '../sim/terrain.js';
+import { Meter } from './meter.js';
+import { Pace } from './pace.js';
 import { frameTimes, runSteps, FaultGuard, TICK_MS } from './loop.js';
 
 /** The simulation hears of a new place once the picture has moved this far (mm) */
@@ -40,6 +42,8 @@ export class Engine {
     this.join(net);
     this.world = new World(canvas, this.sim, pickQuality(), god);
     this.world.net = net;
+    this.meter = this.world.meter = new Meter();
+    this.pace = new Pace({ adapt: this.world.quality.auto });
     /** What the UI sees, updated a few times per second. No Three objects, no entities. */
     this.hud = reactive(newHud());
     this.guard = new FaultGuard();
@@ -118,7 +122,7 @@ export class Engine {
     this.tools.stop(); this.tour.stop(); this.finale?.stop(); this.farewell?.stop(); this.winters?.stop();
     this.sim = sim; this.god = god;
     if (net || this.net) this.join(net);
-    this.acc = 0; this.tempo = 1;
+    this.acc = 0; this.tempo = 1; this.pace?.reset();
     Object.assign(this.world.hand, { holding: 0, pose: 'open' });
     this.handControl.ahead?.dispose();
     delete this.world.hand.loose; delete this.world.hand.miracle;
@@ -191,8 +195,12 @@ export class Engine {
 
   frame(now) {
     const { dt, simMs } = frameTimes(now, this.last), heard = Math.min(0.5, Math.max(0, now - this.last) / 1000); // heard: real time, sounds keep their pauses on slow devices too
+    this.meter.add('frame', now - this.last);
+    if (this.pace.frame(now - this.last)) this.world.setScale(this.pace.scale);
     this.last = now;
+    const from = performance.now();
     this.guard.run('sim', () => { if (!this.winters.update(dt)) this.advance(simMs); }, (fatal) => { if (fatal) this.broken(); });
+    this.meter.add('sim', performance.now() - from);
     this.guard.run('render', () => {
       this.input.update(dt);
       this.tour.update(dt);
@@ -210,10 +218,12 @@ export class Engine {
       // Behind the closed curtain of an ending the machine prepares the next place and draws nothing
       if (this.finale.black) this.world.lay(dt, this.acc / TICK_MS); else this.world.frame(dt, this.acc / TICK_MS);
     }, (fatal) => { if (fatal) this.stop(); });
+    if (this.meter.moved) { this.meter.add('lag', Math.max(0, performance.now() - this.meter.moved)); this.meter.moved = 0; }
     this.sound?.frame();
     this.frames++;
     if (now - this.hudAt >= 250) {
       this.hud.fps = Math.round((this.frames * 1000) / (now - this.hudAt));
+      if (this.pace.bad && !this.hud.slow && !this.world.quality.fixed && this.world.quality.tier !== 'low') this.hud.slow = true;
       refreshHud(this);
       this.tellWhere();
       this.hudAt = now;

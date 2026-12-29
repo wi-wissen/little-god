@@ -54,7 +54,7 @@ const MESSAGE_MS = 7000, HINT_MS = 2600, MESSAGES = 4;
 /** Everything the UI may read. Engine makes it reactive. */
 export const newHud = () => ({
   /** paused: only when playing alone; net: the game played together as the session sees it (src/net/README.md) with pauses left and the own god, or null */
-  tick: 0, paused: false, speed: 1, net: null, fps: 0, broken: null, /** turn: the player may change the time of day */
+  tick: 0, paused: false, speed: 1, net: null, fps: 0, /** the machine cannot keep up, a simpler picture is offered */ slow: false, broken: null, /** turn: the player may change the time of day */
   day: { n: 1, phase: 0, turn: false }, land: '',
   /** The player's god; load: resource in the hand */
   god: { miracle: '', last: '', signs: false, several: false, ghost: false, /** something hangs in the hand although no pointer is down */ holds: false, mana: 0, manaCap: 0, tribute: 0, alignment: 0, unlocked: [], canUnlock: false, load: { res: '', amount: 0, max: 0 } },
@@ -397,9 +397,9 @@ function dropLines(engine) {
 }
 /** Another game begins in the same engine. */
 export function resetHud(engine, lines = []) {
-  const s = stateOf(engine), { fps } = engine.hud;
+  const s = stateOf(engine), { fps, slow } = engine.hud;
   s.lines = []; s.stock = []; s.slowed = {}; s.armed = undefined; s.shown = 0; s.opened = false;
-  Object.assign(engine.hud, newHud(), { fps });
+  Object.assign(engine.hud, newHud(), { fps, slow });
   for (const l of lines) if (stillSaid(l.text)) say(engine, l.scene === 'in' || l.scene === 'l1.supper' ? { ...l, scene: '', talk: l.scene } : l);
 }
 /** Lines of the campaign that are no longer part of it are not said by an older saved game either. */

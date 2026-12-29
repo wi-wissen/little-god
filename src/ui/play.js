@@ -18,6 +18,7 @@ import Charge from './hud/Charge.vue';
 import CreatureButton from './hud/CreatureButton.vue';
 import DayDial from './hud/DayDial.vue';
 import Dialogue from './hud/Dialogue.vue';
+import DevView from './hud/DevView.vue';
 import Duel from './hud/Duel.vue';
 import Feed from './hud/Feed.vue';
 import HandBar from './hud/HandBar.vue';
@@ -39,6 +40,6 @@ import EndScreen from './menu/EndScreen.vue';
 import PauseMenu from './menu/PauseMenu.vue';
 import Wonders from './hud/Wonders.vue';
 
-export const parts = { BuildingCard, GroupCard, CreatureCard, PlatoonCard, PersonCard, TownCard, BuildMenu, Charge, CreatureButton, DayDial, Dialogue, Duel, Feed, HandBar, LandTitle, MiracleBar, Notes, Places, Offer, Quests, Scene, Shop, SignPad, Troops, ToolBar, TopStrip, TownSigns, Ending, EndScreen, PauseMenu, Wonders };
+export const parts = { BuildingCard, GroupCard, CreatureCard, PlatoonCard, PersonCard, TownCard, BuildMenu, Charge, CreatureButton, DayDial, DevView, Dialogue, Duel, Feed, HandBar, LandTitle, MiracleBar, Notes, Places, Offer, Quests, Scene, Shop, SignPad, Troops, ToolBar, TopStrip, TownSigns, Ending, EndScreen, PauseMenu, Wonders };
 export { foresee, prepareLand } from '../render/ahead.js';
 export { pickQuality } from '../render/quality.js';

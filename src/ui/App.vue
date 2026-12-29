@@ -1,7 +1,9 @@
 <script>
 import { defineAsyncComponent, markRaw, nextTick } from 'vue';
 import { actionOf } from '../game/keymap.js';
-import { AGAIN, AUTO, Saves, prepare } from '../game/saves.js';
+import { AGAIN, ANEW, AUTO, Saves, prepare } from '../game/saves.js';
+import { storeSlow, storedTier, TIERS } from '../render/quality.js';
+import { BRAND } from '../brand.js';
 import { serverOf } from '../net/address.js';
 import { loadMachine } from '../sim/scripting/machine.js';
 import Icon from './art/Icon.vue';
@@ -11,7 +13,7 @@ import StartMenu from './menu/StartMenu.vue';
 import { flyBeside, freeMiddle, hides, seenAt } from './clear.js';
 import { codeOf, linkTo, tokens } from './net/address.js';
 import { createQuiet } from './quiet.js';
-import { applyCalm, settings } from './settings.js';
+import { applyCalm, setDev, setQuality, settings } from './settings.js';
 import { Reach } from './reach.js';
 import { clock } from './side.js';
 import { noteInput } from './words.js';
@@ -35,7 +37,7 @@ const KEEP_FROM = 300;
 /** Everything that needs the simulation or 3D is a second download, so that the menu stands at once. It is fetched while the menu is read; "Play" waits for it. */
 let G = /** @type {typeof import('./play.js')|null} */ (null), coming = null;
 const game = () => (coming ??= Promise.all([import('./play.js'), prepare(), loadMachine()]).then(([m]) => (G = m)).catch((e) => { coming = null; throw e; }));
-const LATER = ['BuildingCard', 'GroupCard', 'CreatureCard', 'PlatoonCard', 'PersonCard', 'TownCard', 'BuildMenu', 'Charge', 'CreatureButton', 'DayDial', 'Dialogue', 'Duel', 'Feed', 'HandBar', 'LandTitle', 'MiracleBar', 'Notes', 'Places', 'Offer', 'Quests', 'Scene', 'Shop', 'SignPad', 'Troops', 'ToolBar', 'TopStrip', 'TownSigns', 'Ending', 'EndScreen', 'PauseMenu', 'Wonders'];
+const LATER = ['BuildingCard', 'GroupCard', 'CreatureCard', 'PlatoonCard', 'PersonCard', 'TownCard', 'BuildMenu', 'Charge', 'CreatureButton', 'DayDial', 'DevView', 'Dialogue', 'Duel', 'Feed', 'HandBar', 'LandTitle', 'MiracleBar', 'Notes', 'Places', 'Offer', 'Quests', 'Scene', 'Shop', 'SignPad', 'Troops', 'ToolBar', 'TopStrip', 'TownSigns', 'Ending', 'EndScreen', 'PauseMenu', 'Wonders'];
 /** The fade of styles/quiet.css; from this share on something counts as seen */
 const FADE_MS = 1400, SEEN = 0.25;
 const isSeen = (el) => { let o = 1; for (let n = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o >= SEEN; };
@@ -43,10 +45,14 @@ const POINTS = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'], LOW
 /** The menu and its picture come first */
 const FETCH_MS = 1200;
 
+/** The page is loaded once more and the game goes on where it was */
+const ANEW_KEY = `${BRAND.storage}.anew`;
+const anew = { ask() { try { sessionStorage.setItem(ANEW_KEY, '1'); return true; } catch { return false; } }, asked() { try { const is = sessionStorage.getItem(ANEW_KEY) === '1'; sessionStorage.removeItem(ANEW_KEY); return is; } catch { return false; } } };
+
 export default {
   name: 'App',
   components: { Icon, SaveSlots, SettingsPanel, StartMenu, TipBubble, ...Object.fromEntries(LATER.map((n) => [n, defineAsyncComponent(() => game().then((g) => g.parts[n]))])) },
-  data: () => ({ lion: `${import.meta.env?.BASE_URL ?? './'}brand/lion.svg`, engine: null, hud: null, error: '', loading: false, round: 0, settingsOpen: false, pulling: false, frozen: null, offer: '', shop: false, looking: false, saves: [], journey: {}, slots: '', slotNote: '', duelShut: false, /** Nobody does anything: only the world is seen (quiet.js); telling: news come through */ quiet: false, telling: false,
+  data: () => ({ lion: `${import.meta.env?.BASE_URL ?? './'}brand/lion.svg`, settings, engine: null, hud: null, /** The game was stopped by the button for the settings and goes on after them */ halted: false, /** The offer of a simpler picture was declined */ patient: false, error: '', loading: false, round: 0, settingsOpen: false, pulling: false, frozen: null, offer: '', shop: false, looking: false, saves: [], journey: {}, slots: '', slotNote: '', duelShut: false, /** Nobody does anything: only the world is seen (quiet.js); telling: news come through */ quiet: false, telling: false,
     /** Playing together (net/index.js, loaded when needed): its components, what Table shows, whether the running game is one, its menu ('', 'menu', 'leave') */
     together: !!serverOf(), parts: null, net: null, shared: false, netMenu: '', rejoin: false, notice: '', /** Somebody would speak, but the player is reaching for the wish */ waits: false, /** The interface has faded out completely */ gone: false }),
   computed: {
@@ -58,6 +64,8 @@ export default {
     closing() { const { ending, dialog: d } = this.hud ?? {}; return !!ending && !this.shared && (!d || d.scene === 'end' || d.scene === 'after'); },
     /** Beginning or end of a land: the interface steps back */
     /** false: a game that leaves nothing behind (a world tried out in the editor, or one played together): no saves, no place on the journey */
+    /** Can the running game be shown with another level of graphics at once? Not a shared one, and not a world that only the editor knows */
+    canAnew() { return !!this.hud && !this.shared && !this.hud.land.startsWith('own_') && !this.hud.over && !this.hud.ending; },
     kept() { return !!this.hud && !this.shared && !this.hud.land.startsWith('own_'); },
     scene() { const { hud } = this; return hud?.dialog?.scene && !this.closing ? hud.dialog : null; },
     fighting() { return !!this.hud?.duel && !this.duelShut; },
@@ -78,8 +86,8 @@ export default {
     this.watching = setInterval(this.watchOver, WATCH_MS);
     const q = new URLSearchParams(location.search);
     if (this.together) this.rejoin = !!tokens().last;
-    if (q.has('room') && !this.together) this.notice = 'menu.together.none';
-    if (q.has('room') && this.together) { const code = codeOf(q.get('room')); if (code) this.join(code); else this.notice = 'net.err.room'; } else if (q.has('land')) game().then((g) => g.LANDS[q.get('land')] && this.start({ land: q.get('land'), seed: Number(q.get('seed')) || 1, options: q.get('story') === '1' ? { story: 1 } : {} })).catch((e) => { console.error(e); this.error = this.$t('menu.offline'); });
+    if (anew.asked()) { this.goOn(); } else if (q.has('room') && !this.together) this.notice = 'menu.together.none';
+    if (this.loading) { /* the game from before goes on */ } else if (q.has('room') && this.together) { const code = codeOf(q.get('room')); if (code) this.join(code); else this.notice = 'net.err.room'; } else if (q.has('land')) game().then((g) => g.LANDS[q.get('land')] && this.start({ land: q.get('land'), seed: Number(q.get('seed')) || 1, options: q.get('story') === '1' ? { story: 1 } : {} })).catch((e) => { console.error(e); this.error = this.$t('menu.offline'); });
     document.addEventListener('visibilitychange', this.hidden);
     window.addEventListener('pagehide', this.leave);
     this.timer = setInterval(() => { if (this.hud && !this.hud.paused) this.keep(); }, SAVE_EVERY_MS);
@@ -156,7 +164,7 @@ export default {
       }
       this.reset();
     },
-    reset() { this.pulling = this.settingsOpen = false; this.frozen = null; this.offer = this.slots = this.netMenu = ''; this.shop = this.looking = false; },
+    reset() { this.pulling = this.settingsOpen = this.halted = false; this.frozen = null; this.offer = this.slots = this.netMenu = ''; this.shop = this.looking = false; },
     story(land, options, seed = 1) { return this.start({ land, seed, options: { story: 1, ...options } }); },
     play({ free, ...who }) { return free ? this.start({ land: FREE, seed: free.seed, options: { ...free, ...who } }) : this.story('beach', who); },
     /** The next land takes along what the god has and the creature. */
@@ -264,6 +272,18 @@ export default {
     look() { this.queued = this.engine.sim.queue.length; this.looking = true; },
     unlook() { this.engine.sim.queue.length = Math.min(this.queued, this.engine.sim.queue.length); this.looking = false; },
     show({ x, z }) { this.engine.rig.lookAt(x, z, { dist: Math.min(this.engine.rig.dist, 60) }); },
+    /** The settings from the button beside the pause: the game waits meanwhile. */
+    openSettings() { if (!this.shared && !this.hud.paused) this.hud.paused = this.halted = true; this.settingsOpen = true; },
+    closeSettings() { this.settingsOpen = false; if (this.halted) this.hud.paused = this.halted = false; },
+    /** Pictures and shaders belong to the page, so another level of graphics needs a new one; the game goes on where it was. */
+    async loadAnew() {
+      const { engine } = this;
+      if (!engine || !this.canAnew || !(await this.store.write(ANEW, engine.sim, engine.extra(), engine.god)) || !anew.ask()) { this.settingsOpen = false; G.hint(engine, 'menu.quality.failed'); return; }
+      location.reload();
+    },
+    goOn() { return this.busy(async () => { const game = await this.store.read(ANEW); if (!game) { this.error = this.$t('menu.loadFailed'); return; } await this.enter(game); await this.store.remove(ANEW); }); },
+    /** Who has chosen a level gets the next lower one, otherwise the automatic one remembers. */
+    simpler() { const own = storedTier(); if (own) setQuality(TIERS[Math.max(0, TIERS.indexOf(own) - 1)]); else storeSlow(); return this.loadAnew(); },
     openGroup() { const { hud, engine } = this, { id } = hud.groups[0], g = engine.sim.get(id); if (!g) return; hud.selected = id; this.show({ x: g.x / 1000, z: g.z / 1000 }); },
     key(e) {
       const { hud, engine } = this;
@@ -272,6 +292,7 @@ export default {
       // like the button on the card, before the same key stops the game
       if (e.code === 'Escape' && hud.dialog?.talk && hud.dialog.more && !hud.paused && !document.querySelector('dialog[open]')) { e.preventDefault(); this.skip(); return; }
       const what = actionOf(e);
+      if (e.code === 'F3') { e.preventDefault(); if (!e.repeat) setDev(!settings.dev); return; }
       if (MENUS.includes(what)) { if (!e.repeat && !document.querySelector('dialog[open]')) this.menu(what); return; }
       if (this.shared) { this.sharedKey(e, what); return; }
       if (what === 'pause') { e.preventDefault(); hud.paused = !hud.paused; } else if (SPEEDS[what]) engine.speed = hud.speed = SPEEDS[what];
@@ -314,6 +335,7 @@ export default {
       G?.lookUp(engine);
     },
     close() { this.hud.selected = 0; },
+    closeDev() { setDev(false); },
     nextLine() { G.nextLine(this.engine); },
     skip() { G.skipScene(this.engine); },
   },
@@ -335,6 +357,7 @@ export default {
       </div>
       <component :is="parts.NetNotes" v-if="shared && net.state" :view="net" @speed="speed" @pause="pause" @accept="onceMore" />
       <button v-if="hud.groups.length" class="panel waiting" data-test="groups" @click="openGroup"><Icon name="flag" />{{ $t('ui.flag', { n: hud.groups.reduce((s, g) => s + g.count, 0) }) }}</button>
+      <div v-if="hud.slow && !patient && canAnew && !scene" class="panel waiting slow" role="status" data-test="slow"><span>{{ $t('menu.slow') }}</span><button class="bronze" data-test="slow-yes" @click="simpler">{{ $t('menu.slow.yes') }}</button><button data-test="slow-no" @click="patient = true">{{ $t('menu.slow.no') }}</button></div>
       <Dialogue v-if="hud.dialog && !scene && !waits" :line="hud.dialog" :land="hud.land" :engine="engine" @next="nextLine" @skip="skip" @moved="$refs.feed?.fit()" />
       <Feed ref="feed" :messages="hud.messages" :beside="`${!scene && !waits && hud.dialog?.id} ${hud.groups.length > 0} ${hud.troops.length > 0} ${hud.creature?.thought}`" @go="show" />
     </div>
@@ -343,6 +366,7 @@ export default {
       <button v-if="shared" class="square panel" data-test="pause" aria-haspopup="dialog" :aria-label="$t('hud.menu')" @click="netMenu = 'menu'"><Icon name="pause" /></button>
       <button v-else class="square panel" data-test="pause" :aria-pressed="hud.paused" :aria-label="$t(hud.paused ? 'hud.resume' : 'hud.pause')" @click="hud.paused = !hud.paused"><Icon :name="hud.paused ? 'play' : 'pause'" /></button>
     </div>
+    <button class="square panel gear" data-test="settings-open" aria-haspopup="dialog" :aria-label="$t('menu.settings')" @click="openSettings"><Icon name="gear" /></button>
     <component :is="cardType" v-if="card && (!hud.tool || pulling)" :key="card.id" :class="{ ghostly: pulling }" :engine="engine" :info="card" @close="close" @pulling="pull" @offer="offer = $event" />
     <CreatureButton v-if="hud.creature && !hud.tool && !hud.god.miracle && card?.kind !== 'creature'" :creature="hud.creature" @open="openCreature" />
     <component :is="parts.GreetRing" v-if="shared && !scene" @greet="greet" />
@@ -375,8 +399,9 @@ export default {
     </template>
     <PauseMenu v-if="hud.paused && !shared && !settingsOpen && !hud.over && !hud.ending && !slots && !looking && !loading" :next="onward" :saves="kept" @resume="hud.paused = false" @settings="settingsOpen = true" @save="openSlots('save')" @load="openSlots('load')" @look="look" @next="nextLand" @quit="quit()" />
     <SaveSlots v-if="slots" :mode="slots" :saves="saves" :note="slotNote" :store="store" @close="slots = ''" @pick="pickSlot" @changed="relist" />
-    <SettingsPanel v-if="settingsOpen" :engine="engine" @close="settingsOpen = false" />
+    <SettingsPanel v-if="settingsOpen" :engine="engine" :anew="canAnew" @close="closeSettings" @anew="loadAnew" />
   </div>
+  <DevView v-if="engine && settings.dev && !loading" :engine="engine" @close="closeDev" />
   <button v-if="looking" class="square panel unlook" data-test="unlook" :aria-label="$t('menu.unlook')" @click="unlook"><Icon name="close" /></button>
   <p v-if="engine && loading" class="veil" role="status"><img class="lion" :src="lion" alt="">{{ $t('menu.loading') }}</p>
   <TipBubble />

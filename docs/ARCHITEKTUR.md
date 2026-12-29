@@ -69,6 +69,16 @@ Muster ganze Wellen auf dieser Strecke. Reine Logik liegt in `src/render/nature/
   `nature/drips.js` und `views/drips.js` Tropfen von der Traufe · `flashes.js` Schalter für Blitze (Einstellung; ruhige Darstellung schaltet sie aus).
 - **Stufen:** niedrig nur Grundfarben und Ringe; mittel Schaum, Uferschatten, Tiere, 12 Lichtschächte; hoch dazu Spiegelung aus dem Bild und 36 Lichtschächte.
 
+## Flüssigkeit und Entwickleransicht
+
+- **Stufe:** `src/render/quality.js` beginnt am Rechner mit Mittel, auf Handys und ohne Grafikkarte mit Niedrig; Hoch wählt nur der Spieler.
+  Bilder und Shader gehören zur geladenen Seite (`loadedTier`). Wer die Stufe im Spiel wechselt, bekommt die Seite neu geladen und spielt an derselben Stelle weiter (`loadAnew` in `App.vue`).
+- **Auflösung:** `src/game/pace.js` misst die Bildzeit und zeichnet bei weniger als 48 Bildern je Sekunde mit weniger Bildpunkten (bis 55 % je Richtung), nur bei automatischer Stufe.
+  Hilft auch das nicht, bietet das Spiel eine einfachere Grafik an.
+- **Entwickleransicht:** F3 oder Einstellungen. `src/game/meter.js` sammelt die Zeiten, `report()` macht daraus den Text zum Kopieren: Bildzeit, Anteile, langsamste Ansichten,
+  Zeit der Grafikkarte (nur wo der Browser sie verrät), Maus bis Bild, Auflösung, Kamera.
+- **Feste Plätze:** Eine offene Karte liegt neben den Knöpfen am rechten Rand, kein Knopf weicht aus (`e2e/smooth.spec.js`).
+
 ## Größenordnung
 
 Ziel: 4 Städte, 800 Menschen, 300 Soldaten, 250 Gebäude, 2 Kreaturen. Budget Sim ≤ 8 ms je Takt am Desktop.
