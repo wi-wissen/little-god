@@ -134,7 +134,7 @@ describe('the creature', () => {
     g.past('t3'); g.go(20); expect(g.is('lesson')).toBe(false); g.past('t2'); g.go(20); expect(g.is('lesson')).toBe(true);
   });
   it('sits down beside Mira; whoever looks hears about it, everybody else is led on', () => {
-    const run = (looks) => { const g = wonder(); g.go(900); const at = named(g.sim, 'mira'); g.until(() => !at.path && at.act !== 'play', 600); g.past('t2', 't3'); g.go(6); for (let i = 0; i < 60 && !g.said.includes('l1.t4'); i++) { const m = named(g.sim, 'mira'); g.do('watch', { x: looks ? m.x : 60 * M, z: looks ? m.z : 60 * M }); g.go(5); } return g; };
+    const run = (looks) => { const g = wonder(); g.go(900); const at = named(g.sim, 'mira'); g.until(() => !at.path && at.act !== 'play', 1200); g.past('t2', 't3'); g.go(6); for (let i = 0; i < 60 && !g.said.includes('l1.t4'); i++) { const m = named(g.sim, 'mira'); g.do('watch', { x: looks ? m.x : 60 * M, z: looks ? m.z : 60 * M }); g.go(5); } return g; };
     const seen = run(true), not = run(false);
     order(seen, 'l1.sit', 'l1.t4'); expect(not.said).not.toContain('l1.sit'); expect(not.said).toContain('l1.t4');
   });

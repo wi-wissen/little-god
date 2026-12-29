@@ -110,6 +110,8 @@ vec3 landN = vec3(slope.x, sqrt(max(0.0, 1.0 - dot(slope.xy, slope.xy))), slope.
 float steep = slope.z + (mid.r - 0.5) * 0.07;
 // From afar the pattern of the meadow is a little larger and calmer; what is seen there comes from nature/afar.js
 float afar = smoothstep(110.0, 230.0, eye);
+// Blown sand turns soft earlier, where its patches would begin to look like scraps of paper
+float duneAfar = smoothstep(40.0, 105.0, eye);
 vec4 wide = mix(mid, texture2D(uNoise, lr * 0.0093 + 0.51), afar * 0.4);
 #ifdef LAND_DETAIL
 float distant = smoothstep(55.0, 125.0, eye) * uAfarOn, thick = 1.0, wood = 0.0;
@@ -186,9 +188,9 @@ col = mix(col, soil, earth);
 
 // Sand, dark and shining where the sea touched it
 float sand = 1.0 - smoothstep(0.55, 1.35, lh + (mid.r - 0.5) * 0.9 + (fine.g - 0.5) * 0.25);
-sand = max(sand, duneOf(lq, mid, afar) * (0.75 + 0.25 * fine.r) * smoothstep(0.2, 0.6, lh));
+sand = max(sand, duneOf(lq, mid, duneAfar) * (0.75 + 0.25 * fine.r) * smoothstep(0.2, 0.6, lh));
 #ifdef LAND_DETAIL
-sand = crisp(sand, tuffet.b, distant * (1.0 - afar));
+sand = crisp(sand, tuffet.b, distant * (1.0 - duneAfar));
 #endif
 vec3 beach = mix(mix(uSand[0], uSand[1], mid.a), mix(${glsl('#5d5243')}, ${glsl('#494036')}, mid.a), e) * (0.9 + 0.2 * fine.a);
 col = mix(col, beach, sand);
