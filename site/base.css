@@ -18,6 +18,15 @@ img, video { display: block; } picture { display: contents; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 50; padding: 12px 18px; background: var(--ink); color: var(--cream); } .skip:focus { top: 12px; }
 
+/* scenes that fill the window change like slides: the next one waits below, comes up over the one that stays, and lies still. So a window never rests on two halves of pictures (bar.js: arrived).
+   A scene is section.slide > .stay > .pin; it lasts as long as the section is higher than the window. .stay reaches further down, so that the old picture does not move while it is covered: one window, but never
+   beyond the end of the next scene, or it would look out below it. --next: how long the next scene stays, to be given for every scene that is followed by one.
+   The last two pixels of a section still belong to it. --low: what the bar of a phone hides at the bottom */
+:root { --low: calc(100lvh - 100svh); --turn: .75s cubic-bezier(.3, .1, .1, 1); }
+.moves .slide { position: relative; overflow: visible; background: none; pointer-events: none; } .moves .slide > .stay { position: absolute; inset: 0 0 auto; height: 100%; } .moves .slide:has(+ .slide) > .stay { height: calc(100% + min(100lvh, var(--next))); }
+.moves .slide > .stay > .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0; overflow: hidden; pointer-events: auto; }
+.moves .slide + .slide { margin-top: calc(2px - 100svh); } .moves .slide + .slide > .stay > .pin { transform: translateY(100%); visibility: hidden; transition: transform var(--turn), visibility 0s .75s; } .moves .slide + .slide.arrived > .stay > .pin { transform: none; visibility: visible; transition-delay: 0s; } .moves .slide + .slide.over > .stay > .pin { transition: none; }
+
 /* the one button. Every button is one flat shape in one colour, as in the game: no shadow, no gloss, no frame (tests/site.test.js) */
 .play { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; min-width: 216px; padding: 0 40px; border-radius: 8px; background: var(--gold); color: var(--ink); font: 760 1.35rem/1 Figtree, sans-serif; text-decoration: none; transition: transform .35s var(--soft), filter .12s; }
 @media (hover: hover) { .play:hover { filter: var(--hover); } } .play:active { transform: scale(.96); filter: var(--press); }

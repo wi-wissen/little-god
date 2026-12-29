@@ -28,6 +28,30 @@ test('a window on 32 inches is not a longer way than one on 24, and the words ke
   }
 });
 
+test('a window never rests on two halves of pictures: wherever one stops, one scene fills it', async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const [id, first, last] of [['home', '#hero', '#voices'], ['creatures', '.grow', '#wolf']]) {
+    await page.goto(`/${ROUTES[id].en}`); const spots = await page.evaluate(([a, b]) => { const from = document.querySelector(a).getBoundingClientRect().top + scrollY, r = document.querySelector(b).getBoundingClientRect(), to = r.bottom + scrollY - innerHeight; return Array.from({ length: 23 }, (_, i) => from + ((to - from) * i) / 22); }, [first, last]);
+    // nothing of a covered picture looks out below the last one, on a very high window neither
+    for (const height of [2100, 1300, page.viewportSize().height]) { await page.setViewportSize({ width: page.viewportSize().width, height }); expect(await page.evaluate((b) => { const end = document.querySelector(b).getBoundingClientRect().bottom; return Math.max(...[...document.querySelectorAll('.slide > .stay')].map((e) => e.getBoundingClientRect().bottom - end)); }, last), `${id} ${height}`).toBeLessThan(1); }
+    // there and back again
+    for (const top of [...spots, ...spots.toReversed().filter((_, i) => i % 4 === 1)]) {
+      await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), top);
+      await expect.poll(() => page.evaluate(() => { const at = (y) => { const e = document.elementsFromPoint(innerWidth / 2, y).find((n) => !n.closest('.bar')); /* the head lies over every scene */ return e?.closest('.view') ?? e?.closest('.pin'); }, a = at(4), b = at(innerHeight - 4); return !!a && a === b && Math.abs(a.getBoundingClientRect().top) < 1.5; }), { message: `${id} at ${Math.round(top)}` }).toBe(true);
+    }
+  }
+});
+
+test('on the voyage no window rests between two lands', async ({ page }) => {
+  await page.goto(`/${ROUTES.world.en}`);
+  for (const k of [0.2, 0.27, 0.41, 0.55, 0.68, 0.83]) { await page.evaluate((s) => { const r = document.querySelector('.sail').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (r.height - innerHeight) * s, behavior: 'instant' }); }, k); await expect.poll(() => page.locator('.sail li.near').evaluateAll((l) => l.filter((e) => Math.abs(parseFloat(e.style.getPropertyValue('--x'))) < 90).length), { message: `at ${k}` }).toBe(1); }
+});
+
+test('while the game is fetched an island rises out of the sea', async ({ page }) => {
+  await page.route(/\/assets\/.*\.js/, () => { /* never comes */ }); await page.goto(`/${ROUTES.play.en}`, { waitUntil: 'commit' }); await expect(page.locator('.boot .rise .isle')).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(5); await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
 test.describe('a German browser', () => {
   test.use({ locale: 'de-DE' });
   test('is taken to the German page once and may go back', async ({ page }) => {

@@ -3,7 +3,7 @@
 
 import { TINY } from './tiny.js';
 
-export const WIDTHS = { wide: [1280, 1920, 2560], tall: [540, 820, 1080] }, TALL = '(max-aspect-ratio: 4/5)', RATIO = { wide: 3840 / 2160, tall: 1440 / 3120 }, STORED = 'seam';
+export const WIDTHS = { wide: [1280, 1920, 2560, 3840], tall: [540, 820, 1080] }, TALL = '(max-aspect-ratio: 4/5)', RATIO = { wide: 3840 / 2160, tall: 1440 / 3120 }, STORED = 'seam';
 /** Which part stays when the window has another shape: shares of the painting, as object-position */
 export const HOLD = { wide: [0.5, 0.6], tall: [0.5, 0.5] };
 const set = (base, side, form) => WIDTHS[form].map((w) => `${base}brand/key/${side}-${form}-${w}.avif ${w}w`).join(', ');
@@ -23,6 +23,8 @@ export const remembered = () => { try { const v = Number(sessionStorage.getItem(
  */
 export function enliven(root, { base = './', seam = remembered(), still = false, force = false, area = root, onmove } = {}) {
   const [good, evil] = root.querySelectorAll('img'), tall = matchMedia(TALL);
+  /** Points of the living picture: as many as the window really has, up to the size of the painting. A machine that cannot keep up gets fewer */
+  const FINE = 3840, COARSE = 1920, SLOW_MS = 60, LOOK = 24; let most = FINE, slow = 0, count = 0;
   let now = seam, goal = seam, speed = 5, raf = 0, last = 0, time = 0, live = null, gone = false, turn = 0, draw = null, fly = null, held = false, done = null;
   const look = [0, 0], eye = [0, 0];
   const put = (v) => { root.style.setProperty('--seam', v.toFixed(5)); };
@@ -30,7 +32,7 @@ export function enliven(root, { base = './', seam = remembered(), still = false,
   canvas.className = 'key-live'; sky.className = 'key-air'; let edges = null;
 
   function fit() {
-    const { clientWidth: w, clientHeight: h } = root, k = Math.min(devicePixelRatio || 1, 1.6, 2200 / Math.max(1, w));
+    const { clientWidth: w, clientHeight: h } = root, k = Math.min(devicePixelRatio || 1, most / Math.max(1, w, h));
     canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); sky.width = w; sky.height = h;
   }
   /** The seen part of the painting, as object-fit: cover does it */
@@ -41,7 +43,7 @@ export function enliven(root, { base = './', seam = remembered(), still = false,
   function frame(at) {
     raf = requestAnimationFrame(frame);
     if (at - last < 30) return; // 30 pictures a second are enough for a slow evening
-    const dt = Math.min(0.1, (at - last) / 1000); last = at; time += dt;
+    const dt = Math.min(0.1, (at - last) / 1000); if (draw && most === FINE) { slow += Math.min(200, at - last); if (++count === LOOK) { if (slow / LOOK > SLOW_MS) { most = COARSE; fit(); } slow = count = 0; } } last = at; time += dt;
     const ease = 1 - Math.exp(-dt * speed); now += (goal - now) * ease; for (const i of [0, 1]) look[i] += (eye[i] - look[i]) * (1 - Math.exp(-dt * 2.5));
     if (done && Math.abs(goal - now) < 0.012) { const f = done; done = null; f(); }
     const shown = now + Math.sin(time * 0.55) * 0.004;

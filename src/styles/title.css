@@ -46,7 +46,9 @@
 .opening h1 { animation: rise .55s cubic-bezier(.2, .8, .3, 1) both; } .opening .tagline { animation: rise .4s .4s both; } .opening .boards button { animation: hang .5s calc(.55s + var(--i, 0) * .06s) cubic-bezier(.3, 1.4, .5, 1) both; } .opening .edge { animation: rise .4s .95s both; }
 .boards button:nth-child(2) { --i: 1; } .boards button:nth-child(3) { --i: 2; } .boards button:nth-child(4) { --i: 3; } .boards button:nth-child(n + 5) { --i: 4; }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } } @keyframes hang { from { opacity: 0; translate: 0 -16px; } }
-.title-wait { padding-top: 5svh; } .title-wait .ribbon { max-width: 94vw; padding: 9px 18px 12px; font-size: min(22px * var(--type), 4.8vw); text-wrap: balance; animation: rise .4s both; }
+/* While the land is built the page has no time to draw: only what the browser moves by itself goes on, the island (src/key/rise.css) and the slow way into the painting */
+.is-loading > .key { animation: into 40s cubic-bezier(.1, .5, .4, 1) both; transform-origin: 50% 58%; } @keyframes into { to { transform: scale(1.14); } }
+.title-wait { display: grid; justify-items: center; gap: 18px; padding-top: 3svh; } .title-wait .rise { width: min(220px, 26svh); } .title-wait .ribbon { max-width: 94vw; padding: 9px 18px 12px; font-size: min(22px * var(--type), 4.8vw); text-wrap: balance; animation: rise .4s both; }
 /* the painting gives way to the world of the game */
 .title-leave-active { transition: opacity .9s ease-in .1s; pointer-events: none; } .title-leave-to { opacity: 0; } .title-leave-active ~ .veil { display: none; }
 @media (prefers-reduced-motion: reduce) { .title *, .title::before { animation: none !important; } .title-leave-active { transition: none; } }

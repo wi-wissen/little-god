@@ -13,13 +13,14 @@ import Modal from './Modal.vue';
 import SaveSlots from './SaveSlots.vue';
 import SettingsPanel from './SettingsPanel.vue';
 import KeyScene from './KeyScene.vue';
+import Rising from '../art/Rising.vue';
 
 /** The world editor is a page of its own (main.js) */
 const EDITOR = true;
 
 export default {
   name: 'StartMenu',
-  components: { EnterCode: defineAsyncComponent(() => import('../net/EnterCode.vue')), ChooseCreature, FreePlay, Journey, Modal, SaveSlots, SettingsPanel, KeyScene },
+  components: { EnterCode: defineAsyncComponent(() => import('../net/EnterCode.vue')), ChooseCreature, FreePlay, Journey, Modal, SaveSlots, SettingsPanel, KeyScene, Rising },
   props: { error: { type: String, default: '' }, loading: { type: Boolean, default: false }, saves: { type: Array, default: () => [] }, journey: { type: Object, default: () => ({}) }, store: { type: Object, default: null },
     /** A server is known; a running game with others can be entered again; key of a short word at the top */ together: { type: Boolean, default: false }, rejoin: { type: Boolean, default: false }, notice: { type: String, default: '' } },
   emits: ['play', 'load', 'again', 'host', 'join', 'rejoin', 'changed'],
@@ -43,7 +44,7 @@ export default {
     <KeyScene ref="scene" />
     <!-- the drawn logo says one name; under another name the name is written -->
     <h1 :class="{ drawn: brand.name === brand.drawn }"><img v-if="brand.name === brand.drawn" :src="`${base}brand/logo.svg`" alt="" width="1192" height="770"><span :class="{ sr: brand.name === brand.drawn }">{{ brand.name }}</span></h1>
-    <div v-if="loading" class="title-wait"><p role="status" class="loading ribbon">{{ $t('menu.loading') }}</p></div>
+    <div v-if="loading" class="title-wait"><Rising /><p role="status" class="loading ribbon">{{ $t('menu.loading') }}</p></div>
     <div v-else-if="$slots.default?.().some((n) => n.type !== Comment)" class="title-box sheet">
       <p v-if="error" role="alert">{{ error }}</p><p v-if="notice" class="title-note" role="status" data-test="title-note">{{ $t(notice) }}</p>
       <slot />
