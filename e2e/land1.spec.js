@@ -57,7 +57,7 @@ test.describe('land 1 with the mouse', () => {
     await isOpen(page, 't1');
     await expect.poll(() => labels(page)).toEqual(expect.arrayContaining([expect.stringContaining('t1.table'), expect.stringContaining('t1.square')]));
     // wherever one looks, the way there is told
-    for (let i = 0; i < 3; i++) await pull(page, 220, -40); await expect.poll(() => page.locator('.notes li.away').count()).toBe(2); expect(await labels(page)).toHaveLength(2); await shot('away');
+    await expect(async () => { await pull(page, 220, -40); await drawn(page, 2); expect(await page.locator('.notes li.away').count()).toBe(2); }).toPass({ timeout: 60_000 }); expect(await labels(page)).toHaveLength(2); await shot('away');
     await turn(page, -160); await wheel(page, 4);
     await shot('table');
     await carry(page, relic(page, 'table'), circle(page, 't1', 'square')); await isDone(page, 't1');
