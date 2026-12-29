@@ -7,7 +7,7 @@ import { building, plain, PEOPLES, TYPES } from '../src/render/models/buildings/
 
 const triangles = (m) => m.parts.reduce((s, { geometry: g }) => s + (g.index?.count ?? g.attributes.position.count) / 3, 0);
 const levels = (t) => (t.startsWith('field') ? [0, 1, 2, 3] : t === 'tower' ? [1, 4, 8, 9, 10, 11, 12] : [0]);
-/** Triangles of the near models, all peoples (and levels of fields) together. Far versions must never change them; adjust when a near model is changed on purpose. */
+/** Triangles of the near models, the four original peoples together, then Kambara (all levels together). Far versions must never change them; adjust when a near model is changed on purpose. */
 const NEAR = {
   house: 28726, hut: 19104, cottage: 38355, manor: 47593, centre: 35926, tavern: 50392, graveyard: 48198, prison: 32178, nursery: 24688, retirement:
   47086, university: 44266, baths: 41668, amphitheatre: 61296, pen: 48116, field_tile: 3040,
@@ -16,6 +16,17 @@ const NEAR = {
   153628, wonder_volcano: 166768, lamp: 3402, spike: 18184, meadow: 40308, well: 23030, fountain: 28385, fertility: 49339, column: 16516, name_fountain:
   25031, torture: 22712, statue_creature: 31331, bench: 4240, planter: 6718, arch: 17383, grave: 3144, armoury: 43529, archery: 36526, siegeworks:
   45533, wall: 10353, wall_strong: 10909, wall_corner: 14602, gate: 23915, gatehouse: 37947, tent: 11386, catapult: 12034, banner: 8320, captured_flag: 10048,
+};
+
+const KAMBARA = {
+  villa: 8613, house: 6811, hut: 4416, cottage: 8760, manor: 12377, tower: 61375, centre: 11103, tavern: 12050, graveyard: 11542,
+  prison: 8029, nursery: 6589, retirement: 11529, university: 13100, baths: 11019, amphitheatre: 15149, pen: 11585, field_tile: 760,
+  field_scarecrow: 2176, storehouse: 9663, market_pottery: 10463, market_plants: 13317, market_statues: 8091, granary: 10695,
+  sawmill: 9083, smelter: 8950, mine: 7215, altar: 20207, temple: 34201, wonder_siren: 36514, wonder_quake: 39081, wonder_storm: 39951,
+  wonder_volcano: 41199, lamp: 1118, spike: 4991, meadow: 10574, well: 5150, fountain: 8256, fertility: 12960, column: 4256,
+  name_fountain: 6647, torture: 5802, statue_creature: 8380, bench: 1124, planter: 1611, arch: 4157, grave: 762, armoury: 10931,
+  archery: 8627, siegeworks: 11059, wall: 3051, wall_strong: 3115, wall_corner: 4636, gate: 6707, gatehouse: 10722, tent: 3140,
+  catapult: 3401, banner: 2536, captured_flag: 3012,
 };
 
 /** Boxes of all groups of pieces of the standing part that cannot be reached from the ground, good or evil */
@@ -68,9 +79,10 @@ const HOLES = { wonder_quake: 2, wonder_storm: 1.5, wonder_volcano: 3.5 };
 
 describe('far versions', () => {
   it.each(Object.keys(TYPES))('%s', (type) => {
-    let near = 0;
+    let near = 0, kambara = 0;
     for (const people of PEOPLES) for (const level of levels(type)) {
-      const m = building(type, people, level), all = triangles(m), f = building(type, people, level, { far: true }), name = `${type} ${people} ${level}`; near += all;
+      const m = building(type, people, level), all = triangles(m), f = building(type, people, level, { far: true }), name = `${type} ${people} ${level}`;
+      if (people === 'kambara') kambara += all; else near += all;
       expect(triangles(m), name).toBe(all);
       expect(building(type, people, level), name).toBe(m);
       expect(building(type, people, level, { far: true }), name).toBe(f);
@@ -86,6 +98,7 @@ describe('far versions', () => {
       }
     }
     if (NEAR[type]) expect(near).toBe(NEAR[type]);
+    expect(kambara).toBe(KAMBARA[type]);
   }, 120000);
 
   it.each(Object.keys(TYPES).filter((t) => !t.startsWith('field')))('%s: nothing hangs in the air', (type) => {

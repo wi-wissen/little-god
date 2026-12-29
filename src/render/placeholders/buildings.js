@@ -15,6 +15,7 @@ const COMMON = {
   leaf: ['#6f9440'], lawn: ['#86a344', null, 'turf'], hay: ['#e2bb58', null, 'turf'], red: ['#c8503a'], cream: ['#f8efdc'],
 };
 const PEOPLES = {
+  kambara: { wall: ['#dd6040', '#724336', 'plaster'], roof: ['#ed9155', '#664338', 'plaster'], cloth: ['#31378c', '#811930'], pillar: ['#b95632'], style: 'terrace' },
   lindra: { wall: ['#f1e4cb', null, 'plaster'], roof: ['#c0683f', null, 'tiles'], cloth: ['#3f78ad'], pillar: COMMON.marble, style: 'tiles' },
   fjell: { wall: ['#8d6b49', null, 'wood'], roof: ['#7a9448', null, 'turf'], cloth: ['#4f8a55'], pillar: COMMON.trim, style: 'turf' },
   seidin: { wall: ['#f6efe0', null, 'plaster'], roof: ['#5b7f86', null, 'tiles'], cloth: ['#c7453a'], pillar: ['#bb4032'], style: 'swung' },
@@ -28,6 +29,11 @@ const paletteOf = (people) => ({ ...COMMON, ...(PEOPLES[people] ?? PEOPLES.lindr
 function roof(m, P, w, h, d, [x, y, z], { axis = 'z', spikes = true, steep = 1.75, colour = P.roof } = {}) {
   const turn = axis === 'x' ? H : 0, [a, c] = axis === 'x' ? [d, w] : [w, d];
   const place = (u, v, k) => (axis === 'x' ? [x + k, y + v, z - u] : [x + u, y + v, z + k]);
+  if (P.style === 'terrace') {
+    m.box(w, 0.4, d, colour, [x, y, z]);
+    for (const l of [-1, 1]) for (const r of [-1, 1]) m.box(0.52, h, 0.52, P.wall, [x + l * (w / 2 - 0.3), y, z + r * (d / 2 - 0.3)], { e: { s: [0.75, steep, 0.75] } });
+    return;
+  }
   if (P.style === 'steps') {
     for (let i = 0; i < 3; i++) m.box(w * (1 - i * 0.27), h * 0.34, d * (1 - i * 0.27), colour, [x, y + i * h * 0.33, z], { e: { at: [x, y + i * h * 0.5, z], s: [1, 1.5, 1] } });
   } else {
@@ -47,7 +53,7 @@ function roof(m, P, w, h, d, [x, y, z], { axis = 'z', spikes = true, steep = 1.7
 }
 /** Walls under both ends of a roof (w, h, d without its overhang), following its curve. */
 function gables(m, P, w, h, d, over, [x, y, z], { axis = 'z', steep = 1.75, colour = P.wall } = {}) {
-  if (P.style === 'steps') return;
+  if (P.style === 'steps' || P.style === 'terrace') return;
   const [a, c] = axis === 'x' ? [d, w] : [w, d], q = P.style === 'turf' ? 1.22 : 1, curve = P.style === 'swung' ? 1.55 : P.style === 'turf' ? 1 : 1.12, n = P.style === 'swung' ? 6 : 4, list = [];
   // Corners where the roof has them, joined by straight lines like the roof itself
   const at = (u) => { const s = Math.abs(u) / ((a + over) / 2), i = Math.floor(s * (n / 2) + 1e-6), r = (k) => (1 - Math.min(1, k / (n / 2))) ** curve; return h * q * (r(i) + (r(i + 1) - r(i)) * (s * (n / 2) - i)) - 0.12; };

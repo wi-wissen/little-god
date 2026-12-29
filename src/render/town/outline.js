@@ -1,13 +1,13 @@
 // Where the walls of a building really stand: the outline of its model near the ground, and how far away a place is from it.
 // The data come from scripts/ground/outlines.mjs. All in metres, seen from the building: x to the side, z to the front.
 
+import { PEOPLES } from '../../sim/data/peoples.js';
 import { DOORS, OUTLINES } from './outlines.data.js';
 
 /** Metres per cell of an outline */
 export const CELL = 0.4;
 /** Metres around an outline for which the distance is known; farther away it is this */
 export const FAR = 6;
-const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'];
 
 /** Runs of empty and full cells in turn, base 36. @param {{ n: number, cells: ArrayLike<number> }} o */
 export function pack({ n, cells }) { const runs = []; let v = 0, len = 0; for (let k = 0; k < cells.length; k++) if (cells[k] === v) len++; else { runs.push(len); v = cells[k]; len = 1; } runs.push(len); return [n, ...runs].map((r) => r.toString(36)).join(' '); }
