@@ -24,8 +24,8 @@ void main() {
 #endif
 `).replace(/#include <[^>]+>/g, '');
 
-test('roads, worn paths and dune patches soften continuously with distance', async ({ page }) => {
-  const pixels = await page.evaluate((source) => {
+for (const detail of [false, true]) test(`zoom softens the edges of roads and paths while keeping their centres solid (${detail ? 'detailed' : 'simple'})`, async ({ page }) => {
+  const [centre, inner, outer] = await page.evaluate((source) => {
     const canvas = document.createElement('canvas'); canvas.width = 401; canvas.height = 1;
     const gl = canvas.getContext('webgl2'), program = gl.createProgram();
     function attach(type, code) {
@@ -34,9 +34,9 @@ test('roads, worn paths and dune patches soften continuously with distance', asy
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
       gl.attachShader(program, shader);
     }
-    attach(gl.VERTEX_SHADER, `out vec3 vLandPos;
+    attach(gl.VERTEX_SHADER, `out vec3 vLandPos; out float vGust;
       void main() {
-        vLandPos = vec3(3.0, 2.0, 3.0);
+        vGust = 0.0; vLandPos = vec3(3.0, 2.0, 3.0);
         gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
       }`);
     attach(gl.FRAGMENT_SHADER, source); gl.linkProgram(program);
@@ -51,24 +51,41 @@ test('roads, worn paths and dune patches soften continuously with distance', asy
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.uniform1i(at(name), unit);
     }
     map(0, 'uNoise', 1, [128, 128, 128, 128]);
-    map(1, 'uMask', 1, [200, 0, 0, 0]);
-    map(2, 'uTrail', 3, [0, 0, 0, 0, 180, 0, 0, 0, 0, 0, 0, 0]);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    const out = new Uint8Array(canvas.width * 4);
-    gl.readPixels(0, 0, canvas.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
-    return [...out];
-  }, fragment);
+    // Sample the centre, then just inside and outside the rim. A higher neighbour
+    // moves the crest of the path away from the sample without changing its traffic.
+    function sample(lane, neighbour) {
+      map(1, 'uMask', 1, [lane, 0, 0, 0]);
+      map(2, 'uTrail', 3, [0, 0, 0, 0, 180, 0, 0, 0, neighbour, 0, 0, 0]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const out = new Uint8Array(canvas.width * 4);
+      gl.readPixels(0, 0, canvas.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
+      return [...out];
+    }
+    return [sample(200, 0), sample(128, 112), sample(82, 160)];
+  }, detail ? '#define LAND_DETAIL\n' + fragment : fragment);
+
+  // Close up a single sample may fall in a joint. At 95 m individual stones have
+  // given way to the coverage of the whole road, including its moss and ruts.
+  const start = detail ? 95 : 40;
 
   for (const [channel, name] of ['road', 'path', 'sand', 'slabs'].entries()) {
-    const at = (d) => pixels[4 * d + channel];
-    expect(at(40), name).toBeGreaterThan(200);
-    expect(at(60), name).toBe(at(40));
-    expect(at(120), name).toBeGreaterThan(at(250));
-    expect(at(250), name).toBe(at(400));
-    expect(at(400), name).toBeLessThan(110);
-    if (name !== 'slabs') expect(at(400), name).toBeGreaterThan(20);
-    const drops = Array.from({ length: 360 }, (_, i) => at(40 + i) - at(41 + i));
-    expect(Math.min(...drops), name).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...drops), name).toBeLessThanOrEqual(4); // per metre on an 8-bit channel
+    const at = (row, d) => row[4 * d + channel];
+    if (name === 'sand') {
+      expect(at(centre, 40)).toBeGreaterThan(200);
+      expect(at(centre, 400)).toBeGreaterThan(20);
+      expect(at(centre, 400)).toBeLessThan(110);
+    } else {
+      for (const d of [start, 120, 250, 400]) expect(at(centre, d), name).toBeGreaterThan(200);
+      expect(at(inner, start), name).toBeGreaterThan(200);
+      expect(at(outer, start), name).toBeLessThan(10);
+      expect(at(inner, 400), name).toBeLessThan(at(inner, start) - 25);
+      expect(at(outer, 400), name).toBeGreaterThan(25);
+      expect(at(inner, 400), name).toBeGreaterThan(at(outer, 400));
+    }
+    for (const row of [centre, inner, outer]) {
+      if (!detail) expect(at(row, 60), name).toBe(at(row, 40));
+      const steps = Array.from({ length: 400 - start }, (_, i) => Math.abs(at(row, start + i) - at(row, start + i + 1)));
+      expect(Math.max(...steps), name).toBeLessThanOrEqual(4); // per metre on an 8-bit channel
+    }
   }
 });
