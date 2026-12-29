@@ -14,7 +14,7 @@ import { GROUPS } from '../../src/ui/hud/groups.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), RAW = join(ROOT, 'shots/ui'), OUT = join(ROOT, 'public/ui/build'), wanted = process.argv.slice(2);
 /** Views that differ from the rule: [level, options of the studio] */
-const VIEWS = { highrise: [4, { tilt: 0.2 }], field: [3, { row: 3, step: -4, tilt: 0.42 }], wall: [0, { turn: 0.5 }], strongWall: [0, { turn: 0.5 }] };
+const VIEWS = { siren: [0, { turn: 0.21, tilt: 0.29 }], worldtree: [0, { turn: 0, tilt: 0.24 }], highrise: [4, { tilt: 0.2 }], field: [3, { row: 3, step: -4, tilt: 0.42 }], wall: [0, { turn: 0.5 }], strongWall: [0, { turn: 0.5 }] };
 /** Colour laid over a picture: without the light of the land the ripe ears come out white */
 const TINT = { 'field-good': '244,190,84' };
 /** Half the size; the shadow fades before the edge of the picture */

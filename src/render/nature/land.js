@@ -218,3 +218,22 @@ vLdP *= length(instanceMatrix[0].xyz);
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = (ldOn > 0.0 ? max(ldG.r, 0.65) : 0.9) / mix(0.5, 1.0, smoothstep(0.1, 0.7, vAlign)); // the sheen of the plain look would sparkle here')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BEND}`)}`;
 }
+
+/** Large, growing trees carry bark coordinates along their limbs in metres, independent of world scale. */
+export function dressBark(s) {
+  Object.assign(s.uniforms, landUniforms);
+  const varying = 'varying vec2 vBark;\n';
+  s.vertexShader = varying + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = uv;');
+  s.fragmentShader = LAND_GLSL + varying + s.fragmentShader
+    .replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec2 ldX = dFdx(vBark), ldY = dFdy(vBark);
+      float ldOn = uLandOn;
+      Ground ldG;
+      if (ldOn > 0.0) {
+        ldG = ground(${L('olive')}, vBark, ldX, ldY, diffuseColor.rgb, diffuseColor.rgb, 0.0, 1.0);
+        diffuseColor.rgb = ldG.c * (.6 + .8 * ldG.h);
+      }
+    `)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BEND}`);
+}

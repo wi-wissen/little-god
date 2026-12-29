@@ -62,7 +62,7 @@ const STAND = { land: 'empty', sides: BOTH, size: [1280, 960], widths: [320, 640
 const WALLS = (type, x) => [[type, -x, 0, 0], [type, x, 0, 0]], SPECIAL = {
   highrise: { storeys: 5 }, house: { far: 3.9 }, hut: { far: 4.3 }, smelter: { far: 3.25 }, manor: { far: 3.4 }, tavern: { far: 3.4 }, well: { far: 4.6 }, nameWell: { far: 3.4 }, archery: { far: 3.3 }, prison: { far: 3.2 }, field: { far: 2.3 }, lamp: { day: 0.78, men: 2, far: 3.1 }, column: { men: 2 }, fertility: { men: 2 }, pillory: { men: 2 },
   wall: { ring: WALLS('wall', 9.4), far: 5.6, turn: 0.5, men: 2 }, strongWall: { ring: WALLS('strongWall', 9.4), far: 4.6, turn: 0.5, men: 2 }, gate: { ring: WALLS('wall', 9.4), far: 3.9, turn: 0.5 }, granary: { far: 3.3 },
-  siren: { far: 2.8 }, earthquake: { far: 2.6 }, hailstorm: { far: 2.95 }, worldtree: { far: 2.1, from: [32, 19, 62], to: [0, 16, 0], fov: 34 },
+  siren: { from: [17, 38, 84], to: [0, 18, 0] }, earthquake: { far: 2.6 }, hailstorm: { far: 2.95 }, worldtree: { far: 2.1, from: [0, 17, 69], to: [0, 16, 0], fov: 34 },
 };
 /** High roofs of the evil style, and whoever stands at the door: a little more room around them */
 for (const type of ['villa', 'house', 'hut', 'cottage', 'manor', 'graveyard', 'prison', 'storehouse', 'tavern', 'nursery', 'university', 'well', 'siren', 'hailstorm']) SPECIAL[type] = { ...SPECIAL[type], fov: 35 };

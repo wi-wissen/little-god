@@ -16,7 +16,7 @@ describe('outlines of the buildings', () => {
   });
   // Whoever changes a model runs scripts/ground/outlines.mjs again
   it('they are those of the models', () => {
-    for (const type of ['centre', 'villa', 'granary', 'highrise']) expect(OUTLINES[type][0], type).toBe(pack(outlineOf(type, 'lindra')));
+    for (const type of ['centre', 'villa', 'granary', 'highrise', 'siren']) expect(OUTLINES[type][0], type).toBe(pack(outlineOf(type, 'lindra')));
   }, 60_000);
   it('packs and unpacks', () => { const o = { n: 3, cells: Uint8Array.from([1, 1, 0, 0, 1, 0, 0, 0, 1]) }; expect([...unpack(pack(o)).cells]).toEqual([...o.cells]); });
   it('knows how far the wall is: a round square has no corners', () => {

@@ -36,6 +36,23 @@ describe('models', () => {
   it.each(Object.keys(TYPES))('building %s stands for every people', (type) => {
     for (const people of PEOPLES) for (const level of type.startsWith('field') ? [0, 1, 2, 3] : [0]) check(building(type, people, level), LIMIT[type] ?? (type.startsWith('wonder') ? LIMIT.wonder : 14400));
   });
+  it('wonder_siren reaches out over the approach, also in the distant silhouette', () => {
+    for (const far of [false, true]) {
+      const model = building('wonder_siren', 'lindra', 0, { far });
+      expect(model.door).toEqual([0, 13]);
+      expect(model.spots).toHaveLength(4);
+      for (const side of [-1, 1]) {
+        const reaches = model.parts.some(({ geometry }) => {
+          const p = geometry.attributes.position;
+          for (let i = 0; i < p.count; i++) {
+            if (p.getX(i) * side > 8 && p.getY(i) > 24 && p.getZ(i) > 4) return true;
+          }
+          return false;
+        });
+        expect(reaches).toBe(true);
+      }
+    }
+  });
   if (Object.keys(FOLK).length) it.each(Object.keys(FOLK))('person %s', (type) => { for (const people of PEOPLES) check(FOLK[type](people, 0), 1200); });
   if (Object.keys(PROPS).length) it.each(Object.keys(PROPS))('prop %s', (type) => {
     for (let v = 0; v < (VARIANTS[type] ?? 1); v++) check(PROPS[type](v), PROP_LIMIT[type] ?? (/^(orb|relic)_/.test(type) ? 900 : 500));

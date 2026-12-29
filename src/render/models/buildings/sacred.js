@@ -5,6 +5,7 @@ import * as T from 'three';
 import { M, box, canvasTextures, mat4, rough, tex, V, wet } from '../../kit/index.js';
 import * as Fine from './fine.js';
 import { CANDLE, DARK_GLASS, MURK, PEWTER } from './arch.js';
+import { singer } from './siren.js';
 import { leafMaterial } from './leaf.js';
 import { cone, cyl, lathe, sph } from './fine.js';
 import { clamp, lerp, seeded, ss } from '../../kit/random.js';
@@ -243,7 +244,7 @@ class Build {
       else if (own) U = [G.uv.getX(i), G.uv.getY(i)];
       else if (turned && abs(nn.y) < 0.95) U = [atan2(v.x, v.z) * wrap, (v.y * sc[1]) / 4];
       else { const q = [abs(nn.x), abs(nn.y), abs(nn.z)], X = v.x * sc[0], Y = v.y * sc[1], Z = v.z * sc[2]; U = q[1] >= q[0] && q[1] >= q[2] ? [X / 4, Z / 4] : q[0] > q[2] ? [Z / 4, Y / 4] : [X / 4, Y / 4]; }
-      const shade = o.tone?.(v), l = G.tone?.getX(i); rows.push([pg, pe, ng, ne, U, l ? (shade ? [shade[0].map((q) => q * l), shade[1] * l] : [[l, l, l], l]) : shade, G.edge ? [G.edge.getX(i), G.edge.getY(i), G.edge.getZ(i), G.edge.getW(i)] : null]);
+      const shade = o.tone?.(v, i), l = G.tone?.getX(i); rows.push([pg, pe, ng, ne, U, l ? (shade ? [shade[0].map((q) => q * l), shade[1] * l] : [[l, l, l], l]) : shade, G.edge ? [G.edge.getX(i), G.edge.getY(i), G.edge.getZ(i), G.edge.getW(i)] : null]);
     }
     const area = (x, y, z) => w.copy(y).sub(x).cross(a.copy(z).sub(x)).lengthSq(), list = (this.mode === 'far' ? this.far : this.out)[mat], from = list.length;
     for (let i = 0; i < n; i += 3) {
@@ -575,11 +576,11 @@ function temple(people) {
   return b.finish({ size: [20, 26, 18], door: [0, 13], fires, spots });
 }
 
-// ---------- wonder of the siren: a sea shell that sings, between two harps ----------
+// ---------- wonder of the siren: a marble singer in a pool ----------
 /** Flight of steps going down towards +z, its top edge at the origin of the frame. */
 const stairs = (b, w, n, h, d, st = C.marble) => { for (let i = 0; i < n; i++) b.add('soft', box(w, h * (n - i) + 0.3, d), i % 3 ? st : C.stone, [0, -h * i - (h * (n - i) + 0.3) / 2, d * (i + 0.5)], undefined, undefined, { vary: 0.14 }); };
 function siren(people) {
-  const b = new Build(4), P = PEOPLE[people] || PEOPLE.lindra, spots = [], r = b.r, ISLE = 1.9, TZ = -1.4;
+  const b = new Build(4), P = PEOPLE[people] || PEOPLE.lindra, spots = [], ISLE = 1.9;
   // Shell basin with a scalloped rim, water and the island in it
   const lobe = (a) => 1 + 0.035 * abs(sin(a * 10));
   b.add('soft', surf(120, 5, (u, v) => { const a = u * TAU, [q, y] = [[12.1, 0], [12.55, 0.5], [12.75, 1.15], [12.3, 1.32], [11.8, 1.1], [11.6, 0.2]][round(v * 5)], w = y > 0.4 ? lobe(a) : 1 + 0.015 * abs(sin(a * 10)); return on(a, q * w * 0.985, y); }), C.pearl, undefined, undefined, undefined, { vary: 0, evil: (v) => { const a = atan2(v.x, v.z), k = ss(0.6, 1.3, v.y) * abs(sin(a * 10)) ** 4; v.y += k * 0.9; v.x *= 1 + k * 0.03; v.z *= 1 + k * 0.03; } });
@@ -589,60 +590,22 @@ function siren(people) {
   b.add('stone', cbox(4.4, 0.4, 5.4, 0.06), C.marble, [0, ISLE - 0.4, 9.6]); b.add('soft', box(4.2, 1.6, 0.8), C.stone, [0, 0.7, 11.6]);
   b.in([0, ISLE, 12.2], undefined, undefined, null, () => stairs(b, 4.4, 7, 0.27, 0.24));
   for (const s of [-1, 1]) { b.add('stone', cbox(0.55, 1.2, 0.55, 0.07), C.marble, [s * 2.4, ISLE - 0.4, 12]).add('soft', lathe([[0.1, 0], [0.42, 0.3], [0.5, 0.55], [0.34, 0.75], [0, 0.78]], 10), C.lamp, [s * 2.4, ISLE + 0.8, 12]); }
-  // The shell: whorls get smaller by the same share each turn
-  const H = 29, Q = 0.76, WN = 7.6, QN = 1 - Q ** WN, turns = (y) => Math.log(1 - clamp(y / H, 0, 0.9999) * QN) / Math.log(Q), body = (y) => 5.7 * (1 - y / H) ** 0.92 * (0.86 + 0.14 * ss(0, 4, y)) + 0.22;
-  const frac = (y, a) => { const q = turns(y) - a / TAU + 9; return q - floor(q); };
-  const skin = (y, a) => { const f = frac(y, a); return body(y) * (0.8 + 0.23 * sin(PI * clamp(f * 0.93 + 0.04)) ** 0.6 + 0.012 * sin(a * 26)); };
-  const evilShell = (v) => { const y = v.y, x = v.x, z = v.z, f = frac(y, atan2(x, z)), k = max(0, 1 - abs(f - 0.62) / 0.2) ** 2 * (0.6 + 0.4 * abs(sin(atan2(x, z) * 4.5))); const q = 0.88 - 0.12 * (y / H) + 0.42 * k; v.x *= q; v.z *= q; v.y = y * (1 + 0.16 * (y / H)) + k * 0.7; };
-  b.in([0, ISLE, TZ], undefined, undefined, evilShell, () => {
-    b.add('soft', surf(44, 88, (u, v) => { const a = u * TAU, y = H * (1 - Q ** (v * WN * 0.999)) / QN; return on(a, skin(y, a), y); }), C.pearl, undefined, undefined, undefined, { vary: 0, tone: (v) => { const a = atan2(v.x, v.z), f = frac(v.y, a), k = ss(0.62, 0.95, f) + ss(0.12, 0, f), s = 0.5 + 0.5 * sin(a * 13), g = clamp(k * 0.75 + 0.42 * s * ss(0.2, 0.5, f)); return [[1 - 0.05 * g, 1 - 0.42 * g, 1 - 0.5 * g], 0.7 + 1.5 * max(0, 1 - abs(f - 0.62) / 0.16)]; } });
-    const seam = (t) => { const y = H * (1 - Q ** t) / QN, a = (t % 1) * TAU; return [y, a]; };
-    b.add('soft', horn(times(130, (i) => { const [y, a] = seam(0.35 + i / 129 * (WN - 0.7)); return on(a, body(y) * 0.885 + 0.03, y); }), (t) => 0.17 * (1 - t * 0.7), 5, 190), C.gold);
-    b.add('soft', lathe([[0.3, 0], [0.42, 0.25], [0.2, 0.6], [0.34, 1], [0.1, 1.5], [0, 2.8]], 9), C.gold, [0, H - 0.5, 0]);
-    // Round windows and pearls along the turns
-    for (let i = 0; i < 26; i++) { const t = 0.75 + i * 0.193, y0 = H * (1 - Q ** t) / QN, a = ((t - 0.5) % 1) * TAU, w = 0.42 * (1 - i / 34); if (cos(a) > 0.55 && y0 < 13) continue; b.in(on(a, skin(y0, a) - 0.02, y0), [0, a, 0], undefined, null, () => b.add('soft', Fine.disc(w, 9), C.glass, [0, 0, 0.09]).add('soft', Fine.hoop(w, 0.08, 3, 10), C.gold, [0, 0, 0.09])); }
+  // A low octagonal plinth at the centre of the water garden.
+  b.in([0, ISLE, -.7], [0, PI / 8, 0], undefined, null, () => {
+    b.add('stone', cyl(6.76, 7, .48, 8), C.marble, [0, .24, 0]);
+    b.add('soft', cyl(6.37, 6.42, .58, 8), P.trim, [0, .75, 0]);
+    b.add('soft', cyl(6.57, 6.52, .14, 8), C.gold, [0, 1.08, 0]);
+    b.add('stone', cyl(6.45, 6.69, .38, 8), C.marble, [0, 1.34, 0]);
   });
-  // The mouth: a wide lip with rose inside and strings across it
-  const mouth = (a, q) => { const c = cos(a), s = sin(a); return [c * 2.9 * q * (1 + 0.16 * s) + 0.2 * s * q, 5.6 + s * 4.3 * q]; }, ring = (list, n) => surf(36, list.length - 1, (u, v) => { const [q, z] = list[round(v * (list.length - 1))], [x, y] = mouth(u * TAU * n, q + 0.018 * sin(u * TAU * 9) * (q > 0.9 ? 1 : 0)); return [x, y, z]; });
-  b.in([0, ISLE - 0.1, 0], undefined, undefined, (v) => { const k = ss(4.4, 6.3, v.z), a = atan2((v.y - 5.6) / 4.3, v.x / 2.9), t = abs(sin(a * 4.5)) ** 5 * k; v.x += cos(a) * t * 0.9; v.y += sin(a) * t * 1.3; v.z += t * 0.5; }, () => {
-    b.add('soft', ring([[0.86, 0.6], [0.8, 2.4], [0.82, 3.6], [0.9, 4.6], [1.05, 5.5], [1.27, 6.15], [1.3, 6.35], [1.2, 6.38]], 1), C.pearl, undefined, undefined, undefined, { vary: 0, tone: (v) => { const k = 0.5 + 0.5 * sin(atan2((v.y - 5.6) / 4.3, v.x / 2.9) * 18), g = k * ss(2, 5, v.z) * 0.5; return [[1 - 0.05 * g, 1 - 0.42 * g, 1 - 0.5 * g], 0.8 + k * 0.7]; } }).add('soft', ring([[1.2, 6.38], [1, 5.9], [0.8, 5.3], [0.6, 4.8], [0.36, 4.45], [0.01, 4.3]], 1), C.rose, undefined, undefined, undefined, { vary: 0, tone: (v) => [[1, lerp(0.6, 1.25, ss(4.2, 6.3, v.z)), lerp(0.58, 1.25, ss(4.2, 6.3, v.z))], lerp(4, 1, ss(4.3, 5.9, v.z))] });
-    b.add('soft', horn(times(33, (i) => { const [x, y] = mouth(i / 32 * TAU, 1.25); return [x, y, 6.4]; }), () => 0.1, 5, 48), C.gold);
-    b.add('soft', sph(0.62, 14), C.lamp, [0, 5.4, 4.95]);
-  });
-  for (let i = -4; i <= 4; i++) { const x = i * 0.56, h = 4.3 * sqrt(max(0, 1 - (x / 3) ** 2)) * 1.0; b.add('soft', cyl(0.035, 0.035, h * 2, 4), C.gold, [x, ISLE + 5.5, 6]); }
-  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) b.add('soft', flat(cone(0.35, 1.5 - i * 0.12, 5)), i % 2 ? C.rose : C.pearl, [s * (3.1 + i * 0.42), ISLE + 0.45, 5.4 - i * 0.62], [0.2, i, s * -0.55]);
-  // Two harps
-  for (const s of [-1, 1]) {
-    const neck = [[1.6, 21.5, TZ], [4.2, 23.6, -0.9], [7.2, 23.2, -0.2], [9.4, 20.8, 0.1], [10.6, 19.4, 0.2], [11.6, 20.1, 0.3], [11.5, 21.2, 0.3], [10.8, 21.1, 0.3]].map(([x, y, z]) => [s * x, y, z]), curve = new T.CatmullRomCurve3(neck.map((p) => V(...p)));
-    const wild = (v) => { const k = clamp((v.y - 17) / 5) * clamp(abs(v.x) / 10); v.y += k * k * 5.5; v.x *= 1 + k * 0.06; };
-    b.in(undefined, undefined, undefined, wild, () => {
-      b.add('soft', horn(neck, (t) => 0.62 - 0.4 * t, 8, 30), C.pearl); b.add('soft', horn(neck.map(([x, y, z]) => [x, y + 0.42, z]), (t) => 0.24 - 0.14 * t, 5, 30), C.gold);
-      for (let i = 0; i < 5; i++) { const p = curve.getPoint(0.12 + i * 0.11); b.add('soft', cone(0.24, 1.9 + i * 0.35, 5), C.silver, [p.x, p.y + 1.1, p.z], [0, 0, -s * i * 0.13], undefined, { only: 'evil', at: [p.x, p.y, p.z] }); }
-      b.in([s * 10.4, 0, 0.2], undefined, undefined, null, () => { b.add('stone', cyl(1, 1.15, 1.5, 10), C.marble, [0, 0.6, 0]); b.add('soft', shaft(0.52, 17.2, 9, 0.72, 6), C.pearl, [0, 1.6, 0]); for (const [y, q] of [[1.4, 0.72], [6.6, 0.56], [12, 0.5], [18, 0.5]]) b.add('soft', lathe([[q, 0], [q + 0.16, 0.12], [q + 0.16, 0.26], [q, 0.38]], 12), C.gold, [0, y, 0]); b.add('soft', Fine.drum(0.56, 0.58, 1, 12, 1, true), P.trim, [0, 2.4, 0]).add('soft', lathe([[0.42, 0], [0.8, 0.7], [0.86, 0.85], [0.4, 0.9]], 12), C.pearl, [0, 18.6, 0]); });
-    });
-    b.add('soft', horn([[s * 4.6, ISLE + 1.6, 0.1], [s * 6.8, ISLE + 0.75, 0.2], [s * 10.2, ISLE + 0.25, 0.2]], () => 0.24, 6, 8), C.gold);
-    for (let i = 0; i < 11; i++) {
-      const x = 4.9 + i * 0.47; let y = 20; for (let t = 0; t < 0.62; t += 0.01) { const p = curve.getPoint(t); if (abs(p.x) <= x) y = p.y; }
-      const y0 = ISLE + 0.3 + 1.3 * ((10.2 - x) / 5.6) ** 1.6; b.add('soft', cyl(0.045, 0.045, y - y0, 4), i % 4 ? C.gold : P.light, [s * x, (y + y0) / 2, 0.05], undefined, undefined, { evil: (v) => { const k = clamp((v.y - 10) / 12); v.y += k * (x / 10) ** 2 * 3.2; } });
-    }
-    // Sails behind, tied to posts in the basin
-    const top = [s * 0.7, 28, TZ - 0.7], out = [s * 11.6, 13.5, -6.2], low = [s * 5, 6, -5.2];
-    for (let k = 0; k < 6; k++) b.add('soft', surf(3, 8, (u, v) => { const q = (k + u) / 6, e = lerp(0, 1, q), P1 = low.map((x, i) => lerp(x, out[i], e)), w = v; return [lerp(top[0], P1[0], w), lerp(top[1], P1[1], w) - 0.8 * sin(q * PI) * w * w, lerp(top[2], P1[2], w) - 2.6 * sin(w * PI * 0.85) * (0.45 + 0.55 * sin(q * PI))]; }), k % 2 ? P.light : P.cloth, undefined, undefined, undefined, { vary: 0, evil: (v) => { const low2 = clamp((16 - v.y) / 9); v.y -= abs(sin(v.x * 2.6)) * 2.4 * low2; v.z -= 0.5 * low2; } });
-    b.add('soft', rope(top, out, 1.1, 0.06, 10), C.rope).add('soft', rope(top, low, 0.2, 0.06, 6), C.rope).add('soft', rope(out, [s * 11, 1.6, -7.6], 0.3, 0.05, 6), C.rope).add('soft', rope(low, [s * 5.6, ISLE, -5.6], 0.05, 0.05, 3), C.rope);
-    b.add('soft', cyl(0.16, 0.22, 2.4, 7), C.wood, [s * 11, 0.8, -7.6]).add('soft', sph(0.24, 7), C.gold, [s * 11, 2.05, -7.6]);
-    // Wind chimes on a bracket in front of the harp
-    b.in([s * 10.4, 15.4, 0.5], undefined, undefined, null, () => { b.add('soft', horn([[0, 1.2, 0], [0, 1.5, 1], [0, 0.6, 1.9]], () => 0.08, 5, 6), C.gold).add('soft', cyl(0.75, 0.6, 0.18, 10), C.gold, [0, 0.4, 1.8]); for (let i = 0; i < 7; i++) { const [x, , z] = on(i * TAU / 7, 0.58), l = 1.6 + i * 0.32; b.add('soft', cyl(0.075, 0.075, l, 5), i % 2 ? C.gold : C.copper, [x, 0.1 - l / 2, z + 1.8]); } b.add('soft', cyl(0.02, 0.02, 3.6, 3), C.rope, [0, -1.4, 1.8]).add('soft', sph(0.3, 7), P.trim, [0, -1.2, 1.8]).add('paint', new T.PlaneGeometry(0.9, 1.1), P.cloth, [0, -3.6, 1.8], [0, 0.4, 0], undefined, { rect: 'flag' }); });
-    for (let i = 0; i < 3; i++) { const a = s * (0.75 + i * 0.75); b.add('stone', horn([on(a, 12.2, 0.6), on(a, 13, 3.2 + i), on(a, 11.4, 6 + i)], (t) => 0.42 * (1 - t) + 0.01, 5, 8), C.spike, undefined, undefined, undefined, { only: 'evil', at: on(a, 12, 0.6) }); }
-    statue(b, s * 6.6, ISLE, 4.6, 2.6, s * 0.4, C.marble); bush(b, s * 5.6, ISLE + 0.2, 5.6, 0.45, C.green, 0.8, 2); flowers(b, s * 5.4, ISLE + 0.4, 5.9, 1.2, 0.7, 8);
-  }
+  b.in([0, ISLE + 1.53, -.7], undefined, undefined, null, () => singer(b, { surf, horn, S, C }));
   // Life on the water
   for (let i = 0; i < 12; i++) { const a = 0.55 + i * 0.47, [x, , z] = on(a, 10 + (i % 3) * 0.55); b.add('soft', Fine.disc(0.45, 7, 0.3, 5.7), C.green, [x, 0.85, z], [-PI / 2, 0, i], undefined, { only: 'good', at: [x, 0.7, z] }); if (i % 2) b.add('soft', flat(Fine.spike(0.24, 0.2, 6, 1, true)), FLOWER[i % 5], [x, 0.95, z], [PI, 0, 0], undefined, { only: 'good', at: [x, 0.7, z] }); }
   b.in([-8.6, 0.85, 6.6], [0, 0.6, 0], undefined, null, () => { b.add('soft', horn([[0, 0.45, -1.5], [0, 0.12, 0], [0, 0.45, 1.5]], (t) => 0.42 * sin(PI * clamp(t, 0.03, 0.97)) ** 0.7, 8, 9), C.wood, undefined, undefined, [1.2, 0.7, 1]).add('soft', cyl(0.04, 0.05, 2.4, 5), C.wood2, [0, 1.5, 0]).add('soft', surf(2, 3, (u, v) => [0.35 * sin(u * PI) * (1 - v * 0.6), 0.7 + v * 1.9, 0.05 + u * 1.25 * (1 - v)]), P.light); });
-  cat(b, 1.7, ISLE, 7.6, 2.7, C.fur, 1.2); bird(b, 2.4, ISLE + 1.6, 12, 0.4, 1.4); bird(b, -10.4, 19.55, 0.2, 1, 1.8); bird(b, 10.4, 19.55, 0.2, 5, 1.8); basket(b, -2, ISLE, 7, 1.2); amphora(b, -2.6, ISLE, 6.9, 1.1); amphora(b, 2.7, ISLE, 6.8, 1.3, P.trim);
+  cat(b, 1.7, ISLE, 7.6, 2.7, C.fur, 1.2); bird(b, 2.4, ISLE + 1.6, 12, 0.4, 1.4); basket(b, -2, ISLE, 7, 1.2); amphora(b, -2.6, ISLE, 6.9, 1.1); amphora(b, 2.7, ISLE, 6.8, 1.3, P.trim);
   for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.33, [x, , z] = on(a, 7.2); if (i !== 2) { b.add('soft', cyl(0.26, 0.2, 0.4, 7), C.wood, [x, ISLE + 0.2, z]); spots.push([x, ISLE + 0.4, z, a + PI]); } }
   for (const [a, q] of [[0.75, 9.4], [0.95, 9.9], [-0.8, 9.6], [1.7, 9.8], [-1.2, 10]]) boat(b, ...on(a, q, 0.86), a * 3, 1.5);
   candles(b, 2.1, ISLE, 6.9, 6); candles(b, -3.4, ISLE, 6.5, 5); picnic(b, -5, ISLE, 5.6, 0.7, P);
-  void r; return b.finish({ size: [26, 26, 33], door: [0, 13], fires: [], spots });
+  return b.finish({ size: [26, 26, 33], door: [0, 13], fires: [], spots });
 }
 
 // ---------- wonder of the quake: a leaning ring, and a plumb weight that tells the truth ----------

@@ -12,7 +12,7 @@ const NEAR = {
   house: 28726, hut: 19104, cottage: 38355, manor: 47593, centre: 35926, tavern: 50392, graveyard: 48198, prison: 32178, nursery: 24688, retirement:
   47086, university: 44266, baths: 41668, amphitheatre: 61296, pen: 48116, field_tile: 3040,
   field_scarecrow: 11040, storehouse: 42774, market_pottery: 40980, market_plants: 53252, market_statues: 30152,
-  granary: 41301, sawmill: 34283, smelter: 36843, mine: 29407, altar: 81520, temple: 157428, wonder_siren: 139880, wonder_quake: 151878, wonder_storm:
+  granary: 41301, sawmill: 34283, smelter: 36843, mine: 29407, altar: 81520, temple: 157428, wonder_siren: 161136, wonder_quake: 151878, wonder_storm:
   151228, wonder_worldtree: 44880, lamp: 3402, spike: 18184, meadow: 40308, well: 23030, fountain: 28385, fertility: 49339, column: 16516, name_fountain:
   25031, torture: 22712, statue_creature: 31331, bench: 4240, planter: 6718, arch: 17383, grave: 3144, armoury: 43529, archery: 36526, siegeworks:
   45533, wall: 10353, wall_strong: 10909, wall_corner: 14602, gate: 23915, gatehouse: 37947, tent: 11386, catapult: 12034, banner: 8320, captured_flag: 10048,
