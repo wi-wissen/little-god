@@ -73,12 +73,12 @@ describe('creature jewellery', () => {
     }
     cow.dispose();
   });
-  it('leaves the turtle with her ribbon and no bell', () => {
+  it('keeps the turtle free of both ribbon and bell', () => {
     const turtle = createCreature('turtle');
     for (const alignment of [0, 1]) {
       turtle.setAlignment(alignment);
       expect(turtle.object.getObjectByName('bell')).toBeUndefined();
-      expect(turtle.object.getObjectByName('ribbon').visible).toBe(true);
+      expect(turtle.object.getObjectByName('ribbon')).toBeUndefined();
     }
     turtle.dispose();
   });
