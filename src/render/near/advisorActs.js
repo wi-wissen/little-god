@@ -79,8 +79,12 @@ export function quarrel(t) {
 /** One remark to the creature lasts so long, seconds */
 export const REMARK = 4.5;
 
-/** Height in pixels: 80 … 150, on phones up to 110, so that the face can be read. */
-export const tall = (w, height) => clamp(min(w, height) * (min(w, height) < 520 ? 0.27 : 0.2), 80, min(w, height) < 520 ? 110 : 150);
+/** At the hand, follow the short edge of the screen. The speaker draws 10% closer.
+ * Keep the compact phone layout and the independent world scale at the shoulder. */
+export function tall(w, height) {
+  const edge = min(w, height);
+  return edge < 520 ? clamp(edge * 0.27, 80, 110) : max(110, edge * 0.2);
+}
 /** Who speaks comes a little nearer: larger by this share */
 export const NEARER = 0.1;
 /**

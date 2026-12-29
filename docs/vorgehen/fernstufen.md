@@ -4,7 +4,7 @@ Eine aufwendig gebaute Figur ist in der Spielwelt oft nur 80 Bildpunkte hoch. We
 
 ## Im Spiel eingesetzte Modelle
 
-Die 60 Figuren dieser Serie teilen sich 54 Grundmodelle. Die sechs weiteren Kinder verwenden die Geometrie anderer Kinder mit ihren eigenen Proportionen und Farben. Miras acht Altersstufen behalten ihre bisherige Zuordnung. Flaum und Ruß lädt die Berateransicht separat.
+Die 60 Nebenfiguren und acht Altersstufen von Mira teilen sich 62 Grundmodelle. Die sechs weiteren Kinder verwenden die Geometrie anderer Kinder mit ihren eigenen Proportionen und Farben. Mira wechselt mit 9, 11, 13, 15, 18, 21, 24 und 27 Jahren ihr Modell. Alle acht Fassungen durchlaufen dieselben Entfernungsstufen.
 
 | Situation | Datei in `public/folk/` | Dreiecke pro Figur |
 |---|---|---:|
@@ -17,6 +17,12 @@ Die 60 Figuren dieser Serie teilen sich 54 Grundmodelle. Die sechs weiteren Kind
 Für die Entscheidung zählt der Abstand jeder Person zur Kamera bei 40° vertikalem Blickwinkel. Beim Herauszoomen behält sie ihre Nahstufe bis 7,08 m und ihre Mittelstufe bis 20,06 m, damit kleine Kamerabewegungen keinen ständigen Wechsel auslösen. Rollen in kleinen gespielten Szenen erhalten die Mittelstufe bis 24 m. Die Obergrenzen für sichtbare Figuren können frühere Wechsel auslösen. Auf Hoch blenden die Fernstufen zwischen 40 und 45 m über, auf Mittel zwischen 29 und 34 m. Auf Niedrig folgt auf die Mittelstufe direkt die 220er-Stufe.
 
 Für einen Sprecher bleibt die normale Fassung verfügbar, bis die Filmfassung geladen ist. Beim Sprecherwechsel dürfen zwei Filmfassungen gleichzeitig geladen sein. Nach der Überblendung wird die alte freigegeben. Bei einem Ladefehler bleibt die normale Animation sichtbar. Alle drei Fassungen verwenden dasselbe Skelett.
+
+### Flaum und Ruß am Bildschirm
+
+An der Hand bestimmt die kürzere Bildschirmseite die Modellhöhe. Bei 3.840 × 2.160 und einem Renderpixel pro CSS-Pixel ergeben 20 % zunächst 432 Pixel. Die sprechende Figur rückt um 10 % näher (rund 475 Pixel). Haare, Hörner, Kleid und die Perspektive können die sichtbare Höhe verändern. Auf dem Handy bleiben es bei weniger als 520 Pixeln Kantenlänge 80–110 Pixel vor diesem Zuschlag. Auf der Schulter der Kreatur gilt weiterhin der Maßstab der Spielwelt.
+
+Für die Sichtprüfung dieselbe Sprechpose in beiden Versionen verwenden. Bei Ruß zusätzlich den Mundwinkel, die Mitte des Kinns und den Lidschluss in Ruhe, beim Grinsen und beim Blinzeln prüfen. Eine Korrektur des schiefen Lächelns soll nur den Unterkiefer stabilisieren. Die Form des Lids beim vollständigen Blinzeln bleibt erhalten.
 
 ## Eine Serie bauen und prüfen
 
@@ -55,7 +61,7 @@ Die Vergleichsfassung stammt aus Commit `c29ba96`. Beide Läufe verwendeten dies
 | 10 m | 465.669 | 212.625 | 54,3 % | 281 |
 | 20 m | 261.138 | 153.027 | 41,4 % | 151 |
 
-Die neue Farbkarte der Fernstufe belegt auf Hoch und Mittel zusätzlich 1,55 MB als WebP und rund 33 MiB im Grafikspeicher inklusive verkleinerter Texturstufen. Auf Niedrig wird sie nicht angefordert. Die Geometriedateien der neuen Mittelstufe benötigen zusammen 5,19 MB. Die bisherige Mittelstufe mit den überarbeiteten Gesichtern benötigt 10,06 MB und wird jetzt im Nahbereich eingesetzt. Die Anwendung lädt die Dateien nach Bedarf.
+Die neue Farbkarte der Fernstufe belegt auf Hoch und Mittel zusätzlich 1,75 MB als WebP und rund 33 MiB im Grafikspeicher inklusive verkleinerter Texturstufen. Auf Niedrig wird sie nicht angefordert. Die Geometriedateien der neuen Mittelstufe benötigen zusammen 5,97 MB. Die bisherige Mittelstufe mit den überarbeiteten Gesichtern benötigt 11,62 MB und wird jetzt im Nahbereich eingesetzt. Die Anwendung lädt die Dateien nach Bedarf.
 
 ## Vorversuche
 

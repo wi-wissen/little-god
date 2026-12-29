@@ -12,7 +12,7 @@ import { makeThin } from './thin.js';
 const thin = await makeThin();
 const game = process.argv.includes('--game');
 const names = game
-  ? Object.keys(CAST).filter((n) => !CAST[n][5]?.later && CAST[n][5]?.story !== 'mira')
+  ? Object.keys(CAST).filter((n) => !CAST[n][5]?.later)
   : ['boy', 'priestess', 'soldier-fjell-sword'];
 function parts(name, suffix) {
   const other = VARIANTS[name],
