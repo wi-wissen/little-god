@@ -23,8 +23,8 @@ export const table = (has) => new Map(pagesOf(has).flatMap((id) => LANGS.map((la
 /** The trailers lie in Git LFS (raw/trailer/), as address on the site → file. A plain clone has only pointers of a few bytes: then the site is built without them */
 export const films = () => LANGS.map((l) => [`site/trailer-${l}.mp4`, join(ROOT, `raw/trailer/trailer-${l}.mp4`)]).filter(([, f]) => existsSync(f) && statSync(f).size > 1e5);
 
-/** What stands at an old address: it sends on at once, search engines understand it as moved */
-export const moved = (folder) => { const [id, lang] = MOVED[folder], to = up(folder) + ROUTES[id][lang]; return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${to}</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"></head><body><a href="${to}">${to}</a></body></html>`; };
+/** What stands at an old address: it sends on at once, to the same paragraph; search engines understand it as moved */
+export const moved = (folder) => { const [id, lang] = MOVED[folder], to = up(folder) + ROUTES[id][lang]; return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${to}</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)} + location.hash)</script></head><body><a href="${to}">${to}</a></body></html>`; };
 
 export function site() {
   let has, pages, dev = false;

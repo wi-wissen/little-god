@@ -28,6 +28,11 @@ const all = (has) => pagesOf(has).filter((id) => id !== 'play').flatMap((id) => 
 const lands = (id, lang, href) => new URL(href, `https://x.test/base/${ROUTES[id][lang]}`).pathname.replace('/base/', '');
 
 describe('website', () => {
+  it('stands under de/ only where both languages have the same word, and the old addresses of the books send on', () => {
+    const first = (a) => a.split('/')[0];
+    for (const [id, r] of Object.entries(ROUTES)) if (id !== 'home' && r.de.startsWith('de/')) expect(first(r.de.slice(3)), id).toBe(first(r.en));
+    expect(MOVED['de/handbuch/']).toEqual(['guide', 'de']); expect(MOVED['de/komplettloesung/der-strand/']).toEqual(['walk-beach', 'de']);
+  });
   it('has every route and every text in both languages', () => {
     const folders = Object.values(ROUTES).flatMap((r) => LANGS.map((l) => r[l]));
     expect(new Set(folders).size).toBe(folders.length); for (const f of folders) expect(f).toMatch(/^([a-z0-9-]+\/)*$/);

@@ -3,7 +3,7 @@
 import { BOOK_ROUTES } from './guide/chapters.js';
 
 export const LANGS = ['en', 'de'];
-/** Folder of each page, seen from the root; every one becomes a folder with index.html. `needs`: only with this in the build, otherwise neither page nor link. */
+/** Folder of each page, seen from the root; `de/` only where both languages have the same word; every one becomes a folder with index.html. `needs`: only with this in the build, otherwise neither page nor link. */
 export const ROUTES = {
   home: { en: '', de: 'de/' },
   play: { en: 'play/', de: 'spielen/' },
@@ -28,7 +28,7 @@ export const ROUTES = {
   legal: { en: 'legal/', de: 'impressum/', needs: 'legal' },
 };
 /** Old addresses → page and language; the build leaves a page there that sends on */
-export const MOVED = { 'how-to-play/': ['how', 'en'], 'anleitung/': ['how', 'de'] };
+export const MOVED = { 'how-to-play/': ['how', 'en'], 'anleitung/': ['how', 'de'], ...Object.fromEntries(Object.entries(BOOK_ROUTES).map(([id, r]) => [`de/${r.de}`, [id, 'de']])) };
 export const other = (lang) => (lang === 'de' ? 'en' : 'de');
 /** Pages of a build. @param {Record<string, any>} has rooms: address of the server of the rooms, legal: name and address */
 export const pagesOf = (has = {}) => Object.keys(ROUTES).filter((id) => !ROUTES[id].needs || has[ROUTES[id].needs]);

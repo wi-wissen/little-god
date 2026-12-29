@@ -4,7 +4,7 @@ import { esc, mail, pic } from '../html.js';
 import { PRESS } from '../extras/press.js';
 import { load } from './extras.js';
 
-const PICS = ['p-hero', 'p-volcano', 'p-blossom', 'p-five', 'p-lift', 'p-city'];
+const PICS = ['p-hero', 'p-volcano', 'p-blossom', 'p-five', 'p-meteor', 'p-city'];
 export default {
   text: {
     en: { title: '{name} – Press kit', description: 'Facts, descriptions, logos and pictures of {name} for magazines, blogs, videos and streams.', h: 'Write about us. We can take it.', p: 'Everything for those who write, film or talk about {name}.', kit: 'Press kit, ZIP', 'kit.p': 'Logos as SVG and PNG, pictures from the game and these facts as a text file.', facts: 'Facts', short: 'In two sentences', long: 'In three paragraphs', use: 'What you may use', mail: 'Questions', 'mail.p': 'Write to {mail}.', pics: 'Pictures from the game', alt: 'Picture from the game', n1: 'lands', n2: 'creatures', n3: 'gods who weren’t expecting you', n4: 'euros' },
