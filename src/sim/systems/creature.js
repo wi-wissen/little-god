@@ -66,7 +66,7 @@ export function addCreature(sim, { god = 0, species = 'lion', name = '', x, z, g
 // ---------- course of a deed ----------
 
 /** Stop, whatever it does; what it carries is put down. */
-function stop(sim, c, pause, anim = 'idle') {
+export function stop(sim, c, pause, anim = 'idle') {
   if (c.holds || c.carry) putDown(sim, c);
   if (c.act && c.act === c.last?.deed) c.last.tick = sim.tick; // from now on the lesson window runs
   Object.assign(c, { act: '', thought: '', target: 0, step: 0, until: sim.tick + pause, anim, path: null, leg: null, fight: null });

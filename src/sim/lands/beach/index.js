@@ -2,6 +2,7 @@
 
 import { M, dist, dist2, idiv, toward } from '../../fixed.js';
 import { BEACH as B } from '../../data/lands/beach.js';
+import { stop as stopCreature } from '../../systems/creature.js';
 import { walkTo, walkable } from '../../nav.js';
 import { doorOf, face, isAdult, isFree } from '../../town.js';
 import { assign } from '../../work/crew.js';
@@ -135,6 +136,8 @@ export default scriptLand('beach', {
       const { sim } = w, c = w.creature, e = thing(w, w.rows.q3?.way === 'q3.b' ? 'relic:ration' : 'relic:dish');
       if (!c || !e || c.grip || !isFree(e)) return;
       if (dist(c.x, c.z, e.x, e.z) > B.reach) { if (!c.path && !c.order) c.order = { deed: 'go', target: 0, x: e.x, z: e.z }; return; }
+      // A go order waits until after sleep. Let it take the offered dish on its way to bed.
+      if (c.act === 'sleep' && c.step < 2) stopCreature(sim, c, 0);
       if (c.act && c.act !== 'go') { c.order = { deed: 'go', target: 0, x: c.x, z: c.z }; return; }
       face(c, e.x, e.z); c.anim = 'eat'; c.until = sim.tick + 8;
     },
