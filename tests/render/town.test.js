@@ -388,9 +388,9 @@ describe('delivered buildings', () => {
   });
   it('harvested tiles keep shallow furrows with no alternating colours along a row, near and far', () => {
     for (const tile of [source.building('field_tile', 'lindra', 0), farTile(0)]) {
-      const { position, color } = tile.parts[0].geometry.attributes, rows = new Map();
+      const { position, color, uv } = tile.parts[0].geometry.attributes, rows = new Map();
       for (let i = 0; i < position.count; i++) {
-        const z = position.getZ(i) - 0.1 * Math.sin(position.getX(i) * Math.PI / 2);
+        const z = uv.getY(i) < -5.5 ? position.getZ(i) : uv.getY(i);
         const row = Math.round(z * 1000), point = [position.getY(i), color.getX(i), color.getY(i), color.getZ(i)];
         if (rows.has(row)) expect(point).toEqual(rows.get(row));
         rows.set(row, point);
@@ -398,6 +398,18 @@ describe('delivered buildings', () => {
       const heights = [...rows.values()].map(([h]) => h), relief = Math.max(...heights) - Math.min(...heights);
       expect(relief).toBeGreaterThan(0.04); expect(relief).toBeLessThan(0.1);
     }
+  });
+  it('a plough leaves a sharp lip between a gentle back and a steep cut', () => {
+    const { position, normal, uv } = source.building('field_tile', 'lindra', 0).parts[0].geometry.attributes;
+    const faces = new Map(), crest = Math.max(...Array.from({ length: position.count }, (_, i) => position.getY(i)));
+    for (let i = 0; i < position.count; i++) {
+      if (position.getY(i) !== crest) continue;
+      const across = uv.getY(i), slopes = faces.get(across) ?? new Set();
+      slopes.add(normal.getZ(i) / normal.getY(i));
+      faces.set(across, slopes);
+    }
+    const lips = [...faces.values()].filter((slopes) => Math.min(...slopes) < 0 && Math.max(...slopes) > 1);
+    expect(lips).toHaveLength(5);
   });
   it('far tiles: visible rows in the colour of the ripeness, sides that run into the ground', () => {
     const lum = (a, i) => a.getX(i) * 0.21 + a.getY(i) * 0.72 + a.getZ(i) * 0.07;

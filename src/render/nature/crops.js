@@ -21,13 +21,14 @@ export const TILE = 4, ROWS = 5, swing = (x) => 0.1 * sin((x * PI) / 2);
 export const HIGH = [0, 0.36, 1.05, 1.12];
 /** 0 between the rows, 1 on a row */
 export const row = (z) => 0.5 - 0.5 * cos((z / TILE + 0.5) * ROWS * 2 * PI);
-export const FURROW = 0.065; // crest above trough in metres after harvest
+export const FURROW = 0.095; // crest above trough in metres after harvest
 export const soilUv = (x, z) => [x, -1 - (z + TILE / 2)];
 export const SOIL = ['#9a6a44', '#40342a'];
 
 const VERT = `
 #define CROP_GROUND
 uniform sampler2D uCropHeight;
+uniform sampler2D uNoise;
 uniform sampler2D uCropMask;
 varying vec3 vCrop;
 
@@ -52,6 +53,11 @@ if ( uv.y < 0.0 ) {
   transformed.xz += vec2( dot( cropTurn[0].xz, bend ) / dot( cropTurn[0].xz, cropTurn[0].xz ),
                           dot( cropTurn[2].xz, bend ) / dot( cropTurn[2].xz, cropTurn[2].xz ) );
   cropAt += bend;
+  // Vary the height of the upturned clods in world space. Keep the bottom of the cut fixed.
+  if ( uv.y > -5.5 && aDark.w < 0.5 ) {
+    float clod = textureLod(uNoise, cropAt * 0.073, 0.0).a;
+    transformed.y += (transformed.y - 0.03) * (clod - 0.5) * 1.5;
+  }
 }
 vCrop = vec3( cropAt, 1.0 );
 #ifdef USE_BATCHING
@@ -84,13 +90,22 @@ if ( vMapUv.y < 0.0 ) {
     #ifdef LAND_DETAIL
     if ( vMapUv.y > -5.5 && uLandOn > 0.5 ) {
       // Only fine clods and stubble come from the surface textures. The meadow sets the light and dry patches.
-      vec2 m = lq + (mid.rg - 0.5) * 0.6;
+      vec2 m = lq * (vDark.w < 0.5 ? 0.52 : 1.0) + (mid.rg - 0.5) * 0.6;
       Ground earth = ground( ${Object.keys(LAYERS).indexOf('soil')}, m, dFdx( m ), dFdy( m ), vColor.rgb, vDark.rgb, turn, 1.0 );
       Ground straw = ground( ${Object.keys(LAYERS).indexOf('dry')}, lr, dFdx( lr ), dFdy( lr ), vec3( 0.46, 0.27, 0.075 ), vDark.rgb * 1.6, turn, 1.0 );
       float dry = smoothstep(0.43, 0.71, 0.55 * wide.r + 0.4 * mid.a + 0.25 * (fine.b - 0.5) + 0.24 * (straw.h - 0.5));
       diffuseColor.rgb = mix(earth.c * (0.89 + 0.3 * earth.n.y), straw.c, dry * 0.5);
     }
     #endif
+    if ( vMapUv.y > -5.5 && vDark.w < 0.5 ) {
+      // The plough cuts a slit at the foot of the steep face. Crumbs break the edge, never the light patches.
+      float across = (-vMapUv.y - 1.0) * ${(ROWS / TILE).toFixed(2)};
+      float pixel = fwidth(across);
+      float edge = fract(across + (fine.a - 0.5) * 0.24 + (fine.b - 0.5) * 0.10 + 0.5) - 0.5;
+      float cut = 1.0 - smoothstep(0.012, 0.08 + 0.22 * pixel, abs(edge + 0.012));
+      float lip = smoothstep(-0.28, -0.12, edge) * (1.0 - smoothstep(-0.12, -0.075, edge));
+      diffuseColor.rgb *= 1.0 + (0.24 * lip - 0.39 * cut + 0.38 * (fine.b - 0.5) * (lip + cut)) * (1.0 - smoothstep(0.13, 0.48, pixel));
+    }
     diffuseColor.rgb *= mix(vec3(0.68, 0.60, 0.55), vec3(1.34, 1.37, 1.28), tone) * lawnShade(wide);
   }
 } else {
@@ -134,20 +149,43 @@ function cropPart(sk, level) {
   return { geometry: g, material: cropMaterial() };
 }
 
-/** Rows of a surface from the height h(x, z); uv(x, z, y), colours by the place. */
-function sheet(sk, xs, zs, h, uv, c, ec, normal) {
-  const n = V(0, 0, 0), at = (x, z) => { const y = h(x, z), q = 0.05; n.set(0, 1, ((h(x, z - q) - h(x, z + q)) / (2 * q)) * normal).normalize(); return sk.corner(V(x, y, z + swing(x)), V(x, y, z + swing(x)), n, ...uv(x, z), c(x, z), ec(x, z)); };
-  for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < zs.length; j++) { const [a, b, d, e] = [at(xs[i], zs[j]), at(xs[i], zs[j + 1]), at(xs[i + 1], zs[j]), at(xs[i + 1], zs[j + 1])]; sk.I.push(a, b, d, d, b, e); }
-}
-const steps = (from, to, n) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 const times = (c, k) => new T.Color(c).multiplyScalar(k).toArray();
+
+// Fraction across the row and relative height. The plough rolls the soil up a long slope,
+// leaving a short, steep face over the cut. Four strips per row, as for the seedlings.
+const PLOUGH = [[0, 0], [0.35, 0.54], [0.73, 0.83], [0.92, 1], [1, 0]];
+
+function sheet(sk, level) {
+  const count = level > 1 ? 2 : 4, xs = level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2];
+  const relief = [FURROW, 0.07, 0.08, 0.08][level], shade = level > 1 ? 0.55 : 1;
+  const section = (j) => {
+    const [t, r] = level ? [j / count, 0.5 - 0.5 * cos(2 * PI * j / count)] : PLOUGH[j];
+    return { t, y: 0.03 + relief * r, light: level ? shade : 0.85 + 0.25 * r };
+  };
+  const n = V(0, 0, 0), step = TILE / ROWS;
+  for (let k = 0; k < ROWS; k++) for (let j = 0; j < count; j++) {
+    const left = section(j), right = section(j + 1);
+    // Keep a hard crease between the faces of the freshly turned soil. Planted rows stay smooth.
+    const slope = (left.y - right.y) / ((right.t - left.t) * step);
+    const at = (x, { t, y, light }) => {
+      // Only the two ends of the bare tile need the bend of a neighbouring planted tile.
+      const z = (k + t) * step - TILE / 2, bend = level ? 1 : Math.max(0, 1 - (TILE / 2 - Math.abs(z)) / step);
+      const p = V(x, y, z + bend * swing(x));
+      n.set(0, 1, level ? 0.55 * relief * (row(z - 0.05) - row(z + 0.05)) / 0.1 : slope).normalize();
+      const [u, v] = soilUv(x, z);
+      return sk.corner(p, p, n, u, v, times(SOIL[0], light), times(SOIL[1], light));
+    };
+    for (let i = 0; i + 1 < xs.length; i++) {
+      const a = at(xs[i], left), b = at(xs[i], right), d = at(xs[i + 1], left), e = at(xs[i + 1], right);
+      sk.I.push(a, b, d, d, b, e);
+    }
+  }
+}
 
 /** What stands on a tile. @param {number} level 0 ploughed · 1 shoots · 2 tall and green · 3 ripe @param {any} r from seeded() */
 export function cropTile(level, { rr }) {
-  const sk = new Sketch(), H = HIGH[level], shade = level > 1 ? 0.55 : 1;
-  // Furrow relief runs across the rows only. Along them the meadow determines the light and dark patches.
-  const relief = [FURROW, 0.07, 0.08, 0.08][level], tint = (c) => (x, z) => times(c, level ? shade : 0.93 + 0.14 * row(z));
-  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + relief * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), tint(SOIL[0]), tint(SOIL[1]), 0.55);
+  const sk = new Sketch(), H = HIGH[level];
+  sheet(sk, level);
   if (!level) return cropPart(sk, level);
   const cell = ['', 'shoots', 'green', 'ripe'][level], tone = hue(['', '#8fce54', '#79ba48', '#eeb64a'][level]), dark = ['', '#93a34e', '#687844', '#ae7739'][level], q = new T.Quaternion(), eq = new T.Quaternion(), e = new T.Euler();
   if (level > 1) { // The thicket inside of a row, seen between the stalks from the side: closed, dark below
