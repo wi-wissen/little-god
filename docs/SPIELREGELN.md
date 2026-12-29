@@ -244,17 +244,23 @@ Bäume um 80 und ungeschnittenes, noch nicht erntereifes Korn um 100 von 1000. A
 höchstens vier Bäume mit Anfangsgröße 250. Abstand, Obergrenze und Holzernte gelten wie für andere Bäume.
 Ab Größe 700 liefern sie Holz. Wer die Hand ruhig hält, kann die ersten Bäume schon nach dem Gießen fällen.
 
-Beim Aufprall eines Wurfs halten Wurzeln im Umkreis von 12 m Menschen im Freien und Katapulte fest und sperren fertige
-Gebäude ab der Außenwand. Wunderbauten, Verbündete im Team und Ziele unter fremden Schildkuppeln bleiben frei.
+Beim Aufprall eines Wurfs beschädigen Wurzeln sofort Gebäude, Mauern und Baustellen im Umkreis von 12 m.
+Ein direkter Treffer verursacht 600 Schaden. Bis zum Rand sinkt der Schaden linear auf 90. Maßgeblich ist
+der kürzeste Abstand vom Aufprall zur Grundfläche. Auch eigene Gebäude können einstürzen. Der Dorfplatz
+behält mindestens einen Lebenspunkt. Teamverbündete bleiben verschont. Schildkuppeln fangen Schaden ab.
+
+Die Ranken sperren überlebende fertige Gebäude und halten Menschen im Freien und Katapulte fest.
+Baustellen und Wunderbauten nehmen nur den Aufprallschaden. Fremde Schildkuppeln halten Ranken ab.
 Nach 3 s ziehen sich die Ranken zum ersten Mal zu. Jede gefangene Person verliert dann pro Sekunde 10 Lebenspunkte.
 Ein einziger Wurf kann so auch die eigenen Leute töten. Wer erst später in den Kreis tritt, bleibt frei.
-Gebäude und Katapulte verlieren keine Lebenspunkte. Nach 18 s welken die Ranken.
-Im eigenen Einfluss befreit ein Tipp eigene Ziele sofort. Eine nachträgliche Schildkuppel fängt Schaden ab.
-Ein weiterer Treffer verlängert die Dauer. Der Schaden bleibt im selben Takt und verdoppelt sich nicht.
+Katapulte verlieren keine Lebenspunkte. Nach 18 s welken die Ranken.
+Im eigenen Einfluss befreit ein Tipp eigene Ziele sofort. Eine nachträgliche Schildkuppel fängt weiteren Schaden ab.
+Gebäudeschäden bleiben bis zur Reparatur bestehen. Ein weiterer Treffer beschädigt Gebäude erneut und verlängert
+die Sperre. Für gefangene Menschen bleibt der Schaden im selben Takt.
 
 Grüne Blätter und dunkle Dornen zeigen die Gesinnung. Beide sind gleich gefährlich.
 Für die Gesinnung zählen neu gepflanzte oder gewachsene Bäume und vorangebrachte Felder je +0,02 Prozentpunkte,
-festgehaltene Menschen und Katapulte je −0,02 und gesperrte Gebäude je −0,1. Dasselbe Ziel zählt einmal pro Einsatz,
+festgehaltene Menschen und Katapulte je −0,02 und beschädigte oder gesperrte Gebäude je −0,1. Dasselbe Ziel zählt einmal pro Einsatz,
 eine bloße Verlängerung oder ein Wurf ohne Treffer gar nicht. Wiederholungen unterliegen den üblichen Abschlägen.
 Todesfälle zählen zusätzlich nach den üblichen Regeln für Tötung und Verteidigung.
 
@@ -282,7 +288,7 @@ Anzeige −100 % (böse) bis +100 % (gut), Start 0; getrennt für Gott und Kreat
 | Zufriedenheit > 75, je Tag | +1 | Bedürfnisse missachtet, je Tag; Verhungerter je | −1; −0,1 |
 | 10 Menschen geheilt | +0,3 | Mensch geopfert / getötet | −2 / −0,5 |
 | Baum gepflanzt oder gegossen | +0,02 | Baum ausgerissen | −0,02 |
-| Wildwuchs fördert einen Baum oder ein Feld | +0,02 | Mensch oder Katapult festgehalten / Gebäude gesperrt | −0,02 / −0,1 |
+| Wildwuchs fördert einen Baum oder ein Feld | +0,02 | Mensch oder Katapult festgehalten / Gebäude beschädigt oder gesperrt | −0,02 / −0,1 |
 | Bad, Kinderhaus, Tempel (+ in Tabelle 6) | +0,5 | Folterhöhle, Gefängnis (−, −−) | −0,5, −1 |
 | großzügig und schön gebaut, je Tag | +0,3 | Gedränge, Slum, Betriebe an Häusern, je Tag | −0,3 |
 | Soldaten durch Sirene bekehrt, je 10 | +0,2 | Krieg: Stadt erobert / neutrales Dorf zerstört | −3 / −6 |

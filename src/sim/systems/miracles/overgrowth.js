@@ -3,7 +3,7 @@ import { BUILDINGS } from '../../data/buildings.js';
 import { MIRACLES } from '../../data/miracles.js';
 import { NATURE } from '../../data/nature.js';
 import { isHidden } from '../../data/trifles.js';
-import { dist2 } from '../../fixed.js';
+import { dist2, idiv } from '../../fixed.js';
 import { allied } from '../../relations.js';
 import { isDone } from '../../town.js';
 import { edgeDist } from '../../work/shape.js';
@@ -52,22 +52,34 @@ function grow(sim, m) {
   deed(sim, m.god, 'cultivated', m.seen.length - before);
 }
 
+// The first roots break through foundations once per impact. Only finished, surviving ordinary buildings can be bound.
+function strikeBuilding(sim, m, b) {
+  const d = edgeDist(b, m.x, m.z);
+  if (d > m.r) return false;
+  const { buildingDamage, buildingRim } = W.throw;
+  const amount = buildingDamage - idiv((buildingDamage - buildingRim) * d, m.r);
+  const sheltered = underForeignDome(sim, m.god, b.x, b.z);
+  const hit = harm(sim, b, amount, 'overgrowth', m.god);
+  const bindable = !sheltered && b.hp > 0 && !b.site && !BUILDINGS[b.type].wonder;
+  if (!b.vines && (hit || bindable)) deed(sim, m.god, 'blockaded');
+  return bindable;
+}
+
 function bind(sim, m) {
   if (m.mode !== 'throw') return;
   const warned = new Set();
   for (const e of sim.near(m.x, m.z, m.r + NATURE.buildingReach)) {
     const building = e.kind === 'building';
-    if (building) {
-      if (e.site || BUILDINGS[e.type].wonder || edgeDist(e, m.x, m.z) > m.r) continue;
-    } else {
-      if (e.kind !== 'engine' && e.kind !== 'person') continue;
-      if (isHidden(e)) continue;
-      if (e.fly || e.door || e.heldBy !== undefined || dist2(e.x, e.z, m.x, m.z) > m.r ** 2) continue;
-    }
+    if (!building && e.kind !== 'engine' && e.kind !== 'person') continue;
     const god = owner(sim, e);
-    if (allied(sim, god, m.god) || underForeignDome(sim, m.god, e.x, e.z)) continue;
-    // A second hit renews the binding without charging another deed or letting the older roots release it.
-    if (!e.vines) deed(sim, m.god, building ? 'blockaded' : 'entangled');
+    if (allied(sim, god, m.god)) continue;
+    if (building) {
+      if (!strikeBuilding(sim, m, e)) continue;
+    } else {
+      if (isHidden(e) || e.fly || e.door || e.heldBy !== undefined || dist2(e.x, e.z, m.x, m.z) > m.r ** 2) continue;
+      if (underForeignDome(sim, m.god, e.x, e.z)) continue;
+      if (!e.vines) deed(sim, m.god, 'entangled');
+    }
     if (e.kind === 'person') {
       if (!e.vines && !e.platoon) interrupt(sim, e);
       e.vineTick ??= sim.tick + W.throw.delay;

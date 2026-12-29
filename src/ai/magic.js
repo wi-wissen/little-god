@@ -3,9 +3,11 @@
 import { CREATURE } from '../sim/data/creature.js';
 import { MINDS, RIVAL as R } from '../sim/data/rival.js';
 import { MIRACLES } from '../sim/data/miracles.js';
+import { NATURE } from '../sim/data/nature.js';
 import { PEOPLE } from '../sim/data/people.js';
 import { M, dist, dist2, idiv } from '../sim/fixed.js';
 import { ageOf, isFree } from '../sim/town.js';
+import { edgeDist } from '../sim/work/shape.js';
 import { creatureOf } from '../sim/systems/creature.js';
 import { claimOf } from '../sim/systems/convert.js';
 import { inInfluence } from '../sim/systems/influence.js';
@@ -16,7 +18,11 @@ import { beastAt, centreOf, preyOf, threatsTo, townsOf } from './view.js';
 
 const ready = (sim, god, key, keep = 0) => hasMiracle(sim, god, key) && sim.gods[god].mana >= MIRACLES[key].mana + keep;
 const near = (at) => ({ x: at.x, z: at.z });
-const ownInReach = (sim, god, at) => sim.nearest(at.x, at.z, MIRACLES.overgrowth.throw.r, 'person', (p) => !p.door && isFree(p) && sim.get(p.town)?.god === god);
+function ownInReach(sim, god, { x, z }) {
+  const { r } = MIRACLES.overgrowth.throw;
+  return sim.nearest(x, z, r, 'person', (p) => !p.door && isFree(p) && sim.get(p.town)?.god === god)
+    || sim.nearest(x, z, r + NATURE.buildingReach, 'building', (b) => sim.get(b.town)?.god === god && edgeDist(b, x, z) <= r);
+}
 
 /** Help that cannot wait: fire, enemies, wounded. @returns {boolean} errand */
 export function rescue(sim, god, s, v) {
