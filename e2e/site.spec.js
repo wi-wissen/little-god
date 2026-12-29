@@ -40,8 +40,8 @@ test('the head stays in sight all the way down, on every page', async ({ page })
 });
 for (const reducedMotion of ['no-preference', 'reduce']) test.describe(`pages that fill the window, motion: ${reducedMotion}`, () => {
   test.use({ contextOptions: { reducedMotion } }); const DECKS = ['home', 'creatures', 'world', 'how'];
-  /** Which page fills the window, or nothing while two of them share it */
-  const whole = (page) => page.evaluate(() => { const at = [4, innerHeight / 2, innerHeight - 4].map((y) => document.elementsFromPoint(innerWidth / 3, y).find((n) => !n.closest('.bar'))?.closest('.page')?.id); return at[0] && at.every((id) => id === at[0]) && Math.abs(document.getElementById(at[0]).getBoundingClientRect().top) < 1.5 ? at[0] : null; });
+  /** Which page fills the window, or nothing while two of them share it. The last one has the foot below it */
+  const whole = (page) => page.evaluate(() => { let at = [4, innerHeight / 2, innerHeight - 4].map((y) => document.elementsFromPoint(innerWidth / 3, y).find((n) => !n.closest('.bar'))?.closest('.page, .foot')); if (at[2]?.matches('.foot') && at[0]?.matches('.page:last-child')) at[2] = at[0]; at = at.map((n) => n?.id); return at[0] && at.every((id) => id === at[0]) && Math.abs(document.getElementById(at[0]).getBoundingClientRect().top) < 1.5 ? at[0] : null; });
   for (const id of DECKS) test(`one turn of the wheel is one page, there and back: ${id}`, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'fingers have the snapping of the browser');
     await page.route(/\/soul-[^/]*\.js$/, (r) => r.abort()); // the pictures take its place: drawn in software the creature holds up a window of this size for half a minute

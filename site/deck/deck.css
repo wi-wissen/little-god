@@ -36,7 +36,7 @@
 
 /* what follows below the pages is dark as well, whatever the browser prefers */
 body:has(.deck) { --side: clamp(20px, 5vw, 220px); --ground: #14161b; --mist: #1d2027; --plate: #30343d; --text: #fdf8ec; --muted: #b4b8bf; --line: #fdf8ec2b; --plate-hover: brightness(1.16); background: #14161b; }
-.page:is(.start, .sail, .evening) h1 { font-size: var(--big); } .page.start h1, .page.big h2 { max-width: none; }
+.page:is(.start, .sail, .evening) h1 { font-size: var(--big); } .page.start h1 { max-width: none; } #big h2 { max-width: 7em; } #learn h2 { max-width: 6em; }
 
 /* where am I, and how much is there */
 .dots { position: fixed; z-index: 15; right: calc(var(--rim) * .3); top: 50%; transform: translateY(-50%); } .dots a { display: grid; place-items: center; width: 28px; height: 26px; } .dots a::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fdf8ec; opacity: .5; } .dots a[aria-current]::before { width: 13px; height: 13px; opacity: 1; }
