@@ -4,7 +4,7 @@
 .page { position: relative; height: 100vh; height: 100svh; overflow: hidden; color: #fdf8ec; background: #0e1118; }
 .page .shot, .page .shot img { position: absolute; inset: 0; width: 100%; height: 100%; } .page .shot img { object-fit: cover; object-position: 50% 0; } .page:is(.end, .sail) .shot img { object-position: 50% 100%; } /* a wide window cuts off grass, never a head */
 /* the words stand at the bottom left on their own shade, the picture stays clear above and beside it */
-.page .shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top right, #0e1118f0, #0e1118a8 24%, #0e111800 56%); }
+.page .shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top right, #0e1118f0, #0e1118b8 26%, #0e111878 46%, #0e111800 66%); }
 .page > .say { position: absolute; z-index: 2; left: var(--side); right: var(--side); bottom: clamp(30px, 7.5vh, 130px); }
 .page :is(h1, h2) { max-width: 10em; font-weight: 850; letter-spacing: -.032em; line-height: .9; text-wrap: balance; } .page h1 { font-size: var(--huge); } .page h2 { font-size: var(--big); }
 .page .say > p, .page.build .say p { max-width: 27em; margin-top: 1.35em; font-size: var(--lead); font-weight: 500; line-height: 1.4; }
