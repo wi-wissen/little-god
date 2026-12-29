@@ -1,0 +1,45 @@
+// Projection windows in metres, origin in the posed mesh. Y on the head is
+// the centre of its spherical map. The last rectangle is the shield on Hromm.
+export const profiles = {
+  boy: {
+    head: [1.133, 0],
+    body: [0.485, 1.05, 0, 0.022],
+    arm: [0.76, 1.02, 0.113, 0.009],
+    bodyParts: 'bodice blouse scarf ends kilt leather metal',
+    hair: 'mane',
+    budget: { shell: 320, hands: 96, boots: 80, stockings: 40, trousers: 128, kilt: 78, bodice: 72, scarf: 58, blouse: 30, sleeves: 98 },
+  },
+  priestess: {
+    head: [1.55, 0.006],
+    body: [0.01, 1.52, 0, 0.012],
+    arm: [0.595, 1.41, 0.13, 0.025],
+    bodyParts: 'skirt bodice apron braid',
+    hair: 'mane',
+    budget: { shell: 308, hands: 96, boots: 44, skirt: 206, sleeves: 184, bodice: 92, braid: 72 },
+  },
+  'soldier-fjell-sword': {
+    head: [1.775, 0.029],
+    body: [0.33, 1.66, 0, 0.042],
+    arm: [1.04, 1.49, 0.23, 0.012],
+    bodyParts: 'blouse kilt tab plate metal leather cape cloak fur furTips',
+    hair: 'mane tress topcord',
+    shield: true,
+    budget: {
+      shell: 238,
+      hands: 58,
+      boots: 58,
+      stockings: 32,
+      trousers: 52,
+      kilt: 78,
+      tab: 12,
+      blouse: 62,
+      sleeves: 56,
+      cape: 64,
+      cloak: 58,
+      shield: 120,
+      sword: 46,
+      hilt: 28,
+      sheath: 38,
+    },
+  },
+};

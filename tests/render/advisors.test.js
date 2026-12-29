@@ -14,7 +14,7 @@ import { makeSim } from '../game/helpers.js';
 const bytes = (file) => { const b = readFileSync(`public/folk/${file}.bin`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 describe('the place of the advisors', () => {
-  const screens = [[1280, 720], [1920, 1080], [390, 844], [844, 390]];
+  const screens = [[1280, 720], [1920, 1080], [3840, 2160], [2160, 3840], [390, 844], [844, 390]];
   it('is beside the hand, never over it and never outside of the picture', () => {
     for (const [w, h] of screens) for (let x = 0; x <= 1; x += 0.05) for (let y = 0; y <= 1; y += 0.05) {
       const size = tall(w, h), hand = { x: x * w, y: y * h, r: Math.min(w, h) * 0.12 }, spots = placesFor({ w, h, size, hand, top: 0.1 * h, bottom: 0.3 * h });
@@ -31,7 +31,14 @@ describe('the place of the advisors', () => {
     expect(strips({ top: 150, bottom: 315 }, 844, 78)).toEqual({ top: 321, bottom: 0 }); expect(strips({ top: 540, bottom: 700 }, 720, 104).bottom).toBe(186);
     for (const [w, h] of screens) for (const box of [null, { top: 0, bottom: h * 0.45 }, { top: h * 0.3, bottom: h }]) { const s = strips(box, h, tall(w, h)); expect(h - s.top - s.bottom).toBeGreaterThan(tall(w, h) * 1.2); }
   });
-  it('80 to 150 pixels, at most 110 on phones', () => { for (const [w, h] of screens) { expect(tall(w, h)).toBeGreaterThanOrEqual(80); expect(tall(w, h)).toBeLessThanOrEqual(Math.min(w, h) < 520 ? 110 : 150); } expect(tall(390, 844)).toBeLessThan(tall(1280, 720)); });
+  it('scales with the short edge on large screens and keeps phones compact', () => {
+    expect(tall(390, 844)).toBeCloseTo(105.3);
+    expect(tall(844, 510)).toBe(110);
+    expect(tall(1280, 720)).toBe(144);
+    expect(tall(1920, 1080)).toBe(216);
+    expect(tall(3840, 2160)).toBe(432);
+    expect(tall(2160, 3840)).toBe(432);
+  });
 });
 
 describe('what they do', () => {
@@ -55,6 +62,30 @@ describe('the figures', () => {
 });
 
 describe('their faces', () => {
+  it.each(['', '-1'])('keeps the smirk at the mouth, with the chin centred on Ruß%s', suffix => {
+    const parts = unpack(bytes('advisor-russ' + suffix)), extra = /** @type {any} */ (parts).extra;
+    const p = parts.face.attributes.position, d = parts.face.morphAttributes.position[extra.moves.indexOf('sly')];
+    const peak = (lo, hi) => {
+      let x = 0;
+      for (let i = 0; i < p.count; i++) {
+        const below = extra.head[1] - p.getY(i);
+        if (p.getZ(i) > 0.08 && below >= lo && below < hi) x = Math.max(x, Math.abs(d.getX(i)));
+      }
+      return x;
+    };
+    expect(peak(0.11, 0.14)).toBeLessThan(0.001);
+    expect(peak(0.05, 0.08)).toBeGreaterThan(0.002);
+  });
+  it.each(ADVISORS)('%s keeps both rows of crowns and their speech on low quality', (name) => {
+    for (const suffix of ['', '-1']) {
+      const p = unpack(bytes('advisor-' + name + suffix)), g = p.teeth;
+      expect(g.index.count / 3).toBe(480);
+      const jaw = g.morphAttributes.position[/** @type {any} */ (p).extra.moves.indexOf('ah')];
+      const lower = Array.from({ length: jaw.count }, (_, i) => i).filter(i => g.attributes.uv.getY(i) < 0);
+      expect(lower).toHaveLength(200);
+      expect(Math.min(...lower.map(i => jaw.getY(i)))).toBeLessThan(-0.002);
+    }
+  });
   it('each has an own head with all movements, and the eyes stay behind the closed lids', () => {
     const [f, r] = ADVISORS.map((n) => unpack(bytes(`advisor-${n}`))), a = f.face.attributes.position.array, b = r.face.attributes.position.array; expect(a.length === b.length && a.every((x, i) => x === b[i])).toBe(false);
     for (const p of [f, r]) {

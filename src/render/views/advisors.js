@@ -88,8 +88,11 @@ export function createAdvisors(ctx) {
   /** Hands, face, legs, wind: the same at the hand and with the creature. says: the lips move */
   function perform(name, f, stance, says, legs, i, dt, wind) {
     const { model } = f, slow = name === 'flaum', p = f.posture(stance, dt), face = f.act(time, stance.mood, { talk: says ? 1 : 0, hold: true });
+    // Let the asymmetric mouth corner do the work when Ruß laughs.
+    // Adding the full smile and speech on top of a full grin exposes the roots.
+    if (!slow) face.grin *= 0.79;
     const beat = says ? Math.sin(since * (slow ? 2.1 : 5.3)) * 0.02 : 0, hands = { L: { ...p.hands.L, p: [p.hands.L.p[0], p.hands.L.p[1] + beat * 0.6, p.hands.L.p[2]] }, R: { ...p.hands.R, p: [p.hands.R.p[0], p.hands.R.p[1] + beat, p.hands.R.p[2]] } };
-    model.pose({ lean: p.lean + Math.sin(time * 1.6 + i) * 0.012, tilt: p.tilt + face.tilt, look: [f.look[0], f.look[1] + face.nod + (says ? beat * 1.5 : 0)], glance: [face.dart[0] + p.glance[0], face.dart[1] + p.glance[1]], hands, legs, face: { ...face, blink: Math.max(face.blink, face.lids * 0.3 + 0.7 * ss(0.5, 0.95, face.lids)) }, time, wind });
+    model.pose({ lean: p.lean + Math.sin(time * 1.6 + i) * 0.012, tilt: p.tilt + face.tilt, look: [f.look[0], f.look[1] + face.nod + (says ? beat * 1.5 : 0)], glance: [face.dart[0] + p.glance[0], face.dart[1] + p.glance[1]], hands, legs, face: { ...face, blink: Math.max(face.blink, (slow ? 0.3 : 0.12) * face.lids + 0.7 * ss(0.5, 0.95, face.lids)) }, time, wind });
   }
 
   /** The own creature with its helpers, as long as it is near enough */

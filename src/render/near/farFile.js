@@ -3,6 +3,7 @@
 // File, gzip around: 'LGF1', length of the head, head (JSON: people [{ name, height, at: joints, counts: [[points, triangles], [points, triangles]] }]), then for
 // every person and level the points as streams of bytes that belong together (they shrink better) and the corners of the triangles.
 
+import { wrapCloth } from './farCloth.js';
 import { gunzip } from '../models/folk/scene/tight.js';
 
 export const MAGIC = 0x3146474c; // 'LGF1'
@@ -48,6 +49,7 @@ export function corners({ people }, level) {
       out[o + 2] = b(6) | (b(7) << 8) | (b(8) << 16) | (b(10) << 24); out[o + 3] = b(11) | (b(12) << 8);
       out[o + 4] = b(13) | (b(14) << 8) | (b(15) << 16); out[o + 5] = b(16) | (b(17) << 8) | (b(18) << 16); o += TEXELS * 4;
     }
+    if (level === 0) wrapCloth(people[n], out, n * each, TEXELS * 4, LIMB);
   });
   return out;
 }

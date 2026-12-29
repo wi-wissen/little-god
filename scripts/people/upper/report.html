@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little God · Wie viel Detail braucht die Nähe?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#213932;font:15px/1.45 system-ui,sans-serif}
+main{width:min(1024px,96%);margin:22px auto 50px}
+header,nav,.tools,.sum,.group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,nav,.sum{justify-content:space-between}
+small,b,button{font-weight:620}
+small{font-size:11px;text-transform:uppercase;letter-spacing:1.75px;color:#527059}
+h1{font:normal 35px/1.13 Georgia,serif;margin:5px 0}
+p{margin:6px 0 12px}
+#caption,footer,.hint{font-size:13px;color:#486155}
+nav{margin:12px 0}
+.group{background:#e8e9df;border-radius:20px;padding:3px;gap:2px}
+button,select{color:#294939;padding:8px 13px;font:600 14px system-ui;background:transparent;cursor:pointer;border:0;border-radius:19px}
+select,#hold,#play{border:1px solid #91a197;background:#fcfbf7}
+button[aria-pressed=true],button:hover,#play:hover,#hold:active{background:#225645;color:white}
+button:focus-visible,select:focus-visible{outline:3px solid #ca692c}
+[hidden]{display:none!important}
+#panel{border:1px solid #c5cfc0;border-radius:14px;overflow:hidden;background:#fcfbf7}
+#scene{background:linear-gradient(180deg,#c7d7d1,#c8cfad 70%,#afb893);overflow:auto;display:flex;justify-content:safe center}
+#scene img{display:block;flex-shrink:0;max-width:none;cursor:pointer}
+.sum{padding:10px 16px;gap:5px}
+#totals{font-variant-numeric:tabular-nums}
+#saving{color:#225645;font-weight:600}
+#hold{touch-action:none;user-select:none}
+#motion{margin:0 10px 10px}
+#scrub{flex:1;accent-color:#225645}
+#comment{margin:13px 0}
+details{border-top:1px solid #ccd2c4;padding:11px 0}
+summary{font-size:15px;font-weight:620;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+td,th{padding:6px 8px;border-bottom:1px solid #dfe2d9}
+td:first-child,th:first-child{text-align:left}
+tr.active{background:#e2ebde}
+footer{margin-top:16px}
+@media(min-width:1100px){body.close main{width:min(1540px,96%)}}
+@media(max-width:650px){main{margin-top:10px}h1{font-size:27px}button,select{padding:7px 10px;font-size:13px}.sum{font-size:13px}.data{overflow:auto}}
+</style>
+<main>
+<header><div><small>Little God &nbsp; / &nbsp; Figurenstudie 03</small><h1>Wie viel Detail braucht die Nähe?</h1></div><div id="caption">Spielgröße · 1.920 × 1.080 · 40°</div></header>
+<p>Klicke auf das Bild, um zwischen dem heutigen Modell und der gewählten Variante zu wechseln. Die Figuren bleiben dabei am selben Platz.</p>
+<nav>
+<div class="group" id="distance" aria-label="Kameraabstand"><button>4 m</button><button>6 m</button><button>8 m</button><button>12 m</button><button>16 m</button></div>
+<div class="group" id="angle" aria-label="Ansicht"><button>Vorn</button><button>Seitlich</button><button>Gehen · 8 m</button></div>
+</nav>
+<nav>
+<div class="group" id="mode" aria-label="Variante"><button>Heute</button><button>Vorschlag</button><button>Sparprobe</button></div>
+<div class="tools"><select id="extra" aria-label="Weitere Modelle"><option value="">Weitere Modelle …</option><option value="full">Volles Modell</option><option value="middle">Bisherige Mittelstufe</option><option value="light">Ca. 8.000 je Figur</option><option value="lean">Ca. 4.000 je Figur</option><option value="far3000">Fernmodell · 3.000</option><option value="far1000">Fernmodell · 1.000</option></select>
+<button id="hold">Für „Heute“ gedrückt halten</button></div>
+</nav>
+<div id="panel">
+<div class="sum"><b id="name"></b><span id="totals"></span><span id="saving"></span></div>
+<div id="scene"><img id="image" alt="Junge aus Lindra, Nuri und Hromm"></div>
+<div class="sum hint"><span id="each"></span><span>Alle Angaben in Dreiecken</span></div>
+<div id="motion" class="tools" hidden><button id="play">Abspielen</button><input id="scrub" type="range" min="0" max="27" value="10" aria-label="Einzelbild"><span id="index"></span></div>
+</div>
+<p id="comment"></p>
+<details><summary>Alle Messwerte für die drei Figuren</summary>
+<div class="data"><table><thead><tr><th>Modell</th><th>Junge</th><th>Nuri</th><th>Hromm</th><th>Gesamt</th><th>Aufrufe</th></tr></thead><tbody id="data"></tbody></table></div>
+<p>Die beiden neuen Nahvarianten verwenden weiterhin die Materialien, Gelenke und Gesichtsanimationen der bisherigen Mittelstufe. Es werden weniger Dreiecke gezeichnet. Die Zahl der Zeichenaufrufe und die geladenen Originaldaten bleiben im Versuch gleich.</p>
+</details>
+<details><summary>Was „Hoch“ zusätzlich kostet</summary>
+<p>Auf „Hoch“ darf das Spiel bis zu acht volle Figuren gleichzeitig zeigen, auf „Mittel“ vier. Die Schattenkarte wächst von 2.048 × 2.048 auf 4.096 × 4.096. Auch Wasserreflexionen und die Schattierung in Vertiefungen werden aufwendiger.</p>
+<p>Auf einem Bildschirm mit doppelter Pixeldichte kann eine Spielfläche von 1.920 × 1.080 bei „Hoch“ intern 3.840 × 2.160 erreichen. Bei „Mittel“ liegt die Obergrenze dort bei 2.880 × 1.620. Auf einem Bildschirm mit einfacher Pixeldichte bleibt die Auflösung in beiden Fällen gleich. Nur die automatische Grafikoption passt die Auflösung laufend an.</p>
+<p>Zum Eingrenzen im Spiel F3 drücken. Dieselbe Kameraposition auf „Mittel“ und „Hoch“ jeweils einige Sekunden halten und die Werte kopieren. Veränderte GPU-Zeiten, Auflösung und Bildzeiten helfen dabei, die Ursache zu finden.</p>
+</details>
+<details><summary>Wie der Vergleich entstanden ist</summary>
+<p>Für die Studie wurden die Modelle im Figurenrenderer bei festem Licht in einer isolierten Szene erzwungen. 4 m steht für das volle Modell, ab 6 m zeigt „Heute“ hier die Mittelstufe. Beim Herauszoomen behält das Spiel die höhere Stufe etwas länger. Die Kamera blickt auf die Gruppenmitte. Der Ausschnitt bleibt bei Browserzoom 100 % unskaliert. Auf kleinen Bildschirmen lässt er sich seitlich verschieben.</p>
+<p>Die zwei Fernmodelle aus der vorherigen Studie haben eine einfachere Animation und eine andere Schildgrafik. Sie lassen sich ab 12 m zum Vergleich auswählen. Die Zahlen beziehen sich auf den Farbpass der Gruppe. Die Messung mit Software-Rendering erlaubt keine Aussage zur Bildrate auf deinem Rechner.</p>
+</details>
+<footer>Versuch in einer separaten Testszene · Die ausgelieferten Modelle bleiben unverändert.</footer>
+</main>
+<script>
+const {images,metrics}=/*DATA*/{}
+const el=id=>document.getElementById(id)
+const names={full:'Volles Modell',middle:'Bisherige Mittelstufe',light:'Leichte Mittelstufe',lean:'Sparprobe',far1000:'Fernmodell 1.000',far3000:'Fernmodell 3.000'}
+const digits=n=>n.toLocaleString('de-DE')
+const count=(k,m)=>[m.counts.boy,m.counts.priestess,m.counts['soldier-fjell-sword']].map(n=>digits(n??m.triangles/3))
+let d=8,angle='front',mode=1,alt=1,extra='',frame=10,timer=null,hold=false,lastView=''
+const choices=()=>[d===4?'full':'middle',d===4?'middle':'light','lean']
+const model=()=>hold?choices()[0]:mode===3?extra:choices()[mode]
+const mark=(id,i)=>Array.from(el(id).children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+function show(){
+ const k=model(),walk=angle==='walk',key=walk?'walk-'+frame+'-'+k+'-8':angle+'-'+k+'-'+d
+ el('image').src=images[key]
+ el('scrub').value=frame;el('index').textContent=(frame+1)+' / 28'
+}
+function render(){
+ const walk=angle==='walk',k=model(),m=metrics[k+'-'+d],ref=metrics[choices()[0]+'-'+d]
+ document.body.classList.toggle('close',d===4)
+ mark('distance',[4,6,8,12,16].indexOf(d));mark('angle',['front','side','walk'].indexOf(angle));mark('mode',hold?0:mode)
+ el('extra').value=mode===3?extra:''
+ el('extra').hidden=walk
+ for(const o of el('extra').options)if(o.value.startsWith('far'))o.hidden=o.disabled=d<12
+ el('motion').hidden=!walk
+ el('name').textContent=d+' m · '+names[k]
+ el('totals').textContent=digits(m.triangles)+' für die Gruppe · '+m.calls+(m.calls===1?' Zeichenaufruf':' Zeichenaufrufe')
+ const pct=Math.round((1-m.triangles/ref.triangles)*100)
+ el('saving').textContent=!pct?'Heutiger Stand':Math.abs(pct)+' % '+(pct>0?'weniger':'mehr')+' als heute'
+ const [boy,nuri,hromm]=count(k,m)
+ el('each').textContent='Junge '+boy+'   ·   Nuri '+nuri+'   ·   Hromm '+hromm
+ el('comment').textContent=k.startsWith('far')?'Die Fernstufe spart auch Zeichenaufrufe. Die Haltung und das Schildmotiv wechseln mit dem einfacheren Figurenmodell.':k==='lean'?'Achte auf den Schildrand, die Finger und Nuris Ärmel. Hier wird die Vereinfachung besonders deutlich.':d===4?'Bei 4 m würde ich die bisherige Mittelstufe wählen. Sie behält die Mimik. Der Unterschied zum vollen Modell ist vor allem an Haaren und Gesichtskanten zu sehen.':'Achte auf Nuris Zöpfe, Hromms Schildrand und die Hände des Jungen. Die leichte Mittelstufe behält die beweglichen Gesichter.'
+ el('data').innerHTML=Object.entries(names).map(([v,n])=>{
+ const r=metrics[v+'-'+d]
+ return '<tr class="'+(v===k?'active':'')+'">'+[n,...count(v,r),digits(r.triangles),r.calls].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('')
+ const img=el('image')
+ img.width=Math.ceil(3050/d)*2;img.height=Math.ceil(1595/d)*2
+ show()
+ if(lastView!==d){el('scene').scrollLeft=(img.width-el('scene').clientWidth)/2;lastView=d}
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Abspielen'}
+function choose(i){mode=i;if(mode)alt=mode;render()}
+function reset(){stop();extra='';alt=1;choose(1)}
+const bind=(id,fn)=>Array.from(el(id).children).forEach((b,i)=>b.onclick=()=>fn(i))
+bind('distance',i=>{d=[4,6,8,12,16][i];if(angle==='walk')angle='front';reset()})
+bind('angle',i=>{angle=['front','side','walk'][i];if(angle==='walk')d=8;reset()})
+bind('mode',choose)
+el('extra').onchange=e=>{extra=e.target.value;choose(extra?3:1)}
+el('image').onclick=()=>choose(mode?0:alt)
+el('hold').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);hold=true;render()}
+el('hold').onlostpointercapture=()=>{hold=false;render()}
+el('hold').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold=true;render()}}
+el('hold').onkeyup=el('hold').onblur=()=>{hold=false;render()}
+el('play').onclick=()=>{if(timer)return stop();el('play').textContent='Pause';timer=setInterval(()=>{frame=(frame+1)%28;show()},50)}
+el('scrub').oninput=e=>{stop();frame=+e.target.value;show()}
+render()
+</script>
+</html>

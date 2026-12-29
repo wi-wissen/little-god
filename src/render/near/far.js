@@ -6,6 +6,7 @@
 //
 //   far.begin()   far.put(who, x, y, z, yaw, metres, align, options of folk.put, distance, left) → false: not there, take the crowd figure   far.end()
 
+import { CLOTH, SKULL } from './farCloth.js';
 import * as T from 'three';
 import { files } from '../models/folk/scene/pack.js';
 import { soft } from '../models/folk/scene/stuff.js';
@@ -111,12 +112,13 @@ vec3 farP = vec3(farPlace(farA.x), farPlace(farA.x >> 16u), farPlace(farA.y)), f
 int farLimb = int((farA.y >> 16u) & 15u); vec3 farRest = farP, farFront = farN;
 if (((farA.y & ${EVIL << 16}u) != 0u && farEvil < 0.5) || (farA.y & (aAnim.w > 1.5 ? ${(SHEATHED | DRAWN) << 16}u : aAnim.w > 0.5 ? ${SHEATHED << 16}u : ${DRAWN << 16}u)) != 0u) farP = vec3(0.0); else farBody(farP, farN, farLimb, vec3(farByte(farA.z, 24), farByte(farA.w, 0), farByte(farA.w, 8)), farEvil);
 `;
-const COLOUR = `
+const colour = (cloth) => `
 {
   uvec4 b = farTexel(farAt + 1); int dye = int(farA.y >> 24u);
   vec3 good = vec3(farByte(b.x, 0), farByte(b.x, 8), farByte(b.x, 16)), evil = vec3(farByte(b.y, 0), farByte(b.y, 8), farByte(b.y, 16)); good = farLight(good); evil = farLight(evil);
   if (dye == 1) good *= farUnpack(aWho.y); else if (dye == 2) good *= farUnpack(aWho.z); else if (dye == 3 && aWho.w > 0.5) good = mix(good, farUnpack(aWho.w) * dot(good, vec3(0.3, 0.55, 0.15)), 0.8);
   if (dye == 1) evil *= pow(farUnpack(aWho.y), vec3(${SHOWS.hair})); else if (dye == 2) evil *= pow(farUnpack(aWho.z), vec3(${SHOWS.skin})); else evil = nightWear(evil, dye == 3 ? 1.0 : 0.0, floor(aWho.x / 128.0) - 1.0);
+  ${cloth ? DRESS : ''}
   vFar = mix(good, evil, farEvil); vSoft = dye == 1 ? vec4(0.6, 0.6, 0.6, 0.45) : dye == 2 ? vec4(mix(vec3(0.34, 0.13, 0.08), vec3(0.2, 0.13, 0.14), farEvil), 0.4) : vec4(0.4, 0.32, 0.27, 0.0);
   vHead = farLimb == ${L.trunk} && dye > 0 && dye < 3 ? 1.0 : 0.0; vFade = floor(aFrom.z * 0.5) / 16.0;
   // Place in the picture of the face; hair keeps its own colour, and what looks aside has none
@@ -142,11 +144,67 @@ void farFace(inout vec3 c) {
   c = mix(c, t.rgb * vTan, t.a * vLook.x);
 }
 `;
+// The 1,000-triangle pool alone uses the garment atlas. Its two unused words
+// carry the wrap coordinates, so the crowd still shares a single draw.
+const CLOTH_OUT = 'varying vec3 vPattern; flat varying vec3 vCloth;\n';
+const DRESS = `
+  vPattern = vec3(float(b.z & 65535u) / 16384.0, float(b.z >> 16u) / 65535.0, dye == 3 ? 1.0 : 0.0);
+  vCloth = vec3(float(b.w), aWho.w, floor(aWho.x / 128.0) - 1.0);
+  if (b.w == ${SKULL}u) {
+    vPattern = farRest - vec3(0., float(b.z & 65535u) * 0.0001, float(b.z >> 16u) * 0.0001 - 0.2);
+    vCloth.yz = aWho.yz;
+  }
+`;
+const FABRIC = `
+uniform sampler2D uCloth;
+uniform float uClothRows;
+${NIGHT}
+vec3 farDye(float q) {
+  vec3 tone = vec3(mod(q,256.0),mod(floor(q/256.0),256.0),floor(q/65536.0)) / 255.0;
+  return tone * tone * 16.0;
+}
+vec3 farDress(vec3 c) {
+  bool head = vCloth.x == ${f(SKULL)};
+  vec2 uv = vPattern.xy;
+  if (head) uv = vec2(0.5 + atan(vPattern.x,vPattern.z)/6.2831853,0.5 - atan(vPattern.y,length(vPattern.xz))/3.14159265);
+  vec2 dx = dFdx(uv), dy = dFdy(uv);
+  if (uClothRows < 0.5 || vCloth.x < 0.5) return c;
+  vec2 cell = floor(vFace.zw + 0.5) * 1.5;
+  vec2 scale = vec2(vCloth.x < 1.5 ? 1.0 : 0.5);
+  if (head) {
+    cell.y += 1.0;
+    scale.x = 1.5;
+    if (abs(dx.x)>0.5) dx.x -= sign(dx.x);
+    if (abs(dy.x)>0.5) dy.x -= sign(dy.x);
+  } else if (vCloth.x > 1.5) cell += vec2(1.0, vCloth.x > 2.5 ? 0.5 : 0.0);
+  if (vCloth.x < 2.5) uv.x = fract(uv.x);
+  float inset = 2.5 / ${f(CLOTH.size)};
+  vec2 stepUV = 1.0 / vec2(${f(FACE.across * 1.5)}, uClothRows * 3.0);
+  vec2 tc = (cell + clamp(uv * scale, vec2(inset), scale - inset)) * stepUV;
+  dx *= scale * stepUV;
+  dy *= scale * stepUV;
+  vec4 a = textureGrad(uCloth, tc, dx, dy);
+  vec4 b = textureGrad(uCloth, tc + vec2(0., .5), dx, dy);
+  if (head) {
+    vec4 t = mix(a,b,vLook.y);
+    vec3 hair = farDye(vCloth.y), skin = farDye(vCloth.z);
+    hair = mix(hair,pow(hair,vec3(${SHOWS.hair})),vLook.y);
+    skin = mix(skin,pow(skin,vec3(${SHOWS.skin})),vLook.y);
+    return mix(c,t.rgb * mix(hair,skin,clamp((t.a-.25)/.75,0.,1.)),smoothstep(0.05,0.24,t.a));
+  }
+  if (vCloth.y > 0.5 && vPattern.z > 0.0) {
+    a.rgb = mix(a.rgb, farDye(vCloth.y) * dot(a.rgb, vec3(0.3,0.55,0.15)), vPattern.z * 0.8);
+  }
+  b.rgb = nightWear(b.rgb, vPattern.z, vCloth.z);
+  vec4 texel = mix(a,b,vLook.y);
+  return mix(c,texel.rgb,texel.a * 0.94);
+}
+`;
 /** The low version casts the shadow of the medium one too: a little slimmer, else it lies on it in spots */
 const SLIM = BODY.replace('int farLimb', 'farP -= farN * 0.022;\nint farLimb');
-export const vertexSource = (source, depth) => { const s = HEAD + (depth ? '' : PAINT + NIGHT) + source; return depth ? s.replace('#include <begin_vertex>', `${SLIM}\nvec3 transformed = farP;`) : s.replace('#include <beginnormal_vertex>', `${BODY}${COLOUR}\nvec3 objectNormal = farN;`).replace('#include <begin_vertex>', 'vec3 transformed = farP;'); };
-export function fragmentSource(source) {
-  const s = { fragmentShader: `varying vec3 vFar; varying vec4 vSoft; varying float vHead; flat varying float vFade; varying vec4 vFace; varying vec2 vLook; varying vec3 vTan;\nuniform sampler2D uFaces; uniform float uRows;\n${GRID}${FACES}${source}`.replace('#include <color_fragment>', 'if (vFade > 1.5 ? farGrid() >= vFade - 2.0 : farGrid() < vFade) discard;\ndiffuseColor.rgb = vFar;\nfarFace(diffuseColor.rgb);')
+export const vertexSource = (source, depth, cloth = false) => { const s = (cloth ? CLOTH_OUT : '') + HEAD + (depth ? '' : PAINT + NIGHT) + source; return depth ? s.replace('#include <begin_vertex>', `${SLIM}\nvec3 transformed = farP;`) : s.replace('#include <beginnormal_vertex>', `${BODY}${colour(cloth)}\nvec3 objectNormal = farN;`).replace('#include <begin_vertex>', 'vec3 transformed = farP;'); };
+export function fragmentSource(source, cloth = false) {
+  const s = { fragmentShader: `varying vec3 vFar; varying vec4 vSoft; varying float vHead; flat varying float vFade; varying vec4 vFace; varying vec2 vLook; varying vec3 vTan;\nuniform sampler2D uFaces; uniform float uRows;\n${GRID}${FACES}${cloth ? CLOTH_OUT + FABRIC : ''}${source}`.replace('#include <color_fragment>', 'if (vFade > 1.5 ? farGrid() >= vFade - 2.0 : farGrid() < vFade) discard;\ndiffuseColor.rgb = vFar;\nfarFace(diffuseColor.rgb);' + (cloth ? '\ndiffuseColor.rgb = farDress(diffuseColor.rgb);' : ''))
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, normalize(normalize(vViewPosition) + (viewMatrix * vec4(0.0, 0.5, 0.0, 0.0)).xyz), vSoft.w));')
     // As near: no shadow of the hair on the face
     .replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin.replaceAll('receiveShadow', '( receiveShadow && vHead < 0.5 )')) }; soft(s, 'vSoft.rgb'); return s.fragmentShader;
@@ -157,7 +215,8 @@ export const shade = (c) => { const b = c.map((x) => max(0, min(255, round(255 *
 /** @param {Record<string, any>} u @param {boolean} depth */
 function material(u, depth) {
   const m = depth ? new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }) : new T.MeshStandardMaterial({ roughness: 0.82, side: T.DoubleSide });
-  m.userData.uniforms = u; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = vertexSource(s.vertexShader, depth); if (!depth) s.fragmentShader = fragmentSource(s.fragmentShader); }; m.customProgramCacheKey = () => `far people ${depth}`; return m;
+  const cloth = !depth && !!u.uCloth;
+  m.userData.uniforms = u; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = vertexSource(s.vertexShader, depth, cloth); if (!depth) s.fragmentShader = fragmentSource(s.fragmentShader, cloth); }; m.customProgramCacheKey = () => `far people ${depth} ${cloth}`; return m;
 }
 
 // ---------------------------------------------------------------- everybody of one version
@@ -185,27 +244,37 @@ class Pool {
   dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.dispose(); this.material.dispose(); this.depth.dispose(); }
 }
 
-/** The faces, decoded by the browser; the lowest quality has them half as large */
-async function facesOf(tier) {
-  const file = `far-faces${REACH[tier] ? '' : '-1'}.webp`, r = await fetch(new URL(`${files.base}${file}`, document.baseURI)); if (!r.ok) throw new Error(`no ${file}`);
+/** Both atlases use the same ordering. Low only requests the smaller face atlas. */
+async function atlasOf(tier, clothes = false) {
+  const file = clothes ? 'far-cloth.webp' : `far-faces${REACH[tier] ? '' : '-1'}.webp`, r = await fetch(new URL(`${files.base}${file}`, document.baseURI)); if (!r.ok) throw new Error(`no ${file}`);
   return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 /** The lowest quality only draws the light level, which has a small file of its own */
 const fileOf = (tier) => (REACH[tier] ? 'far.bin' : 'far-1.bin'), bytesOf = async (tier) => { const file = fileOf(tier), r = await fetch(new URL(`${files.base}${file}`, document.baseURI)); if (!r.ok) throw new Error(`no ${file}`); return new Uint8Array(await r.arrayBuffer()); };
 
 /**
- * @param {T.Object3D} root @param {{ tier: string, shadow?: boolean, shadowFar?: number, source?: (() => Promise<Uint8Array>) | null, picture?: (() => Promise<any>) | null }} o source: bytes of far.bin or far-1.bin, picture: the faces (tests)
+ * @param {T.Object3D} root @param {{ tier: string, shadow?: boolean, shadowFar?: number, source?: (() => Promise<Uint8Array>) | null, picture?: (() => Promise<any>) | null, garments?: (() => Promise<any>) | null }} o source: bytes of far.bin or far-1.bin, picture: the faces (tests)
  */
-export function createFar(root, { tier, shadow = true, shadowFar = 60, source = typeof document === 'undefined' ? null : () => bytesOf(tier), picture = typeof document === 'undefined' ? null : () => facesOf(tier) }) {
+export function createFar(root, { tier, shadow = true, shadowFar = 60, source = typeof document === 'undefined' ? null : () => bytesOf(tier), picture = typeof document === 'undefined' ? null : () => atlasOf(tier), garments = typeof document === 'undefined' ? null : () => atlasOf(tier, true) }) {
   if (!source) return null;
-  const most = REACH[tier] ?? 0, who = new Map(), stats = { medium: 0, low: 0, cast: 0, failed: false, ready: false, faces: false }; /** @type {Pool[]} */ let pools = []; let textures = [], people = null, gone = false;
+  const most = REACH[tier] ?? 0, who = new Map(), stats = { medium: 0, low: 0, cast: 0, failed: false, ready: false, faces: false, clothes: false }; /** @type {Pool[]} */ let pools = []; let textures = [], people = null, gone = false;
   const fail = (e) => { stats.failed = true; console.warn(`[far] people stay simple in the distance (${e.message})`); };
   const ready = source().then(open).then((file) => { if (!gone) use(file); }).catch(fail);
   function use(file) {
     people = file.people; people.forEach((p, i) => who.set(p.name, { index: i, height: p.height, as: p.robe ? 'priest' : '' }));
-    const faces = { value: /** @type {T.Texture | null} */ (null) }, rows = { value: 0 }; if (picture) picture().then((image) => { if (gone) { image.close?.(); return; } const t = new T.Texture(image); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; textures.push(t); faces.value = t; rows.value = Math.ceil(file.people.length / FACE.across); stats.faces = true; }).catch((e) => console.warn(`[far] faces stay plain (${e.message})`));
+    const atlas = (get, key) => {
+      const map = { value: /** @type {T.Texture | null} */ (null) }, rows = { value: 0 };
+      if (get) get().then((image) => {
+        if (gone) { image.close?.(); return; }
+        const t = new T.Texture(image); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+        t.addEventListener('dispose', () => image.close?.());
+        t.needsUpdate = true; textures.push(t); map.value = t; rows.value = Math.ceil(file.people.length / FACE.across); stats[key] = true;
+      }).catch((e) => console.warn(`[far] ${key} stay plain (${e.message})`));
+      return [map, rows];
+    };
+    const [faces, rows] = atlas(picture, 'faces'), [cloth, clothRows] = atlas(most ? garments : null, 'clothes');
     const joints = jointTexture(file), pose = poseTexture(), all = [0, 1].map((l) => (l || most ? cornerTexture(file, l) : null)); textures.push(...[joints, ...all].filter(Boolean));
-    const u = (l) => ({ uCorners: { value: all[l] }, uJoints: { value: joints }, uPoses: { value: pose }, uTime: folkTime, uFaces: faces, uRows: rows });
+    const u = (l) => ({ uCorners: { value: all[l] }, uJoints: { value: joints }, uPoses: { value: pose }, uTime: folkTime, uFaces: faces, uRows: rows, ...(l ? {} : { uCloth: cloth, uClothRows: clothRows }) });
     const low = new Pool(root, 1, u(1)); pools = [most ? new Pool(root, 0, u(0)) : low, low, shadow && shadowFar ? new Pool(root, 1, u(1)) : null];
     const cast = pools[2]; if (cast) { cast.dress = (m) => { m.castShadow = true; m.receiveShadow = false; m.onBeforeShadow = () => { m.count = cast.count; }; m.onAfterShadow = () => { m.count = 0; }; }; cast.dress(cast.mesh); }
     stats.ready = true;
