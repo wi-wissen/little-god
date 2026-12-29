@@ -41,14 +41,14 @@ const BODY = {
   drawing: 'scripts/people/work/soldier-fjell-sword-body.png', k: K, front: M, side: S, rear: R, floor: FLOOR, tall: 1180, middle: 0.98, zoom: 2, shift: { side: SIDE },
   views: [{ yaw: 0, c: M }, { yaw: -Math.PI / 2, c: S }, { yaw: Math.PI, c: R }].map((v) => ({ w: 700, k: K, x: v.c - 350, y: 42, ...v })),
   hands: [[514, 628], [522, 700]], stout: 0.004, bareArm: true, weave: true,
-  few: { fur: 1800, furTips: 1e9, locks: 1e9, tress: 4450, topcord: 1180, mane: 2150, hands: 1600, blouse: 600, sleeves: 2000, boots: 1980, stockings: 900, trousers: 1200, badge: 640, metal: 1200, leather: 1700, plate: 1300, kilt: 2150, tab: 260, cloak: 2080, cape: 1850, bags: 700 },
+  few: { fur: 1800, furTips: 1e9, locks: 1e9, tress: 4450, topcord: 1180, mane: 2150, hands: 1600, blouse: 600, sleeves: 2000, boots: 2220, stockings: 900, trousers: 1200, badge: 640, metal: 1200, leather: 1700, plate: 1300, kilt: 2150, tab: 260, cloak: 2080, cape: 1850, bags: 700 },
   garments: {
     waist: 524, hull: { from: 530, to: 890, half: [...KILT.half, [890, 172]], back: [...KILT.back, [890, 768]], front: [...KILT.front, [890, 998]] },
     bodice: { none: true, slim: true, half: [[300, 92], [350, 102], [400, 103], [450, 102], [500, 102], [545, 102]], back: [[300, 772], [350, 768], [450, 778], [545, 792]], front: [[300, 955], [330, 972], [380, 986], [440, 990], [500, 986], [545, 984]], reach: 410, reachZ: 380, neckFront: 304, neckBack: 270, strap: [55, 55, 95], strapBack: 95, pit: 425, hem: 545, flank: 0.4, top: 270, map: [0.46, 0.52] },
     collar: { front: 312, back: 278, half: 80, shirt: true },
     arm: [[157, 342], [95, 500], [62, 628]], forearm: [[0, 33], [0.2, 35], [0.5, 31], [0.8, 25], [1, 21]],
     sleeve: { mid: 868, from: -0.16, to: 1.32, long: true, shape: [[-0.16, 16, 28, -4], [0, 38, 46, -3], [0.2, 48, 53, -1], [0.55, 53, 56, 0], [0.8, 48, 55, 0], [0.98, 44, 50, 0], [1.1, 40, 43, 0], [1.2, 36, 37, 0], [1.32, 33, 34, 0]], cuff: { at: 0.95, long: 0.22, thick: 0.013, r: 47, d: 54, off: 0, deep: 0.5 } },
-    boot: { place: true, blunt: true, x: 98, knee: 88, heel: 795, ankle: 54, long: 195, sole: 17, step: 5, block: 60, curve: -10, low: 45, top: 112, wide: [[0, 22], [20, 32], [50, 36], [90, 40], [125, 45], [155, 47], [178, 42], [195, 30]], high: [[0, 52], [22, 74], [55, 82], [85, 76], [105, 60], [125, 48], [155, 40], [178, 29], [195, 16]], shaft: [[0, 55, 46, 37], [0.5, 56, 45, 38], [0.92, 56, 48, 41], [1, 56, 51, 44]], lace: [55, 100], laceWide: 0.022 },
+    boot: { place: true, blunt: false, rounded: true, x: 98, knee: 88, heel: 795, ankle: 54, long: 195, sole: 17, step: 5, block: 60, curve: -10, low: 45, top: 112, wide: [[0, 22], [20, 32], [50, 36], [90, 40], [125, 45], [155, 47], [178, 42], [195, 30]], high: [[0, 52], [22, 74], [55, 82], [85, 76], [105, 60], [125, 48], [155, 40], [178, 29], [195, 16]], shaft: [[0, 55, 46, 37], [0.5, 56, 45, 38], [0.92, 56, 48, 41], [1, 56, 51, 44]], lace: [55, 100], laceWide: 0.022 },
     stocking: [[895, 88, 59, 862, 57], [925, 89, 62, 862, 60], [943, 90, 60, 862, 60], [953, 90, 53, 855, 53], [973, 90, 56, 853, 55], [985, 90, 47, 851, 47], [1000, 90, 50, 851, 50], [1010, 91, 44, 851, 44], [1022, 91, 46, 851, 45], [1044, 92, 42, 851, 43]],
     wear: {
       trousers: { from: 585, to: 910, outer: [[560, 96], [700, 128], [800, 150], [860, 162], [890, 157], [910, 118]], inner: [[780, 0.5], [820, 4], [870, 14], [895, 22], [910, 45]], back: [[560, 812], [760, 810], [800, 799], [870, 796], [895, 802], [910, 824]], front: [[560, 972], [700, 968], [820, 952], [870, 952], [895, 945], [910, 912]], crotch: [760, 850], blouse: 0.007 },
@@ -70,7 +70,7 @@ const BODY = {
       disc: { part: 'badge', box: 'disc', dye: 'disc', near: [228, 305], r: 34, relief: 'sun', bone: 'chest', upright: 0.75 }
     }
   },
-  far: { face: 1300, mane: 280, stray: 0, hands: 500, lashes: 60, teeth: 0, maw: 0, metal: 0, leather: 200, plate: 160, cloak: 400, cape: 320, fur: 280, furTips: 360, tress: 860, topcord: 110, badge: 90, tassel: 30, blouse: 0, sleeves: 600, kilt: 380, tab: 60, trousers: 380, stockings: 180, boots: 1180, bags: 0 },
+  far: { face: 1300, mane: 280, stray: 0, hands: 500, lashes: 60, teeth: 0, maw: 0, metal: 0, leather: 200, plate: 160, cloak: 400, cape: 320, fur: 280, furTips: 360, tress: 860, topcord: 110, badge: 90, tassel: 30, blouse: 0, sleeves: 600, kilt: 380, tab: 60, trousers: 380, stockings: 180, boots: 1720, bags: 0 },
   boxes: {
     hairLong: [2608, 1062, 920, 396], hairBun: [2928, 1180, 280, 170], hairTail: [3150, 1150, 70, 200], // one width further: on the picture of the hair (part 'tress')
     cloak: [4, 4, 1280, 700], cowl: [4, 712, 1280, 300], fur: [4, 1020, 1280, 330], kilt: [4, 1358, 1100, 300], belt: [4, 1666, 1100, 70], plate: [1292, 4, 748, 300], tab: [1292, 312, 260, 480], shirt: [1560, 312, 200, 150], shirtBack: [1768, 312, 200, 150], locksF: [1560, 470, 480, 322], bun: [1540, 800, 200, 212], tie: [1748, 800, 120, 60], tail: [1748, 868, 50, 144], tassel: [1806, 868, 50, 144], disc: [1864, 868, 176, 176],
