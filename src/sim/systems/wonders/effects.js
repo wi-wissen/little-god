@@ -1,9 +1,9 @@
 // What the four great miracles do. m = entity 'wonder' (systems/wonders.js), t = ticks since it began.
-// { start?(sim, m), tick(sim, m, t), end?(sim, m), danger(m) → places [x, z] to run away from }
+// { start?(sim, m), tick(sim, m, t), end?(sim, m), evacuate?(sim, m, t), danger(m) → places [x, z] to run away from }
 
 import { release } from '../army/muster.js';
 import { WONDERS as W } from '../../data/wonders.js';
-import { TRIG, dist2, icos, idiv, isin, wrap } from '../../fixed.js';
+import { M, TRIG, dist2, icos, idiv, isin, wrap } from '../../fixed.js';
 import { walkable } from '../../nav.js';
 import { allied } from '../../relations.js';
 import { SIZE } from '../../terrain.js';
@@ -15,8 +15,10 @@ import { maxHp } from '../creature.js';
 import { quench } from '../fire.js';
 import { worldtree } from './worldtree.js';
 import { harm, isTarget, ownerOf } from '../miracles/harm.js';
-import { shielded } from '../miracles/shield.js';
-import { hurt, leaveTown } from '../people.js';
+import { shielded, underDome } from '../miracles/shield.js';
+import { flee, hurt, leaveTown } from '../people.js';
+import { begin } from '../people/day.js';
+import { canFlee } from '../people/react.js';
 import { onLand } from '../physics.js';
 import { eachPoint, shift } from './ground.js';
 
@@ -138,6 +140,42 @@ const earthquake = {
 
 const roof = (b) => !b.site && !['field', 'meadow', 'wall', 'strongWall', 'lamp', 'column', 'pillory', 'well', 'fertility', 'nameWell', 'graveyard'].includes(b.type);
 
+const sheltered = (p, roofs) => !p.fly && !p.wall && roofs.some((b) => !edgeDist(b, p.x, p.z));
+
+/** Look one warning period ahead. Run across the track: the cloud outruns a person on foot. */
+function evacuate(sim, m, t) {
+  const w = W.hailstorm;
+  if (t % w.every || sim.tick >= m.until) return;
+  const ahead = w.speed * Math.min(w.warn + Math.min(0, t), m.until - sim.tick - 1);
+  const s = isin(m.rot), c = icos(m.rot), end = at(m, m.rot, ahead);
+  const roofs = sim.near(m.x, m.z, ahead + w.r + FAR, 'building').filter(roof);
+  for (const p of sim.near(m.x, m.z, ahead + w.r, 'person')) {
+    if (!canFlee(sim, p) || allied(sim, m.god, ownerOf(sim, p))) continue;
+    const dx = p.x - m.x, dz = p.z - m.z;
+    const along = idiv(dx * s + dz * c, TRIG), side = dx * c - dz * s;
+    const closest = along < 0 ? m : along > ahead ? end : at(m, m.rot, along);
+    if (dist2(closest.x, closest.z, p.x, p.z) > w.r * w.r) continue;
+    if (sheltered(p, roofs) || underDome(sim, p.x, p.z)) continue;
+    // Split the centre row so the whole crowd does not try the same exit.
+    const sign = Math.sign(side) || (p.id % 2 ? 1 : -1);
+    // A row of buildings may block either exit. Find walkable ground beyond the
+    // ice and wait there until the trailing edge has passed the original position.
+    const ticks = Math.min(m.until - sim.tick, Math.max(0, -t) + idiv(Math.max(0, along + w.r), w.speed) + w.every);
+    const line = at(m, m.rot, along);
+    let safe = false;
+    for (const dir of [sign, -sign]) {
+      const edge = at(line, wrap(m.rot + dir * 1024), w.r + 2 * M);
+      for (const shift of [0, -3, 3, -6, 6, -9, 9]) {
+        const to = at(edge, m.rot, shift * M);
+        if (!walkable(sim, to.x, to.z)) continue;
+        if (begin(sim, p, 'flee', to.x, to.z, { ticks })) { safe = true; break; }
+      }
+      if (safe) break;
+    }
+    if (!safe) flee(sim, p, p.x - sign * c, p.z + sign * s);
+  }
+}
+
 function hail(sim, m, t) {
   const w = W.hailstorm, hit = w.first + idiv((w.last - w.first) * t, w.ticks - w.every);
   quench(sim, m.x, m.z, w.r);
@@ -147,7 +185,7 @@ function hail(sim, m, t) {
   for (const e of sim.near(m.x, m.z, w.r)) {
     if ((!isBody(e) && e.kind !== 'creature') || !isTarget(e)) continue;
     if (allied(sim, m.god, ownerOf(sim, e))) continue;
-    if (isBody(e) && !e.fly && !e.wall && roofs.some((b) => !edgeDist(b, e.x, e.z))) continue;
+    if (isBody(e) && sheltered(e, roofs)) continue;
     harm(sim, e, hit, m.type, m.god);
   }
   for (const b of buildings) {
@@ -163,6 +201,7 @@ function hail(sim, m, t) {
 }
 
 const hailstorm = {
+  evacuate,
   ticks: () => W.hailstorm.ticks,
   tick(sim, m, t) {
     const w = W.hailstorm;

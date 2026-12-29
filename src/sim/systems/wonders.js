@@ -87,9 +87,10 @@ export default {
     for (const m of [...sim.all('wonder')]) {
       if (!sim.get(m.id)) continue;
       const fx = EFFECTS[m.type], t = sim.tick - m.from;
+      fx.evacuate?.(sim, m, t);
       if ((t + 100 * ESCAPE.every) % ESCAPE.every === 0) {
         const places = fx.danger(m);
-        for (const [x, z] of places) scare(sim, x, z, ESCAPE.people);
+        if (!fx.evacuate) for (const [x, z] of places) scare(sim, x, z, ESCAPE.people);
         escape(sim, m, places);
       }
       if (t < 0) continue;

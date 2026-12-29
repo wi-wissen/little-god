@@ -177,6 +177,47 @@ describe('earthquake', () => {
 });
 
 describe('hailstorm', () => {
+  it('gives worshippers time to clear a street near the end of the storm and keeps them away until it passes', () => {
+    const sim = new Sim({ land: 'city', seed: 1 });
+    const altar = sim.list('building').find(b => b.type === 'altar'), town = sim.get(altar.town);
+    const tower = addBuilding(sim, town, 'hailstorm', town.x + 90 * M, town.z, 0, { charge: CHARGE.need });
+    const z = altar.z - 10 * M, crowd = sim.list('person').slice(0, 80);
+    // Opposite the altar, a temple and a wonder block one side of the street.
+    for (const [i, p] of crowd.entries()) {
+      sim.move(p, altar.x + ((i % 5) - 2) * 1300, altar.z - 7600 - Math.floor(i / 5) * 1300);
+      p.born = sim.tick - 30000;
+      makeDisciple(sim, p, p.x, p.z);
+    }
+    sim.run(120);
+    const praying = crowd.filter(p => p.anim === 'pray');
+    expect(praying.length).toBeGreaterThan(20);
+    sim.command({ type: 'wonder', god: 0, target: tower.id, x: altar.x + 105 * M, z, dir: 3072 });
+    sim.run(200);
+    expect(praying.some(p => p.act === 'flee')).toBe(false);
+    sim.run(120);
+    const storm = sim.list('wonder')[0];
+    expect(storm.x - altar.x).toBeGreaterThan(storm.r + 15 * M);
+    expect(praying.filter(p => p.act === 'flee').length).toBeGreaterThan(praying.length / 2);
+    sim.run(130);
+    expect(praying.filter(p => p.hp > 0 && Math.abs(p.z - z) > storm.r).length).toBeGreaterThan(praying.length * 0.75);
+    sim.run(60);
+    expect(sim.count('wonder')).toBe(0);
+    expect(praying.filter(p => !sim.get(p.id)).length).toBeLessThan(3);
+  });
+
+  it('does not send people out from under a roof or a shield or spend the shield on a warning', () => {
+    const w = world('hailstorm'), { sim, town, x, z } = w;
+    addBuilding(sim, town, 'villa', x, z, 0);
+    const home = addPerson(sim, town, x, z), protectedOne = addPerson(sim, town, x + 12 * M, z);
+    const shield = sim.add({ kind: 'miracle', type: 'shield', god: 0, mode: 'pour', x: protectedOne.x, z, from: sim.tick, until: sim.tick + 500, hp: 1000, r: 4000, n: 0 });
+    const exposed = addPerson(sim, town, x, z - 11 * M);
+    w.fire();
+    expect(exposed.act).toBe('flee');
+    expect(home.act).not.toBe('flee');
+    expect(protectedOne.act).not.toBe('flee');
+    expect(shield.hp).toBe(1000);
+  });
+
   it('warns downrange, crosses both armies, hits harder later and spares people under roofs', () => {
     const w = world('hailstorm'), { sim, x, z } = w;
     const field = addBuilding(sim, w.foe, 'field', x + 85 * M, z, 0, { ripe: 1000, crop: 100 });

@@ -9,6 +9,12 @@ const isDome = (m) => m.type === 'shield' && m.mode === 'pour' && !m.air && m.hp
 const within = (m, x, z) => dist2(m.x, m.z, x, z) <= m.r * m.r;
 function domes(sim) { const out = []; for (const m of sim.all('miracle')) if (isDome(m)) out.push(m); return out; }
 
+/** Shelter without spending shield strength. */
+export function underDome(sim, x, z) {
+  for (const m of sim.all('miracle')) if (isDome(m) && within(m, x, z)) return true;
+  return false;
+}
+
 function wear(sim, m, amount, x, z) {
   m.hp -= amount;
   if (m.hp <= 0) m.until = Math.min(m.until, sim.tick);
