@@ -5,6 +5,7 @@ import { BRAND } from '../brand.js';
 import { audio, channels } from '../audio/bus.js';
 import { steering } from '../game/steering.js';
 import { voice } from '../game/voice.js';
+import { handLook, HAND_OPTIONS } from '../render/handLook.js';
 import { flashes } from '../render/flashes.js';
 import { storeTier, storedTier } from '../render/quality.js';
 
@@ -21,8 +22,17 @@ const contrast = () => globalThis.matchMedia?.('(prefers-contrast: more)').match
 export const PACES = { min: 40, max: 200, step: 10 }, CAMERA = ['move', 'turn', 'zoom'], BACK = ['backMove', 'backTurn', 'backTilt', 'backZoom'];
 const camera = () => ({ ...Object.fromEntries(CAMERA.map((k) => [k, number(`camera.${k}`, (v) => v >= PACES.min && v <= PACES.max, 100)])), ...Object.fromEntries(BACK.map((k) => [k, read(`camera.${k}`) === '1'])) });
 const levels = Object.fromEntries(channels.map(k => [k, number('volume.' + k, v => v >= 0 && v <= 100, 100)]));
-export const settings = reactive({ levels, camera: camera(), quiet: read('quiet') ? read('quiet') === '1' : !contrast(), quality: storedTier() ?? '', /** the view for developers */ dev: read('dev') === '1', figures: read('figures') !== '0', flashes: read('flashes') !== '0', calm: read('calm') ? read('calm') === '1' : system(), volume: number('volume', (v) => v >= 0 && v <= 100, 70), type: number('type', (v) => TYPE_SIZES.includes(v), 100) });
+const hand = Object.fromEntries(Object.entries(HAND_OPTIONS).map(([name, choices]) => {
+  const saved = read(`hand.${name}`);
+  return [name, choices.includes(saved) ? saved : choices[0]];
+}));
+export const settings = reactive({ hand, levels, camera: camera(), quiet: read('quiet') ? read('quiet') === '1' : !contrast(), quality: storedTier() ?? '', /** the view for developers */ dev: read('dev') === '1', figures: read('figures') !== '0', flashes: read('flashes') !== '0', calm: read('calm') ? read('calm') === '1' : system(), volume: number('volume', (v) => v >= 0 && v <= 100, 70), type: number('type', (v) => TYPE_SIZES.includes(v), 100) });
 
+export function setHand(name, value) {
+  if (!Object.hasOwn(HAND_OPTIONS, name) || !HAND_OPTIONS[name].includes(value)) return;
+  handLook[name] = settings.hand[name] = value;
+  write(`hand.${name}`, value);
+}
 export function setQuality(tier) { settings.quality = tier; storeTier(tier || null); }
 export function setDev(on) { settings.dev = on; write('dev', on ? '1' : '0'); }
 export function setCalm(on, engine) {
@@ -47,6 +57,7 @@ export function setPace(name, v) { settings.camera[name] = Math.max(PACES.min, M
 export function setBack(name, on) { settings.camera[name] = on; write(`camera.${name}`, on ? '1' : '0'); apply(); }
 export function setType(v) { settings.type = v; write('type', v); apply(); }
 function apply() {
+  Object.assign(handLook, settings.hand);
   voice.figures = settings.figures;
   for (const k of CAMERA) steering[k] = settings.camera[k] / 100;
   for (const k of BACK) steering[k] = settings.camera[k];
