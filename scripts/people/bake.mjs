@@ -101,7 +101,11 @@ for (const [name, spec] of Object.entries(PEOPLE)) {
   // what dye.py needs: the clothes as they hang in the drawing
   { const work = new URL('./work/', import.meta.url); mkdirSync(work, { recursive: true }); writeFileSync(new URL(`${name}-dress.json`, work), JSON.stringify(Object.fromEntries(Object.entries(clothes.parts).map(([n, m]) => [n, { uv: m.a.uv, q: m.q.map((p) => p.map(r4)), tri: m.tri, dye: m.dye }])))); for (const m of Object.values(clothes.parts)) { delete m.q; delete m.dye; } }
   if (G.mane && spec.sheet.body?.few?.mane) G.mane = thin(G.mane, spec.sheet.body.few.mane, undefined, true);
-  for (const [n, m] of Object.entries(clothes.parts)) G[n] = thin(m, (spec.sheet.body?.few?.[n] ?? spec.sheet.few?.[n] ?? FEW[n] ?? 1e9));
+  // Straight laces can use fewer points than the curved toe and welt.
+  const contour = (n, m) => n === 'boots' && spec.sheet.body?.garments?.boot?.rounded
+    ? v => m.p[v][1] < 0.035 ? 95 : m.p[v][1] < 0.09 ? 12 : 1
+    : undefined;
+  for (const [n, m] of Object.entries(clothes.parts)) G[n] = thin(m, (spec.sheet.body?.few?.[n] ?? spec.sheet.few?.[n] ?? FEW[n] ?? 1e9), contour(n, m));
 
   function geometry(m) {
     const g = new T.BufferGeometry(), count = m.p.length, n = m.n ?? normals(m.p, m.tri), set = (k, l, size) => g.setAttribute(k, new T.Float32BufferAttribute(l.flat(), size)); set('position', m.p, 3); set('normal', n, 3); for (const k in m.a) set(k, m.a[k].map((x) => (Array.isArray(x) ? x : [x])), Array.isArray(m.a[k][0]) ? m.a[k][0].length : 1); g.setIndex(m.tri.flat());
@@ -114,7 +118,7 @@ for (const [name, spec] of Object.entries(PEOPLE)) {
   // After between.mjs for the in-between ages, refresh with mouths.mjs before running middle.mjs.
   const levels = [];
   for (const [level, share] of [[0, 1], [1, 0.42]]) {
-    const L = {}, few = level ? spec.sheet.body?.far ?? {} : {}; for (const [n, m] of Object.entries(G)) { if (few[n] === 0 || (level && n === 'face' && name.startsWith('mira-'))) continue; const q = level ? (n === 'hands' ? (h) => thinHands(h, few.hands ?? HANDS[1], J) : thin)(m, few[n] ?? (n === 'face' ? 3000 : Math.max(LEAST[n] ?? 0, Math.round(m.tri.length * share))), n === 'face' ? (v) => (m.p[v][2] > head[2] + 0.03 && m.p[v][1] > head[1] - 0.12 ? 6 : 1) : undefined, true) : m; L[n] = geometry(q); }
+    const L = {}, few = level ? spec.sheet.body?.far ?? {} : {}; for (const [n, m] of Object.entries(G)) { if (few[n] === 0 || (level && n === 'face' && name.startsWith('mira-'))) continue; const q = level ? (n === 'hands' ? (h) => thinHands(h, few.hands ?? HANDS[1], J) : thin)(m, few[n] ?? (n === 'face' ? 3000 : Math.max(LEAST[n] ?? 0, Math.round(m.tri.length * share))), n === 'face' ? (v) => (m.p[v][2] > head[2] + 0.03 && m.p[v][1] > head[1] - 0.12 ? 6 : 1) : contour(n, m), true) : m; L[n] = geometry(q); }
     levels.push({ L, meta: { ...extra } });
   }
   fitMouth(name, levels[0].L, levels[1].L, levels[0].meta, levels[1].meta);
