@@ -34,9 +34,20 @@ export function createRig(info, upright = info.ages.length - 1, press = 0.06, pl
     flat = planted * clamp(w[upright] / 0.3); /* the hands of the adult, drawn hanging, turn to stand flat between the ages */ sink = planted * 0.055 * stand.quad.y * clamp(w[upright] / 0.2) * (1 - 0.5 * ss(0.4, 0.8, w[upright])); deep1 = ss(0, 0.06, w[upright]) / Math.max(1e-3, w[upright]); // planted: with the front hooves on the ground he leans far enough at every age between, none hangs above it
   }
   /** Bends a limb so that its end lies at T; w: how far. */
-  function reach(k, root, mid, end, T, w) {
+  function reach(k, root, mid, end, T, w, stride) {
     const A = P[root], M = P[mid], O = P[end], [la, lb] = long[k]; a1.copy(O).lerp(T, w).sub(A); const d = clamp(a1.length(), Math.abs(la - lb) * 1.02 + 1e-4, (la + lb) * 0.998); a1.normalize();
     a2.copy(M).sub(A); a3.copy(a2).addScaledVector(a1, -a2.dot(a1)); if (a3.length() < la * 0.05) a3.addScaledVector(Z, k[0] === 'F' ? la * 0.1 : -la * 0.1).addScaledVector(a1, -a3.dot(a1)); a3.normalize();
+    // A swinging paw crosses the resting limb. Its projected elbow can then flip sides.
+    // Guide the bend in the direction of travel, back for elbows and forward for knees.
+    if (stride > 0) {
+      const front = k[0] === 'H', side = k[1] === 'L' ? 1 : -1;
+      a4.crossVectors(X, a1).multiplyScalar(front ? 1 : -1);
+      a4.x += side * (info.kind === 'turtle' ? 0.9 : 0.08);
+      a3.lerp(a4.normalize(), stride);
+      // Take the outside arc when the drawn and running poses bend in opposite directions.
+      a3.x += side * 2 * stride * (1 - stride);
+      a3.addScaledVector(a1, -a3.dot(a1)).normalize();
+    }
     const co = clamp((la * la + d * d - lb * lb) / (2 * la * d), -1, 1); a4.copy(a1).multiplyScalar(la * co).addScaledVector(a3, la * Math.sqrt(1 - co * co)); // the new middle, from the root
     a5.copy(O).sub(M).normalize(); q1.setFromUnitVectors(a2.normalize(), a6.copy(a4).normalize()); Q[root].premultiply(q1); M.copy(A).add(a4); O.copy(A).addScaledVector(a1, d); a6.copy(O).sub(M).normalize(); q1.setFromUnitVectors(a5, a6); Q[mid].premultiply(q1);
   }
@@ -60,9 +71,19 @@ export function createRig(info, upright = info.ages.length - 1, press = 0.06, pl
     if (free > 0.001 || c.sit > 0.01) { low = Infinity; const t = high.toe; for (const n of 'LR') { low = Math.min(low, P[`toe${n}`].y - t); a1.set(0, 0, t * 2).applyQuaternion(E[`toe${n}`]).add(P[`toe${n}`]); low = Math.min(low, a1.y - t, P[`foot${n}`].y - t * 1.6, P[`shin${n}`].y - t * 1.4); } if (c.sit > 0.01) low = Math.min(low, P.hips.y - wide * 1.25); const dy = -low * free + c.lift * H * 0.25 * free; for (const b of BONES) P[b].y += dy; low = dy; }
     // sitting with short arms: the chest comes down until the front paws stand on the ground
     if (c.hips0 < -0.2 && c.plantH > 0.5 && s > 0.01) { const over = Math.min(P.armL.y, P.armR.y) - S1.HL.y - (long.HL[0] + long.HL[1]) * 0.97; if (over > 0) { const more = Math.asin(clamp(over / Math.max(0.1, S1.reach), 0, 0.7)) * s; lean += more; from.y += low; euler(L.hips, c.hips0 + lean, c.hips1, c.hips2); euler(L.neck, c.neck0 - lean * 0.6 + o.pitch * 0.35, c.neck1 + o.yaw * 0.4, c.neck2 + o.pet * 0.08); forward(B, from); } }
+    // Establish the bend early in the transition, before the paw passes under the body.
+    const stride = own ? 0 : ss(0, 0.25, c.stride);
     for (const [k, a, b, e, tip, n] of PAWS) {
       const w = (k[0] === 'H' ? c.plantH : c.plantF) * (1 - ss(0, 0.5, tuck)); if (w < 0.001) continue; const p0 = c[`p${k}0`], p1 = c[`p${k}1`]; a5.copy(S0[k]).lerp(S1[k], s); if (k[0] === 'H') a5.y -= sink * tall * s; a5.z += p0 * H; a5.y += p1 * H; if (k[0] === 'H') a5.x += (n === 'L' ? 1 : -1) * c[`p${k}2`] * H; const T = a5.clone(), hold = w * (1 - 0.8 * ss(0.12, 0.6, p1)), end = e + n, toe = tip + n;
-      reach(k, a + n, b + n, end, T, w); Q[end].slerp(q2.copy(B[end]).premultiply(turnX(q1, clamp(-p0 * 0.5, -0.6, 0.6) * ss(0, 0.2, p1))), hold); P[toe].copy(arm[toe]).applyQuaternion(Q[end]).add(P[end]); Q[toe].copy(B[toe]).slerp(q2.copy(Q[end]).multiply(q1.copy(B[end]).invert()).multiply(B[toe]), 1 - hold);
+      // Only the two segments above the wrist or hock can fold to lift it.
+      // Keep room for the bend even when the back dips mid-stride.
+      const span = long[k][0] + long[k][1];
+      T.y -= stride * p1 * Math.max(0, H - 0.8 * span);
+      reach(k, a + n, b + n, end, T, w, stride);
+      // Fold the paw back during recovery and unfold it before contact.
+      const roll = clamp(-p0 * 0.5, -0.6, 0.6) * ss(0, 0.2, p1) + stride * p1 * (k[0] === 'H' ? 2 : 1);
+      Q[end].slerp(q2.copy(B[end]).premultiply(turnX(q1, roll)), hold);
+      P[toe].copy(arm[toe]).applyQuaternion(Q[end]).add(P[end]); Q[toe].copy(B[toe]).slerp(q2.copy(Q[end]).multiply(q1.copy(B[end]).invert()).multiply(B[toe]), 1 - hold);
     }
     // falling out of an upright stance nothing goes into the ground: the whole body is lifted instead
     let deepest = 0; for (const b of LOW) deepest = Math.min(deepest, P[b].y); const lift = -deepest - 0.03 * S0.y; if (lift > 0) for (const b of BONES) P[b].y += lift;

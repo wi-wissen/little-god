@@ -35,6 +35,26 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
   it('every action runs at every age: finite, near the ground, never far below it', () => {
     for (const g of [0, 0.45, 0.72, 1]) for (const a of c.actions) { settle(a, g, 6); for (let i = 0; i < 40; i++) { c.update(0.1); const l = Object.values(P()); for (const p of l) if (!Number.isFinite(p.x + p.y + p.z)) throw new Error(`${a} at ${g}`); const low = Math.min(...['toeL', 'toeR', 'fingL', 'fingR', 'hips', 'head'].map((b) => P()[b].y)); expect(low, `${a} at ${g}`).toBeGreaterThan(-0.02 * c.height); expect(low, `${a} at ${g}`).toBeLessThan(0.45 * c.height); } }
   });
+  if (!HEROES[kind].stands) it('keeps elbows back, knees forward and limb lengths fixed through a teenage gallop', () => {
+    settle('idle', 0.45, 80);
+    const limbs = [];
+    for (const n of 'LR') for (const [a, b, d, sign] of [['arm', 'fore', 'hand', -1], ['leg', 'shin', 'foot', 1]]) {
+      const root = P()[a + n], joint = P()[b + n], end = P()[d + n];
+      limbs.push({ root, joint, end, sign, upper: root.distanceTo(joint), lower: joint.distanceTo(end) });
+    }
+    settle('run', 0.45, 80);
+    for (let frame = 0; frame < 144; frame++) {
+      c.update(1 / 90);
+      for (const { root, joint, end, sign, upper, lower } of limbs) {
+        expect(joint.distanceTo(root)).toBeCloseTo(upper, 5);
+        expect(joint.distanceTo(end)).toBeCloseTo(lower, 5);
+        // Signed distance to the shoulder–wrist or hip–hock line in side view.
+        const axis = end.clone().sub(root).normalize();
+        const offset = joint.clone().sub(root);
+        expect(sign * (offset.z * -axis.y + offset.y * axis.z)).toBeGreaterThan(0);
+      }
+    }
+  });
   // The author's decision: four of them stand upright when grown; the ape stays on his knuckles as drawn and stands up to carry, throw and fight.
   if (HEROES[kind].stands) it('on his knuckles at every age, upright only with his hands full or in a fight', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 80); expect(P().fingL.y).toBeLessThan(c.height * 0.12); expect(P().fingR.y).toBeLessThan(c.height * 0.12); const low = P().head.y; for (const a of ['carry', 'block']) { settle(a, g, 80); expect(P().fingL.y, a).toBeGreaterThan(c.height * 0.25); expect(P().head.y, a).toBeGreaterThan(low * 1.08); expect(P().head.y, a).toBeGreaterThan(c.height * 0.65); } } });
   else it('small on four legs, grown up upright', () => { settle('idle', 0); expect(P().fingL.y).toBeLessThan(c.height * 0.12); settle('idle', 1, 80); expect(P().fingL.y).toBeGreaterThan(c.height * 0.25); expect(P().head.y).toBeGreaterThan(c.height * 0.65); });
