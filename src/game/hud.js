@@ -322,7 +322,10 @@ function stateOfRequest({ sim, god }, line) {
 function makeRoom(lines, line) {
   const p = partOf(line), end = lines.length;
   // danger, and what the hand is just doing: at once, only a farewell goes first; what was being read comes back afterwards
-  if (line.now || (typeof line.text === 'string' && (DANGER.test(line.text) || /^l[^.]+\.k\d+\.[gb]$/.test(line.text)))) { const i = lines.findIndex((l) => !l.scene); return i < 0 ? end : i; }
+  if (line.now || (typeof line.text === 'string' && (DANGER.test(line.text) || /^l[^.]+\.k\d+\.[gb]$/.test(line.text)))) {
+    // … but what was said in the same moment keeps its order: first the call, then its echo
+    const i = lines.findIndex((l) => !l.scene && !(line.now && l.now && l.tick === line.tick)); return i < 0 ? end : i;
+  }
   if (!p || (p.asks && !p.tip)) return end;
   const old = (l) => { const q = partOf(l); return !l.scene && q?.of === p.of && q.asks; }, at = lines.findIndex(old), head = partOf(lines[0] ?? {})?.of;
   for (let i = end - 1; i >= 0; i--) if (old(lines[i])) lines.splice(i, 1);
@@ -358,7 +361,7 @@ export function say(engine, { who, text, scene = '', talk = '', now = 0, of = ''
   // the closing words of the last quest may come right after the victory
   if (!scene && engine.hud.over === 'won' && tick <= s.wonAt + FRESH && closes(text)) scene = 'last';
   for (const old of ANSWERED[text] ?? []) s.lines = s.lines.filter((l) => l.text !== old || tellHeard(engine, l));
-  const at = makeRoom(s.lines, { text, now });
+  const at = makeRoom(s.lines, { text, now, tick });
   if (s.lines.length >= MAX_LINES) return;
   s.lines.splice(at, 0, { id: s.next++, who, text, scene, talk, now, tick, ...(of ? { of } : {}), ...(look?.length ? { look } : {}) }); showLine(engine);
 }
