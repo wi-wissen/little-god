@@ -175,7 +175,11 @@ export function tower(b, w, h, { cloth = false, rows = 4 } = {}) {
     const slope = Math.atan((w - cap) / (2 * h));
     around(b, w / 2, 0, 5, (i) => b.at([0, 0, 0], [-slope, 0, 0], () => {
       if (cloth && i === 0) b.at([0, h * 0.66, 0.18], 0, () => b.banner(w * 0.47, h * 0.41));
-      else b.at([0, h * 0.16, 0.04], 0, () => b.leaf(min(0.5, w * 0.15), h * 0.15, 0.31, 'pane', 0.015, { glow: 0.8 }));
+      else b.at([0, h * 0.16, 0.04], 0, () => {
+        const width = min(0.5, w * 0.15), height = h * 0.15;
+        if (fine.on) b.leaf(width, height, 0.31, 'pane', 0.015, { glow: 0.8 });
+        else b.add('detail', new T.PlaneGeometry(width, height + 0.2), 'pane', [0, (height + 0.2) / 2, 0.015], undefined, 1, { glass: true, glow: 0.8 });
+      });
     }));
     b.at([0, h, 0], 0, () => parapet(b, cap, false));
     for (let i = 0; i < 3; i++) {
