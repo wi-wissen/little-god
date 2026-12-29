@@ -22,7 +22,10 @@ const { abs, asin, max, min, round } = Math, ROOT = fileURLToPath(new URL('../..
 const slice = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), byte = (x) => max(0, min(255, round(x))), srgb = (x) => byte(255 * (x <= 0.0031308 ? 12.92 * max(0, x) : 1.055 * x ** (1 / 2.4) - 0.055));
 
 function human(name) {
-  const other = VARIANTS[name]; let parts = unpack(slice(readFileSync(join(ROOT, `public/folk/human-${other?.from ?? name}-1.bin`)))); if (other) parts = vary(parts, other); return { parts, person: createHuman(parts) };
+  const other = VARIANTS[name];
+  const parts = unpack(slice(readFileSync(join(ROOT, `public/folk/human-${other?.from ?? name}-1.bin`))));
+  if (other) vary(parts, other);
+  return { parts, person: createHuman(parts) };
 }
 
 /** Places on the finished surface with their colour and direction. */
@@ -87,7 +90,18 @@ function simplify(s, dots, name) {
   // The eye as it is seen between the lids
   const eyeK = new Set(s.rest.flatMap((r, k) => (r.part === 'eye' ? [k] : []))), eyes = [...eyeK].map((k) => { const l = dots.filter((x) => x.k === k && x.n[2] > 0.3), at = [0, 1, 2].map((j) => (j === 2 ? max(...l.map((x) => x.p[2])) + 0.012 : l.reduce((n, x) => n + x.p[j] * x.area, 0) / l.reduce((n, x) => n + x.area, 0))), wide = (j) => Math.sqrt(l.reduce((n, x) => n + (x.p[j] - at[j]) ** 2, 0) / l.length); return { at, w: 2.1 * wide(0), h: 2.3 * wide(1), dots: l }; });
   return TRIANGLES.map((goal, level) => {
-    const m = lighten(s, dots, paints[level], goal, { fewest: level ? 0.4 : 0.25, eyes: level ? [] : eyes, lift: level ? 0.022 : 0.012, stiff: level ? 14 : 90, crumb: level ? 0.004 : 0.0012, edge: level ? 16 : 10, gap: level ? 0.02 : 0.011, skin: level ? new Set(['boots', 'mane', 'hands']) : new Set(), weigh: (part, p) => WEIGH[level](part, p, J), drop: (part) => level === 1 && ((COLD.has(part) && part !== 'cold') || /^(hilt|sheath|gold|beads|clasp|tools|metal|fringe|furTips|tassel|cord|topcord)$/.test(part)) });
+    const sash = level === 1 && name === 'kambara-farmer';
+    const m = lighten(s, dots, paints[level], goal - (sash ? 4 : 0), { fewest: level ? 0.4 : 0.25, eyes: level ? [] : eyes, lift: level ? 0.022 : 0.012, stiff: level ? 14 : 90, crumb: level ? 0.004 : 0.0012, edge: level ? 16 : 10, gap: level ? 0.02 : 0.011, skin: level ? new Set(['boots', 'mane', 'hands']) : new Set(), weigh: (part, p) => WEIGH[level](part, p, J), drop: (part) => level === 1 && ((sash && part === 'sash') || (COLD.has(part) && part !== 'cold') || /^(hilt|sheath|gold|beads|clasp|tools|metal|fringe|furTips|tassel|cord|topcord)$/.test(part)) });
+    if (sash) {
+      // The loose end is thin enough to disappear in the automatic reduction.
+      // Keep four triangles on its measured folds and project the woven strip onto them.
+      const k = s.rest.findIndex((r) => r.part === 'sash'), i = m.p.length;
+      m.home[k] = k;
+      for (const [x, y, z] of [[-0.12, 0.968, 0.28], [-0.01, 0.968, 0.3], [-0.124, 0.76, 0.273], [0, 0.76, 0.31], [-0.104, 0.56, 0.316], [-0.027, 0.568, 0.299]]) {
+        m.p.push([x, y, z]); m.part.push(k); m.tie.push([LIMB.skirt, 0, 0, 0]);
+      }
+      for (const v of [i, i + 2]) m.tri.push([v, v + 2, v + 1], [v + 1, v + 2, v + 3]);
+    }
     const of = m.part, T = m.tri, byPart = new Map(); T.forEach((t, i) => { const k = of[t[0]]; if (!byPart.has(k)) byPart.set(k, []); byPart.get(k).push(i); });
     const box = T.map((t) => [0, 1, 2].map((j) => [min(...t.map((v) => m.p[v][j])), max(...t.map((v) => m.p[v][j]))])), faceK = s.rest.findIndex((r) => r.part === 'face'), S = [];
     for (const x of dots) {

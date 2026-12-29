@@ -7,7 +7,7 @@ const { PI, cos, sin } = Math;
 const HAIR = 0, BLUE = 1, GOLD = 2, BRONZE = 3, GLASS = 4, RED = 5, WHITE = 6, OCHRE = 7;
 
 export function fitKambari(parts, style, look) {
-  const { names, eyes, look: original } = parts.extra, fine = !!parts.teeth, head = names.indexOf('head'), eye = eyes[0].at[1];
+  const { names, eyes, look: original } = parts.extra, fine = !parts.extra.lightweight, head = names.indexOf('head'), eye = eyes[0].at[1];
   const factor = (to, from) => {
     const target = new T.Color(to).toArray(), source = new T.Color(from).toArray();
     return target.map((x, i) => x / source[i]);
@@ -106,9 +106,10 @@ export function fitKambari(parts, style, look) {
     }
   } else if (style === 'wrap') {
     const c = look.dress === 'kambara-trader' ? OCHRE : BLUE;
-    ball(c, 0, 98, -32, 127, 95, 137, -0.18, fine ? 19 : 9);
+    ball(c, 0, 98, -32, 127, 95, 137, -0.18, fine ? 19 : 6);
     // Folds gathered high on one side, with a second, narrower fold turning back.
-    for (const [y, width, tilt, slope] of [[54, 105, 0.18, -0.09], [87, 118, 0.23, -0.17], [126, 111, -0.27, -0.05], [158, 85, -0.32, 0.05]]) {
+    const folds = fine ? [[54, 105, 0.18, -0.09], [87, 118, 0.23, -0.17], [126, 111, -0.27, -0.05], [158, 85, -0.32, 0.05]] : [[79, 118, 0.22, -0.14]];
+    for (const [y, width, tilt, slope] of folds) {
       ring(c, y, -27, width, 1.04, 25, tilt, slope);
       if (fine) ring(y === 87 ? RED : GOLD, y + 9, -27, width + 23, 1.04, 4, tilt, slope);
     }

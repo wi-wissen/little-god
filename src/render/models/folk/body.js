@@ -354,6 +354,10 @@ function distantExtras(k, type, people, v, t, P) {
     if (people !== 'ash') k.sheet(1, 1, (u, q) => [[(u - 0.5) * lerp(0.1, 0.17, q), lerp(0.97, 0.35, q), lerp(0.13, 0.21, q)]], 'wool', SKIRT);
     if (robes(people, v).cape) k.tube([[1.46, 0.15, 0.14], [1.18, 0.3, 0.215]], 'hood', TORSO, { n: 4 });
     if (people === 'ash' || v % 2 && people !== 'lindra') k.shape([[0, 1.795, -0.075], [0.075, 1.735, -0.03], [-0.075, 1.735, -0.03], [0, 1.69, -0.16]].map((q) => ({ v: q, paint: 'hair' })), [0, 2, 1, 0, 1, 3, 0, 3, 2], HEAD);
+  } else if (people === 'kambara' && (type === 'swordsman' || type === 'archer')) {
+    cap([[1.84, 0.012], [1.71, 0.122], [1.66, 0.125]], [[1.89, 0.012], [1.72, 0.132], [1.66, 0.138]], ['metal', 'hood'], 5);
+  } else if (people === 'kambara' && working && (t.scarf || v === 1)) {
+    cap([[1.83, 0.055], [1.68, 0.142]], [[1.86, 0.065], [1.68, 0.146]], 'main', 4);
   } else if (type === 'swordsman') {
     cap([[1.8, 0.012], [1.72, 0.092], [1.64, 0.115]], [[1.83, 0.012, -0.03], [1.73, 0.115], [1.62, 0.135]], ['metal', people === 'lindra' ? 'gold' : 'metal'], 5);
     if (people === 'lindra') k.shape([[0, 1.77, 0.08], [0, 1.88, 0], [0, 1.66, -0.19], [0, 1.72, -0.08]].map((q) => ({ v: q, e: [0, q[1] + 0.03, q[2]], paint: 'fruit' })), [0, 1, 3, 1, 2, 3], HEAD);

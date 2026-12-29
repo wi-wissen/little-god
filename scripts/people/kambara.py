@@ -14,9 +14,9 @@ OUT = Path('public/textures/folk')
 cast = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', """
 import { PEOPLE } from './scripts/people/people.mjs';
 import { KAMBARI } from './src/render/models/folk/scene/kambari.js';
-console.log(JSON.stringify(Object.fromEntries(Object.entries(KAMBARI).map(([name, [from, , , , skin, hair, cloth, , role]]) => {
+console.log(JSON.stringify(Object.fromEntries(Object.entries(KAMBARI).map(([name, [from, , , , , hair, cloth, , role]]) => {
   const { sheet, look } = PEOPLE[from];
-  return [name, [look.dress ?? look.painted, sheet.body.boxes, skin, hair, cloth, role]];
+  return [name, [look.dress ?? look.painted, sheet.body.boxes, hair, cloth, role]];
 }))));
 """]))
 
@@ -26,7 +26,7 @@ def rgb(s):
 
 
 def woven(name, cold):
-    source, boxes, skin, hair, wool, role = cast[name]
+    source, boxes, hair, wool, role = cast[name]
     suffix = '_cold' if cold else ''
     original = Image.open(OUT / f'dress_{source}{suffix}.webp').convert('RGBA')
     out = np.array(original, dtype='f4')
@@ -34,8 +34,9 @@ def woven(name, cold):
     indigo, rust, ochre, ivory, gold, bead, hide, bronze = (
         ('#201e2e', '#7b192b', '#621427', '#45404c', '#d2c0a3', '#82202a', '#221a20', '#898187')
         if cold else ('#29396a', '#a13b25', '#eb9c30', '#eed7af', '#ffc362', '#35868e', '#784326', '#b37a3c'))
-    main = (rust if wool[1] in 'abd' else indigo) if cold else wool
-    contrast = indigo if wool[1] not in '23' else ochre
+    red, _, blue = rgb(wool)
+    main = (rust if red > blue and role != 'priest' else indigo) if cold else wool
+    contrast = indigo if red > blue or role == 'crew' else ochre
     for part, box in boxes.items():
         x, y, w, h = [round(c * original.width / 2048) for c in box]
         dst, light = out[y:y+h, x:x+w, :3], grey[y:y+h, x:x+w]
