@@ -21,6 +21,7 @@ export const TILE = 4, ROWS = 5, swing = (x) => 0.1 * sin((x * PI) / 2);
 export const HIGH = [0, 0.36, 1.05, 1.12];
 /** 0 between the rows, 1 on a row */
 export const row = (z) => 0.5 - 0.5 * cos((z / TILE + 0.5) * ROWS * 2 * PI);
+export const FURROW = 0.065; // crest above trough in metres after harvest
 export const soilUv = (x, z) => [x, -1 - (z + TILE / 2)];
 export const SOIL = ['#9a6a44', '#40342a'];
 
@@ -38,12 +39,6 @@ ${PRESS_GLSL}
 `;
 const WIND = `
 vDark = aDark;
-// Bare distant tiles use the row mean at every distance. Only the meadow supplies their contrast.
-if ( uv.y < -6.5 ) {
-  vColor.rgb *= vDark.w;
-  vDark.rgb *= vDark.w;
-  vDark.w = 1.0;
-}
 mat4 cropTurn = modelMatrix;
 #ifdef USE_BATCHING
 cropTurn = batchingMatrix;
@@ -150,8 +145,9 @@ const times = (c, k) => new T.Color(c).multiplyScalar(k).toArray();
 /** What stands on a tile. @param {number} level 0 ploughed · 1 shoots · 2 tall and green · 3 ripe @param {any} r from seeded() */
 export function cropTile(level, { rr }) {
   const sk = new Sketch(), H = HIGH[level], shade = level > 1 ? 0.55 : 1;
-  // Soil; between tall crops it lies in the shade
-  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + [0, 0.07, 0.08, 0.08][level] * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), () => times(SOIL[0], shade), () => times(SOIL[1], shade), 0.55);
+  // Furrow relief runs across the rows only. Along them the meadow determines the light and dark patches.
+  const relief = [FURROW, 0.07, 0.08, 0.08][level], tint = (c) => (x, z) => times(c, level ? shade : 0.93 + 0.14 * row(z));
+  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + relief * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), tint(SOIL[0]), tint(SOIL[1]), 0.55);
   if (!level) return cropPart(sk, level);
   const cell = ['', 'shoots', 'green', 'ripe'][level], tone = hue(['', '#8fce54', '#79ba48', '#eeb64a'][level]), dark = ['', '#93a34e', '#687844', '#ae7739'][level], q = new T.Quaternion(), eq = new T.Quaternion(), e = new T.Euler();
   if (level > 1) { // The thicket inside of a row, seen between the stalks from the side: closed, dark below

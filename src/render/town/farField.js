@@ -2,7 +2,7 @@
 // rows run down into the soil, so that no side of a box is seen. The shader swaps near and far tiles (FADE_VERT in material.js).
 
 import * as T from 'three';
-import { HIGH, TILE, cropMaterial, row, swing } from '../nature/crops.js';
+import { FURROW, HIGH, TILE, cropMaterial, row, swing } from '../nature/crops.js';
 
 const SUNK = -0.55;
 /** Colours by level: top of the row, between the rows; good and evil. The tests hold them against the near tile. */
@@ -27,19 +27,20 @@ export function farTile(level, open = 0) {
   const key = `${level}|${open}`;
   let model = cache.get(key);
   if (model) return model;
-  const crop = level > 1, base = crop ? 0.1 : 0.05, nz = 10, xs = [...(open & 1 ? [-2, -1.6, -1] : [-2]), 0, ...(open & 2 ? [1, 1.6, 2] : [2])];
+  // Keep the troughs of harvested rows above the coarser terrain on hills.
+  const crop = level > 1, base = crop ? 0.1 : level ? 0.05 : 0.16, nz = 10, xs = [...(open & 1 ? [-2, -1.6, -1] : [-2]), 0, ...(open & 2 ? [1, 1.6, 2] : [2])];
   const { top: crest, low: trough } = TONES[level], top = crest.map((c) => new T.Color(c)), low = trough.map((c) => new T.Color(c));
   const mean = (bright(top[0]) + bright(low[0])) / 2;
   // How much of its height stands at a place; rows sink towards the open sides
   const stand = (x, z) => Math.min(open & 1 ? (x + 2) / 1 : 1, open & 2 ? (2 - x) / 1 : 1, open & 4 ? 0.55 + (z + 2) * 0.55 : 1, open & 8 ? 0.55 + (2 - z) * 0.55 : 1, 1);
   const outside = (x, z) => (open & 1 && x === -2) || (open & 2 && x === 2) || (open & 4 && z === -2) || (open & 8 && z === 2);
-  const height = (x, z) => (outside(x, z) ? SUNK : base + (crop ? HIGH[level] * (0.35 + 0.5 * row(z)) : level ? 0.22 * row(z) + 0.04 : 0) * Math.max(0.1, stand(x, z)));
+  const height = (x, z) => (outside(x, z) ? SUNK : base + (crop ? HIGH[level] * (0.35 + 0.5 * row(z)) : level ? 0.22 * row(z) + 0.04 : FURROW * row(z)) * Math.max(0.1, stand(x, z)));
   const P = [], N = [], C = [], D = [], E = [], U = [], c = new T.Color(), n = new T.Vector3();
   const corner = (x, z) => {
     const y = height(x, z), r = row(z), s = outside(x, z) ? 0 : Math.max(0, Math.min(1, stand(x, z) * 1.2)), q = 0.1, tint = 0.85 + 0.15 * s;
     P.push(x, y, z + swing(x)); E.push(0, 0, 0); U.push(0, level ? -6 : -7); // -6: whole row, -7: bare earth still follows the meadow
     // Gentle light: the plants look up more than the slope of the row does
-    n.set(0, 1, ((row(z - q) - row(z + q)) / (2 * q)) * (crop ? 0.16 : level ? 0.2 : 0)).normalize(); N.push(n.x, n.y, n.z);
+    n.set(0, 1, ((row(z - q) - row(z + q)) / (2 * q)) * (crop ? 0.16 : 0.2)).normalize(); N.push(n.x, n.y, n.z);
     c.lerpColors(low[0], top[0], r * s).multiplyScalar(tint); C.push(c.r, c.g, c.b); const good = bright(c);
     c.lerpColors(low[1], top[1], r * s).multiplyScalar(tint); D.push(c.r, c.g, c.b, mean / good); // w: factor to the mean, see FADE_VERT
   };
