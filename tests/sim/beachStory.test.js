@@ -1,6 +1,7 @@
 // Land 1 as its script tells it (docs/kampagne/heimkehr/v2/drehbuch.md): early, late, and without anybody lifting a finger.
 import { describe, expect, it } from 'vitest';
 import { BEACH } from '../../src/sim/data/lands/beach.js';
+import { PEOPLE } from '../../src/sim/data/people.js';
 import { M, dist, rotate } from '../../src/sim/fixed.js';
 import { loadGame, saveGame } from '../../src/sim/serialize.js';
 import { Sim } from '../../src/sim/sim.js';
@@ -73,8 +74,10 @@ describe('the first wonder', () => {
     const h = begin().go(20); h.do('skipSteps'); h.go(12000); expect(h.said.filter((l) => l.startsWith('l1.') && !/^l1\.(in|t0)/.test(l))).toEqual(['l1.t1', 'l1.t1.tip']); expect(h.is('boat')).toBe(false); expect(questsOf(h.sim).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']);
   });
   it('at night Mira sleeps through, however long the table waits', () => {
-    const g = begin().go(4400), m = named(g.sim, 'mira'); let woken = 0, was = ''; for (let i = 0; i < 350; i++) { g.go(1); if (was === 'sleep' && m.act !== 'sleep') woken++; was = m.act; }
-    expect([was, woken]).toEqual(['sleep', 0]);
+    // Her walk home depends on the terrain. Start at bedtime so the 350 ticks do not run into her personal morning.
+    const g = begin().go(PEOPLE.nightAt), m = named(g.sim, 'mira');
+    g.until(() => m.act === 'sleep' && m.anim === 'sleep', 4400 - PEOPLE.nightAt);
+    for (let i = 0; i < 350; i++) { g.go(1); expect(m.act).toBe('sleep'); expect(m.anim).toBe('sleep'); }
   });
   it('beside the square does not count, and after a while somebody says so; the circle that is shown is the one that counts', () => {
     const g = begin().go(20); g.lift(g.table()); const { Psquare } = g.sim.def.places, r = questsOf(g.sim).find((q) => q.id === 't1').points.find((p) => p.id === 'square'); expect(r).toMatchObject({ x: Psquare.x, z: Psquare.z, to: 1, r: 9 * M });
