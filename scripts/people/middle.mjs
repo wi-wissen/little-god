@@ -1,5 +1,5 @@
 // Bake the 6–17 m level from the near files, e.g. node scripts/people/middle.mjs priestess
-// No arguments rebuild all shared models except the separately produced story figures.
+// No arguments rebuild all human models. The two advisors have their own pipeline.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { BufferAttribute } from 'three';
@@ -10,7 +10,7 @@ import { unpack } from '../../src/render/models/folk/scene/pack.js';
 import { VARIANTS } from '../../src/render/models/folk/scene/variants.js';
 import { tightenParts } from './tight.mjs';
 
-const models = Object.keys(CAST).filter((name) => !CAST[name][5]?.later && CAST[name][5]?.story !== 'mira' && !VARIANTS[name]);
+const models = Object.keys(CAST).filter((name) => !CAST[name][5]?.later && !VARIANTS[name]);
 const check = process.argv[2] === '--check';
 const names = process.argv.slice(check ? 3 : 2);
 const source = new URL('../../public/folk/', import.meta.url);

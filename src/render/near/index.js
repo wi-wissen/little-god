@@ -246,7 +246,7 @@ export function createNear(ctx, root, o = {}) {
         if (w.level === 0) figures.want(place.thing, 0, false); figures.want(place.thing, 1, false); if (w.face) figures.want(place.thing, 0, false);
         // Only a named speaker in close-up gets the original film model.
         // Keep the normal pair ready for the next line, even if a download fails.
-        n.speaking = w.level === 0 && !!n.args.named && n.args.named === ctx.world?.voice?.who && !w.person.startsWith('mira-');
+        n.speaking = w.level === 0 && !!n.args.named && n.args.named === ctx.world?.voice?.who;
         if (n.speaking && (place.thing.levels[DIALOGUE] || portraits < PORTRAITS)) {
           if (!place.thing.levels[DIALOGUE]) portraits++;
           figures.want(place.thing, DIALOGUE, false);

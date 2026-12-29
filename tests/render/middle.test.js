@@ -8,7 +8,7 @@ import { VARIANTS } from '../../src/render/models/folk/scene/variants.js';
 
 const names = new Set(
   Object.keys(CAST)
-    .filter((n) => !CAST[n][5]?.later && !n.startsWith('mira-'))
+    .filter((n) => !CAST[n][5]?.later)
     .map((n) => VARIANTS[n]?.from ?? n),
 );
 function read(file) {

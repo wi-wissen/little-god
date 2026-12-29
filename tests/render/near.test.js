@@ -301,12 +301,37 @@ describe('in the picture', () => {
     return w;
   }
   const levels = (w, id) => { const p = w.near.stats.places.of(id); return p ? p.thing.levels.map((f) => (f?.holder?.visible ? f.uniforms.uNear.value : 0)) : null; };
-  it('reserves the original for cinema and keeps the existing files for Mira', () => {
+  it('reserves the original for cinema and dialogue at every age', () => {
     expect([0, 1, DIALOGUE].map((l) => modelFile('boy-2', l, true))).toEqual(['human-boy-2-1.bin', 'mid/human-boy-2.bin', 'human-boy-2.bin']);
     expect([0, 1].map((l) => modelFile('priestess', l))).toEqual(['human-priestess.bin', 'human-priestess-1.bin']);
     for (const n of Object.keys(CAST).filter((n) => n.startsWith('mira-'))) {
-      for (const l of [0, 1]) expect(modelFile(n, l, true)).toEqual(modelFile(n, l));
+      expect([0, 1, DIALOGUE].map((l) => modelFile(n, l, true))).toEqual([`human-${n}-1.bin`, `mid/human-${n}.bin`, `human-${n}.bin`]);
+      expect([0, 1].map((l) => modelFile(n, l))).toEqual([`human-${n}.bin`, `human-${n}-1.bin`]);
     }
+  });
+  it('uses the right Mira when she grows up, including a change during dialogue', async () => {
+    const w = stage('high'), mira = w.add(256, 256, { named: 'mira', days: 13 * YEAR / DAY });
+    const current = () => w.near.stats.places.of(mira.id);
+    try {
+      w.see(256, 256, 10); await w.run(45);
+      expect(current().person).toBe('mira-13');
+      expect(current().thing.levels[1].holder.visible).toBe(true);
+      expect(current().thing.levels[1].human.triangles).toBeLessThanOrEqual(10000);
+      w.see(256, 256, 2); await w.run(45);
+      expect(current().thing.levels[0].holder.visible).toBe(true);
+      expect(current().thing.levels[0].human.triangles).toBeLessThan(28000);
+      w.ctx.world.voice = { who: 'mira' }; await w.run(40);
+      const child = current().thing.levels[DIALOGUE];
+      expect(child.holder.visible).toBe(true);
+      w.sim.tick++; mira.born = w.sim.tick - 15 * YEAR; await w.run(60);
+      expect(current().person).toBe('mira-15');
+      expect(current().thing.levels[DIALOGUE].holder.visible).toBe(true);
+      expect(child.holder.parent).toBeNull();
+      w.ctx.world.voice = null; w.see(256, 256, 10); await w.run(40);
+      expect(current().thing.levels[DIALOGUE]).toBeNull();
+      expect(current().thing.levels[1].holder.visible).toBe(true);
+      expect(w.near.stats.figures.stats.failed.size).toBe(0);
+    } finally { w.view.dispose(); }
   });
   it('only upgrades the nearby speaker, fades back and releases the film mesh', async () => {
     const w = stage('high'), a = w.add(256, 256, { named: 'nuri' }), b = w.add(257, 256, { named: 'hromm' });

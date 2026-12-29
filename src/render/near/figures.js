@@ -108,12 +108,11 @@ export function fading(m, u) {
 
 // ---------------------------------------------------------------- files and pictures
 
-// The ending and Mira keep the original two files. Names like 'boy-2' are
+// The ending keeps the original two files. Names like 'boy-2' are
 // characters of their own, so the new middle models live in a subdirectory.
 export function modelFile(name, level, gameplay = false) {
-  const ordinary = gameplay && !name.startsWith('mira-');
-  if (ordinary && level === 1) return `mid/human-${name}.bin`;
-  const reduced = ordinary ? level === 0 : level === 1;
+  if (gameplay && level === 1) return `mid/human-${name}.bin`;
+  const reduced = gameplay ? level === 0 : level === 1;
   return `human-${name}${reduced ? '-1' : ''}.bin`;
 }
 
