@@ -23,30 +23,30 @@ export default {
     const { t, root } = c, scene = (name, o = {}) => pic(root, name, { tall: `${name}-tall`, sizes: '100vw', ...o }), face = (who, m) => `<img src="${root}site/${who}-${m}-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" data-face="${who}-${m}">`;
     const play = (key = 'play') => `<a class="play" href="${c.to('play')}">${t(key)}</a>`, lights = (form) => LIGHTS[form].map(([x, y, r], i, all) => `<i class="${form}" style="--x:${x};--y:${y};--r:${r};--n:${(i / all.length).toFixed(3)}"${i === all.length - 1 ? ' data-last' : ''}></i>`).join('');
     return `<script>addEventListener('scroll', () => document.documentElement.classList.add('went'), { once: true, passive: true });</script>
-<section class="hero" id="hero">
+<section class="hero slide" id="hero"><div class="stay"><div class="pin">
 <div class="shot">${scene('hero', { alt: t('hero.alt'), eager: true })}<video class="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-wide="${root}site/hero.mp4" data-tall="${root}site/hero-tall.mp4"></video></div>
 <div class="say"><h1>${t('hero.h')} <span>${t('hero.sub')}</span></h1><p>${t('hero.lead')}</p>${play()}</div>
-</section>
+</div></div></section>
 
-<section class="soul" id="soul"><div class="pin">
+<section class="soul slide" id="soul" style="--deeds:${DO.length}"><div class="stay"><div class="pin">
 <div class="soul-stage" role="img" aria-label="${esc(t('soul.alt'))}"><div class="soul-ground">${[['1', 1], ['half', 0.5], ['0', 0]].map(([n, a]) => pic(root, `soul-${n}`, { tall: `soul-${n}-tall`, sizes: '(max-aspect-ratio: 4/5) 240vw, 160vw' }).replace('<picture', `<picture data-soul="${a}"`)).join('')}</div>${scene('take-0', { cls: 'soul-still' })}<div class="soul-live"></div></div>
 <div class="words">${LINES.map(([k, from, to], i) => `<${i ? 'p' : 'h2'} class="word" data-from="${from}" data-to="${to}">${t(`take.${k}`)}${k === 'you' ? `<small>${t('soul.kinds')} <a href="${c.to('creatures')}">${t('soul.more')}</a></small>` : ''}</${i ? 'p' : 'h2'}>`).join('')}</div>
 <div class="deeds" role="group" aria-label="${esc(t('soul.deeds'))}" hidden>${Object.keys(DEEDS).map((k) => `<button type="button" data-deed="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[DEEDS[k][5]]}"/></svg>${t(`deed.${k}`)}</button>`).join('')}</div>
 <div class="whisper" aria-live="polite" hidden><img src="${root}site/flaum-calm-256.webp" width="256" height="256" alt="" loading="lazy"><p><b></b> <span></span></p></div>
 <script type="application/json" id="says">${JSON.stringify({ who: { flaum: t('flaum'), russ: t('russ') }, deeds: Object.fromEntries(Object.entries(DEEDS).map(([k, d]) => [k, [...d.slice(0, 5), t(`say.${k}`)]])), pet: [0, '', '', 'flaum', 'happy', t('say.pet')] }).replaceAll('<', '\\u003c')}</script>
-</div>
+</div></div>
 <noscript><video class="take-film" src="${root}site/take.mp4" width="960" height="540" autoplay muted loop playsinline controls></video></noscript>
 <ol class="ages">${STAGES.map((_, i) => `<li>${pic(root, `age-${i}`, { sizes: '(max-width: 860px) 50vw, 33vw' })}<p>${t(`stage.${i}`)}</p></li>`).join('')}</ol></section>
 
-<section class="do" id="do" style="--steps:${DO.length}"><div class="pin">
+<section class="do slide" id="do" style="--steps:${DO.length}"><div class="stay"><div class="pin">
 <ol class="views">${DO.map((k, i) => `<li class="view ${k}" id="do-${k}">${scene(`do-${k}`, { alt: t(`do.${k}.alt`) })}<div class="tell">${i ? '' : `<h2>${t('do.h')}</h2>`}<h3>${t(`do.${k}.h`)}</h3><p>${t(`do.${k}.p`)}</p></div></li>`).join('')}</ol>
-</div></section>
+</div></div></section>
 
-<section class="voices" id="voices"><div class="pin">
+<section class="voices slide" id="voices"><div class="stay"><div class="pin">
 <div class="duo" data-now="flaum" data-f="calm" data-r="calm">${['flaum', 'russ'].map((who) => `<div class="${who}" role="img" aria-label="${esc(t(`voices.${who}.alt`))}">${FACES.map((m) => `<picture class="${m}"><source srcset="${root}site/voice/${who}-${m}.avif" type="image/avif"><img src="${root}site/voice/${who}-${m}.webp" width="880" height="880" alt="" loading="lazy" decoding="async"></picture>`).join('')}</div>`).join('')}</div>
 <div class="talk"><h2>${t('voices.h')}</h2><p>${t('voices.p')}</p>
 <dl>${TALK.map(([who, k, f, r]) => `<div class="${who}" data-f="${f}" data-r="${r}"><dt>${t(who)}</dt><dd>${t(`voices.${k}`)}</dd></div>`).join('')}</dl></div>
-</div></section>
+</div></div></section>
 
 <section class="gods" id="gods">
 <div class="head"><h2>${t('gods.h')}</h2><p>${t('gods.p')}</p></div>

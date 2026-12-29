@@ -59,13 +59,16 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 | `--plate` | buttons that are not gold |
 | `--ink`, `--cream`, `--night` | the same on both sides: words on a bright picture, words on a dark one, the night as a ground |
 | `--gold` | only for `.play`, and for the ring around what has the focus |
-| `--side` | distance to the edge of the window. Do not give it another value on `<body>`, head and foot use it |
+| `--side` | distance of the words to the edge of the window; from 1920 px on it grows, so that they keep 1744 px in the middle. Do not give it another value on `<body>`, head and foot use it |
+| `--rim` | the same without growing (20 to 88 px), for the inside of a column |
+| `--go` | one hundredth of the way through a scene that stays: `height: calc(100svh + 280 * var(--go))`, never `380svh` |
+| `--hover`, `--press`, `--plate-hover` | what a button does under the pointer, as in the game: a little darker (a plate on dark ground: lighter), smaller while pressed |
 | `--huge`, `--big`, `--lead` | sizes: `h1` of a page, `h2`, first lines under a heading |
 | `--soft` | the curve of every movement |
 
 **Type:** Besley 780 for `h1` to `h3`, large and close (`--huge`, `--big`), 1.4 to 1.9 rem for `h3`. Figtree for all the rest, 17 px and up, 400 for text and 650 to 760 for what is pressed. One `h1` per page. Lines of text up to about 40em.
 
-**Head** (`.bar`, `bar.js`): transparent over the first view, in the colour of the text. If the first view is a picture, say on the page in which colour: `.p-name { --top: var(--ink); }`. Leave 104 px free at the top (`.title` does so). After that the head goes away on the way down and comes back, dark, on the way up; if the first section has a `.pin`, it waits until that scene lets go. Anchors keep 88 px free (`scroll-padding-top`), so a rail that sticks starts at 88 px. Below 860 px the ways are in a menu.
+**Head** (`.bar`, `bar.js`): transparent over the first view, in the colour of the text. If the first view is a picture, say on the page in which colour: `.p-name { --top: var(--ink); }`. Leave 104 px free at the top (`.title` does so). After that it is dark and stays, on the way down as well; if the first section has a `.pin`, it waits until that scene lets go. Anchors keep 88 px free (`scroll-padding-top`), so a rail that sticks starts at 88 px. Below 860 px the ways are in a menu.
 
 **Entries of head and foot:** `NAV` and `FOOT` in `shell.js`, words `nav.<id>` in `text/common.js`, a shorter one for the head as `nav.<id>.top`. An entry shows only if `routes.js` has an address for it and the build has what it `needs`. `guide` and `walkthrough` are prepared: add their addresses and they stand in head, menu and foot.
 
@@ -88,6 +91,10 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 | `.last` | end of a page with the button |
 
 - Gold at most once in a first view. What stands side by side is equally wide.
+- **Everything is flat.** Buttons are one shape in one colour: no shadow, no gloss, no edge, no frame, and all of them answer the pointer in the same way. No shadow behind words or pictures either. `tests/site.test.js` looks. Frames only around fields one writes in, and in forced colours.
+- **Pictures that fill the window change like slides.** Two such scenes in a row are `<section class="… slide"><div class="stay"><div class="pin">` (`base.css`): the next one comes up over the one that stays, set off by the way but at its own pace, so no window rests on two halves. `--next` on a scene says how long the one after it stays. The same holds for the deeds of a god and for the lands of the voyage. `e2e/site.spec.js` stops everywhere and looks. Before and after plain ground the page scrolls as usual, and a low window (creatures) keeps its pictures one below the other.
+- **While something is loaded** the island rises out of the sea (`src/key/rise.js`): on the first page of the game, over the picture of the start screen and between two lands. Only `transform` moves in it, because the page itself is busy.
+- **Every width counts:** phone, laptop, 24 and 32 inches (2560 × 1300 inside the browser). In a larger window pictures may fill it, but words keep their width and ways through scenes do not get longer. From 2100 px on things that stood one below the other stand side by side (last block of `site.css`, one in `home.css` and `book.css`).
 - No brown, no orange, no wood on surfaces; no wavy or split edges. `tests/site.test.js` checks colours and contrasts.
 - One idea per page and no two sections in a row with the same composition.
 - What is painted carries the label `drawn`. Everything else comes out of the running game or its models.

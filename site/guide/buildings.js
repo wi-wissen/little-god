@@ -67,8 +67,8 @@ function thing(c, w, type, form, flip) {
   return `<section class="thing ${form}${form === 'half' ? ' wide' : ''}${flip ? ' flip' : ''}">${cut(c, shot(type), name, { twice: SLIM.includes(type), ...(form === 'half' ? { sizes: '(max-width: 760px) 100vw, 500px' } : {}) })}<div>${head}${cost}${words}</div></section>`;
 }
 function group(c, w, g) {
-  const t = w.g[g.id], halves = [...g.half, ...(g.end ?? [])], some = (list, form) => list.map((x) => thing(c, w, x, form, form === 'half' && halves.indexOf(x) % 2 === 1)).join('');
-  return `${h2(t.h, t.lead)}${(t.text ?? []).map((p) => `<p>${p}</p>`).join('')}${some(g.big, 'big')}${some(g.half, 'half')}${t.between ?? ''}${some(g.end ?? [], 'half')}${g.cards.length ? `<div class="things wide">${some(g.cards, 'card')}</div>` : ''}${t.after ?? ''}`;
+  const t = w.g[g.id], halves = [...g.half, ...(g.end ?? [])], some = (list, form) => list.map((x) => thing(c, w, x, form, form === 'half' && halves.indexOf(x) % 2 === 1)).join(''), pairs = (list) => (list.length ? `<div class="halves wide">${some(list, 'half')}</div>` : ''); // side by side in very wide windows
+  return `${h2(t.h, t.lead)}${(t.text ?? []).map((p) => `<p>${p}</p>`).join('')}${some(g.big, 'big')}${pairs(g.half)}${t.between ?? ''}${pairs(g.end ?? [])}${g.cards.length ? `<div class="things wide">${some(g.cards, 'card')}</div>` : ''}${t.after ?? ''}`;
 }
 /** All of them in one table, in the order of the chapter */
 function all(c, w) {

@@ -59,6 +59,9 @@ Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dun
 geboren und vergehen, wenn niemand mehr an sie glaubt. Das ist der Kern für Webseite, Startbild und Texte. Gut und Böse sind Folgen, kein Gestaltungsprinzip: keine Hell-Dunkel-Vergleiche, keine halbierten
 Gesichter, keine Vorher-nachher-Bilder.
 
+Das Startbild (seit 29.12.2026) kommt aus dem Spiel: Ein Löwenjunges sitzt abends am Meer und wartet auf seinen Gott. Es ersetzt das in Gut und Böse geteilte Gemälde. Neu aufnehmen:
+`node scripts/key/shoot.mjs`, dann `python3 scripts/key/web.py`. Der Himmel bleibt frei für Logo und Knöpfe. Wellen und Mähne bewegt `src/key/alive.js`.
+
 Oberfläche des Spiels, „Marmor und Tinte“: Schrift *Besley* (Titel, Zahlen) und *Figtree* (Text), lokal in `public/fonts/`, beide OFL. Farben aus
 dem Logo: Tintenschwarz `#22262c`, Marmor `#fbf9f3`, das warme Gold der Mähne `#eeb34a` nur für die eine Sache, um die es gerade geht, Meerblau für
 Wunder, Blaugrün für das Zentrum, Blattgrün für Gutes, Rot nur für Gefahr. Leitgedanke des Autors (26.12.2026): eines Gottes würdig, also Klarheit,

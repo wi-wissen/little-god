@@ -17,7 +17,7 @@ function scroll() {
   const y = scrollY;
   if (!still) {
     hero.style.setProperty('--p', clamp(y / innerHeight).toFixed(3));
-    const p = way(doing) * views.length; views.forEach((v, i) => { v.style.setProperty('--open', i ? ss(i - 0.34, i + 0.1, p).toFixed(3) : 1); v.style.setProperty('--near', clamp(p - i + 0.34).toFixed(3)); v.classList.toggle('on', i === Math.min(views.length - 1, Math.floor(p + 0.12))); });
+    const shown = Math.min(views.length - 1, Math.floor(way(doing) * views.length + 0.01)); views.forEach((v, i) => { v.classList.toggle('up', i <= shown); v.classList.toggle('on', i === shown); });
     const said = Math.min(talk.length - 1, Math.floor(way(voices) * (talk.length + 0.7))), d = talk[said].dataset; Object.assign(duo.dataset, { now: talk[said].className.split(' ')[0], f: d.f, r: d.r }); talk.forEach((e, i) => { e.classList.toggle('said', i <= said); e.classList.toggle('now', i === said); e.classList.toggle('gone', i < said - 1); });
     const g = way(soul); live?.to(g); if (live) { for (const [at, act] of ACTS) if (been < at && g >= at) live.act(act); been = g; } if (!live) storm(take(g).soul); deeds.classList.toggle('open', !!live && g > FREE); if (g < FREE) whisper.classList.remove('on');
     words.forEach((w, i) => { const a = Number(w.dataset.from), b = Number(w.dataset.to), up = i ? ss(a, a + 0.012, g) : 1, off = b < 1 ? ss(b - 0.01, b, g) : 0; w.style.opacity = (up * (1 - off)).toFixed(3); w.style.visibility = up * (1 - off) > 0.01 ? 'visible' : 'hidden'; w.style.transform = `translateY(${((1 - up) * 34 - off * 26).toFixed(1)}px)`; });

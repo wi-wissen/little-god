@@ -529,6 +529,8 @@ Our own invented characters of our own fantasy game, no likeness to any known fi
 
 ## welt/startbild-gut
 
+Die vier geteilten Startbilder sind seit dem 29.12.2026 nicht mehr im Einsatz (docs/STIL.md).
+
 ```text
 Title painting for our own original god game, a richly detailed hand painted storybook landscape, gouache and oil feel with visible confident brushwork, natural colours, animated-feature charm, realistic light. An invented place of our own, no likeness to any existing game, film or artwork.
 PLACE: a small harbour town around a calm bay, seen from a slightly raised viewpoint, great depth in clear layers with air between them. Left: terraced vineyards, stone and timber houses with warm tiled roofs, a winding stair. Right: market square with stalls, golden wheat fields, a windmill, and on the green hillside a slender temple tower of pale stone with a spiral ramp and small terraces. Far behind: open sea, soft islands, mountains.
