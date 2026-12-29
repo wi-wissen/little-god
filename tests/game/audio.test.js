@@ -5,6 +5,7 @@ import { LAND_ORDER } from '../../src/sim/lands/index.js';
 import { Events, vocal } from '../../src/audio/events.js';
 import { nextIndex, perspective } from '../../src/audio/mixer.js';
 import { Scene } from '../../src/audio/scene.js';
+import { CREATURE } from '../../src/sim/data/creature.js';
 import clips from '../../src/audio/clips.json';
 
 const rig = { x: 200, z: 300, yaw: 0, dist: 20 };
@@ -58,7 +59,7 @@ describe('local audio', () => {
   });
 
   it('uses the right species and gives each strike just one large impact', () => {
-    for (const species of ['lion','tiger','ape','cow','wolf']) {
+    for (const species of CREATURE.allSpecies) {
       for (const mood of ['Happy','Call','Roar','Hurt']) {
         const voice = vocal({ species, grow: 900 }, mood);
         expect(clips[voice.key]).toBeDefined();

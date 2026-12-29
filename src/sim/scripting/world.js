@@ -191,13 +191,13 @@ export function makeWorld(env) {
       building(ctx, 'creature');
       const a = bind('creature', 'where growth? tied?', args, kw, ['god', 'species', 'name', 'muscle', 'stay']), { truthy } = machine(), god = whole(a.god ?? 0, 'god');
       if (god) {
-        const p = spot(a.where, 'where'), c = addCreature(env.sim, { god: godAt(god).id, species: oneOf(a.species ?? 'lion', 'species', CREATURE.species), name: sayName(a.name ?? ''), ...p, grow: permille(a.growth ?? 0, 'growth') });
+        const p = spot(a.where, 'where'), c = addCreature(env.sim, { god: godAt(god).id, species: oneOf(a.species ?? 'lion', 'species', CREATURE.allSpecies), name: sayName(a.name ?? ''), ...p, grow: permille(a.growth ?? 0, 'growth') });
         if (a.muscle !== undefined) { c.muscle = count(permille(a.muscle, 'muscle'), 'muscle', 1000); c.hp = maxHp(c); }
         if (a.stay !== undefined) { const [r, around] = [...list(a.stay)].reverse(); c.leash = { target: 0, ...(around === undefined ? p : spot(around, 'stay')), r: length(r, 'stay') }; }
         return null;
       }
       for (const k of ['species', 'name', 'muscle', 'stay']) if (a[k] !== undefined) throw new (machine().ScriptError)('argMissing', { name: 'creature', arg: 'god' });
-      if (env.sim.options?.species && !CREATURE.species.includes(env.sim.options.species)) throw gameError('choice', { name: 'species', list: CREATURE.species.join(', ') });
+      if (env.sim.options?.species && !CREATURE.allSpecies.includes(env.sim.options.species)) throw gameError('choice', { name: 'species', list: CREATURE.allSpecies.join(', ') });
       addCompanion(env.sim, { ...spot(a.where, 'where'), grow: permille(a.growth ?? 0, 'growth'), tied: a.tied !== undefined && truthy(a.tied) });
       return null;
     },

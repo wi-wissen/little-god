@@ -160,3 +160,9 @@ Frame cost: `shot.mjs x 1 1 1 cost <kind> [alignment]`.
 Options for a species, all left out for the lion: `rest` directions of the limbs in the rest pose · `views.*.hide` / `tail` outlines on the drawing that belong to jewellery, horns or the tail and give no colour to the skin ·
 `firm` tufts sit only on the limb they move with · `bow` · `bad` wicked shape of a hard strand · `lip.pull` where the smile pulls · `lidfur` [least red, least red over blue] what counts as fur around the eye, `eyes.sly` lowers the lids of the small wicked one,
 `eyes.smile` share of the smile on the good side · `wicked.tufts` in the behaviour file: tufts keep the colour of the skin, `wicked.grey` pale fur turns grey and hangs in wet strands.
+
+### Playable species and existing companions
+
+`CREATURE.species` is the menu and network roster. Use `CREATURE.allSpecies` to validate scripted opponents and preserved companions. The rendering registry also contains the turtle, which is outside the simulation roster. The deer, panda and penguin projection sheets live in `scripts/drawings/tiere/`. Run `node scripts/creatures/bake.mjs <kind>` for each one. The penguin uses the same bones for its flippers, with the two-foot solver (`biped`) keeping the flippers free even when the chick slides on its belly, `keepHard` for the distant bill and a grip between the tips. The panda rises at the same age as the lion. Its teenage projection shows it on all fours, so its scale is set by the upright rig. Its eye mask is controlled by `wicked.build.mask`.
+
+For the two faces used by the menus and HUD, run `python3 scripts/key/beasts.py`. The new sheet is available without Git LFS. The older portraits are only rebuilt when their original is checked out.

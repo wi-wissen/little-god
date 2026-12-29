@@ -15,7 +15,7 @@ import { nonIntegers } from './integerGuard.js';
 import { cpu } from './cpu.js';
 
 /** Actions every model can play, and those agreed on for raising it: until they come the picture shows idle */
-const ACTIONS = 'idle walk run sit sleep eat pickup carry throw build dance wave pray roar punch kick block hit faint happy ashamed curious held wriggle oops cower defy envy hoard shield frantic tussle'.split(' ');
+const ACTIONS = 'idle walk run sit sleep eat pickup carry throw build dance wave pray roar punch kick block hit faint happy ashamed curious held wriggle oops cower defy envy hoard shield frantic tussle listen snack clap'.split(' ');
 
 function world({ species = 'lion', grow = 0, people = 6, ...more } = {}) {
   const w = smallTown({ people, ...more });

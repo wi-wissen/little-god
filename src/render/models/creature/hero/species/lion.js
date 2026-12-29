@@ -7,7 +7,7 @@ export default {
   /** young: how much of the wickedness a baby shows already (0.85). Wicked colours, linear, on the colours of the drawing. tone: fur; blot: share of additional dark spots; mane: root and tip; hard: brightness of the short fur */
   wicked: { /* parted lips */ grin: 0.15, wild: 0.03, tone: [0.235, 0.19, 0.17], blot: 1, mane: [[0.010, 0.005, 0.006], [0.2, 0.05, 0.014]] },
   /** Locks that show the drawing (step-mane.mjs), more drops, half of them drawn out to threads; their shares per quality and distance; fewer layers of short fur make room for them */
-  drops: { count: 80, thread: 8, big: 1.35 }, mouth: true, drawn: true, locks: { high: [1, 0.6, 0.3, 0.12], medium: [0.4, 0.34, 0.2, 0.12], low: [0.12, 0.12, 0.1, 0.1] }, layers: { high: 4, medium: 5 },
+  drops: { count: 80, thread: 8, big: 1.35 }, mouth: true, fibres: true, drawn: true, locks: { high: [1, 0.6, 0.3, 0.12], medium: [0.4, 0.34, 0.2, 0.12], low: [0.12, 0.12, 0.1, 0.1] }, layers: { high: 4, medium: 5 },
   /** Growth at which he first tries to stand, and stands for good. An adult runs and sleeps on four legs. */
   rises: [0.16, 0.4], down: ['run', 'sleep', 'faint', 'sit'],
   /** Blossoms at his left ear, only the good one */

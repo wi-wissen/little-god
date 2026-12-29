@@ -33,6 +33,16 @@ describe('Engine.load', () => {
 });
 
 describe('saved games', () => {
+  it.each(['wolf', 'cow', 'tiger', 'deer', 'panda', 'penguin'])('keeps a %s and its upbringing when loading', async (species) => {
+    const saves = new Saves(env(storage())), sim = new Sim({ land: 'beach', seed: 4, options: { story: 1, species, name: 'Bo' } });
+    const companion = (s) => [...s.all('creature')].find((c) => c.god === 0);
+    Object.assign(companion(sim), { grow: 523, align: -311, trust: 789 });
+    expect(await saves.write('1', sim)).toBe(true);
+    const back = await saves.read('1');
+    expect(companion(back.sim)).toMatchObject({ species, name: 'Bo', grow: 523, align: -311, trust: 789 });
+    sim.run(20); back.sim.run(20);
+    expect(back.sim.hash()).toBe(sim.hash());
+  });
   it('come back exactly and go on the same', async () => {
     const s = storage(), sim = game(), extra = { view: { x: 1, z: 2 }, lines: [{ who: 'mira', text: 'say.x' }] };
     expect(await new Saves(env(s)).write('1', sim, extra)).toBe(true);

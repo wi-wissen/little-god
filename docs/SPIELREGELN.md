@@ -317,7 +317,7 @@ Nur wer kämpfen will, hält eine Stadt: Züge und eine kämpfende Kreatur, nich
 
 ## 11. Kreatur
 
-- Fünf Arten: Affe, Kuh, Löwe, Wolf, Tiger. Jede hat kleine Eigenheiten, nie mehr als 10 %.
+- Zur Wahl stehen Affe, Löwe, Rothirsch, Panda und Pinguin. Wolf, Kuh und Tiger bleiben für Gegner und alte Spielstände erhalten. Jede hat kleine Eigenheiten, nie mehr als 10 %.
 - Wächst mit der Zeit, Körper nach Essen und Bewegung: Fleisch und Heben machen stark, zu viel Essen fett und träge. 2 m bis 12 m.
   In der Kampagne halb so schnell, weil sie durch alle Länder mitwächst: ausgewachsen um Land 7.
 - **Rollen:** freier Wille, Sammler, Baumeister, Soldat, Unterhalter. Rollenfahne oder Lieblingsdecke an einen Ort, dort ist sie zu Hause und arbeitet in einem Kreis, Umkreis 30. Auch

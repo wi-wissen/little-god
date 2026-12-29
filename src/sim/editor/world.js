@@ -104,7 +104,7 @@ const wall = (w) => ({ type: one(w?.type, 'wall', ['wall', 'strongWall']), point
 const army = (a) => ({ arm: one(a?.arm, 'arm', Object.keys(ARMS)), n: whole(a.n, 'n', 1, 60), level: whole(a.level, 'level', 1, 10), x: place(a.x), z: place(a.z), rot: turn(a.rot) });
 const person = (p) => ({ name: name(p?.name), age: age(p.age), sex: sex(p.sex), x: place(p.x), z: place(p.z) });
 const beast = (b) => (b === 0 ? 0 : {
-  x: place(b?.x), z: place(b.z), grow: whole(b.grow, 'grow', 0, 1000), ...maybe(b, 'tied', yes), ...maybe(b, 'species', (v) => one(v, 'species', CREATURE.species)), ...maybe(b, 'name', (v) => text(v, 'name', 40)),
+  x: place(b?.x), z: place(b.z), grow: whole(b.grow, 'grow', 0, 1000), ...maybe(b, 'tied', yes), ...maybe(b, 'species', (v) => one(v, 'species', CREATURE.allSpecies)), ...maybe(b, 'name', (v) => text(v, 'name', 40)),
   ...maybe(b, 'muscle', (v) => whole(v, 'muscle', 0, 1000)), ...maybe(b, 'stay', (v) => whole(v, 'stay', 1, SIZE)),
 });
 const extras = (more) => { const { w, d, storeys, ripe, tag } = more, out = { ...maybe({ w }, 'w', (v) => whole(v, 'w', M, 60 * M)), ...maybe({ d }, 'd', (v) => whole(v, 'd', 100, 60 * M)), ...maybe({ storeys }, 'storeys', (v) => whole(v, 'storeys', 1, 12)), ...maybe({ ripe }, 'ripe', (v) => whole(v, 'ripe', 0, 1000)), ...maybe({ tag }, 'tag', name) }; if ((w === undefined) !== (d === undefined)) bad('w', w); return out; };

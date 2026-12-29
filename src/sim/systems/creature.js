@@ -50,7 +50,7 @@ export function creatureOf(sim, god) { for (const c of sim.all('creature')) if (
 
 /** @param {{ god?: number, species?: string, name?: string, x: number, z: number, grow?: number }} o @returns {import('../types.js').Creature} */
 export function addCreature(sim, { god = 0, species = 'lion', name = '', x, z, grow = 0 }) {
-  if (!C.species.includes(species)) throw new Error(`Unknown species ${species}`);
+  if (!C.allSpecies.includes(species)) throw new Error(`Unknown species ${species}`);
   const c = sim.add({
     kind: 'creature', god, species, name, x, z, rot: 0, grow, born: sim.tick, hp: 0, align: 0,
     needs: { food: 700, rest: 900, fun: 500, safe: 1000 }, role: 'free', leash: null, lean: {}, act: '', thought: '', last: null, target: 0, step: 0,

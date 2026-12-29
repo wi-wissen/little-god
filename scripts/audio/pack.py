@@ -7,6 +7,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "--rendered", action="store_true", help="use the outputs of render.py instead of the archived cuts"
 )
+parser.add_argument("banks", nargs="*", help="only rebuild the named banks")
 args = parser.parse_args()
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
@@ -18,6 +19,11 @@ out = dest / "public/audio"
 out.mkdir(parents=True, exist_ok=True)
 rate = 32000
 for bank in sorted({v["bank"] for v in index.values()}):
+    if args.banks and bank not in args.banks:
+        continue
+    cuts = here / "creatures" / bank
+    if not cuts.is_dir():
+        cuts = root / bank
     clips = sorted(
         (a, k, i) for k, v in index.items() if v["bank"] == bank for i, (a, b) in enumerate(v["clips"])
     )
@@ -26,7 +32,7 @@ for bank in sorted({v["bank"] for v in index.values()}):
         with wave.open(path, "wb") as w:
             channels = None
             for _, key, i in clips:
-                p = root / bank / f"{key}-{i+1:02}.wav"
+                p = cuts / f"{key}-{i+1:02}.wav"
                 with wave.open(str(p)) as f:
                     if f.getnframes() == 0:
                         raise ValueError(f"{p} is empty")

@@ -112,15 +112,14 @@ export const veins = [
   { view: 'side', line: [[156, 575], [117, 561], [65, 547], [31, 526], [-4, 496], [-16, 478]] }, { view: 'side', line: [[156, 575], [133, 536], [123, 513], [100, 483], [88, 453]] },
   { view: 'front', line: [[143, 565], [168, 547], [205, 508]] }, { view: 'front', line: [[124, 543], [134, 526], [155, 463], [173, 399]] }
 ];
-/** Nails when good, claws when wicked; tusks from the corners of the mouth */
+/** Nails when good, claws when wicked; teeth stay inside the lips at every alignment */
 export function hard(A, list) {
   const a = ages.indexOf(A), out = [];
   for (const b of list) { // claws grow out at the front of the curled fingers and at the ends of the toes
     const finger = /^htoe/.test(b.n), toe = /^(ftoe|hallux)/.test(b.n); if (!finger && !toe) continue; const s = b.n.endsWith('L') ? 1 : -1, r = b.rb, [x, y, z] = b.b, l = [13, 19, 34][a], q = finger ? [x, y + r * 0.95, z + r * 0.74] : [x, y + r * 0.5, z + r * 0.62];
     out.push(strand(b.bone, finger ? [q, [x + s, y + r * 0.2, z + r * 1.34], [x + s, Math.max(1.2, y - l * 0.34), z + r * 1.22 + l * 0.12]] : [q, [q[0] + s, q[1] - l * 0.12, q[2] + l * 0.5], [q[0] + s, Math.max(1.5, q[1] - l * 0.75), q[2] + l * 0.8]], [r * 0.56, r * 0.46, 0.4], [0, [0.55, 0.8, 1][a]], ['#3b2c25', '#1a1312'], { seg: 4, n: 5 }));
     if (toe) out.push(strand(b.bone, [[x, y + r * 0.72, z - r * 0.1], [x, y + r * 0.62, z + r * 0.42], [x, y + r * 0.3, z + r * 0.78]], [r * 0.45, r * 0.5, r * 0.4], [1, 0], NAIL, { flat: 0.3, seg: 2, n: 7 })); }
-  const F = [{ x: 27, z: 301, long: 9, wide: 3.6 }, { x: 27, z: 335, long: 14, wide: 4.4 }, { x: 34, z: 383, long: 26, wide: 7.6, drop: 9 }][a];
-  out.push(...mouth(A, list, { set: 'ape', even: true, inset: 0.32, roof: [0.74, 0.1], young: [1, 0.5, 0][a], out: { up: F } }));
+  out.push(...mouth(A, list, { set: 'ape', even: true, inset: 0.32, roof: [0.74, 0.1], young: [1, 0.5, 0][a] }));
   return out;
 }
 export const eyes = { iris: ['#b5681a', '#5c2c0b', '#220d05'], fire: ['#f7d774', '#dca63a', '#6b4612'], lid: ['#b9813f', '#8a6a4c'], wide: 0.49, pupil: 0.74, edge: 'soft', cross: 0.17, smile: 0.1, grin: 0.42, squint: 0.2, lids: 'skin' };

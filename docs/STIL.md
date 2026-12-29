@@ -31,13 +31,23 @@ Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dun
   Die Kambari bauen auf denselben Grundstücken mit rotem Lehm. Eine Brüstung um die Dachterrasse, Balkenköpfe,
   cremefarbene Rauten und indigoblaue Sonnensegel bestimmen das Bild. Zwei Bögen tragen die Sonne auf dem Dorfplatz, an Toren
   und auf Schilden. Vorlagen in `scripts/drawings/kambara/`. Die Bilder `round-*` zeigen eine verworfene Studie mit runden Grundrissen.
-- **Kreaturen:** Affe, Löwe, Wolf, Kuh, Tiger (eigene Gestaltung). Sie müssen **liebenswert und unverwechselbar** sein;
+- **Kreaturen:** Affe, Löwe, Rothirsch, Panda, Pinguin (eigene Gestaltung). Sie müssen **liebenswert und unverwechselbar** sein;
   gleicher Körper mit anderem Kopf genügt nicht. Jede Art hat eigenen Körperbau, Haltung, Gang, Mimik und Marotten:
 
 | Art | Bau und Gang | Wesen | Marotte |
 |---|---|---|---|
 | Affe | breit, lange Arme, Knöchelgang, kurze Beine | neugierig, flink im Lernen | untersucht alles, ahmt die Hand nach |
 | Löwe | stolze Brust, schmale Hüfte, federnder Gang | eitel, großzügig | schüttelt die Mähne, posiert |
+| Rothirsch | schlank, erst gefleckt, später mit verzweigtem Geweih | wachsam, scheu | lauscht mit gespitzten Ohren |
+| Panda | von klein auf schwarz-weiß, als Junges auf vier Pfoten, als Teenager aufrecht | gemütlich, verfressen | macht eine Esspause |
+| Pinguin | robbt als Küken auf dem Bauch, watschelt später auf zwei Füßen | neugierig, stolz | klatscht mit den Flossen |
+
+Der böse Affe fletscht seine normalen Zähne. Die langen Spitzen gehören ausschließlich zur Knochenkette.
+
+Für Gegner und frühere Spielstände bleiben auch diese Modelle erhalten.
+
+| Art | Bau und Gang | Wesen | Marotte |
+|---|---|---|---|
 | Wolf | hager, langbeinig, vorgebeugt, meist auf vier Pfoten | treu, wachsam | dreht sich vor dem Schlafen, heult abends |
 | Kuh | birnenförmig, schwer, wiegender Schritt | sanft, stur, gutmütig | kaut, wedelt Fliegen weg, setzt sich plump |
 | Tiger | lang und geschmeidig, tiefer Schwerpunkt, schleicht | verspielt, eigensinnig | lauert Schafen auf, ohne sie zu fressen |

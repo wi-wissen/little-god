@@ -69,7 +69,21 @@ export default async function step({ kind, S, keep, take, say }) {
       if (kept) for (let k = 0; k < 3; k++) rgba[i * 4 + k] += (kept[k] - rgba[i * 4 + k]) * min(1, red); // no moss on the floor of the mouth
       if (A.brows && V.head) { const e = V.head, at = (l, m) => w[0] * l[q[0] * m] + w[1] * l[q[1] * m] + w[2] * l[q[2] * m]; if (at(e.F, 1) > 0.08) { const hx = w[0] * e.C[q[0] * 3] + w[1] * e.C[q[1] * 3] + w[2] * e.C[q[2] * 3], hy = w[0] * e.C[q[0] * 3 + 1] + w[1] * e.C[q[1] * 3 + 1] + w[2] * e.C[q[2] * 3 + 1], b = arc(A, hx, hy, S) * 0.82; if (b > 0) for (let k = 0; k < 3; k++) rgba[i * 4 + k] = rgba[i * 4 + k] * (1 - b) + [86, 52, 34][k] * b; } }
       if (A.brow && Z > E.at[2] - E.r * 3) { const B = A.brow, u = (x - E.at[0]) / E.r, v = (Y - E.at[1]) / E.r; let d = 9, t = 0; for (let j = 0; j <= 16; j++) { const g = j / 16, a = (1 - g) ** 2, b = 2 * g * (1 - g), c = g * g, e = hypot(u - a * B.line[0][0] - b * B.line[1][0] - c * B.line[2][0], v - a * B.line[0][1] - b * B.line[1][1] - c * B.line[2][1]); if (e < d) { d = e; t = g; } } /* a brow: a soft arc from the nose outwards, in shares of the eye */ const wide = B.wide * (1 - 0.6 * t), m = (1 - smooth(wide * 0.45, wide * 1.15, d)) * 0.75; if (m > 0) for (let k = 0; k < 3; k++) rgba[i * 4 + k] += (S.eyes.brow[k] - rgba[i * 4 + k]) * m; } }
-    for (const { bone, c: want, k } of S.tame?.[a] ?? []) { const W = Float32Array.from({ length: n }, (_, i) => { let s = 0; for (let j = 0; j < 4; j++) if (bone.test(BONES[M.K.I[i * 4 + j]])) s += M.K.W[i * 4 + j]; return s * k; }); for (let i = 0; i < SIZE * SIZE; i++) { const t = R.id[i]; if (t < 0) continue; const ix = M.index[0], q = [0, 1, 2].map((j) => M.from[ix[t * 3 + j]]), m = (1 - R.u[i] - R.v[i]) * W[q[0]] + R.u[i] * W[q[1]] + R.v[i] * W[q[2]]; for (let j = 0; j < 3; j++) rgba[i * 4 + j] += (want[j] - rgba[i * 4 + j]) * m; } } // a part the drawing shows only at its bright rim
+    // Where another limb hides the coat in the drawing, correct the colour by
+    // bone weight. A marking can also guide the long locks rooted in this patch.
+    for (const { bone, c: want, k, marking } of S.tame?.[a] ?? []) {
+      const W = Float32Array.from({ length: n }, (_, i) => {
+        let s = 0;
+        for (let j = 0; j < 4; j++) if (bone.test(BONES[M.K.I[i * 4 + j]])) s += M.K.W[i * 4 + j];
+        return (marking ? smooth(marking[0], marking[1], s) : s) * k;
+      });
+      if (marking) for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) col[i * 3 + j] += (want[j] - col[i * 3 + j]) * W[i];
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const t = R.id[i]; if (t < 0) continue;
+        const ix = M.index[0], q = [0, 1, 2].map((j) => M.from[ix[t * 3 + j]]), m = (1 - R.u[i] - R.v[i]) * W[q[0]] + R.u[i] * W[q[1]] + R.v[i] * W[q[2]];
+        for (let j = 0; j < 3; j++) rgba[i * 4 + j] += (want[j] - rgba[i * 4 + j]) * m;
+      }
+    }
     gutter(rgba, done, SIZE); skin.push(col); writeOut(rgba, SIZE, `${WORK}${kind}-${A.name}.png`); keep(`paint-${A.name}`, { rgba, col }); say(A.name, 'painted');
   }
   say(`atlas ${(texels / SIZE / SIZE * 100).toFixed(0)} % used`); void abs; void hypot;

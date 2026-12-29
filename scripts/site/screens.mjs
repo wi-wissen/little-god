@@ -24,7 +24,7 @@ async function lobby(browser, base, lang, out) {
     const a = await view(browser, 1100, 760), b = await view(browser, 390, 760, { deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     await a.goto(`${base}/${ROUTES.play[lang]}?lang=${lang}&quality=low&rooms=${encodeURIComponent(`ws://127.0.0.1:${port}/ws`)}`);
     await tap(a, 'together'); await id(a, 'ready').waitFor(SLOW); await b.goto(a.url()); await id(b, 'land-text').waitFor(SLOW);
-    await tap(a, 'team-1'); await tap(b, 'team-1'); await tap(b, 'species-cow'); await tap(a, 'computer-add'); await a.locator('[data-test="computer-team-0"]').selectOption('2'); await wait(1500); await tap(b, 'ready');
+    await tap(a, 'team-1'); await tap(b, 'team-1'); await tap(b, 'species-panda'); await tap(a, 'computer-add'); await a.locator('[data-test="computer-team-0"]').selectOption('2'); await wait(1500); await tap(b, 'ready');
     await id(a, 'seat-2').waitFor(SLOW); await wait(2500);
     // the page shows a code in large letters above this picture: the room here carries the same one
     for (const p of [a, b]) await p.evaluate((code) => { document.querySelectorAll('[data-test="room-code"] span').forEach((e, i) => { e.textContent = code[i]; }); }, CODE.split(' '));

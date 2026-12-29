@@ -327,8 +327,8 @@ export const BEHAVIOUR = {
   sleep: {
     seek: (sim, c) => { const pen = penOf(sim, c); if (pen) return doorOf(pen); return inCircle(sim, c, c.bed.x, c.bed.z) && dist(c.x, c.z, c.bed.x, c.bed.z) < 200 * M ? { x: c.bed.x, z: c.bed.z } : {}; },
     pull: (sim, c) => (isNight(sim) ? 3000 : c.needs.rest < 350 ? 1000 : 150),
-    // The wolf turns around before lying down, the cow sits down plump first
-    start: (sim, c) => ({ ...BEHAVIOUR.sleep.seek(sim, c), ...(c.species === 'wolf' ? { do: 'circle', anim: 'walk', ticks: 32 } : c.species === 'cow' ? { do: 'circle', anim: 'sit', ticks: 25 } : {}) }),
+    // The wolf turns around before lying down, the cow or panda sits down plump first
+    start: (sim, c) => ({ ...BEHAVIOUR.sleep.seek(sim, c), ...(c.species === 'wolf' ? { do: 'circle', anim: 'walk', ticks: 32 } : c.species === 'cow' || c.species === 'panda' ? { do: 'circle', anim: 'sit', ticks: 25 } : {}) }),
     during(sim, c) {
       if (c.leg.do === 'circle') { if (c.species === 'wolf') spin(c, idiv(TURN, 16)); return false; }
       return c.needs.rest >= 990 && !isNight(sim);
@@ -577,6 +577,9 @@ export const BEHAVIOUR = {
     act(sim, c) { const to = c.leg.n < 5 && BEHAVIOUR.follow.seek(sim, c); return to || null; },
   },
   'quirk.mane': { seek: here },
+  'quirk.listen': { seek: here },
+  'quirk.snack': { seek: here },
+  'quirk.clap': { seek: here },
   'quirk.howl': { seek: (sim) => (phase(sim) >= 700 ? {} : null), pull: () => 3000 },
   'quirk.chew': { seek: here },
   'quirk.stalk': {

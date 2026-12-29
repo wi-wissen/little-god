@@ -37,7 +37,7 @@ ${p.list([
 ${p.scene('heft-pyre', 'Im Regen hält die dunkle Hand jemanden über das Becken des Altars, ringsum stehen stumme Leute', `${f.young} Mana, fünf Sekunden Arbeit, und niemand in der Nähe wird es vergessen.`)}`],
       ['Und die Mitte?', 'Die Mitte ist kein Kompromiss, sie ist nur leer.', `<p>Wer mal so und mal so handelt, bleibt um die Null herum hängen. Er bekommt weder die Freude der Zufriedenen zuverlässig noch die Furcht der anderen, und die ${f.extreme} Tribut bekommt er nie. Such dir im zweiten Land eine Seite aus und bleib dabei.</p>
 <p>Umkehren kann man trotzdem jederzeit. Rechne mit etwa ${f.welcomes} gastfreundlichen Empfängen von der Mitte bis ans gute Ende oder ebenso vielen Opfern in die andere Richtung. In der Praxis geht es schneller, weil sich verschiedene Taten nicht gegenseitig abnutzen. Niemand trägt dir hier etwas nach. Außer den Betroffenen.</p>
-${p.sides({ h: 'Nimm den guten Weg, wenn …', p: p.list(['du gern baust und zusiehst, wie etwas wächst', 'du Städte ohne Krieg gewinnen willst', 'du mit einer Kuh oder einem Löwen spielst']) }, { h: 'Nimm den bösen Weg, wenn …', p: p.list(['du oft zauberst und dafür viel Mana brauchst', 'du lieber eroberst, als zu warten', 'dir eine Stadt gefällt, in der es schnell geht']) })}`],
+${p.sides({ h: 'Nimm den guten Weg, wenn …', p: p.list(['du gern baust und zusiehst, wie etwas wächst', 'du Städte ohne Krieg gewinnen willst', 'du mit einem Panda oder einem Löwen spielst']) }, { h: 'Nimm den bösen Weg, wenn …', p: p.list(['du oft zauberst und dafür viel Mana brauchst', 'du lieber eroberst, als zu warten', 'dir eine Stadt gefällt, in der es schnell geht']) })}`],
     ],
   }),
 };
@@ -79,7 +79,7 @@ ${p.list([
 ${p.scene('heft-pyre', 'In the rain the dark hand holds somebody above the basin of the altar, with silent people all around', `${f.young} mana for five seconds of work, and nobody nearby will ever forget it.`)}`],
       ['And the middle?', 'The middle is not a compromise. It is merely empty.', `<p>Those who act one way today and another tomorrow stay stuck around nought. They get neither the joy of the contented, not reliably, nor the fear of the rest, and they never get the ${f.extreme} tribute. Choose a side in the second land and stay with it.</p>
 <p>You can still turn back at any time. Reckon with about ${f.welcomes} warm welcomes from the middle to the good end, or as many sacrifices the other way. In practice it goes faster, because different deeds do not wear each other out. Nobody here bears a grudge. Except those concerned.</p>
-${p.sides({ h: 'Take the good way if …', p: p.list(['you like building and watching something grow', 'you want to win towns without a war', 'you play with a cow or a lion']) }, { h: 'Take the evil way if …', p: p.list(['you cast a lot and need the mana', 'you would sooner conquer than wait', 'you like a town where things get done']) })}`],
+${p.sides({ h: 'Take the good way if …', p: p.list(['you like building and watching something grow', 'you want to win towns without a war', 'you play with a panda or a lion']) }, { h: 'Take the evil way if …', p: p.list(['you cast a lot and need the mana', 'you would sooner conquer than wait', 'you like a town where things get done']) })}`],
     ],
   }),
 };

@@ -6,7 +6,7 @@ import { gods, FULL, shore } from './parts.js';
 
 /** Four corners of the world side by side, without a name: nobody wants to know beforehand what comes when */
 const SLICES = ['fjell', 'blossom', 'city', 'lake'];
-const KINDS = ['lion', 'wolf', 'cow', 'tiger', 'ape'];
+const KINDS = ['lion', 'deer', 'panda', 'penguin', 'ape'];
 
 export default {
   text, entry: '/site/home/home.js',

@@ -64,7 +64,7 @@ function tools(sim) {
   return k;
 }
 
-/** How grown the creature is on arrival, permille: the good lion and the evil tiger of a campaign played through */
+/** How grown the creature is on arrival, permille: the good lion and the evil penguin of a campaign played through */
 const GROWN = { beach: [0, 0], cove: [29, 127], fjell: [111, 196], highfjell: [247, 330], blossom: [409, 499], lake: [613, 593], black: [784, 783], lindra: [979, 945] };
 
 /** Makes the land new and poses the moment. @param {any} g the game @param {string} land @param {string} name @param {number} good 0 … 1: whose creature it is
@@ -72,6 +72,6 @@ const GROWN = { beach: [0, 0], cove: [29, 127], fjell: [111, 196], highfjell: [2
 export async function pose(g, land, name, good = 1) {
   const [{ STAGES }, { VIEWS }] = await Promise.all([land, 'views'].map((f) => import(`/site/studio/${f}.js`))), sim = new g.sim.constructor({ land, seed: 1, options: { story: 1 } }); for (let i = 0; i < 60; i++) sim.step();
   g.sim = sim; for (const b of sim.all('building')) b.hearth = undefined; // no signs over the houses of land 1
-  const k = tools(sim), evil = good < 0.5; if (k.creature) Object.assign(k.creature, { species: evil ? 'tiger' : 'lion', grow: GROWN[land][+evil] });
+  const k = tools(sim), evil = good < 0.5; if (k.creature) Object.assign(k.creature, { species: evil ? 'penguin' : 'lion', grow: GROWN[land][+evil] });
   const view = (STAGES[name] ?? VIEWS[name])(k); return { ...view, hand: { ...k.hand, loose: k.loose }, held: !!k.hand };
 }
