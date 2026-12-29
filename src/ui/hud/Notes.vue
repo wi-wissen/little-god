@@ -1,6 +1,6 @@
 <script>
 import { notesOf } from '../../game/notes.js';
-import { clearOf } from '../clear.js';
+import { clearOf, edgeOf, stacked } from '../clear.js';
 
 /** Ticks between two looks at the world */
 const EVERY = 3;
@@ -26,10 +26,20 @@ export default {
       this.frame = 0;
       if (!this.notes.length) return;
       const { world, canvas } = this.engine, { camera } = world, w = canvas.clientWidth, h = canvas.clientHeight, card = document.querySelector('.dialogue')?.getBoundingClientRect(), top = Math.max(0, ...[...document.querySelectorAll('.strip, .strip .plate')].map((e) => e.getBoundingClientRect().bottom));
+      const taken = [];
       this.notes.forEach((n, i) => {
         const el = this.$el.children?.[i]; if (!el) return; // in the order of the list, which $refs do not promise
         const p = camera.position.clone().set(n.x, n.y, n.z).project(camera), seen = p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.9;
-        const at = clearOf({ x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }, { w: el.offsetWidth, h: el.offsetHeight }, { w, h }, card, n.mark > 0, top);
+        const size = { w: el.offsetWidth, h: el.offsetHeight }, away = n.aim && !seen;
+        el.classList.toggle('away', !!away);
+        if (away) {
+          const v = camera.position.clone().set(n.x, n.y, n.z).applyMatrix4(camera.matrixWorldInverse), e = edgeOf(v, size, { w, h }, top), to = clearOf(stacked(e, size, taken, h / 2), size, { w, h }, card, true, top);
+          taken.push({ ...to, ...size });
+          for (const [k, v] of [['--turn', `${e.turn}deg`], ['--ax', `${e.ax}px`], ['--ay', `${e.ay}px`]]) el.style.setProperty(k, v); el.style.visibility = 'visible';
+          el.style.transform = `translate(${Math.round(to.x)}px, ${Math.round(to.y)}px) translate(-50%, -100%)`;
+          return;
+        }
+        const at = clearOf({ x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }, size, { w, h }, card, n.mark > 0, top);
         el.style.visibility = p.z < 1 && (seen || n.mark) ? 'visible' : 'hidden';
         el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
       });
@@ -41,6 +51,6 @@ export default {
 
 <template>
   <ul v-if="notes.length" class="notes" data-test="notes">
-    <li v-for="n in notes" :key="n.id" :class="{ mark: n.mark }" :data-test="`note-${n.id}`">{{ $t(n.text.includes('.') ? n.text : `note.${n.text}`, n.params) }}<small v-if="n.more">{{ $t(n.more) }}</small></li>
+    <li v-for="n in notes" :key="n.id" :class="{ mark: n.mark, aim: n.aim }" :data-test="`note-${n.id}`">{{ $t(n.text.includes('.') ? n.text : `note.${n.text}`, n.params) }}<small v-if="n.more">{{ $t(n.more) }}</small><i v-if="n.aim" class="way" aria-hidden="true" /></li>
   </ul>
 </template>

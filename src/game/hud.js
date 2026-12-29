@@ -249,7 +249,7 @@ const NAMED = { 'l1.goal': { g: 'l1.table.name', b: 'l1.stores.name' } };
 const placeOf = (x, z) => (x === undefined ? null : { x: x / 1000, z: z / 1000 });
 /** Quests for the UI: the place in metres; ways: the two solutions as the advisors see them, afterwards the one that was taken.
  *  Of the duty of the land the good and the evil way, with numbers where they differ. @param {any[]} list @param {any} [sim] @param {number} [god] */
-export const questList = (list, sim, god = 0) => list.map(({ x, z, ...q }) => {
+export const questList = (list, sim, god = 0) => list.map(({ x, z, points: _, ...q }) => {
   const line = q.title.replace(/\.name$/, '');
   // The book tells what somebody wants in its own words; a story that has none shows the request
   if (has(`${line}.description`)) q.text = `${line}.description`;
@@ -338,8 +338,8 @@ function dropAnswered(engine) {
   const s = stateOf(engine), now = engine.sim?.tick ?? 0, left = s.lines.filter((l, i) => stateOfRequest(engine, l) !== 'over' && !(i && passing(l) && now - l.tick > patience(l)));
   if (left.length !== s.lines.length) { s.lines = left; showLine(engine); }
 }
-/** What the card of a line must know besides the words */
-const aimOf = (engine, l) => { const asks = stateOfRequest(engine, l) === 'open'; return { asks, at: (asks && engine.hud.quests.find((q) => q.id === partOf(l).id)?.at) || null }; };
+/** What the card of a line must know besides the words; skip: a lesson that may be left out */
+const aimOf = (engine, l) => { const asks = stateOfRequest(engine, l) === 'open', q = asks ? engine.hud.quests.find((x) => x.id === partOf(l).id) : null; return { asks, at: q?.at ?? null, skip: !!q?.skip }; };
 
 function showLine(engine) {
   const state = stateOf(engine), { lines } = state, l = lines[0];
@@ -368,8 +368,10 @@ const RINGS = 'l7.heard';
 export function nextLine(engine) { const l = stateOf(engine).lines.shift(); tellHeard(engine, l); engine.farewell?.read(l?.text); if (l?.text === RINGS) engine.chime?.(); showLine(engine); }
 /** Some stories wait for the end of a line (heard() in a mission), whether it was read, heard or left out. */
 function tellHeard(engine, l) { point(engine, OVER[l?.text], clock()); if (l && typeof l.text === 'string' && engine.sim && awaited(engine.sim).has(l.text)) engine.command?.('heard', { line: l.text }); }
-/** Over with the scene, or with the conversation beside the game: all of its lines at the head of the queue. */
-export function skipScene(engine) { const s = stateOf(engine), { talk = '' } = s.lines[0] ?? {}; while (talk ? s.lines[0]?.talk === talk : s.lines[0]?.scene) tellHeard(engine, s.lines.shift()); engine.farewell?.stop(); showLine(engine); }
+/** Over with the scene, or with the conversation beside the game: all of its lines at the head of the queue. A lesson that may be left out goes with all others of its kind. */
+export function skipScene(engine) { if (engine.hud.dialog?.skip) { skipSteps(engine); return; } const s = stateOf(engine), { talk = '' } = s.lines[0] ?? {}; while (talk ? s.lines[0]?.talk === talk : s.lines[0]?.scene) tellHeard(engine, s.lines.shift()); engine.farewell?.stop(); showLine(engine); }
+/** Whoever knows how to get about leaves the lessons out (skip=True in a mission) */
+export function skipSteps(engine) { engine.command?.('skipSteps'); }
 /** Lines beside the game go on by themselves once they could be read. ms: since the last look; nothing counts while the game is paused. */
 function readOn(engine, ms) {
   const s = stateOf(engine), l = s.lines[0], { hud } = engine;

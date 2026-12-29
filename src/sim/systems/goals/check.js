@@ -22,7 +22,7 @@ export function checkTable(sim, events) {
   const KIND = {
     T: (v) => !!townBy(w, v), 'T*': (v) => v === '*' || !!townBy(w, v), G: (v) => v !== 'player' && godId(w, v) >= 0, W: (v) => NEAR.has(v.split(':')[0]), P: place, R: isNumber, V: isNumber, N: (v) => !!t.by[v],
     type: (v) => v.split('|').every((x) => x === 'home' || BUILDINGS[x]), res: (v) => ['food', 'wood', 'ore'].includes(v), job: (v) => Object.hasOwn(JOBS, v), role: (v) => ROLES.includes(v), is: (v) => STANCES.includes(v),
-    item: (v) => Object.hasOwn(PRICES, v), arm: (v) => ['sword', 'bow', 'catapult'].includes(v), line: hasLine, scene: (v) => linesOf(v).length > 0,
+    item: (v) => Object.hasOwn(PRICES, v), arm: (v) => ['sword', 'bow', 'catapult'].includes(v), line: hasLine, steer: (v) => ['move', 'turn', 'zoom'].includes(v), scene: (v) => linesOf(v).length > 0,
   };
   function call(id, name, spec, list) {
     const kinds = spec ? spec.split(' ') : [];

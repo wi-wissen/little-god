@@ -54,6 +54,8 @@ export class CameraRig {
     this.speed = { x: 0, z: 0, turn: 0, tilt: 0, zoom: 0 };
     /** Ground held by the pointer, wheel still to be applied, gliding after a drag, flight to a place */
     this.grab = null; this.wheel = null; this.glide = null; this.flight = null;
+    /** How far the player has led the view by hand so far: metres, radians, closer as a logarithm. Flights do not count (Engine.tellWhere) */
+    this.led = { move: 0, turn: 0, zoom: 0 };
     this.calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: false };
     this.y = this.base(this.x, this.z);
   }
@@ -240,7 +242,8 @@ export class CameraRig {
     const e = this.eye;
     this.place(x, y, z, this.dist);
     this.keep(e);
-    const n = this.eye, ms = t - g.at;
+    const n = this.eye; this.led.move += Math.hypot(n.x - e.x, n.z - e.z);
+    const ms = t - g.at;
     if (g.at >= 0 && ms > 0) {
       const k = 1 - Math.exp(-ms / 40);
       g.vx += (((n.x - e.x) * 1000) / ms - g.vx) * k; g.vz += (((n.z - e.z) * 1000) / ms - g.vz) * k;
@@ -263,6 +266,7 @@ export class CameraRig {
     const from = this.dist, e = this.eye;
     const f = factor < 1 ? Math.max(factor, Math.min(1, this.nearest / from)) : Math.min(factor, Math.max(1, MAX_DIST / from));
     if (f === 1) return;
+    if (f < 1) this.led.zoom -= Math.log(f);
     if (this.things && from < SOLID * 1.5) point = this.aim(nx, ny, point, e);
     const s = Math.hypot(point.x - e.x, point.y - e.y, point.z - e.z);
     this.flat = nearness(from * f); this.low = intimacy(this.things ? from * f : MIN_DIST);
@@ -296,6 +300,7 @@ export class CameraRig {
     this.flight = this.glide = null;
     if (this.wheel) this.wheel.p = null;
     const e = this.eye;
+    this.led.turn += Math.abs(dYaw);
     this.yaw += dYaw;
     this.pitch = clamp(this.pitch + dPitch, PITCH_MIN, PITCH_MAX);
     this.keep(e);
@@ -304,6 +309,7 @@ export class CameraRig {
   /** Turn around the point under the pointer. */
   rotateAt(dYaw, nx, ny, point = this.under(nx, ny)) {
     const e = this.eye, c = Math.cos(dYaw), s = Math.sin(dYaw), x = e.x - point.x, z = e.z - point.z;
+    this.led.turn += Math.abs(dYaw);
     this.yaw += dYaw;
     const nxt = { x: point.x + x * c + z * s, z: point.z - x * s + z * c };
     this.place(nxt.x, Math.max(e.y, this.floor(nxt.x, nxt.z)), nxt.z, this.dist);
@@ -348,12 +354,13 @@ export class CameraRig {
     if (!active) return;
     if (this.wheel) this.wheel.p = null;
     const e = this.eye;
-    if (v.turn) { if (this.grab) this.grab = null; this.yaw += v.turn * 1.7 * dt; }
+    if (v.turn) { if (this.grab) this.grab = null; this.yaw += v.turn * 1.7 * dt; this.led.turn += Math.abs(v.turn) * 1.7 * dt; }
     if (v.tilt) this.pitch += v.tilt * 0.9 * dt;
     if (v.zoom) this.zoomNow(Math.exp(v.zoom * 1.3 * dt), 0, 0);
     if (v.x || v.z) {
       this.grab = null;
       const s = mix(Math.max(10, this.dist * 0.9), 2.4, this.low) * dt, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+      this.led.move += Math.hypot(v.x, v.z) * s;
       this.x += (cy * v.x + sy * v.z) * s; this.z += (-sy * v.x + cy * v.z) * s;
       this.y += (this.base(this.x, this.z) - this.y) * (1 - Math.exp(-dt * 8));
     }

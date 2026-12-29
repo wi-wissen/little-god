@@ -11,12 +11,15 @@ const wood = (p) => p.town.stock.wood, minute = (p) => p.sim.tick / 600;
 
 /** The first ten minutes are the same on both ways. */
 function lessons(p) {
+  // how to get about: pull, turn, closer
+  for (const more of [{ move: 20 }, { turn: 40 }, { zoom: 40 }]) { p.read(); p.send('steer', more); }
   p.read(); p.read();
   // 1 table
   const table = [...p.sim.all('relic')].find((r) => r.relic === 'table');
   p.until(() => !p.open('t1'), 600, () => p.carry(table, p.town.x + 2 * M, p.town.z + 13 * M));
   p.read();
-  // 2 a grown tree, or the firewood of both houses
+  // 2 the family speaks first; then a grown tree, or the firewood of both houses
+  p.until(() => p.open('t2'), 600);
   p.until(() => !p.open('t2'), 600, () => { const stack = p.evil && [...p.sim.all('pile')].find((e) => e.kept && e.named); if (stack) p.carry(stack, ...Object.values(p.wall(p.buildings('centre')[0]))); else p.fell(); });
   p.read();
 }
@@ -62,7 +65,7 @@ export function playGuide1({ evil = false, seed = 1, limit = 24000, plan = {}, o
   p.until(() => !p.open('t3'), 1500);
   let built = 1, pairs = 0, fields = 1, ten = false, praised = false, moved = false;
   while (!p.over) {
-    const from = p.sim.tick, taught = !['t3', 't4', 't5', 't6'].some((q) => p.open(q));
+    const from = p.sim.tick, taught = ['t3', 't4', 't5', 't6'].every((q) => p.sim.sys.goals.rows[q].s === 2);
     if (p.open('t4')) stroke(p);
     if (p.open('t5')) { p.wait(FIND); if (!p.count('farmer')) p.appoint(p.buildings('field')[0]); else if (!p.count('forester')) p.appoint(p.tree()); }
     if (p.open('t6')) { p.wait(FIND); p.appoint(altar()); }

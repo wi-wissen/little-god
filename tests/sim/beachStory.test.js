@@ -23,6 +23,8 @@ function begin(options = {}) {
   /** As if it had been stroked long enough */
   g.praise = () => { g.row('t4').n[0] = 60; g.go(6); };
   g.is = (id) => g.row(id).s === 2;
+  /** As if these steps had been done long ago */
+  g.past = (...ids) => { for (const id of ids) if (!g.is(id)) Object.assign(g.row(id), { s: 2, at: g.sim.tick }); return g; };
   g.town = [...g.sim.all('town')][0];
   g.table = () => relicOf(g.sim, 'table');
   g.home = () => { const c = [...g.sim.all('building')].find((b) => b.type === 'centre'), o = rotate(0, c.d / 2 + M, c.rot); return [c.x + o.x, c.z + o.z]; };
@@ -33,12 +35,12 @@ function begin(options = {}) {
 /** The table stands in the square */
 const wonder = (o) => { const g = begin(o); g.go(20); g.lift(g.table()); g.put(g.town.x, g.town.z + 14 * M); g.until(() => g.is('t1'), 250); return g; };
 /** Everybody knows that they are going home */
-const called = (o) => { const g = wonder(o); const p = [...g.sim.all('person')].find((q) => !q.named && g.sim.tick - q.born > 25 * 1200), a = [...g.sim.all('building')].find((b) => b.type === 'altar'); g.lift(p); g.put(a.x, a.z + a.d / 2 + M); g.until(() => g.is('call'), 100); return g; };
+const called = (o) => { const g = wonder(o); g.past('t2', 't3', 't4', 't5'); const p = [...g.sim.all('person')].find((q) => !q.named && g.sim.tick - q.born > 25 * 1200), a = [...g.sim.all('building')].find((b) => b.type === 'altar'); g.lift(p); g.put(a.x, a.z + a.d / 2 + M); g.until(() => g.is('call'), 100); return g; };
 const order = (g, ...lines) => { const at = lines.map((l) => g.said.indexOf(l)); expect(at.every((n) => n >= 0), `${lines} in ${g.said}`).toBe(true); expect(at).toEqual([...at].sort((a, b) => a - b)); };
 
 describe('the first wonder', () => {
   it('Mira is alone with the table, the creature sleeps behind the dune until she has prayed', () => {
-    const g = begin().go(60), { sim } = g, c = [...sim.all('creature')][0], t = g.table();
+    const g = begin().go(60); g.do('skipSteps'); g.go(6); const { sim } = g, c = [...sim.all('creature')][0], t = g.table();
     expect(c.anim).toBe('sleep');
     expect([...sim.all('person')].filter((p) => dist(p.x, p.z, t.x, t.z) < 12 * M).map((p) => p.named)).toEqual(['mira']);
     expect(g.seen.some((e) => e.type === 'chime')).toBe(false);
@@ -46,28 +48,60 @@ describe('the first wonder', () => {
     expect(g.seen.filter((e) => e.type === 'chime')).toHaveLength(1);
     g.go(20); expect(c.act).not.toBe('sleep');
   });
-  it('without a word from the picture it wakes up all the same, once', () => { const g = begin().go(400), c = [...g.sim.all('creature')][0]; expect(g.seen.filter((e) => e.type === 'chime')).toHaveLength(1); expect(c.act).not.toBe('sleep'); });
+  it('without a word from the picture it wakes up all the same, once', () => { const g = begin().go(20); g.do('skipSteps'); g.go(400); const c = [...g.sim.all('creature')][0]; expect(g.seen.filter((e) => e.type === 'chime')).toHaveLength(1); expect(c.act).not.toBe('sleep'); });
   it('lifted: Mira calls at once, and the creature follows her', () => {
     const g = begin().go(20); g.lift(g.table());
     expect(g.said.filter((l) => l === 'l1.lift')).toHaveLength(1); expect(g.seen.find((e) => e.line === 'l1.lift').now).toBe(1);
     const c = [...g.sim.all('creature')][0], m = named(g.sim, 'mira'); expect(c.leash).toMatchObject({ target: m.id, unseen: 1 }); // no blanket slides after her
     g.put(200 * M, 345 * M); expect(g.is('t1')).toBe(false); // set down in the wrong place: nothing yet
     g.lift(g.table()); g.over(g.town.x, g.town.z, 30); expect(g.is('t1')).toBe(false); g.over(252 * M, 350 * M); expect(g.is('t1')).toBe(false); // only carried past
-    g.put(g.town.x, g.town.z + 14 * M); g.until(() => g.is('t1'), 250); expect(dist(m.x, m.z, named(g.sim, 'oda').x, named(g.sim, 'oda').z)).toBeLessThan(6 * M); // Oda hears of it from her
-    expect(g.said.filter((l) => l === 'l1.lift')).toHaveLength(1); order(g, 'l1.lift', 'l1.t1.ok', 'l1.return1', 'l1.return2', 'l1.return3', 'l1.bench1', 'l1.bench2', 'l1.bench3', 'l1.t2', 'l1.timber1', 'l1.timber2');
+    g.put(g.town.x, g.town.z + 14 * M); const set = g.sim.tick; g.until(() => g.is('t1'), 60); expect(g.sim.tick - set).toBeLessThan(60); // nobody waits longer than five seconds for the answer, even if Mira is still on her way to Oda
+    expect(g.said.filter((l) => l === 'l1.lift')).toHaveLength(1); order(g, 'l1.lift', 'l1.t1.ok', 'l1.return1', 'l1.return3'); expect(g.said).not.toContain('l1.bench1');
+    g.until(() => g.said.includes('l1.timber2'), 700); order(g, 'l1.return3', 'l1.bench1', 'l1.t2', 'l1.timber1', 'l1.bench2', 'l1.bench3', 'l1.timber2');
     g.until(() => dist(c.x, c.z, m.x, m.z) < 12 * M, 900);
   });
   it('the hint comes only while the table still stands in the sand', () => {
     const g = begin().go(20); g.lift(g.table()); g.go(500); expect(g.said).not.toContain('l1.t1.tip');
-    expect(begin().go(460).said).toContain('l1.t1.tip');
+    const h = begin().go(20); h.do('skipSteps'); expect(h.go(460).said).toContain('l1.t1.tip');
   });
   it('dropped into the sea it comes back to where it was set down last', () => {
     const g = begin().go(20); g.lift(g.table()); g.put(215 * M, 345 * M); const at = [g.table().x, g.table().z];
     g.lift(g.table()); g.throwInto(254 * M, 440 * M); g.until(() => g.table().x === at[0] && g.table().z === at[1], 1200);
   });
-  it('nobody else speaks before it, not even those who land', () => {
-    const g = begin().go(4800), more = g.said.filter((l) => l.startsWith('l1.') && !/^l1\.(in|t1)/.test(l));
-    expect(more).toEqual([]); expect(g.is('boat')).toBe(true); /* they land all the same, without a word */ expect(questsOf(g.sim).map((q) => q.id)).toEqual(['t1']);
+  it('without anybody lifting a finger nothing goes on, not even after twenty minutes', () => {
+    const g = begin().go(12000); expect(g.said.filter((l) => l.startsWith('l1.'))).toEqual(['l1.in2', 'l1.in3', 'l1.t01', 'l1.t01.tip']); expect(questsOf(g.sim).map((q) => q.id)).toEqual(['t01']);
+    const h = begin().go(20); h.do('skipSteps'); h.go(12000); expect(h.said.filter((l) => l.startsWith('l1.') && !/^l1\.(in|t0)/.test(l))).toEqual(['l1.t1', 'l1.t1.tip']); expect(h.is('boat')).toBe(false); expect(questsOf(h.sim).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']);
+  });
+  it('at night Mira sleeps through, however long the table waits', () => {
+    const g = begin().go(4400), m = named(g.sim, 'mira'); let woken = 0, was = ''; for (let i = 0; i < 350; i++) { g.go(1); if (was === 'sleep' && m.act !== 'sleep') woken++; was = m.act; }
+    expect([was, woken]).toEqual(['sleep', 0]);
+  });
+  it('beside the square does not count, and after a while somebody says so; the circle that is shown is the one that counts', () => {
+    const g = begin().go(20); g.lift(g.table()); const { Psquare } = g.sim.def.places, r = questsOf(g.sim).find((q) => q.id === 't1').points.find((p) => p.id === 'square'); expect(r).toMatchObject({ x: Psquare.x, z: Psquare.z, to: 1, r: 9 * M });
+    g.put(r.x, r.z + r.r + M); g.go(150); expect(g.is('t1')).toBe(false); expect(g.said).not.toContain('l1.astray'); g.go(100); expect(g.said.filter((l) => l === 'l1.astray')).toHaveLength(1); expect(g.is('t1')).toBe(false);
+    g.lift(g.table()); g.put(r.x, r.z + r.r - 300); g.until(() => g.is('t1'), 60);
+  });
+});
+
+describe('how to get about', () => {
+  const steer = (g, more) => { g.do('steer', more); g.go(12); };
+  it('pull, turn, closer: each is done by doing it, one after the other, and only then Mira prays', () => {
+    const g = begin().go(20), open = () => questsOf(g.sim).filter((q) => !q.done).map((q) => q.id); expect([g.said, open()]).toEqual([['l1.in2', 'l1.in3', 'l1.t01'], ['t01']]);
+    steer(g, { move: 14 }); expect(open()).toEqual(['t01']); steer(g, { move: 1 }); expect(open()).toEqual(['t02']); steer(g, { turn: 30 }); expect(open()).toEqual(['t03']); expect(g.said).not.toContain('l1.in1');
+    steer(g, { zoom: 30 }); expect(open()).toEqual(['t1']); expect(g.said).toEqual(['l1.in2', 'l1.in3', 'l1.t01', 'l1.in4', 'l1.t02', 'l1.t03', 'l1.in1', 'l1.t1']);
+  });
+  it('what was done early is not asked for', () => { const g = begin().go(20); steer(g, { zoom: 90, turn: 90 }); steer(g, { move: 60 }); expect(g.said).not.toContain('l1.t02'); expect(g.said).not.toContain('l1.t03'); order(g, 'l1.t01', 'l1.in4', 'l1.in1', 'l1.t1'); });
+  it('left out with one press, or by taking the table at once', () => {
+    const g = begin().go(20); expect(questsOf(g.sim)[0].skip).toBe(true); g.do('skipSteps'); g.go(12); expect(g.said.slice(3)).toEqual(['l1.in4', 'l1.in1', 'l1.t1']);
+    const h = begin().go(20); h.lift(h.table()); h.go(6); expect(h.said.slice(3, 6)).toEqual(['l1.lift', 'l1.t1', 'l1.in4']); h.go(600); expect(questsOf(h.sim).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']); expect(h.said).not.toContain('l1.in1');
+  });
+  it('afterwards nobody counts it any more', () => { const g = begin().go(20); g.do('skipSteps'); g.go(6); steer(g, { move: 50 }); expect(g.sim.sys.goals.steered).toBe(undefined); });
+  it('nonsense is refused', () => { const { sim } = begin().go(5); for (const more of [{ move: -1 }, { turn: 0.5 }, { zoom: 1e9 }]) expect(sim.check({ type: 'steer', god: 0, ...more })).toBe('err.number'); });
+  it('a game from before the lessons goes on without them', () => {
+    const g = begin().go(20); g.do('skipSteps'); g.go(30); const save = JSON.parse(JSON.stringify(saveGame(g.sim))), rows = save.state?.sys?.goals?.rows ?? save.sys?.goals?.rows; expect(rows?.t1.s).toBe(1);
+    for (const id of ['t01', 't02', 't03', 'soot', 'pray', 'asleep', 'misplaced', 'told', 'planks', 'harvest', 'hailed', 'doubts']) delete rows[id];
+    const again = loadGame(save), said = []; for (let i = 0; i < 600; i++) { again.step(); for (const e of again.events) if (e.type === 'say') said.push(e.line); }
+    expect(questsOf(again).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']); expect(said).toEqual(['l1.t1.tip']);
   });
 });
 
@@ -95,16 +129,16 @@ describe('wood', () => {
 });
 
 describe('the creature', () => {
-  it('seven minutes: the lesson begins without a villa, but never before the table', () => {
-    const g = wonder(); g.go(4300 - g.sim.tick); expect(g.is('lesson')).toBe(true); g.until(() => g.said.includes('l1.t4'), 300); expect(g.is('t3')).toBe(false);
-    const late = begin().go(4600); expect(late.row('t4').s).toBe(0);
+  it('no clock begins the lesson: it waits for the villa, and that for the wood', () => {
+    const g = wonder(); g.go(6000); expect(g.is('lesson')).toBe(false); expect(questsOf(g.sim).filter((q) => !q.done && q.kind === 'bronze').map((q) => q.id)).toEqual(['t2']);
+    g.past('t3'); g.go(20); expect(g.is('lesson')).toBe(false); g.past('t2'); g.go(20); expect(g.is('lesson')).toBe(true);
   });
   it('sits down beside Mira; whoever looks hears about it, everybody else is led on', () => {
-    const run = (looks) => { const g = wonder(); g.go(900); Object.assign(g.row('t3'), { s: 2, at: g.sim.tick }); g.go(6); for (let i = 0; i < 60 && !g.said.includes('l1.t4'); i++) { const m = named(g.sim, 'mira'); g.do('watch', { x: looks ? m.x : 60 * M, z: looks ? m.z : 60 * M }); g.go(5); } return g; };
+    const run = (looks) => { const g = wonder(); g.go(900); const at = named(g.sim, 'mira'); g.until(() => !at.path && at.act !== 'play', 600); g.past('t2', 't3'); g.go(6); for (let i = 0; i < 60 && !g.said.includes('l1.t4'); i++) { const m = named(g.sim, 'mira'); g.do('watch', { x: looks ? m.x : 60 * M, z: looks ? m.z : 60 * M }); g.go(5); } return g; };
     const seen = run(true), not = run(false);
     order(seen, 'l1.sit', 'l1.t4'); expect(not.said).not.toContain('l1.sit'); expect(not.said).toContain('l1.t4');
   });
-  it('at night Mira sleeps: straight on to the stroking', () => { const g = wonder(); g.go(4260 - g.sim.tick); expect(g.said).toContain('l1.t4'); expect(g.said).not.toContain('l1.sit'); });
+  it('at night Mira sleeps: straight on to the stroking', () => { const g = wonder(); g.go(4200 - g.sim.tick); g.past('t2', 't3'); g.go(20); expect(g.said).toContain('l1.t4'); expect(g.said).not.toContain('l1.sit'); });
   it('early strokes count, then only the praise; afterwards it is free', () => {
     const g = wonder(), c = [...g.sim.all('creature')][0]; g.until(() => !c.leg && !c.order, 900);
     for (let i = 0; i < 40 && !g.is('t4'); i++) { const s = { type: 'stroke', god: 0, amount: 4 }; if (!g.sim.check(s)) g.sim.command(s); g.go(5); }
@@ -115,20 +149,20 @@ describe('the creature', () => {
 
 describe('the call home', () => {
   it('comes with the first prayer, and only then the book shows both ways', () => {
-    const g = called(); order(g, 'l1.t6.ok', 'l1.home1', 'l1.home2', 'l1.home3', 'l1.home4'); expect(questsOf(g.sim).some((q) => q.id === 'goal')).toBe(false);
-    g.heard('l1.home4'); expect(questsOf(g.sim).some((q) => q.id === 'goal')).toBe(true); g.go(6); order(g, 'l1.home4', 'l1.sail1', 'l1.sail2'); expect(resultOf(g.sim)).toBe('');
+    const g = called(); order(g, 'l1.t6.ok', 'l1.home1', 'l1.home2'); expect(g.said).not.toContain('l1.home3'); g.heard('l1.home2'); g.until(() => g.said.includes('l1.home4'), 100); order(g, 'l1.home2', 'l1.home3', 'l1.home4'); expect(questsOf(g.sim).some((q) => q.id === 'goal')).toBe(false);
+    g.heard('l1.home4'); expect(questsOf(g.sim).some((q) => q.id === 'goal')).toBe(true); expect(g.said).not.toContain('l1.sail1'); g.go(110); order(g, 'l1.home4', 'l1.sail1', 'l1.sail2'); expect(resultOf(g.sim)).toBe('');
   });
   it('ready to sail before anybody has prayed: asked once, in the square, then the land is won', () => {
     const g = wonder(); Object.assign(g.town.stock, { food: 1500, wood: 4000 }); g.sim.gods[0].mana = 8000;
     const { sim } = g; for (let i = 0; i < 8; i++) addPerson(sim, g.town, g.town.x + i * M, g.town.z + 12 * M, { sex: i % 2 });
     g.go(12); expect(g.said.filter((l) => l === 'l1.t6.ok')).toHaveLength(1); expect(resultOf(sim)).toBe('');
-    Object.assign(g.town.stock, { food: 1500, wood: 4000 }); g.heard('l1.home4'); g.go(12); expect(resultOf(sim)).toBe('won');
+    g.heard('l1.home2'); g.until(() => g.said.includes('l1.home4'), 100); Object.assign(g.town.stock, { food: 1500, wood: 4000 }); g.heard('l1.home4'); g.go(12); expect(resultOf(sim)).toBe('won');
     order(g, 'l1.return3', 'l1.t6.ok', 'l1.home4', 'l1.depart1', 'l1.depart2'); expect(g.said.filter((l) => l.startsWith('l1.out.')).length).toBeGreaterThan(2); expect(g.said).not.toContain('l1.sail1'); expect(g.said).not.toContain('l1.t6');
   });
 });
 
 describe('Bero', () => {
-  const asked = () => { const g = wonder(); g.praise(); g.until(() => g.row('q1').s === 1, 60); return g; };
+  const asked = () => { const g = wonder(); g.praise(); g.until(() => g.row('q1').s === 1, 420); return g; };
   it('speaks when he is high enough, once more while he is up there, and is paid for when he is set down', () => {
     const g = asked(), { Phill } = g.sim.def.places, silver = g.sim.gods[0].tribute; g.lift(named(g.sim, 'bero')); expect(g.said).not.toContain('l1.roof'); g.over(Phill.x, Phill.z, 70);
     order(g, 'l1.roof', 'l1.q1.g'); expect(g.is('q1')).toBe(false); g.put(g.town.x, g.town.z + 14 * M); expect(g.row('q1').way).toBe('q1.g'); expect(g.sim.gods[0].tribute).toBeGreaterThanOrEqual(silver + 3000);
@@ -144,9 +178,9 @@ describe('Bero', () => {
 });
 
 it('ready to sail without the lesson: the next land is told, unless it is caught up on here', () => {
-  const g = called(), missed = () => g.sim.gods[0].flags?.missed ?? 0; expect(g.is('t4')).toBe(false); g.go(10); expect(missed()).toBe(1);
-  g.until(() => g.row('t4').s === 1, 9000); expect(missed()).toBe(1); g.praise(); g.go(20); expect(g.is('t4')).toBe(true); expect(missed()).toBe(0);
-  const h = wonder(); h.until(() => h.row('t4').s === 1, 9000); h.praise(); h.go(20); expect(h.sim.gods[0].flags?.missed ?? 0).toBe(0);
+  const g = wonder(), missed = () => g.sim.gods[0].flags?.missed ?? 0; g.past('t6', 'ready'); g.until(() => g.is('call'), 60); expect(g.is('t4')).toBe(false); g.go(10); expect(missed()).toBe(1);
+  g.past('t2', 't3'); g.until(() => g.row('t4').s === 1, 9000); expect(missed()).toBe(1); g.praise(); g.go(20); expect(g.is('t4')).toBe(true); expect(missed()).toBe(0);
+  const h = wonder(); h.past('t2', 't3'); h.until(() => h.row('t4').s === 1, 9000); h.praise(); h.go(20); expect(h.sim.gods[0].flags?.missed ?? 0).toBe(0);
 });
 
 it('a stone for Oda: Bero pushes it into the oven, and it is gone', () => {
@@ -180,9 +214,9 @@ it('three trees: the third time the fish does not wait for the splash', () => {
 });
 
 it('Oda with a task of her own keeps to it and says nothing about the oven', () => {
-  const g = wonder(); g.praise(); const set = (p, job) => Object.assign(p, { job, disciple: 1 }), oda = named(g.sim, 'oda'), bero = named(g.sim, 'bero'); set(oda, 'farmer'); g.go(10); set(bero, 'forester'); g.until(() => g.is('t5'), 60);
+  const g = wonder(); g.past('t2', 't3'); g.praise(); const set = (p, job) => Object.assign(p, { job, disciple: 1 }), oda = named(g.sim, 'oda'), bero = named(g.sim, 'bero'); set(oda, 'farmer'); g.go(10); set(bero, 'forester'); g.until(() => g.is('t5'), 60);
   g.go(10); expect(g.said).not.toContain('l1.t5.ok');
-  const h = wonder(); h.praise(); const [a, b] = [...h.sim.all('person')].filter((p) => !p.named && h.sim.tick - p.born > 25 * 1200); set(a, 'farmer'); set(b, 'forester'); h.until(() => h.is('t5'), 60); h.go(5); expect(h.said).toContain('l1.t5.ok');
+  const h = wonder(); h.past('t2', 't3'); h.praise(); const [a, b] = [...h.sim.all('person')].filter((p) => !p.named && h.sim.tick - p.born > 25 * 1200); set(a, 'farmer'); set(b, 'forester'); h.until(() => h.is('t5'), 60); h.go(5); expect(h.said).toContain('l1.t5.ok');
 });
 
 describe('the bottle for Gran', () => {
@@ -197,5 +231,5 @@ describe('the bottle for Gran', () => {
 });
 
 it('saved and loaded in the middle of the lesson it goes on the same way', () => {
-  const g = wonder(); g.go(4230 - g.sim.tick); const again = loadGame(JSON.parse(JSON.stringify(saveGame(g.sim)))); again.run(400); g.sim.run(400); expect(again.hash()).toBe(g.sim.hash());
+  const g = wonder(); g.go(300); g.past('t2', 't3'); g.go(100); expect(g.is('lesson')).toBe(true); const again = loadGame(JSON.parse(JSON.stringify(saveGame(g.sim)))); again.run(400); g.sim.run(400); expect(again.hash()).toBe(g.sim.hash());
 });

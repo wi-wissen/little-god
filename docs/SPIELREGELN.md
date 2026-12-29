@@ -424,6 +424,10 @@ samt Mannschaft, falls man eines hat (25 000), und bis zu 10 einzelne Leute (500
 Je Land ergeben sich 250 000 bis 600 000, alle Käufe zusammen kosten gut 6 Millionen. Man muss also wählen. **Gold** = Pflicht, **Silber** = Nebenauftrag,
 **Bronze** = Übung; dazu 10 bis 20 kleine Leistungsziele je Land.
 
+**Übungen in Land 1** (`src/sim/lands/beach/mission.py`): Sie kommen nacheinander, keine beginnt nach der Uhr. Die Bewegungsübung verlangt 15 m ziehen, 30 Grad drehen und 30 Prozent heranzoomen, bringt keinen Tribut
+und lässt sich überspringen. Der Tisch zählt auf dem Dorfplatz in 9 m um (252, 314), genau so groß ist die helle Fläche. Hilfe kommt nach 40 s ohne Fortschritt, beim Holz auch nach 25 s, bei einem falsch abgestellten Tisch
+nach 20 s und höchstens alle 90 s. Das Boot landet 5 min nach dem Tisch, Oda bittet 4 min nach ihm um den Stein, Bero 40 s nach dem Streicheln.
+
 **Kleinigkeiten:** Auf jeder Karte der Kampagne sind zwei versteckt, zusammen 16. Nichts kündigt sie an: kein Eintrag, kein Pfeil, kein Text vorher, danach ein Satz.
 Jede hat einen lieben und einen gemeinen Weg, beide zählen und bringen gleich viel, Gesinnung ±1 %. Man kann sie nicht verlieren, und kein Land hängt davon ab.
 Nur die Hand findet sie: Kreatur, Bewohner, Tiere, Blitz und Neubauten beachten sie nicht, die Länder laufen Schritt für Schritt wie ohne sie. Nach dem ersten Fund zeigt das

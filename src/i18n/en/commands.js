@@ -37,6 +37,8 @@ export default {
   'cmd.mission.sites.use': 'sites(town, types)',
   'cmd.mission.watching': 'True while the player is looking: the middle of the picture is at most 25 m from the place',
   'cmd.mission.watching.use': 'watching(place)',
+  'cmd.mission.steered': 'How far the player has led the view by hand: "move" in metres, "turn" in degrees, "zoom" in percent closer',
+  'cmd.mission.steered.use': 'steered(way)',
   'cmd.mission.chime': 'The clear note between a god and whoever prays to him',
   'cmd.mission.chime.use': 'chime()',
   'cmd.mission.keep': 'The sea brings this thing back to where it was last set down on land',
