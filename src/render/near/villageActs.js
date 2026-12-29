@@ -1,4 +1,4 @@
-// Movements for the scenes of the four peoples (villageScenes.js), in the form of gestures.js: (p, t, good) → options of human.pose.
+// Movements for the scenes of the peoples (villageScenes.js), in the form of gestures.js: (p, t, good) → options of human.pose.
 // `things` are those of props.js. Under an evil god the same is done formally, proudly or a little mockingly, never cruelly.
 
 import { smooth, V } from '../models/folk/scene/clay.js';

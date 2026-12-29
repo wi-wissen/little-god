@@ -439,6 +439,13 @@ Wo sie liegen: `docs/kampagne/`, Baustein `trifle()` in `docs/SKRIPTE.md`, Zahle
 Gegner sind Götter mit einer Haltung (*prächtig*, *kriegerisch*, *listig*) und spielen nach denselben Regeln, damit die Gegenseite stimmig ist. Früh im Spiel greifen
 sie vereinzelt an, ab Land 6 oft und mit Katapulten. Vorwarnung 60 s und Schwierigkeit kommen dazu.
 
+### Völker im freien Spiel
+
+Für jede Seite stehen Lindrer, Fjellinge, Seidinger, Ascheleute und Kambari zur Wahl. Bis zu vier Götter spielen zugleich.
+Du kannst dasselbe Volk mehrfach wählen. In einer eigenen Welt legt der Erbauer das Volk jeder Stadt fest.
+Bauten, Kleidung und Zeichen unterscheiden sich. Baufläche, Rohstoffkosten, Ertrag und Kampfkraft bleiben gleich.
+Die Haltung eines Computergottes lässt sich unabhängig vom Volk wählen.
+
 ### Computergötter im freien Spiel
 Auf allen drei Inselgrößen ausgemessen (`npm run balance`). Zahlen: `RIVAL` und `MINDS` in `src/sim/data/rival.js`. Zeiten bei mittlerer Stärke.
 

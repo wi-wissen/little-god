@@ -11,7 +11,7 @@ four people, English and German. Code, graphics, names, texts and story are our 
 
 Little God is a game of its own. It has nothing to do with *Black & White 2* or the owners of its rights and is neither supported nor approved by them.
 
-**What is in it:** a story of eight lands, each to be won as a good or as an evil god; free play against up to three gods; five creatures that learn from your hand;
+**What is in it:** a story of eight lands, each to be won as a good or as an evil god; five playable peoples in free play and custom worlds, with up to four gods in a game; five creatures that learn from your hand;
 a world editor with scripts of its own; a handbook and a complete walkthrough on the website.
 
 ```bash
@@ -30,6 +30,7 @@ How to take part: [CONTRIBUTING.md](CONTRIBUTING.md). The documents are in Germa
 |---|---|
 | [docs/SPIELREGELN.md](docs/SPIELREGELN.md) | Rules and starting values |
 | [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) | Structure, how the simulation works, data model |
+| [docs/KAMBARA.md](docs/KAMBARA.md) | Kambari and Nara, notes for a future story |
 | [docs/STIL.md](docs/STIL.md) | Art style, colours, procedural models, performance |
 | [docs/KAMPAGNE.md](docs/KAMPAGNE.md) | Story, peoples, lands |
 | [docs/SKRIPTE.md](docs/SKRIPTE.md), [docs/WELTEN.md](docs/WELTEN.md) | Scripts for lands and worlds, file format of worlds |
