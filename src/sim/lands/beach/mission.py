@@ -19,8 +19,8 @@ step("t03", steered("zoom") >= 30, when=all_of(done("t01"), done("t02"), not don
 # ---------- on the beach: Mira prays, the creature behind the dune wakes up ----------
 event("nap", deed("firewood"))
 event("asleep", not done("woken"), deed("nap"), again="5s")
-# Mira stays with the table until it is lifted
-event("alone", not done("lifted"), deed("stay", "mira", "Ptable"), again="2s")
+# Mira stays with the table until it is lifted, but nobody calls her out of bed again and again
+event("alone", all_of(not done("lifted"), not night()), deed("stay", "mira", "Ptable"), again="2s")
 event("pray", not done("lifted"), say("l1.in1"), when=all_of(done("t01"), done("t02"), done("t03")))
 event("woken", any_of(heard("l1.in1"), done("lifted"), since("pray") >= "12s"), chime(), deed("wake"))
 # From the first touch she runs up to Oda and the creature trots after her
@@ -28,7 +28,7 @@ event("lifted", held("relic:table") == 1, react("l1.lift"), keep("relic:table"),
 event("heel", deed("heel"), when=done("lifted"), again=0.5)
 # Carried past does not count: it has to stand in the open square, which the picture shows as a bright circle of the same size. Oda hears of it
 # from Mira, so Mira has to be with her first, unless something holds her up
-event("tells", all_of(not done("t1"), far("who:mira", "who:oda") > 4), deed("go", "mira", "who:oda"), when=done("lifted"), again="2s")
+event("tells", all_of(not done("t1"), not night(), far("who:mira", "who:oda") > 4), deed("go", "mira", "who:oda"), when=done("lifted"), again="2s")
 event("stands", near("relic:table", "Psquare", 9) == 1)
 # (said the other way round, so that the book does not count two parts)
 step("t1", not any_of(near("relic:table", "Psquare", 9) == 0, all_of(near("who:mira", "who:oda", 5) == 0, since("stands") < "5s")), give_tribute(1000, "bronze"), spawn("relic:bowl", "relic:table"), scene("l1.return"),
@@ -78,7 +78,7 @@ step("t5", all_of(disciples("town", "farmer") >= 1, disciples("town", "forester"
      stuck=any_of(disciples("town", "farmer") >= 1, disciples("town", "forester") >= 1))
 
 # ---------- at the altar ----------
-event("kneel", all_of(not done("t6"), since("t5") <= "30s"), deed("stay", "mira", "altar", "pray"), when=first5, again="2s")
+event("kneel", all_of(not done("t6"), not night(), since("t5") <= "30s"), deed("stay", "mira", "altar", "pray"), when=first5, again="2s")
 event("whisper", all_of(not done("t6"), any_of(near("who:mira", "altar", 10) == 1, since("t5") >= "15s")), say("l1.prayer", of="t6"), when=first5, until=done("t6"))
 event("answer", any_of(heard("l1.prayer"), since("whisper") >= "7s"), chime(), when=done("whisper"), until=done("t6"))
 # Whoever is ready to sail before anybody has prayed is asked in the square instead, and only once

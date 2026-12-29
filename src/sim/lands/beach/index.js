@@ -88,7 +88,7 @@ export default scriptLand('beach', {
     /** stay(mira,altar,pray): … and stays there for the next seconds */
     stay(w, [key, place, anim = 'stand']) {
       const o = placeOf(w, place), p = named(w.sim, key), r = 5 * M + (o?.d ? idiv(o.d, 2) : 0);
-      if (!o || !ready(p)) return;
+      if (!o || !ready(p) || p.act === 'sleep' || p.act === 'eat') return;
       if (dist2(p.x, p.z, o.x, o.z) > r * r) { if (!p.path) send(w.sim, p, o, r); return; }
       stay(w.sim, p, 30, anim);
       if (p.x !== o.x || p.z !== o.z) face(p, o.x, o.z);

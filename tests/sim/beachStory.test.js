@@ -72,6 +72,10 @@ describe('the first wonder', () => {
     const g = begin().go(12000); expect(g.said.filter((l) => l.startsWith('l1.'))).toEqual(['l1.in2', 'l1.in3', 'l1.t01', 'l1.t01.tip']); expect(questsOf(g.sim).map((q) => q.id)).toEqual(['t01']);
     const h = begin().go(20); h.do('skipSteps'); h.go(12000); expect(h.said.filter((l) => l.startsWith('l1.') && !/^l1\.(in|t0)/.test(l))).toEqual(['l1.t1', 'l1.t1.tip']); expect(h.is('boat')).toBe(false); expect(questsOf(h.sim).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']);
   });
+  it('at night Mira sleeps through, however long the table waits', () => {
+    const g = begin().go(4400), m = named(g.sim, 'mira'); let woken = 0, was = ''; for (let i = 0; i < 350; i++) { g.go(1); if (was === 'sleep' && m.act !== 'sleep') woken++; was = m.act; }
+    expect([was, woken]).toEqual(['sleep', 0]);
+  });
   it('beside the square does not count, and after a while somebody says so; the circle that is shown is the one that counts', () => {
     const g = begin().go(20); g.lift(g.table()); const { Psquare } = g.sim.def.places, r = questsOf(g.sim).find((q) => q.id === 't1').points.find((p) => p.id === 'square'); expect(r).toMatchObject({ x: Psquare.x, z: Psquare.z, to: 1, r: 9 * M });
     g.put(r.x, r.z + r.r + M); g.go(150); expect(g.is('t1')).toBe(false); expect(g.said).not.toContain('l1.astray'); g.go(100); expect(g.said.filter((l) => l === 'l1.astray')).toHaveLength(1); expect(g.is('t1')).toBe(false);
