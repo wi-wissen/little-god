@@ -72,4 +72,17 @@ export function filigree(U) {
 /** Hollow of the mouth: dark, with the tongue (uv.x = 1). */
 export function mawMaterial() { return wire(new T.MeshStandardMaterial({ roughness: 0.55, side: T.DoubleSide }), 'maw', { uBad: { value: 0 }, uTime: { value: 0 } }, {}, 'varying float vT;', (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=uv.x;'); after(s, 'color_fragment', 'diffuseColor.rgb=mix(vec3(.028,.006,.006),vec3(.24,.055,.05),smoothstep(.3,.8,vT));'); }, 'varying float vT;\n'); }
 /** Row of teeth: uv.x counts them, uv.y runs from the edge to the gums. */
-export function toothMaterial() { return wire(new T.MeshStandardMaterial({ roughness: 0.75, side: T.DoubleSide }), 'teeth', { uBad: { value: 0 }, uTime: { value: 0 } }, {}, 'varying vec2 vT;', (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=uv;'); after(s, 'color_fragment', 'float gap=abs(fract(vT.x)-.5)*2.;diffuseColor.rgb=vec3(.74,.61,.49)*(1.-.16*smoothstep(.75,1.,gap))*mix(vec3(1.),vec3(.42,.32,.27),smoothstep(1.6,4.8,abs(vT.x)))*mix(vec3(1.),vec3(.78,.66,.6),vT.y*vT.y);'); }, 'varying vec2 vT;\n'); }
+export function toothMaterial(crowns = false) {
+  if (crowns) return wire(new T.MeshStandardMaterial({ roughness: 0.53, side: T.DoubleSide }), 'crowns', {}, {}, 'varying vec2 vT;', (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=uv;');
+    after(s, 'color_fragment', `
+float arch=abs(vT.x), side=abs(fract(vT.x)-.5)*2., lower=step(.02,-vT.y), h=abs(vT.y)-lower*.05;
+float crease=smoothstep(.70,1.,side), shade=smoothstep(.8,4.4,arch);
+float canine=1.-smoothstep(.15,.55,abs(arch-2.5));
+vec3 enamel=mix(vec3(.67,.576,.465),vec3(.57,.434,.30),.32*canine+.57*smoothstep(.24,.9,h));
+enamel*=mix(vec3(.91,.97,1.),vec3(1.),smoothstep(0.,.20,h));
+enamel*=1.-.10*crease-.24*lower;
+enamel*=mix(vec3(1.),vec3(.39,.30,.23),shade);
+diffuseColor.rgb=enamel*mix(vec3(1.),vec3(.42,.28,.21),smoothstep(.32,.89,h));`);
+  }, 'varying vec2 vT;\n');
+  return wire(new T.MeshStandardMaterial({ roughness: 0.75, side: T.DoubleSide }), 'teeth', { uBad: { value: 0 }, uTime: { value: 0 } }, {}, 'varying vec2 vT;', (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=uv;'); after(s, 'color_fragment', 'float gap=abs(fract(vT.x)-.5)*2.;diffuseColor.rgb=vec3(.74,.61,.49)*(1.-.16*smoothstep(.75,1.,gap))*mix(vec3(1.),vec3(.42,.32,.27),smoothstep(1.6,4.8,abs(vT.x)))*mix(vec3(1.),vec3(.78,.66,.6),vT.y*vT.y);'); }, 'varying vec2 vT;\n'); }

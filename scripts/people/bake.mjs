@@ -18,6 +18,7 @@ import { refine } from './refine.mjs';
 import { sculpt } from './sculpt.mjs';
 import { loops, updo } from './updo.mjs';
 import { tighten } from './tight.mjs';
+import { fitMouth } from './crowns.mjs';
 
 const only = process.argv[2], B = base(), out = new URL('../../public/folk/', import.meta.url); mkdirSync(out, { recursive: true });
 const r4 = (x) => Math.round(x * 1e5) / 1e5, names = ['hips', 'spine', 'chest', 'neck', 'head', ...['L', 'R'].flatMap((s) => ['clav', 'arm', 'fore', 'hand', 'f0a', 'f0b', 'f0c', 'f1a', 'f1b', 'f1c', 'f2a', 'f2b', 'f2c', 'f3a', 'f3b', 'f3c', 'tha', 'thb', 'thc', 'leg', 'shin', 'foot'].map((b) => b + s))];
@@ -109,9 +110,14 @@ for (const [name, spec] of Object.entries(PEOPLE)) {
   }
   const extra = { height: spec.height, joints: Object.fromEntries(names.map((n) => [n, { at: J[n].at.map(r4), to: J[n].to.map(r4) }])), names, moves: MOVES, eyes: eyes.map((e) => ({ at: e.at.map(r4), r: r4(e.r) })), head: head.map(r4), look: spec.look, waist: r4(clothes.waist) };
   // hands: the open end of the bare arm keeps seven points, else it becomes a spike below the sleeve (arms.mjs mends finished files)
-  // two levels: near and from about 6 m; further away the simple figures of the crowd take over
+  // Full dialogue geometry and the standard near view. Generate the 6–17 m level with middle.mjs afterwards.
+  const levels = [];
   for (const [level, share] of [[0, 1], [1, 0.42]]) {
     const L = {}, few = level ? spec.sheet.body?.far ?? {} : {}; for (const [n, m] of Object.entries(G)) { if (few[n] === 0) continue; const q = level ? (n === 'hands' ? (h) => thinHands(h, few.hands ?? HANDS[1], J) : thin)(m, few[n] ?? (n === 'face' ? 3000 : Math.max(LEAST[n] ?? 0, Math.round(m.tri.length * share))), n === 'face' ? (v) => (m.p[v][2] > head[2] + 0.03 && m.p[v][1] > head[1] - 0.12 ? 6 : 1) : undefined, true) : m; L[n] = geometry(q); }
-    const { data } = tighten(/** @type {ArrayBuffer} */ (pack(L, extra).buffer)), count = Object.fromEntries(Object.entries(L).map(([q, g]) => [q, g.index.count / 3])); writeFileSync(new URL(`human-${name}${level ? `-${level}` : ''}.bin`, out), data); console.log(name, level, Object.values(count).reduce((a, q) => a + q, 0), 'triangles', JSON.stringify(count), Math.round(data.length / 1024), 'KB', Math.round(performance.now() - t0), 'ms');
+    levels.push({ L, meta: { ...extra } });
+  }
+  fitMouth(name, levels[0].L, levels[1].L, levels[0].meta, levels[1].meta);
+  for (const [level, { L, meta }] of levels.entries()) {
+    const { data } = tighten(/** @type {ArrayBuffer} */ (pack(L, meta).buffer)), count = Object.fromEntries(Object.entries(L).map(([q, g]) => [q, g.index.count / 3])); writeFileSync(new URL(`human-${name}${level ? `-${level}` : ''}.bin`, out), data); console.log(name, level, Object.values(count).reduce((a, q) => a + q, 0), 'triangles', JSON.stringify(count), Math.round(data.length / 1024), 'KB', Math.round(performance.now() - t0), 'ms');
   }
 }
