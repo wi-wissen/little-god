@@ -57,3 +57,44 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
   if (ACTS(kind).includes('hide')) it('draws head and limbs in, and comes out again', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 60); const far = P().head.distanceTo(P().spine); c.play('hide'); step(50); expect(P().head.distanceTo(P().spine)).toBeLessThan(far * 0.75); step(140); expect(P().head.distanceTo(P().spine)).toBeGreaterThan(far * 0.9); } });
   it('looks at things and holds them', () => { settle('idle', 1); c.lookAt(new T.Vector3(30, 9, 5)); step(60); const f = new T.Vector3(0, 0, 1).applyQuaternion(c.rig().Q.head); expect(f.x).toBeGreaterThan(0.3); const p = c.grip(new T.Vector3()); expect(p.y).toBeGreaterThan(1); expect(p.y).toBeLessThan(11); });
 });
+
+describe('creature jewellery', () => {
+  it('trades the pasture bell and strap for a nose ring, and back again', () => {
+    const cow = createCreature('cow');
+    cow.setGrowth(1);
+    for (const alignment of [1, 0, 1]) {
+      cow.setAlignment(alignment);
+      for (const level of [3, 0, 1]) {
+        cow.setDetail(level);
+        cow.update(0.05);
+        for (const part of ['bell', 'collar', 'strap']) expect(cow.object.getObjectByName(part).visible).toBe(alignment === 1 && level < 3);
+        expect(cow.object.getObjectByName('nosering').visible).toBe(alignment === 0 && level < 2);
+      }
+    }
+    cow.dispose();
+  });
+  it('leaves the turtle with her ribbon and no bell', () => {
+    const turtle = createCreature('turtle');
+    for (const alignment of [0, 1]) {
+      turtle.setAlignment(alignment);
+      expect(turtle.object.getObjectByName('bell')).toBeUndefined();
+      expect(turtle.object.getObjectByName('ribbon').visible).toBe(true);
+    }
+    turtle.dispose();
+  });
+  it('shows the necklace only on the grown wicked ape and keeps it within the triangle budget', () => {
+    for (const [quality, budget] of [['high', 90000], ['medium', 45000], ['low', 15000]]) {
+      const ape = createCreature('ape', { quality }), necklace = ape.object.getObjectByName('necklace');
+      ape.setAlignment(0);
+      ape.setGrowth(0.45);
+      expect(necklace.visible).toBe(false);
+      ape.setGrowth(1);
+      ape.update(0.05);
+      expect(necklace.visible).toBe(true);
+      expect(triangles(ape)).toBeLessThanOrEqual(budget);
+      ape.setAlignment(1);
+      expect(necklace.visible).toBe(false);
+      ape.dispose();
+    }
+  });
+});

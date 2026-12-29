@@ -1,10 +1,10 @@
-// What only the turtle has: a shell of plates with spirals (wicked: black with embers and thorns), a tuft of grass with daisies (wicked: dry twigs), a blue ribbon with the bell,
-// a daisy at the cheek, water that drips from the wicked one, and her two habits: she draws in, and she rings her bell.
+// What only the turtle has: a shell of plates with spirals (wicked: black with embers and thorns), a tuft of grass with daisies (wicked: dry twigs), a blue ribbon,
+// a daisy at the cheek, water that drips from the wicked one, and her two habits: she draws in, and she listens.
 import * as T from 'three';
 import { acts, beat, four, up } from '../acts.js';
 import { createDrops } from '../drops.js';
 import { over, PLATES, RIM, shell } from '../shell.js';
-import { at, bell, joined, outline, ROUND } from './cow.js';
+import { at, joined, outline, ROUND } from './cow.js';
 
 const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, V = (...a) => new T.Vector3(...a);
 const dice = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -89,36 +89,27 @@ function back({ info, lists, body, bones, U, quality, rig }) {
   };
 }
 
-// ---- ribbon and bell
-/** Measured on the side views in the pixels of each age [y up, z ahead]: ribbon behind and in front, width, height of the bell. Three ages good, three wicked */
-const NECK = [{ back: [190, 158], front: [116, 250], wide: 17, bell: 64 }, { back: [278, 200], front: [170, 286], wide: 17, bell: 72 }, { back: [546, 10], front: [452, 148], wide: 20, bell: 82 }, { back: [198, 176], front: [116, 262], wide: 17, bell: 62 }, { back: [282, 208], front: [170, 286], wide: 18, bell: 72 }, { back: [548, 30], front: [428, 168], wide: 20, bell: 82 }];
-function ribbon({ info, lists, body, bones, quality, rig }) {
-  const fine = quality === 'high', group = new T.Group(), hang = new T.Group(), X = V(1, 0, 0); group.name = 'collar'; hang.name = 'bell'; bones.neck.add(group); body.add(hang);
+// ---- ribbon
+/** Measured on the side views in the pixels of each age [y up, z ahead]: ribbon behind and in front, width. Three ages good, three wicked */
+const NECK = [{ back: [190, 158], front: [116, 250], wide: 17 }, { back: [278, 200], front: [170, 286], wide: 17 }, { back: [546, 10], front: [452, 148], wide: 20 }, { back: [198, 176], front: [116, 262], wide: 17 }, { back: [282, 208], front: [170, 286], wide: 18 }, { back: [548, 30], front: [428, 168], wide: 20 }];
+function ribbon({ info, lists, bones }) {
+  const X = V(1, 0, 0);
   const own = NECK.map((n, i) => {
-    const A = info.ages[i], q = new T.Quaternion(...A.turn.neck).invert(), chest = new T.Quaternion(...A.turn.chest), D = V(...info.necks[i]), k = A.metres, P = ([y, z]) => V(0, y * k, z * k).sub(D).applyQuaternion(q), a = P(n.back), b = P(n.front), z = b.clone().sub(a).normalize(), y = V().crossVectors(z, X), mid = a.clone().add(b).multiplyScalar(0.5), J = V(...A.rest.neck), half = a.distanceTo(b) / 2, p = lists[`p${i}`], r = outline(p, lists.ix1, mid.clone().add(J), X, y, z, half * 1.45).map((d) => clamp(d, half * 0.82, half * 1.04)), front = mid.clone().addScaledVector(z, r[0]);
-    let steep = 0; const from = front.clone().applyQuaternion(q.clone().invert()), v = V(), long = n.bell * k; for (let j = 0; j < p.length; j += 3) { if (Math.abs(p[j]) > long * 0.3) continue; v.fromArray(p, j).sub(J).applyQuaternion(chest).sub(from); if (v.y < -long * 0.3 && v.y > -long && v.z > -long) steep = Math.max(steep, Math.atan2(v.z, -v.y)); }
-    return { mid, z, y, r, wide: n.wide * k, bell: long, front, fall: V(0, -C(Math.min(steep, 0.9)), S(Math.min(steep, 0.9))).applyQuaternion(chest.clone().invert()), px: k };
+    const A = info.ages[i], q = new T.Quaternion(...A.turn.neck).invert(), D = V(...info.necks[i]), k = A.metres, P = ([y, z]) => V(0, y * k, z * k).sub(D).applyQuaternion(q), a = P(n.back), b = P(n.front), z = b.clone().sub(a).normalize(), y = V().crossVectors(z, X), mid = a.clone().add(b).multiplyScalar(0.5), J = V(...A.rest.neck), half = a.distanceTo(b) / 2, p = lists[`p${i}`], r = outline(p, lists.ix1, mid.clone().add(J), X, y, z, half * 1.45).map((d) => clamp(d, half * 0.82, half * 1.04));
+    return { mid, z, y, r, wide: n.wide * k, px: k };
   });
   const CUT = [[0, -1], [0.8, -0.95], [1, -0.55], [0.8, 0], [1, 0.55], [0.8, 0.95], [0, 1]], N = CUT.length, g = new T.BufferGeometry(), pos = new Float32Array(ROUND * N * 3), col = new Float32Array(ROUND * N * 3), ix = []; for (let i = 0; i < ROUND; i++) for (let k = 0; k < N; k++) { const a = i * N + k, b = i * N + (k + 1) % N, c = ((i + 1) % ROUND) * N + k, d = ((i + 1) % ROUND) * N + (k + 1) % N; ix.push(a, c, b, b, c, d); } g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(ix);
-  const cloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: T.DoubleSide }), strap = new T.Mesh(g, cloth), gold = new T.Mesh(bell(fine, false), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.25 })), rags = new T.Mesh(rag(), cloth); for (const o of [strap, gold, rags]) { o.castShadow = true; o.frustumCulled = false; } strap.name = 'strap'; rags.name = 'rags'; group.add(strap); hang.add(gold, rags);
-  const blue = [new T.Color('#5a62a6'), new T.Color('#434a86')], dull = [new T.Color('#34303f'), new T.Color('#1f1c27')], bright = new T.Color('#ffffff'), rust = new T.Color('#7a5f58'), now = { mid: V(), y: V(), z: V(), front: V(), r: new Float32Array(ROUND), wide: 1, bell: 1, fall: V(), px: 1 }, tint = new T.Color(), v = V(), u = V(), q = new T.Quaternion(); let good = 1, far = 0, low = 0, sx = 0, sz = 0, vx = 0, vz = 0, fresh = true; const was = V(), pivot = V(), pull = V();
+  const strap = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: T.DoubleSide })); strap.name = 'ribbon'; strap.castShadow = true; strap.frustumCulled = false; bones.neck.add(strap);
+  const blue = [new T.Color('#5a62a6'), new T.Color('#434a86')], dull = [new T.Color('#34303f'), new T.Color('#1f1c27')], now = { mid: V(), y: V(), z: V(), r: new Float32Array(ROUND), wide: 1, px: 1 }, tint = new T.Color(), v = V(), u = V(); let good = 1;
   const lay = () => {
     const dark = ss(0.3, 0.9, 1 - good), W = now.wide * 0.55, D = now.wide * 0.13, out = now.px * 2.2; for (let i = 0; i < ROUND; i++) { const a = i / ROUND * TAU, torn = 1 - dark * 0.32 * Math.max(0, S(i * 2.9)) * Math.max(0, S(i * 1.3 + 1)); u.copy(X).multiplyScalar(S(a)).addScaledVector(now.z, C(a)); CUT.forEach(([d, h], k) => { const o = (i * N + k) * 3; v.copy(now.mid).addScaledVector(u, now.r[i] + out + D * d).addScaledVector(now.y, W * h * (h < 0 ? torn : 1)).toArray(pos, o); tint.copy(blue[k === 3 ? 1 : 0]).lerp(dull[k === 3 ? 1 : 0], dark).toArray(col, o); }); }
-    g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; g.computeVertexNormals(); gold.scale.setScalar(now.bell); gold.material.color.copy(bright).lerp(rust, dark); gold.material.roughness = lerp(0.3, 0.42, dark); rags.scale.setScalar(Math.max(1e-3, now.bell * dark)); rags.visible = dark > 0.02 && far < 2; gold.visible = group.visible = far < 3; now.front.copy(now.mid).addScaledVector(now.z, now.r[0] + out + D).addScaledVector(now.y, -W * 0.5);
+    g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; g.computeVertexNormals();
   };
   return {
-    grow(growth, w) { void growth; for (const n of ['mid', 'y', 'z', 'fall']) { now[n].set(0, 0, 0); own.forEach((o, i) => now[n].addScaledVector(o[n], w[i])); } now.y.normalize(); now.z.normalize(); for (let i = 0; i < ROUND; i++) now.r[i] = own.reduce((s, o, k) => s + o.r[i] * w[k], 0); for (const n of ['wide', 'bell', 'px']) now[n] = own.reduce((s, o, k) => s + o[n] * w[k], 0); fresh = true; lay(); },
-    align(a) { good = a; lay(); }, detail(l) { far = l; lay(); },
-    /** Hangs straight down whatever the neck does, swings behind, never goes into the breast */
-    update(dt, cur) {
-      const t = rig.tuck; hang.scale.setScalar(1 - 0.35 * t); pivot.copy(now.front).multiplyScalar(1 - 0.25 * t).applyQuaternion(rig.Q.neck).add(rig.P.neck); body.updateWorldMatrix(true, false); v.copy(pivot).applyMatrix4(body.matrixWorld); low = (v.y - pull.setFromMatrixPosition(body.parent.matrixWorld).y) / pull.setFromMatrixScale(body.matrixWorld).y; if (fresh) { was.copy(v); fresh = false; sx = sz = vx = vz = 0; } pull.copy(v).sub(was).divideScalar(Math.max(dt, 0.008) * Math.max(0.3, now.bell)); was.copy(v); pull.applyQuaternion(q.setFromRotationMatrix(body.matrixWorld).invert()).clampLength(0, 3);
-      const h = Math.min(dt, 0.03); vx += (-pull.x * 6 - sx * 70 + (cur.ring ?? 0)) * h; vz += (-pull.z * 6 - sz * 70) * h; vx *= Math.exp(-h * 4); vz *= Math.exp(-h * 4); sx = clamp(sx + vx * h, -0.6, 0.6); sz = clamp(sz + vz * h, -0.7, 0.7); u.copy(now.fall).applyQuaternion(rig.Q.chest); const size = now.bell * (1 - 0.35 * t), over = low / size / (1 + (rags.visible ? 0.75 : 0)) - 0.12, least = Math.max(Math.atan2(u.z, Math.max(0.15, -u.y)) + 0.04, over < 1 ? Math.acos(clamp(over, 0.02, 1)) : 0); /* lying down the bell rolls forward on the ground */ if (sz < least) { sz = Math.max(sz, least - 0.02); vz = Math.max(vz, 0); }
-      hang.position.copy(pivot); hang.position.y += Math.max(0, 0.42 * size - low); hang.rotation.set(-Math.min(Math.max(0, least, sz + 0.02), 1.5), 0, sx);
-    },
+    grow(growth, w) { void growth; for (const n of ['mid', 'y', 'z']) { now[n].set(0, 0, 0); own.forEach((o, i) => now[n].addScaledVector(o[n], w[i])); } now.y.normalize(); now.z.normalize(); for (let i = 0; i < ROUND; i++) now.r[i] = own.reduce((s, o, k) => s + o.r[i] * w[k], 0); for (const n of ['wide', 'px']) now[n] = own.reduce((s, o, k) => s + o[n] * w[k], 0); lay(); },
+    align(a) { good = a; lay(); }, detail(l) { strap.visible = l < 3; },
   };
 }
-/** Two torn ends of the ribbon behind the bell, in heights of the bell */
-function rag() { const p = [], c = [], ix = [], a = new T.Color('#34303f'), b = new T.Color('#1f1c27'); for (const [s, long] of [[-1, 1.75], [1, 1.45]]) { const n = 7, o = p.length / 3; for (let j = 0; j <= n; j++) { const t = j / n, w = (0.15 + 0.03 * S(j * 4)) * (1 - 0.35 * t), x = s * (0.08 + 0.3 * t + 0.04 * S(j * 2)), tear = j === n ? 0.22 : j === n - 1 ? 0.05 : 0; for (const [k, e] of [[-1, 0], [0, -tear], [1, tear]]) { p.push(x + k * w, -0.12 - t * long - Math.abs(e) * (k ? 0.6 : -0.9), -0.12 + 0.05 * S(j * 1.7 + k)); const m = k ? a : b; c.push(m.r, m.g, m.b); } if (j < n) for (const k of [0, 1]) { const i = o + j * 3 + k; ix.push(i, i + 3, i + 1, i + 1, i + 3, i + 4); } } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
 /** The daisy of the grown good one, behind her left eye */
 function atCheek({ info, bones }) {
   const mesh = new T.Mesh(daisy(12), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })), E = info.face.eyes[2], H = info.ages[2].rest.head, r = E.r; mesh.name = 'daisy'; mesh.castShadow = true; bones.head.add(mesh); mesh.position.set(E.at[0][0] + r * 1.4, E.at[0][1] + r * 0.1, E.at[0][2] - r * 1.15).sub(V(...H)); mesh.quaternion.setFromUnitVectors(V(0, 0, 1), V(0.93, 0.12, 0.34).normalize()); let g = 1, a = 1, far = 0; const lay = () => { const k = ss(0.62, 0.95, g) * ss(0.55, 0.9, a); mesh.visible = k > 0.01 && far < 3; mesh.scale.setScalar(Math.max(1e-3, r * 1.75 * k)); };
@@ -136,14 +127,14 @@ export default {
   bald: true, /* the plates of the belly belong to the upright one: they come as soon as she stands */ swap: [0.08, 0.42], stiff: 0.65, even: true,
   /** The wicked side has a head and pictures of its own; these numbers only move the face a little */
   wicked: { tone: [1, 1, 1], blot: 0, mane: [[0, 0, 0], [0, 0, 0]], young: 1, full: 0.1, scowl: 0.3, cheeky: 0.05, squint: 0, smirk: 0, raise: 0.12, /* her wicked jaw is longer: a smaller turn closes it */ slack: 0.2 },
-  rises: [0.16, 0.4], planted: 0.42, gape: 0.9, down: ['run', 'sleep', 'faint', 'sit', 'hide'], habits: ['hide', 'ring'], build,
+  rises: [0.16, 0.4], planted: 0.42, gape: 0.9, down: ['run', 'sleep', 'faint', 'sit', 'hide'], habits: ['hide', 'listen'], build,
   actions: {
     ...slow,
     /** Sinks down before her legs give way */
     faint: { ...slow.faint, quad: (t, o) => { const f = slow.faint.quad(t, o); f.rise *= ss(-0.3, 1.3, t); return f; } },
     /** Habit: draws head and limbs into the shell, waits, peeks out to one side and the other, comes out again */
     hide: (() => { const quad = (t, o) => { const out = lerp(0.5, 0.32, o?.young ?? 1); const k = beat(t, 0.3, 7.4, 0.9), peek = beat(t, 3.1, 6.2, 0.6), l = beat(t, 3.5, 4.7, 0.35), r = beat(t, 4.9, 6.1, 0.35); return four({ tuck: k * (1 - out * peek), neck: [0.1 * k, 0.28 * (l - r) * peek, 0], head: [0.1 * k - 0.14 * peek, 0.32 * (l - r), 0.1 * (l - r)], lid: 0.12 + 0.75 * k * (1 - peek), brow: 0.8 * peek, smile: 0.3 + 0.6 * beat(t, 6, 8.2, 0.5), jaw: 0, gaze: [0.6 * (l - r), 0], tail: [0.1, 0.3 * S(t * 3) * (1 - k), 0], look: 1 - k }); }; return { len: 8.4, rate: 5, up: (t, o) => up({ look: 1, plantF: 1, tuck: quad(t, o).tuck }), quad }; })(),
-    /** Habit: rings her bell, softly shaking her head, and listens to it */
-    ring: { len: 5.6, rate: 9, up: (t) => { const k = beat(t, 0.3, 2.7, 0.4), e = beat(t, 2.8, 5.2, 0.5), w = S(t * 9) * k; return up({ hips: [0, 0.05 * w, 0.03 * w], chest: [0, 0.1 * w, 0], neck: [0.12 * k + 0.08 * e, 0.24 * w, 0.06 * w], head: [0.06 * k + 0.05 * e, 0.2 * w, 0.2 * w + 0.22 * e], armL: [0.3 + 0.06 * k, 0.1, 0], armR: [0.3 + 0.06 * k, 0.1, 0], lid: 0.12 + 0.5 * k + 0.25 * e, smile: 0.75, brow: 0.55 * e, gaze: [0, -0.4 * e], look: 1 - k - 0.8 * e, plantF: 1 }); }, quad: (t) => { const k = beat(t, 0.3, 2.7, 0.4), e = beat(t, 2.8, 5.2, 0.5), w = S(t * 9) * k; return four({ chest: [0, 0.06 * w, 0.04 * w], neck: [0.04 * k + 0.06 * e, 0.26 * w, 0.08 * w], head: [0.02 * k, 0.24 * w, 0.24 * w + 0.24 * e], lid: 0.12 + 0.5 * k + 0.25 * e, smile: 0.75, brow: 0.55 * e, gaze: [0, -0.4 * e], look: 1 - k - 0.8 * e, tail: [0.2, 0.4 * S(t * 4), 0] }); } },
+    /** Habit: turns towards a sound and tilts her head */
+    listen: { len: 5.6, rate: 9, up: (t) => { const k = beat(t, 0.3, 2.7, 0.4), e = beat(t, 2.8, 5.2, 0.5), w = S(t * 2.4) * k; return up({ hips: [0, 0.05 * w, 0.03 * w], chest: [0, 0.1 * w, 0], neck: [0.12 * k + 0.08 * e, 0.24 * w, 0.06 * w], head: [0.06 * k + 0.05 * e, 0.2 * w, 0.2 * w + 0.22 * e], armL: [0.3 + 0.06 * k, 0.1, 0], armR: [0.3 + 0.06 * k, 0.1, 0], lid: 0.12 + 0.5 * k + 0.25 * e, smile: 0.75, brow: 0.55 * e, gaze: [0.25 * w, 0.18 * e], look: 1 - k - 0.8 * e, plantF: 1 }); }, quad: (t) => { const k = beat(t, 0.3, 2.7, 0.4), e = beat(t, 2.8, 5.2, 0.5), w = S(t * 2.4) * k; return four({ chest: [0, 0.06 * w, 0.04 * w], neck: [0.04 * k + 0.06 * e, 0.26 * w, 0.08 * w], head: [0.02 * k, 0.24 * w, 0.24 * w + 0.24 * e], lid: 0.12 + 0.5 * k + 0.25 * e, smile: 0.75, brow: 0.55 * e, gaze: [0.25 * w, 0.18 * e], look: 1 - k - 0.8 * e, tail: [0.2, 0.4 * S(t * 4), 0] }); } },
   },
 };

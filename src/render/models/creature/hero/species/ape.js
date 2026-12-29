@@ -1,6 +1,7 @@
-// What only the ape has: colours of the wicked side, when he stands up, habits, places of the blossoms. He walks on his knuckles at every age and has real hands.
+// What only the ape has: colours of the wicked side, when he stands up, habits, blossoms and bone necklace. He walks on his knuckles at every age and has real hands.
 import { beat, four, up } from '../acts.js';
 import { ACTIONS } from '../../actions.js';
+import { at, joined } from './cow.js';
 import { blossoms } from '../jewel.js';
 
 const S = Math.sin, clamp = (x) => Math.min(1, Math.max(0, x));
@@ -10,6 +11,45 @@ const seat = (k, o = {}) => four({ hips: [-0.72 * k, 0, 0], rise: -0.47 * k, pus
 const mouth = (o, dz = 0, dy = 0, dx = 0) => { const k = (12 - o.size) / 10; return [0.02 + dz, 0.62 + 0.33 * k + dy, -0.14 - 0.2 * k + dx]; };
 /** Way of a hand over several places. steps: [how far, place], … */
 const hand = (...l) => l.reduce((s, [k, p]) => s.map((x, i) => x + (p[i] - x) * k), [0, 0, 0]);
+/** The wicked adult wears a leather cord with carved bone beads and three teeth.
+ * Points in the adult drawing, converted to chest space so it follows him when he stands. */
+function necklace({ T, info, bones, quality }) {
+  const fine = quality === 'high', pieces = [], hide = '#6e3620', brass = '#c18441';
+  const bead = (x, y, z, r, colour) => pieces.push([new T.IcosahedronGeometry(r, 0), colour, at(x, y, z)]);
+  const cord = new T.CatmullRomCurve3([[-99, 552, 227], [-84, 509, 295], [-58, 471, 320], [-30, 452, 311], [0, 445, 312], [30, 452, 311], [58, 471, 320], [84, 509, 295], [99, 552, 227]].map(p => new T.Vector3(...p)));
+  pieces.push([new T.TubeGeometry(cord, 8, 5, 4), hide]);
+  const fang = (x, y, z, length, bend) => {
+    const profile = [[0.003, -1], [0.134, -0.58], [0.19, -0.29], [0.18, -0.08], [0.005, 0.02]];
+    const tooth = new T.LatheGeometry(profile.map(p => new T.Vector2(...p)), fine ? 7 : 5), p = tooth.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const t = p.getY(i);
+      p.setXYZ(i, p.getX(i) + bend * t * t, t, p.getZ(i) * 0.78 - 0.31 * t * t);
+    }
+    tooth.computeVertexNormals();
+    pieces.push([tooth, '#ddc498', at(x, y, z, 0, 0, 0, [length, length, length])]);
+    for (const [h, r, w, c] of [[0.08, 0.2, 0.17, hide], [0.16, 0.207, 0.045, brass]]) {
+      pieces.push([new T.CylinderGeometry(r, r, w, 7, 1, true), c, at(x, y - length * h, z, 0, 0, 0, [length, length, length * 0.86])]);
+    }
+  };
+  fang(0, 445, 315, 62, -0.08);
+  for (const s of [-1, 1]) {
+    fang(s * 44, 461, 318, 47, -0.21 * s);
+    bead(s * 25, 452, 316, 9, '#c6a678');
+    bead(s * 62, 475, 321, 8, '#d4ba91');
+  }
+  const adult = info.ages[2], mesh = new T.Mesh(joined(pieces).translate(0, -488, -158), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 }));
+  mesh.name = 'necklace'; mesh.castShadow = true; mesh.quaternion.set(...adult.turn.chest).invert(); bones.chest.add(mesh);
+  let amount = 0, level = 0;
+  const show = () => { mesh.visible = amount > 0.01 && level < 2; };
+  return {
+    align(a, g) {
+      amount = T.MathUtils.smoothstep(g, 0.68, 1) * T.MathUtils.smoothstep(1 - a, 0.52, 0.94);
+      mesh.scale.setScalar(adult.metres * amount); show();
+    },
+    detail(l) { level = l; show(); },
+  };
+}
+
 export default {
   /** Wicked colours, linear, on the colours of the drawing: dark wet red-brown, nearly black at the roots */
   wicked: { /* parted lips */ grin: 0.17, tone: [0.13, 0.062, 0.055], blot: 0.25, mane: [[0.011, 0.004, 0.004], [0.16, 0.036, 0.013]],
@@ -19,8 +59,8 @@ export default {
   /** Hair in thin strands, matt bare skin */
   /* fewer layers of short fur, more locks */ mouth: true, layers: { high: 4 }, fray: 0.9, matt: 0.6,
   /* his lips meet as modelled, the tusks stand between them */ press: 0, hands: true, /* share of his many locks at medium and low quality */ thin: 0.7, stands: ['carry', 'throw', 'punch', 'kick', 'block', 'hit', 'build'],
-  /** A yellow and a pink blossom above his left ear, only the good one */
-  build: (o) => { const size = (g) => 0.16 + 0.78 * g, l = [blossoms(o, { places: [{ at: 'earL', off: [0, 0.62, 0.4], look: [0.62, 0.3, 0.72], turn: 0.3, size: 1 }], size, colours: ['#f2cf4a', '#fbe690', '#e0962c'] }), blossoms(o, { places: [{ at: 'earL', off: [0.1, 0.24, 0.47], look: [0.75, 0, 0.66], turn: 1.1, size: 0.72 }], size })]; return Object.fromEntries(['grow', 'align', 'detail'].map((n) => [n, (...a) => l.forEach((b) => b[n](...a))])); },
+  /** The good one wears two blossoms above his left ear, the wicked adult wears the necklace */
+  build: (o) => { const size = (g) => 0.16 + 0.78 * g, l = [necklace(o), blossoms(o, { places: [{ at: 'earL', off: [0, 0.62, 0.4], look: [0.62, 0.3, 0.72], turn: 0.3, size: 1 }], size, colours: ['#f2cf4a', '#fbe690', '#e0962c'] }), blossoms(o, { places: [{ at: 'earL', off: [0.1, 0.24, 0.47], look: [0.75, 0, 0.66], turn: 1.1, size: 0.72 }], size })]; return Object.fromEntries(['grow', 'align', 'detail'].map((n) => [n, (...a) => l.forEach((b) => b[n]?.(...a))])); },
   actions: {
     sit: { rate: 5, up: ACTIONS_UP('sit'), quad: (t) => seat(1, { head: [0.3, S(t * 0.5) * 0.06, 0], smile: 0.5 }) },
     /** Sits down and eats out of his hand */

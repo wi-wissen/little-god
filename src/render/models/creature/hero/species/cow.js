@@ -1,4 +1,4 @@
-// What only the cow has: colours of the wicked side, posture, habits, collar with bell (grown wicked: iron, chain, ring in the nose), blossoms.
+// What only the cow has: colours of the wicked side, posture, habits, pasture bell or nose ring, blossoms.
 import * as T from 'three';
 import { acts, beat, four, up } from '../acts.js';
 import { blossoms } from '../jewel.js';
@@ -13,15 +13,39 @@ export const ROUND = 40; const STUDS = 14;
 /** Merges parts to one geometry with colours at the points: [geometry, colour, matrix?] */
 export function joined(list) { const p = [], n = [], c = [], ix = []; for (const [g, colour, m] of list) { if (m) g.applyMatrix4(m); const k = new T.Color(colour), o = p.length / 3, a = g.attributes; p.push(...a.position.array); n.push(...a.normal.array); for (let i = 0; i < a.position.count; i++) c.push(k.r, k.g, k.b); if (g.index) for (const i of g.index.array) ix.push(i + o); else for (let i = 0; i < a.position.count; i++) ix.push(i + o); g.dispose(); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g; }
 export const at = (x, y, z, rx = 0, ry = 0, rz = 0, s = [1, 1, 1]) => new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), V(...s));
-/** Golden bell, one high, hangs from the origin: eye, body with ridges, an engraved flower, clapper */
-export function bell(fine, flower = fine) {
-  const line = [[0.02, -0.24], [0.13, -0.25], [0.2, -0.3], [0.235, -0.37], [0.25, -0.42], [0.272, -0.43], [0.272, -0.46], [0.258, -0.47], [0.285, -0.62], [0.325, -0.76], [0.345, -0.8], [0.385, -0.83], [0.4, -0.88], [0.385, -0.92], [0.34, -0.91], [0.3, -0.8], [0.22, -0.5], [0.02, -0.34]].reverse().map(([x, y]) => new T.Vector2(x, y)), leaf = () => new T.SphereGeometry(1, 8, 6), out = (a, y, r, rz, s) => at(S(a) * r, y, C(a) * r, 0.2, a, rz, s), L = [[new T.LatheGeometry(line, fine ? 28 : 16), '#e3a83a'], [new T.TorusGeometry(0.095, 0.03, 8, 18), '#d99a30', at(0, -0.1, 0)], [new T.SphereGeometry(0.085, 12, 8), '#b87a22', at(0, -0.95, 0)]];
-  // a dandelion clock, as on the flags of the game: stem, heart, a round of seeds
-  if (flower) for (const a of [0, TAU / 3, -TAU / 3]) { const dot = (x, y, rz, size) => L.push([new T.SphereGeometry(1, 5, 4), '#a86c1c', out(a + x / 0.31, y, 0.292 + (-0.62 - y) * 0.26, rz, size)]); dot(0, -0.755, 0, [0.008, 0.075, 0.014]); dot(0, -0.625, 0, [0.02, 0.02, 0.016]); for (let i = 0; i < 7; i++) { const b = (i / 7) * TAU; dot(S(b) * 0.05, -0.625 + C(b) * 0.05, -b, [0.005, 0.034, 0.012]); dot(S(b) * 0.092, -0.625 + C(b) * 0.092, 0, [0.013, 0.013, 0.013]); } }
-  return joined(L);
+/** A flared pasture bell, flattened front and back, with a folded brass rim. */
+function bell(fine) {
+  const shape = [[0.006, -0.19], [0.19, -0.19], [0.26, -0.23], [0.29, -0.31], [0.30, -0.42], [0.32, -0.45], [0.32, -0.48], [0.31, -0.5], [0.39, -0.78], [0.43, -0.81], [0.45, -0.86], [0.44, -0.89], [0.395, -0.89], [0.36, -0.79], [0.26, -0.34], [0.005, -0.26]].reverse();
+  const body = new T.LatheGeometry(shape.map(([x, y]) => new T.Vector2(x, y)), fine ? 32 : 16);
+  const p = body.attributes.position, round = (x) => Math.sign(x) * Math.pow(Math.abs(x), 0.72);
+  for (let i = 0; i < p.count; i++) {
+    const r = shape[i % shape.length][0];
+    p.setXYZ(i, r * round(p.getX(i) / r), p.getY(i), 0.72 * r * round(p.getZ(i) / r));
+  }
+  // Share the first and last profile so the brass shades smoothly across the front.
+  const indices = body.index.array, seam = p.count - shape.length;
+  for (let i = 0; i < indices.length; i++) if (indices[i] >= seam) indices[i] -= seam;
+  body.computeVertexNormals();
+  const brass = '#da922e', bronze = '#87451b', edge = '#ffcb63';
+  const pieces = [
+    [body, brass],
+    [new T.TorusGeometry(0.096, 0.034, 6, 14), bronze, at(0, -0.091, 0)],
+    [new T.CylinderGeometry(0.03, 0.03, 0.68, 7), bronze, at(0, -0.59, 0)],
+    [new T.SphereGeometry(0.097, 10, 7), '#6f4021', at(0, -0.94, 0)],
+  ];
+  // A small raised daisy like the blossoms beside her ear.
+  if (fine) {
+    for (let i = 0; i < 7; i++) {
+      const t = TAU * i / 7;
+      pieces.push([new T.SphereGeometry(1, 6, 4), edge, at(0.079 * S(t), -0.642 + 0.079 * C(t), 0.255 - 0.016 * C(t), 0.2, 0, -t, [0.032, 0.061, 0.021])]);
+    }
+    pieces.push([new T.SphereGeometry(0.046, 8, 6), bronze, at(0, -0.642, 0.264)]);
+  }
+  const geo = joined(pieces), color = geo.attributes.color;
+  const ramp = ['#643219', '#713c19', '#985424', edge, '#ffb841', '#ffc655', '#f4ab38', '#ab5b21', '#ce7b21', edge, '#f4b44b', '#a76221', brass, '#efac42', '#ffca63', bronze].map(c => new T.Color(c));
+  for (let i = 0; i < p.count; i++) { const c = ramp[i % shape.length]; color.setXYZ(i, c.r, c.g, c.b); }
+  return geo;
 }
-/** Four links of a chain, one high */
-const chain = (fine) => joined([0, 1, 2, 3].map((i) => [new T.TorusGeometry(0.105, 0.034, fine ? 8 : 5, fine ? 16 : 10), i % 2 ? '#8d8a8a' : '#a9a6a4', at(0, -0.13 - i * 0.225, 0, 0, i % 2 ? Math.PI / 2 : 0, 0, [0.82, 1.35, 1])]));
 /** Outline of the neck where the plane of the collar cuts the skin, as radii at even angles (0 = in front) */
 export function outline(p, ix, mid, x, up2, z, limit) {
   const r = new Float32Array(ROUND), a = V(), b = V(), q = V(); for (let i = 0; i < ix.length; i += 3) for (let e = 0; e < 3; e++) { a.fromArray(p, ix[i + e] * 3).sub(mid); b.fromArray(p, ix[i + (e + 1) % 3] * 3).sub(mid); const da = a.dot(up2), db = b.dot(up2); if (da > 0 === db > 0) continue; q.copy(a).lerp(b, da / (da - db)); const u = q.dot(x), v = q.dot(z), d = Math.hypot(u, v); if (d > limit) continue; const k = Math.round(((Math.atan2(u, v) / TAU + 1) % 1) * ROUND) % ROUND; r[k] = Math.max(r[k], d); }
@@ -29,25 +53,28 @@ export function outline(p, ix, mid, x, up2, z, limit) {
   for (let t = 0; t < 3; t++) { const o = r.slice(); for (let n = 0; n < ROUND; n++) r[n] = Math.max(o[n] * 0.96, (o[(n + ROUND - 1) % ROUND] + o[n] * 2 + o[(n + 1) % ROUND]) / 4); } return r;
 }
 
-/** Collar on the neck, bell or chain that hang from it, ring in the nose. */
+/** The leather strap and bell recede into the coat as the bull gets his nose ring. */
 function jewels({ info, lists, body, bones, quality, rig }) {
-  const metal = (o) => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.25, ...o }), group = new T.Group(), hang = new T.Group(), X = V(1, 0, 0), fine = quality === 'high'; group.name = 'collar'; hang.name = 'bell'; bones.neck.add(group); body.add(hang);
+  const group = new T.Group(), hang = new T.Group(), X = V(1, 0, 0), fine = quality === 'high'; group.name = 'collar'; hang.name = 'bell'; bones.neck.add(group); body.add(hang);
   // per age, in metres from the joint of the neck at rest: middle, axes, outline, the line of the breast below
   const own = NECK.map((n, i) => { const A = info.ages[i], q = new T.Quaternion(...A.turn.neck).invert(), chest = new T.Quaternion(...A.turn.chest), P = ([y, z]) => V(0, y - n.neck[0], z - n.neck[1]).multiplyScalar(n.m).applyQuaternion(q), a = P(n.back), b = P(n.front), z = b.clone().sub(a).normalize(), y = V().crossVectors(z, X), mid = a.clone().add(b).multiplyScalar(0.5), J = V(...A.rest.neck), half = a.distanceTo(b) / 2, p = lists[`p${i}`];
     const r = outline(p, lists.ix1, mid.clone().add(J), X, y, z, half * 1.75), front = mid.clone().addScaledVector(z, r[0]); /* how steeply the breast falls below the collar */ let steep = 0; const from = front.clone().applyQuaternion(q.clone().invert()), v = V(), long = n.bell * n.m; for (let k = 0; k < p.length; k += 3) { if (Math.abs(p[k]) > long * 0.3) continue; v.fromArray(p, k).sub(J).applyQuaternion(chest).sub(from); if (v.y < -long * 0.3 && v.y > -long && v.z > -long) steep = Math.max(steep, Math.atan2(v.z, -v.y)); }
     return { mid, z, y, r, wide: n.wide * n.m, bell: long, front, fall: V(0, -C(Math.min(steep, 0.9)), S(Math.min(steep, 0.9))).applyQuaternion(chest.clone().invert()), px: n.m }; });
   // the strap: eight points around, [out, up] in thickness and width
   const CUT = [[0, -1], [0.75, -1], [1, -0.8], [1, -0.45], [1, 0.45], [1, 0.8], [0.75, 1], [0, 1]], N = CUT.length, g = new T.BufferGeometry(), pos = new Float32Array(ROUND * N * 3), col = new Float32Array(ROUND * N * 3), ix = []; for (let i = 0; i < ROUND; i++) for (let k = 0; k < N; k++) { const a = i * N + k, b = i * N + (k + 1) % N, c = ((i + 1) % ROUND) * N + k, d = ((i + 1) % ROUND) * N + (k + 1) % N; ix.push(a, c, b, b, c, d); } g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(ix);
-  const strap = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: T.DoubleSide })), studs = new T.InstancedMesh(new T.SphereGeometry(1, fine ? 10 : 6, fine ? 6 : 4), new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.25 }), STUDS), gold = new T.Mesh(bell(fine), metal()), links = new T.Mesh(chain(fine), metal({ roughness: 0.25 })), ring = new T.Mesh(new T.TorusGeometry(1, 0.11, fine ? 8 : 6, fine ? 28 : 18), new T.MeshStandardMaterial({ color: '#b9b5b1', roughness: 0.2, metalness: 0.25 }));
-  for (const o of [strap, studs, gold, links, ring]) { o.castShadow = true; o.frustumCulled = false; } strap.name = 'strap'; ring.name = 'nosering'; group.add(strap, studs); hang.add(gold, links); bones.head.add(ring);
-  const leather = [['#54301f', '#8a563b', '#744630'], ['#1c1718', '#3a3233', '#2b2526']].map((l) => l.map((c) => new T.Color(c))), copper = [new T.Color('#c07d4a'), new T.Color('#8f8a88')], now = { mid: V(), y: V(), z: V(), front: V(), r: new Float32Array(ROUND), wide: 1, bell: 1, fall: V(), px: 1 }, tint = new T.Color(), v = V(), u = V(), m = new T.Matrix4(), q = new T.Quaternion(), one = V(0, 0, 1); let grown = 1, good = 1, far = 0, sx = 0, sz = 0, vx = 0, vz = 0; const was = V(), pivot = V(), pull = V(); let fresh = true;
+  const strap = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: T.DoubleSide })), studs = new T.InstancedMesh(new T.SphereGeometry(1, fine ? 10 : 6, fine ? 6 : 4), new T.MeshStandardMaterial({ color: '#df9f51', roughness: 0.35, metalness: 0.25 }), STUDS), gold = new T.Mesh(bell(fine), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.27 })), ring = new T.Mesh(new T.TorusGeometry(1, 0.16, fine ? 12 : 7, fine ? 36 : 20), new T.MeshStandardMaterial({ color: '#c4b8a4', roughness: 0.29, metalness: 0.4 }));
+  for (const o of [strap, studs, gold, ring]) { o.castShadow = true; o.frustumCulled = false; } strap.name = 'strap'; ring.name = 'nosering'; group.add(strap, studs); hang.add(gold); bones.head.add(ring);
+  const leather = ['#49241a', '#b07140', '#794127'].map(c => new T.Color(c)), now = { mid: V(), y: V(), z: V(), front: V(), r: new Float32Array(ROUND), wide: 1, bell: 1, fall: V(), px: 1 }, v = V(), u = V(), m = new T.Matrix4(), q = new T.Quaternion(), one = V(0, 0, 1); let grown = 1, good = 1, far = 0, sx = 0, sz = 0, vx = 0, vz = 0; const was = V(), pivot = V(), pull = V(); let fresh = true;
   const lay = () => {
-    const iron = ss(0.55, 0.95, grown) * ss(0.35, 0.85, 1 - good), dark = ss(0.35, 0.9, 1 - good) * lerp(0.45, 1, ss(0.55, 0.95, grown)), W = now.wide * lerp(0.58, 0.78, iron), D = now.wide * lerp(0.3, 0.36, iron), out = now.px * lerp(7, 5, grown);
-    for (let i = 0; i < ROUND; i++) { const a = i / ROUND * TAU; u.copy(X).multiplyScalar(S(a)).addScaledVector(now.z, C(a)); CUT.forEach(([d, h], k) => { const o = (i * N + k) * 3; v.copy(now.mid).addScaledVector(u, now.r[i] + out + D * d).addScaledVector(now.y, W * h).toArray(pos, o); tint.copy(leather[0][k === 2 || k === 5 ? 1 : k === 3 || k === 4 ? 2 : 0]).lerp(leather[1][k === 2 || k === 5 ? 1 : k === 3 || k === 4 ? 2 : 0], dark).toArray(col, o); }); }
+    const strapSize = ss(0.27, 0.55, good), bellSize = ss(0.43, 0.72, good), bull = ss(0.55, 0.95, grown) * ss(0.48, 0.85, 1 - good);
+    const W = now.wide * 0.58 * strapSize, D = now.wide * 0.3 * strapSize, out = now.px * lerp(-6, lerp(7, 5, grown), strapSize);
+    for (let i = 0; i < ROUND; i++) { const a = i / ROUND * TAU; u.copy(X).multiplyScalar(S(a)).addScaledVector(now.z, C(a)); CUT.forEach(([d, h], k) => { const o = (i * N + k) * 3; v.copy(now.mid).addScaledVector(u, now.r[i] + out + D * d).addScaledVector(now.y, W * h).toArray(pos, o); leather[k === 2 || k === 5 ? 1 : k === 3 || k === 4 ? 2 : 0].toArray(col, o); }); }
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; g.computeVertexNormals();
-    for (let i = 0; i < STUDS; i++) { const a = (i + 0.5) / STUDS * TAU, f = a / TAU * ROUND, j = Math.floor(f), r = lerp(now.r[j % ROUND], now.r[(j + 1) % ROUND], f - j); u.copy(X).multiplyScalar(S(a)).addScaledVector(now.z, C(a)); const s = now.wide * lerp(0.15, 0.24, iron); studs.setMatrixAt(i, m.compose(v.copy(now.mid).addScaledVector(u, r + out + D), q.setFromUnitVectors(one, u), V(s, s, s * lerp(0.6, 1, iron)))); } studs.instanceMatrix.needsUpdate = true; studs.material.color.copy(copper[0]).lerp(copper[1], dark);
-    const k = 1 - ss(0.4, 0.6, iron), l = ss(0.45, 0.7, iron); gold.scale.setScalar(Math.max(1e-3, now.bell * k)); links.scale.setScalar(Math.max(1e-3, now.bell * 1.5 * l)); now.hang = now.bell * Math.max(k, l * 1.35); gold.material.color.setScalar(lerp(1, 0.5, dark)); ring.scale.setScalar(Math.max(1e-3, NOSE.r * NOSE.m * l));
-    gold.visible = k > 0.01 && far < 3; links.visible = l > 0.01 && far < 3; ring.visible = l > 0.01 && far < 2; studs.visible = far < 2; group.visible = far < 3; now.front.copy(now.mid).addScaledVector(now.z, now.r[0] + out + D).addScaledVector(now.y, -W * 0.6);
+    for (let i = 0; i < STUDS; i++) { const a = (i + 0.5) / STUDS * TAU, f = a / TAU * ROUND, j = Math.floor(f), r = lerp(now.r[j % ROUND], now.r[(j + 1) % ROUND], f - j); u.copy(X).multiplyScalar(S(a)).addScaledVector(now.z, C(a)); const s = now.wide * 0.16 * strapSize; studs.setMatrixAt(i, m.compose(v.copy(now.mid).addScaledVector(u, r + out + D), q.setFromUnitVectors(one, u), V(s, s, s * 0.6))); } studs.instanceMatrix.needsUpdate = true;
+    now.hang = now.bell * bellSize; gold.scale.setScalar(Math.max(1e-3, now.hang)); ring.scale.setScalar(Math.max(1e-3, NOSE.r * NOSE.m * bull));
+    group.visible = strap.visible = strapSize > 0.01 && far < 3; studs.visible = group.visible && far < 2;
+    hang.visible = gold.visible = bellSize > 0.01 && far < 3; ring.visible = bull > 0.01 && far < 2;
+    now.front.copy(now.mid).addScaledVector(now.z, now.r[0] + out + D).addScaledVector(now.y, -W * 0.6);
   };
   return {
     grow(growth, w) { grown = growth; for (const n of ['mid', 'y', 'z', 'fall']) { now[n].set(0, 0, 0); own.forEach((o, i) => now[n].addScaledVector(o[n], w[i])); } now.y.normalize(); now.z.normalize(); for (let i = 0; i < ROUND; i++) now.r[i] = own.reduce((s, o, k) => s + o.r[i] * w[k], 0); for (const n of ['wide', 'bell', 'px']) now[n] = own.reduce((s, o, k) => s + o[n] * w[k], 0);
@@ -55,6 +82,7 @@ function jewels({ info, lists, body, bones, quality, rig }) {
     align(a) { good = a; lay(); }, detail(l) { far = l; lay(); },
     /** Hangs straight down whatever the neck does, swings behind, never goes into the breast */
     update(dt) {
+      if (!hang.visible) { fresh = true; return; }
       pivot.copy(now.front).applyQuaternion(rig.Q.neck).add(rig.P.neck); body.updateWorldMatrix(true, false); v.copy(pivot).applyMatrix4(body.matrixWorld); if (fresh) { was.copy(v); fresh = false; sx = sz = vx = vz = 0; } pull.copy(v).sub(was).divideScalar(Math.max(dt, 0.008) * Math.max(0.3, now.hang)); was.copy(v); pull.applyQuaternion(q.setFromRotationMatrix(body.matrixWorld).invert()).clampLength(0, 3);
       const h = Math.min(dt, 0.03); vx += (-pull.x * 6 - sx * 70) * h; vz += (-pull.z * 6 - sz * 70) * h; vx *= Math.exp(-h * 4); vz *= Math.exp(-h * 4); sx = Math.max(-0.6, Math.min(0.6, sx + vx * h)); sz = Math.max(-0.7, Math.min(0.7, sz + vz * h));
       u.copy(now.fall).applyQuaternion(rig.Q.chest); const least = Math.atan2(u.z, Math.max(0.15, -u.y)) + 0.04, lean = Math.max(0, least, sz + 0.02); if (sz < least) { sz = Math.max(sz, least - 0.02); vz = Math.max(vz, 0); }
