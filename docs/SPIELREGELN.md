@@ -109,7 +109,6 @@ Dazu: Betriebe und Militär neben Häusern machen unglücklich, wie Kornspeicher
 
 - Umriss aus dem Menü greifen, drehen, setzen; an Straßen richtet er sich selbst aus. Baumeister bringen Rohstoffe, die Hand kann gießen.
 - Straßen und Mauern zieht man als Linie. Straßen kosten nichts, machen 40 % schneller, Trampelpfade zeigen, wo sie fehlen.
-- Pflasterstraßen, die ein Land von Anfang an hat oder die im Weltenbauer gemalt sind, liegen auf einem Wegbett (`src/sim/roadbed.js`): Sie folgen der Landschaft und dürfen schräg liegen, sind aber vom linken zum rechten Rand eine gerade Fläche ohne Wellen. Das Land daneben bleibt. Trampelpfade und selbst gezogene Straßen folgen dem Boden.
 - **Ausweichen:** Niemand läuft durch die Kreatur und sie durch niemanden. Zahlen: `AVOID` in `src/sim/data/nav.js`.
 
   | Was | Wert |

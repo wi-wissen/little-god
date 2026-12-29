@@ -4,7 +4,6 @@ import { M, dist } from '../fixed.js';
 import { distanceTo } from '../terrain.js';
 import { N, cellAt, fadeTrod, footprint, isOpenType, midX, midZ, navGrid, nearestCell, paintRoad, resetNav, roomy } from '../navgrid.js';
 import { NAV, ROAD, TROD } from '../data/nav.js';
-import { layBeds } from '../roadbed.js';
 import { mayAct } from './hand.js';
 
 const inside = (sim, x, z) => Number.isSafeInteger(x) && Number.isSafeInteger(z) && sim.terrain.inside(x, z);
@@ -17,11 +16,10 @@ function cellsNear(shape, r) {
   return out;
 }
 
-/** A road that a land has from the beginning, along points in mm: like a built one, on a bed of its own. What grows or lies there makes room. */
+/** A road that a land has from the beginning, along points in mm: like a built one. What grows or lies there makes room. */
 export function layRoad(sim, points) {
   const c = navGrid(sim, true);
   paintRoad(sim, cellsNear({ points }, ROAD.half).filter((k) => c.open[k] && !c.soft[k]), 1);
-  layBeds(sim.terrain, sim.sys.nav.roads, sim.all('building'));
   for (const kind of ['tree', 'rock']) for (const e of [...sim.all(kind)]) if (!e.named && distanceTo({ points }, e.x, e.z) < ROAD.half + (e.r ?? 0) + M) sim.remove(e);
 }
 

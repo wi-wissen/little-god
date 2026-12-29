@@ -4,7 +4,6 @@
 import { wrap } from '../fixed.js';
 import { addGod } from '../gods.js';
 import { resetNav } from '../navgrid.js';
-import { layBeds } from '../roadbed.js';
 import { Sim } from '../sim.js';
 import { addBuilding } from '../town.js';
 import { LANDS } from '../lands/index.js';
@@ -111,16 +110,14 @@ export class Show {
     const { terrain } = this.sim;
     terrain.heights.set(this.grids.heights);
     for (const t of this.order()) for (const id of this.shown.get(t.id)?.ids ?? []) { const b = this.sim.get(id); if (b?.kind === 'building' && !UNLEVELLED.has(b.type)) terrain.flatten(b.x, b.z, b.w, b.d, b.rot, 1500); }
-    layBeds(terrain, paths(this.grids.paint).roads, this.sim.all('building'));
     terrain.version++;
   }
   order() { const towns = this.world.things.filter((t) => t.kind === 'town'), rank = (t) => (t.god < 0 ? 4 : t.god); return towns.sort((a, b) => rank(a) - rank(b)); }
 
-  /** Painted paths and roads; a road brings its bed along */
+  /** Painted paths and roads */
   paint() {
-    const { sim } = this, { nav } = sim.cache, before = sim.sys.nav.roads.join();
+    const { sim } = this, { nav } = sim.cache;
     Object.assign(sim.sys.nav, paths(this.grids.paint));
-    if (sim.sys.nav.roads.join() !== before) this.ground();
     const c = resetNav(sim);
     // Whoever draws it looks at these numbers, they have to be new ones
     this.laid = Math.max(this.laid, nav?.roadVersion ?? 0, nav?.trodVersion ?? 0) + 1;

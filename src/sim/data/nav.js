@@ -35,8 +35,6 @@ export const ROAD = {
   speed: 1400,
   /** Half the width of a piece, its greatest length */
   half: 1500, maxLength: 60000,
-  /** Bed of the roads a land has from the beginning: so far around it the ground of the road counts for the straight surface between its edges */
-  bed: { reach: 7000 },
   /** Radius of the eraser */
   minErase: 500, maxErase: 20000,
 };

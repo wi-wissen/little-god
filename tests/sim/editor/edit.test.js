@@ -5,7 +5,7 @@ import { GRID, STEP, Terrain } from '../../../src/sim/terrain.js';
 import { navGrid } from '../../../src/sim/navgrid.js';
 import { check, mayTry } from '../../../src/sim/editor/check.js';
 import { History, change, clear, homeOf, move, nameFrom, place, remove, sow, thingOf, turn } from '../../../src/sim/editor/edit.js';
-import { PAINTS, Stroke, lay } from '../../../src/sim/editor/ground.js';
+import { PAINTS, Stroke } from '../../../src/sim/editor/ground.js';
 import { PLANS, SIZES, footprints, planOf } from '../../../src/sim/editor/plans.js';
 import { Show } from '../../../src/sim/editor/show.js';
 import { startWorld } from '../../../src/sim/editor/starts.js';
@@ -189,10 +189,6 @@ describe('shown while building', () => {
       for (const kind of ['town', 'rock', 'relic', 'creature', 'person']) expect([kind, show.sim.count(kind)]).toEqual([kind, game.count(kind)]);
     };
     same();
-    // A road brings its bed along, in the picture as in the game, and takes it away again
-    const wild = show.sim.terrain.heights.slice(), stroke = new Stroke(h.grids); stroke.paint({ points: [[200 * M, 250 * M], [250 * M, 262 * M]], r: 1500, value: 2 });
-    const patch = stroke.end(); show.paint(); same(); expect(show.sim.terrain.heights).not.toEqual(wild);
-    lay(h.grids, patch, 'before'); show.paint(); same(); expect(show.sim.terrain.heights).toEqual(wild);
     // The picture compares the time: however many changes there are between two pictures, it has to be another one
     const times = new Set(); for (let i = 0; i < 8; i++) { times.add(show.sim.tick); show.poke(); } expect(times.size).toBe(8);
     const rock = place(h.world, { kind: 'rock', x: 250 * M, z: 300 * M });
