@@ -2,7 +2,7 @@
 // nothing about gods or towns; it gets these numbers with the first message and holds them against its own limits.
 
 /** Name of the game at the server; players of different versions never meet. Raise `v` whenever a message or a rule of the simulation changes. */
-export const GAME = { id: 'little-god', v: 2 };
+export const GAME = { id: 'little-god', v: 3 };
 
 /** What the server is asked for when a room is opened. */
 export const RULES = {

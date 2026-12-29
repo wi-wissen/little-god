@@ -6,6 +6,7 @@ import { Sim } from '../../src/sim/sim.js';
 import { DAY } from '../../src/sim/fixed.js';
 import { BUILDINGS, workOf } from '../../src/sim/data/buildings.js';
 import { DEEDS } from '../../src/sim/data/creature.js';
+import { PEOPLES } from '../../src/sim/data/peoples.js';
 import { YEAR } from '../../src/sim/data/people.js';
 import { roadCells } from '../../src/sim/nav.js';
 import { addBuilding, addPerson, addTown } from '../../src/sim/town.js';
@@ -47,7 +48,6 @@ import { provide } from '../../src/render/models/creature/hero/index.js';
 provide('lion', readFileSync('public/creatures/lion.bin')); // the real figure, as in the game
 
 const OWN = createSource({}); // placeholders only
-const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'];
 const geo = (m) => m.parts[0].geometry;
 function bounds(g, evil) {
   const b = new T.Box3(), v = new T.Vector3(), e = new T.Vector3(), { position: p, aEvil } = g.attributes;

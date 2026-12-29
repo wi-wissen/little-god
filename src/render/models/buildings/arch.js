@@ -18,9 +18,10 @@
 // good(fn, anchor) / evil(fn, anchor): parts shrink into the anchor (default: origin of the frame) on the other side.
 // Budget: helpers cost 40–150 triangles each, a rich roof 300–900. Use roof({ rich: false }) for side wings.
 // Everything standing on a roof belongs into the frame of the roof with evil: b.roofEvil(d, h), so that it rises with it.
-// nightGlow.value (0–1) lights the good windows in the evening. STYLE holds colours and proportions of the four peoples.
+// nightGlow.value (0–1) lights the good windows in the evening. STYLE holds colours and proportions of the peoples.
 
 import * as T from 'three';
+import * as K from './adobe.js';
 import { box, canvasTextures, mat4, tex, wet, withAlign } from '../../kit/index.js';
 import { seeded } from '../../kit/random.js';
 import * as Fine from './fine.js';
@@ -44,8 +45,9 @@ export const PEWTER = '#77726a', RUST = '#74452c', CANDLE = '#e8963a', BLACK = '
 export const FLOWERS = ['#ff5d73', '#ffd23f', '#ff8fb1', '#fff4e0', '#f2703a', '#b987e8'];
 const LEAF = ['#6f9f3d'], IRON = ['#5a4a3c'], ROPE = ['#d8c8a4'];
 
-/** Good and evil colours and the building manners of the four peoples. */
+/** Good and evil colours and the building manners of the peoples. */
 export const STYLE = { // evil colours: wet() · trim: thin edges · edge: the same on broad stone, always quiet
+  kambara: K.CLAY,
   lindra: {
     wall: ['#fbf0da'], stone: ['#e2d3b6'], roof: ['#d0683c', '#51200c'], ridge: ['#b0512f', '#3e1a0c'], wood: ['#8a5d38'], post: ['#efe2c6'],
     trim: ['#e2cfa8'], edge: ['#e2cfa8'], accent: ['#2f7fb8'], second: ['#f4ead2'], door: ['#2f74a8'], pane: ['#4a3a30', CANDLE], gold: ['#e9b44c'],
@@ -280,6 +282,8 @@ export class Builder {
   get scale() { return this.frames.reduce((k, f) => k * hypot(f.m.elements[0], f.m.elements[1], f.m.elements[2]), 1); }
 
   add(mat, geometry, colour = '#fff', p = [0, 0, 0], r = [0, 0, 0], s = 1, { evil, glow = 0, grain: wood = false, uv = false, jitter = 0.05, hide = '', glass = false, fine = false, open = false } = {}) {
+    // The terrace is made of the same clay as the wall, sharing its material and draw call.
+    if (mat === 'roof' && this.people === 'kambara') mat = 'wall';
     if (glass) { this.panes = (this.panes ?? 0) + 1; if (this.panes % 3 !== 1) colour = [this.colour(colour)[0], DARK_GLASS]; } // evil: a candle in every third window
     const size = typeof s === 'number' ? [s, s, s] : s, k0 = this.scale, metres = size.map((q) => q * k0), green = Fine.fine.on && Fine.isGreen(this.colour(colour)[0]), plain = geometry;
     if (Fine.fine.on) geometry = Fine.refine(geometry, metres, green, this.count = (this.count ?? 0) + 1, typeof colour === 'string' && (this.S.flowers.includes(colour) || FLOWERS.includes(colour))); else if (geometry.uvBy) { const u = geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * geometry.uvBy[0], u.getY(i) * geometry.uvBy[1]); }
@@ -397,6 +401,7 @@ export class Builder {
   roof(w, d, { h = d * this.S.pitch, hip = 0, over = this.S.over, rich = true, stretch = this.S.stretch, spikes = true, flat = false } = {}) {
     const S = this.S, k = this.people;
     return this.at([0, 0, 0], 0, () => {
+      if (k === 'kambara') return K.terrace(this, w, d, rich, spikes);
       if (k === 'ash') return this.steps(w, d, h, rich, flat);
       const W = w + over * 2, D = d + over * 2, c = S.curve, drop = -h * over / (D / 2) * 0.55;
       const surf = (o) => this.slopes({ c, lift: S.lift, sag: 0.02 * w, ...o });
@@ -539,6 +544,14 @@ export class Builder {
   window({ w = 0.8, h = 1.1, shutters = true, box: flowers = false, rise = 0, bars = true } = {}) {
     const S = this.S, k = this.people, p = 0.27, out = k === 'fjell' ? 0.08 : 0;
     this.at([0, 0, out], 0, () => {
+      if (k === 'kambara') {
+        const a = min(w * 0.4, h * 0.27);
+        this.leaf(w * 0.7, h - a + rise, a, 'pane', 0.04, { glow: 1 }, p);
+        this.strip(0.055, h + rise, 0, (h + rise) / 2, 0.06);
+        this.wood(w + 0.08, 0.12, 0.25, [0, -0.02, 0.08]);
+        for (const s of [-1, 1]) this.strip(0.09, h + rise, s * w * 0.4, (h + rise) / 2, 0.05, 'ridge');
+        return;
+      }
       this.leaf(w, h, rise, 'pane', 0.03, { glow: 1, grain: false }, p);
       if (k === 'seidin') {
         this.surround(w, h, 0, 0.1, 0.2, 'post', 'detail', p);
@@ -569,6 +582,14 @@ export class Builder {
         this.leaf(w, h, 0, ['#2e2521'], 0.02, {}, p); this.surround(w, h, 0, 0.32, 0.26, 'post', 'stone', p); this.add('detail', box(w + 1, 0.2, 0.36), 'trim', [0, h + 0.42, 0.14]); this.add('detail', box(w + 0.5, 0.18, 0.3), 'second', [0, h + 0.62, 0.12]);
         for (const s of [-1, 1]) this.add('detail', grid(3, 3, (u, v) => [s * w / 2 * (1 - u * (0.25 + 0.6 * v * v)), h * (0.12 + 0.88 * v), 0.08 + 0.05 * sin(u * 9)]), 'accent'); // curtain
       } else {
+        if (k === 'kambara') {
+          const a = max(rise, w * 0.48), y = h + rise - a;
+          this.planks(w, y, a, p); this.surround(w, y, a, w * 0.18, 0.27, 'trim', 'stone', p);
+          this.strip(w * 0.08, y, 0, y / 2, 0.2, 'gold');
+          for (const s of [-1, 1]) this.add('detail', Fine.hoop(0.08, 0.019, 3, 10), 'gold', [s * w * 0.16, h * 0.53, 0.21]);
+          this.evil(() => { for (const v of [0.17, 0.86]) this.strip(w, 0.15, 0, y * v, 0.21, 'wood'); }, [0, y * 0.5, 0.2]);
+          return;
+        }
         this.planks(w, h, rise, p); this.surround(w, h, rise, 0.2, 0.34, k === 'fjell' ? 'post' : 'stone', k === 'fjell' ? 'detail' : 'stone', p);
         for (const y of [0.24, 0.78]) { this.add('detail', box(w * 0.8, 0.075, 0.03), IRON, [-w * 0.09, h * y, 0.2], undefined, 1, { hide: '-z' }); this.add('detail', Fine.drum(0.035, 0.035, 0.17, 5, 1, true), IRON, [-w / 2 + 0.03, h * y, 0.2]); for (const x of [-0.3, 0, 0.27]) this.add('detail', gem(), IRON, [x * w, h * y, 0.216], undefined, 0.02); }
         this.add('detail', Fine.hoop(0.065, 0.014, 3, 9), 'gold', [w * 0.34, h * 0.5, 0.21]);
@@ -664,6 +685,10 @@ export class Builder {
     if (rod) this.beam([-w / 2 - 0.12, 0, 0], [w / 2 + 0.12, 0, 0], 0.06, 'gold');
     hang(this, 9, () => { this.add('detail', grid(4, 5, (u, v) => [(0.5 - u) * w, -v * h - (v === 1 ? 0.22 * abs(u * 2 - 1) : 0), 0.05 * sin(v * 7 + u * 2) * v]), c, undefined, undefined, 1, { evil: long });
     for (const s of [-1, 1]) this.add('detail', grid(1, 5, (u, v) => [s * (w / 2 - 0.05 - (s > 0 ? u : 1 - u) * 0.05), -v * h, 0.05 * sin(v * 7 + 1 + s) * v + 0.02]), 'gold', undefined, undefined, 1, { evil: long }); });
+    if (this.people === 'kambara') {
+      this.at([0, 0, 0], 0, () => { for (const q of [0.29, 0.67]) this.add('detail', new T.RingGeometry(w * 0.19, w * 0.3, 4), ['#ffca42', '#e34139'], [0, -h * q, 0.058], undefined, [1, h * 0.52 / w, 1]); }, { evil: long });
+      return this;
+    }
     this.add('detail', Fine.disc(w * 0.24, 8), 'second', [0, -h * 0.38, 0.06], undefined, 1, { evil: (v) => { v.x *= 0.5; v.y *= 1.6; } }); this.add('detail', Fine.disc(w * 0.13, 4), 'gold', [0, -h * 0.38, 0.09], undefined, 1, { evil: (v) => { v.y *= 2.2; }, glow: 0.4 });
     return this;
   }

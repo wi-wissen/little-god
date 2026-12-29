@@ -15,7 +15,7 @@ import * as homes from './homes.js';
 import * as sacred from './sacred.js';
 import * as war from './war.js';
 
-export const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'];
+export { PEOPLES } from '../../../sim/data/peoples.js';
 export const TYPES = { ...homes.TYPES, ...civic.TYPES, ...economy.TYPES, ...sacred.TYPES, ...decor.TYPES, ...war.TYPES };
 const cache = new Map();
 let grey = null;
@@ -23,7 +23,12 @@ let grey = null;
 /** Stand-in for a type that has no model yet. */
 const block = () => ({ parts: [{ geometry: merge([[box(6, 4, 6), '#c9b8a0', [0, 2, 0]]]), material: (grey ??= tint()) }], size: [6, 6, 4], door: [0, 3], fires: [] });
 
-const make = (type, people, level, key) => { fine.error = errorOf(type); return (TYPES[type] || block)(people, level, seeded(11 + key.length * 97 + key.charCodeAt(0) * 13)); };
+const make = (type, people, level, key) => {
+  fine.error = errorOf(type);
+  // Leave room for the paired gate towers within the same triangle budget.
+  if (people === 'kambara' && (type === 'altar' || type === 'wonder_volcano')) fine.error *= 1.55;
+  return (TYPES[type] || block)(people, level, seeded(11 + key.length * 97 + key.charCodeAt(0) * 13));
+};
 
 /** The near model without its finer forms; far versions are made from it. Not kept. */
 export const plain = (type, people = 'lindra', level = 0) => withFine(false, () => make(type, people, level, `${type}|${people}|${level}`));

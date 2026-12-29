@@ -11,6 +11,7 @@ export const de = {
     glance: [[f.tribute, 'Tribut hat jeder am Anfang'], [f.people, 'Leute, vier Villen, zwei Felder, ein Altar'], [`${f.lasts} Tage`, 'reicht die Nahrung, dann muss geerntet werden'], [`${f.late} Minuten`, 'dann beginnt das Endspiel']],
     s: [
       ['Die Einstellungen', '', `${p.table('Einstellungen im freien Spiel', ['Einstellung', 'Was sie ändert', 'Unsere Empfehlung'], [
+    [p.game('net.people'), 'Wie deine Leute und ihre Häuser aussehen', 'Probier die Kambari. Auf den flachen Dächern ist Platz für eine ganze Festgesellschaft. Auch für jeden Gegner kannst du das Volk frei wählen.'],
     [p.game('menu.free.size'), `Abstand zweier Götter: ${f.sizes.map(([n, d]) => `${n} ${d}`).join(', ')}`, 'Mittel. Klein wird hektisch, groß wird lang.'], [p.game('menu.free.resources'), 'Bäume, Felsen und Erz rings um jede Stadt', 'Normal. Karg verlangt Voraussicht, üppig verzeiht alles.'], [p.game('menu.free.villages'), 'Orte, die noch niemandem gehören', 'Zwei. Ohne Dörfer entscheiden nur Soldaten.'], [p.game('menu.free.rivals'), `Einer bis drei, jeder mit Haltung und Stärke`, `Fang mit einem an. Mehr dazu ${p.ch('gods', 'im Kapitel davor')}.`], [p.game('menu.free.seed'), 'Welche Insel es wird', 'Würfeln. Und die Nummer notieren, wenn sie dir gefällt.'],
   ])}
 <p class="first">Dieselbe Landnummer mit denselben Einstellungen ergibt immer dieselbe Insel. Du kannst sie also weitergeben und vergleichen, wer schneller war. Gerecht ist sie in jedem Fall: Wälder, Felsen und Hügel sind für alle gleich angeordnet, nur gedreht.</p>
@@ -36,6 +37,7 @@ ${p.list([
   ])}
 <p>Speichern kann man ein gemeinsames Spiel nicht, also plant eine Stunde ein.</p>`]] : []),
       ['Eigene Welten', '', `${p.beside(`<p>Unter „${p.game('menu.build')}“ im Hauptmenü formst du selbst eine Insel. Du beginnst mit einer runden, einer zufälligen, einem Beispiel oder leerem Meer. „${p.game('editor.tool.land')}“ lässt unter deiner Hand flaches Land mit Strand aus dem Wasser steigen, andere Werkzeuge ziehen Berge hoch und graben Seen.</p>
+<p>Für die Savanne wählst du den Landschaftsstil, für jede Stadt das Volk. So können die Kambari auch im Schnee wohnen. Pflanze Akazien und Baobabs und zieh ein trockenes Flussbett zwischen ihnen hindurch.</p>
 <p>Darauf kommen Wälder, Felsen, Tiere, bis zu ${f.towns} Städte und ${f.rivals} Gegner. Wer mag, schreibt eine Geschichte dazu, mit Aufträgen, guten und bösen Wegen und einem Ziel, ganz ohne zu programmieren. „Ausprobieren“ startet die Welt sofort, und als Datei kannst du sie jemandem schicken, der sich beschweren darf.</p>`, p.aside('Bevor du anfängst', '<p>Am Handy ist es zu eng, nimm ein Tablet oder einen Rechner. Deine Welten liegen im Browser. Eine Sicherung als Datei kostet einen Klick und erspart dir viel Ärger.</p>'))}`],
     ],
   }),
@@ -51,6 +53,7 @@ export const en = {
     glance: [[f.tribute, 'tribute for everybody at the start'], [f.people, 'people, four villas, two fields, one altar'], [`${f.lasts} days`, 'is how long the food lasts, then you need a harvest'], [`${f.late} minutes`, 'and the endgame begins']],
     s: [
       ['The settings', '', `${p.table('Settings of free play', ['Setting', 'What it changes', 'What we suggest'], [
+    [p.game('net.people'), 'The look of your people and their homes', 'Try the Kambari. Their flat rooftops have room for a whole wedding party. You can pick a people for each rival too.'],
     [p.game('menu.free.size'), `Distance between two gods: ${f.sizes.map(([n, d]) => `${n} ${d}`).join(', ')}`, 'Medium. Small gets hectic, large gets long.'], [p.game('menu.free.resources'), 'Trees, rocks and ore around every town', 'Normal. Scarce calls for foresight, plenty forgives everything.'], [p.game('menu.free.villages'), 'Places that belong to nobody yet', 'Two. Without villages it is all down to soldiers.'], [p.game('menu.free.rivals'), 'One to three, each with a mind and a skill', `Begin with one. There is more ${p.ch('gods', 'in the previous chapter')}.`], [p.game('menu.free.seed'), 'Which island it will be', 'Roll the dice. And write the number down if you like what you get.'],
   ])}
 <p class="first">The same land number with the same settings always gives the same island. So you can pass it on and see who was faster. It is fair in any case: woods, rocks and hills are laid out alike for everybody, only turned.</p>
@@ -76,6 +79,7 @@ ${p.list([
   ])}
 <p>A shared game cannot be saved, so set an hour aside.</p>`]] : []),
       ['Worlds of your own', '', `${p.beside(`<p>Under “${p.game('menu.build')}” in the main menu you shape an island yourself. You begin with a round one, a random one, an example or empty sea. “${p.game('editor.tool.land')}” raises flat land with a beach out of the water beneath your hand, and other tools pull up mountains and dig lakes.</p>
+<p>Choose the savanna as a landscape and choose a people for each town. The Kambari are just as happy in the snow. Plant acacias and baobabs and draw a dry riverbed between them.</p>
 <p>Then come woods, rocks, animals, up to ${f.towns} towns and ${f.rivals} rivals. If you like you can write a story for it, with quests, good and evil ways and a goal, without any programming. “Try it” starts the world on the spot, and you can send it as a file to somebody who is allowed to complain.</p>`, p.aside('Before you begin', '<p>A phone is too small for this; take a tablet or a computer. Your worlds are kept in the browser. A copy as a file takes one click and saves you a lot of grief.</p>'))}`],
     ],
   }),

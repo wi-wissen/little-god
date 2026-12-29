@@ -1,7 +1,8 @@
-// Homes of the four peoples and the town centre, see ../README.md. All forms come from ./arch.js.
+// Homes of the peoples and the town centre, see ../README.md. All forms come from ./arch.js.
 // size is the plot in src/sim/data/buildings.js; nothing but evil spires may leave it (tests/footprint.test.js).
 
 import * as T from 'three';
+import * as K from './adobe.js';
 import * as Fine from './fine.js';
 import { cyl, lathe } from './fine.js';
 import { seeded } from '../../kit/random.js';
@@ -18,7 +19,7 @@ const IRON = ['#7d7a78'], RUNG = ['#8a6a48'], HEDGE = ['#5f8a3c'], PALE = ['#c9a
 
 /** Small tree with a round crown; in evil a bare black tree with sharp boughs. */
 function tree(b, h = 3.4, fruit = '#ffd23f') {
-  const { rr } = b.r, k = b.people, crown = { lindra: ['#7d9f45'], fjell: ['#5f8f45'], seidin: ['#ffb3cb'], ash: ['#6fae4a'] }[k];
+  const { rr } = b.r, k = b.people, crown = { lindra: ['#7d9f45'], fjell: ['#5f8f45'], seidin: ['#ffb3cb'], ash: ['#6fae4a'], kambara: ['#8ca63b'] }[k];
   b.add('detail', tube([[0, 0, 0], [0.12, h * 0.25, 0.05], [-0.05, h * 0.5, 0], [0.1, h * 0.75, 0]], 0.13, 5), 'wood', undefined, undefined, 1, { grain: true });
   for (let i = 0; i < 6; i++) { const a = i * 1.05, r = h * 0.3; b.add('detail', tube([[0, h * 0.42, 0], [cos(a) * r * 0.6, h * 0.62, sin(a) * r * 0.6], [cos(a) * r, h * (0.72 + 0.05 * (i % 3)), sin(a) * r]], 0.05, 3), 'wood', undefined, undefined, 1, { evil: (v) => { if (v.y > h * 0.5) v.y += (v.y - h * 0.5) * 1.4; } }); }
   b.good(() => { for (let i = 0; i < 6; i++) { const a = i * 2.4, r = i ? h * 0.19 : 0, s = h * rr(0.18, 0.24); const c = [cos(a) * r, h * (0.72 + 0.1 * (i % 3)), sin(a) * r], l = []; b.add('detail', blob(), crown, c, [i, i, 0], [s, s * 0.8, s], { jitter: 0.1 }); for (let j = 0; j < 10; j++) { const y = rr(-0.8, 1), q = rr(0, 6.3), k2 = Math.sqrt(1 - y * y) * s, e = [c[0] + cos(q) * k2 * 0.97, c[1] + y * s * 0.78, c[2] + sin(q) * k2 * 0.97], f = min(0.13, h * 0.035); l.push([[e[0] + sin(q) * f, e[1], e[2] - cos(q) * f], [e[0] + cos(q) * f * 0.7, e[1] - f * 1.7, e[2] + sin(q) * f * 0.7], [e[0] - sin(q) * f, e[1] + f * 0.3, e[2] + cos(q) * f]]); } if (Fine.leafy()) b.r.rnd(); else b.add('detail', soup(l), crown, undefined, undefined, 1, { jitter: 0.2 }); } if (k !== 'seidin') for (let i = 0; i < 9; i++) { const a = i * 2.4; b.add('detail', Fine.fruit(new T.TetrahedronGeometry(1.2, 0)), fruit, [cos(a) * h * 0.37, h * rr(0.62, 0.95), sin(a) * h * 0.37], undefined, 0.08); } }, [0, h * 0.6, 0]);
@@ -52,6 +53,10 @@ function table(b, w = 0.95) {
 const fish = (b, p, c = ['#8fc3cf'], l = 0.3) => b.at(p, 0, () => { bit(b, gem(), c, [0, -l * 0.55, 0], [l * 0.17, l * 0.5, 0.025]); triangle(b, c, [0, -l * 0.95, 0], [l * 0.17, -l * 1.25, 0], [-l * 0.17, -l * 1.25, 0]); });
 /** Toy on the ground: boat, horse, kite or drum by people. Children of the sly keep a pewter top. */
 const TOY = {
+  kambara: (b) => { // a miniature boat with an indigo sail
+    bit(b, taper(0.21, 0.12, 0.38, 1.1, 1.6), 'wood', [0, 0.02, 0]); b.beam([0, 0.12, 0], [0, 0.61, 0], 0.025);
+    triangle(b, b.S.accent, [0, 0.16, -0.25], [0, 0.16, 0.24], [0, 0.57, 0]);
+  },
   lindra: (b) => { bit(b, taper(0.17, 0.11, 0.4, 1.5, 1.35), ['#d8432f'], [0, 0.02, 0]); b.beam([0, 0.1, 0], [0, 0.52, 0], 0.025); triangle(b, ['#fdf0d2'], [0, 0.15, -0.18], [0, 0.15, 0.2], [0, 0.5, 0]); },
   fjell: (b) => { b.wood(0.13, 0.15, 0.36, [0, 0.3, 0], undefined, ['#d8573a']); for (const x of [-1, 1]) { b.add('detail', Fine.hoop(0.42, 0.02, 3, 6, 1.2).rotateZ(-Q - 0.6).rotateY(Q), 'wood', [x * 0.08, 0.45, 0], undefined, 1, g1); for (const z of [-0.13, 0.13]) b.wood(0.04, 0.24, 0.04, [x * 0.05, 0.14, z]); } b.wood(0.09, 0.24, 0.11, [0, 0.46, 0.17], [0.5, 0, 0], ['#d8573a']); b.wood(0.08, 0.09, 0.2, [0, 0.58, 0.28], [0.3, 0, 0], ['#d8573a']); },
   seidin: (b) => { b.at([0, 0.3, 0], [-0.9, 0, 0.3], () => { bit(b, soup([[[0, 0.4, 0], [-0.28, 0.05, 0], [0, 0, 0.05]], [[0, 0.4, 0], [0, 0, 0.05], [0.28, 0.05, 0]]]), ['#e8402f']); bit(b, soup([[[-0.28, 0.05, 0], [0, -0.4, 0], [0, 0, 0.05]], [[0.28, 0.05, 0], [0, 0, 0.05], [0, -0.4, 0]]]), ['#ffd23f']); }); for (let i = 0; i < 4; i++) triangle(b, i % 2 ? ['#e8402f'] : ['#3f9fb0'], [0.1 + i * 0.13, 0.03, 0.3 + 0.05 * sin(i * 2)], [0.2 + i * 0.13, 0.05, 0.24], [0.2 + i * 0.13, 0.05, 0.38]); },
@@ -59,6 +64,10 @@ const TOY = {
 };
 /** Work left standing for a moment, 1.3 m wide, back at z = 0: what each people lives from. */
 const WORK = {
+  kambara: (b) => { // bundles of dyed cloth and brass weights
+    for (let i = 0; i < 3; i++) bit(b, new T.BoxGeometry(0.68, 0.11, 0.46), ['second', 'accent', 'gold'][i], [0, 0.06 + i * 0.11, 0], 1, [0, i * 0.07, 0]);
+    for (let i = 0; i < 3; i++) bit(b, cyl(0.04, 0.08, 0.13, 6), 'gold', [0.47, 0.07, i * 0.18 - 0.18]);
+  },
   lindra: (b) => { // drying fish, a net, oars, a jar of oil
     for (const x of [-0.6, 0.6]) b.beam([x, 0, 0], [x, 1.55, 0], 0.07); b.beam([-0.7, 1.5, 0], [0.7, 1.5, 0], 0.05); for (let i = 0; i < 5; i++) fish(b, [-0.45 + i * 0.17, 1.49, 0.03 * (i % 2)], i % 2 ? ['#e0a08a'] : undefined, 0.3 + 0.05 * (i % 3));
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) b.rope([0.32 + s * i * 0.09, 1.48, 0.03], [0.32 - s * (0.28 - i * 0.09), 0.55 + i * 0.1, 0.1], 0.05, 0.008, ['#7f8f8a'], 2);
@@ -84,7 +93,7 @@ const WORK = {
 };
 const work = (b) => WORK[b.people](b), toy = (b) => TOY[b.people](b);
 /** Onions, fish, herbs or chillies drying on a string at the wall; keys of other people's doors in evil. */
-function strings(b, n = 3) { const c = { lindra: ['#e9c9a0'], fjell: ['#6f9440'], seidin: ['#f0953a'], ash: ['#d8352a'] }[b.people]; b.beam([-0.09 * n, 0, 0.06], [0.09 * n, 0, 0.06], 0.035); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.17; for (let j = 0; j < 4 - (i % 2); j++) bit(b, gem(), [c[j % 2], PEWTER], [x + (j % 2 ? 0.025 : -0.025), -0.1 - j * 0.12, 0.07], [0.055, 0.08, 0.055], undefined, { evil: (v) => { v.x *= 0.3; } }); } }
+function strings(b, n = 3) { const c = { lindra: ['#e9c9a0'], fjell: ['#6f9440'], seidin: ['#f0953a'], ash: ['#d8352a'], kambara: ['#e68a17', '#753226'] }[b.people]; b.beam([-0.09 * n, 0, 0.06], [0.09 * n, 0, 0.06], 0.035); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.17; for (let j = 0; j < 4 - (i % 2); j++) bit(b, gem(), [c[j % 2], PEWTER], [x + (j % 2 ? 0.025 : -0.025), -0.1 - j * 0.12, 0.07], [0.055, 0.08, 0.055], undefined, { evil: (v) => { v.x *= 0.3; } }); } }
 /** Hoe and rake against a wall. */
 function rake(b) { b.beam([0, 0.02, 0.4], [0.1, 1.5, 0.04], 0.04); b.beam([-0.2, 1.52, 0.04], [0.36, 1.48, 0.04], 0.05); for (let i = 0; i < 5; i++) bit(b, cyl(0.02, 0.008, 0.14, 3), IRON, [-0.16 + i * 0.12, 1.42, 0.05]); }
 /** Hopscotch in chalk; in evil a chart of stars. */
@@ -110,6 +119,7 @@ function house(people, level, rnd) {
     () => { b.at([-1.05, 0.1, 0], 0, () => b.door({ canopy: false })); b.at([1.25, 1, 0], 0, () => b.window({ box: true })); b.at([1.3, 0, 0.55], 0, () => b.bench(1.5)); b.at([-2.2, 0, 0.45], 0, () => b.pot({ tree: 1.3 })); b.at([0.1, 2.1, 0], 0, () => b.wallLamp()); b.at([-0.1, 0, 0.98], 0.2, () => shoes(b)); b.at([2.3, 1.95, 0], 0, () => strings(b)); },
     null, () => { b.at([0, 1, 0], 0, () => b.window()); }, () => { b.at([0.4, 0, 0], 0, () => b.vine(2.4, 3.6)); b.at([-1.9, 0, 0.1], 0, () => logs(b)); },
   ]);
+  if (people === 'kambara') b.at([0.35, h + 2.87, 0.92], 0, () => K.sail(b, 3.1, 2.8));
   // Stair along the right side up to the loft
   b.at([w / 2 + 0.55, 0, 2.6], 0, () => { const n = 11, y = h / n; for (let i = 0; i < n; i++) b.add('stone', new T.BoxGeometry(1, y * (i + 1), 0.31), 'stone', [0, y * (i + 1) / 2, -0.15 - i * 0.26]); b.add('stone', new T.BoxGeometry(1, h, 1.3), 'stone', [0, h / 2, -3.5]); });
   b.at([w / 2 + 1, 0, 2.6], 0, () => { b.beam([0, h + 0.85, -4.1], [0, h + 0.85, -2.9], 0.07); b.beam([0, h + 0.85, -2.9], [0, 1.1, 0], 0.07); for (const [z, y] of [[-4.1, h], [-2.9, h], [-1.5, h * 0.5], [-0.05, 0.2]]) b.beam([0, y, z], [0, y + 0.95, z], 0.07); });
@@ -130,6 +140,7 @@ function villa(people, level, rnd) {
     b.at([0, H, 0], 0, () => b.at([2.7, 0.3, -0.6], 0, () => b.chimney(1.7)), { evil: b.roofEvil(3.1, 1.5) });
     sides(b, [0, 0, 0], 8.1, 3.1, [() => { b.at([0.35, 0.1, 0], 0, () => b.door()); b.at([1.75, 1, 0], 0, () => b.window({ box: true })); b.at([1.1, 2.05, 0], 0, () => b.wallLamp()); }, !fjell && (() => b.at([0, 1, 0], 0, () => b.window({ shutters: false }))), () => { for (const x of fjell ? [0] : [-2.2, 1.6]) slot(b, x, 1, { shut: true }); }, null]);
   });
+  if (people === 'kambara') b.at([-1.35, 3.37, -3.08], 0, () => K.sail(b, 3.7, 2.15));
   // Wing on the left, its gable looks at the street
   b.at([-2.75, 0, 1.5], 0, () => {
     b.body(2.6, h, 6, { bands: people !== 'fjell', posts: people === 'seidin' ? 1 : 0 }); b.at([0, h, 0], Q, () => b.roof(6, 2.6, { h: { lindra: 1, fjell: 1.45, seidin: 1.5, ash: 1.1 }[b.people], over: ash ? 0.1 : 0.3, rich: false }));
@@ -168,7 +179,8 @@ function hut(people, level, rnd) {
   b.at([-0.2, 0, -0.3], [0.03, 0, 0.055], () => {
     b.body(w, h, d, { plinth: 0.3 });
     b.at([0, h, 0], [0, Q, 0.04], () => b.roof(d, w, { h: people === 'ash' ? 1.5 : 2.3, over: people === 'ash' ? 0.2 : people === 'seidin' ? 0.6 : 0.62, stretch: 2 }));
-    if (people !== 'ash') b.at([0, h, 0], 0, () => b.at([w * 0.3, 0.72, 0.4], [0, Q, 0], () => { b.at([0, 0, 0], [-0.95, 0, 0], () => patch(b, 0.9, 0.7)); }), { evil: b.roofEvil(w, 2.3, 2) }); // mended roof
+    if (people === 'kambara') b.at([0.24, h + 0.27, 0], 0, () => K.sail(b, 2.45, 2.4, 1.75, 'gold'));
+    else if (people !== 'ash') b.at([0, h, 0], 0, () => b.at([w * 0.3, 0.72, 0.4], [0, Q, 0], () => { b.at([0, 0, 0], [-0.95, 0, 0], () => patch(b, 0.9, 0.7)); }), { evil: b.roofEvil(w, 2.3, 2) }); // mended roof
     // Bent stove pipe
     b.at([-w / 2, 1.1, -0.7], 0, () => { b.add('detail', tube([[0, 0, 0], [-0.42, 0, 0], [-0.5, 0.6, 0], [-0.42, 1.5, 0.05], [-0.6, 2.6, 0]], 0.13, 6), RUNG); b.add('detail', cyl(0.05, 0.27, 0.22, 6), RUNG, [-0.6, 2.78, 0]); }, { evil: (v) => { if (v.y > 0) v.y *= 1.5; } });
     sides(b, [0, 0, 0], w, d, [
@@ -198,6 +210,7 @@ function cottage(people, level, rnd) {
     b.body(3.6, h, 5.2, { bands: people !== 'fjell' }); b.at([0, h, 0], Q, () => b.roof(5.2, 3.6, { h: people === 'lindra' ? 1.6 : undefined }));
     sides(b, [0, 0, 0], 3.6, 5.2, [() => { b.at([0, 0.85, 0], 0, () => b.window({ box: true, w: 1.2, h: 1.2, rise: people === 'lindra' ? 0.3 : 0 })); b.at([1.5, 0, 0], 0, () => b.vine(1, 2.8)); }, () => b.at([0.3, 0.95, 0], 0, () => b.window({ box: true })), null, () => { b.at([0.8, 0.95, 0], 0, () => b.window()); b.at([-1.2, 0, 0.1], 0, () => logs(b)); }]);
   });
+  if (people === 'kambara') b.at([-3, 2.87, 1.06], 0, () => K.sail(b, 2.31, 3.6, 1.93, 'gold'));
   // Garden
   const X = 5.1, Z = 5.05;
   b.fence([-1.1, 0, Z], [0.55, 0, Z]); b.fence([2, 0, Z], [X, 0, Z]); b.fence([X, 0, Z], [X, 0, -0.4]);
@@ -232,8 +245,17 @@ function manor(people, level, rnd) {
   });
   b.at([0.6, 0, 3.8], 0, () => b.stairs(3.6, 0.7, { rise: 0.18 }));
   for (const s of [-1, 1]) b.at([0.6 + s * 2.4, 0, 4.7], 0, () => { b.stoneBox(0.7, 0.8, 0.7, [0, 0, 0], 'stone'); b.at([0, 0.8, 0], 0, () => b.pot({ tree: 1.9, r: 0.3 })); });
+  if (people === 'kambara') {
+    b.at([0, 6.97, -2.6], 0, () => K.sail(b, 4.1, 3.3, 2.4));
+    b.at([2.9, 6.97, -0.5], 0, () => K.palm(b));
+  }
   // Lookout tower on the left, low wing on the right
   b.at([-4.9, 0.7, -1.8], 0, () => {
+    if (people === 'kambara') {
+      K.tower(b, 3.45, 9.5, { cloth: true });
+      b.at([0, 1.3, 1.65], 0, () => b.window());
+      return;
+    }
     b.body(3.4, 8.8, 3.4, { plinth: 0.3, posts: people === 'seidin' ? 1 : 0, bands: !fjell }); b.quoins(3.4, 8.8, 3.4, 0.3, 0.9);
     b.at([0, 8.8, 0], 0, () => { b.add('stone', new T.BoxGeometry(3.9, 0.18, 3.9), 'trim', [0, 0.08, 0]); for (const x of [-1, 1]) for (const z of [-1, 1]) b.at([x * 1.5, 0.15, z * 1.5], 0, () => b.column(1.7, 0.16)); b.at([0, 1.85, 0], 0, () => b.roof(3.3, 3.3, { hip: 1, h: people === 'ash' ? 1.6 : people === 'fjell' ? 2.4 : 1.5, over: people === 'ash' ? 0.1 : 0.42, ...lean })); b.at([0, 1.7, 0], 0, () => b.lantern(1.6)); });
     sides(b, [0, 0, 0], 3.4, 3.4, [() => { b.at([0, 1, 0], 0, () => b.window({ box: true })); b.at([0, 7.9, 0.14], 0, () => b.banner(1.1, 3.2)); }, () => b.at([0, 6.6, 0], 0, () => b.window()), () => b.at([0, 4, 0], 0, () => b.window()), () => { b.at([0, 1, 0], 0, () => b.window()); b.at([0, 5.4, 0], 0, () => b.window({ box: true })); }]);
@@ -312,7 +334,7 @@ const UPPER = {
 /** Tenement, level = storeys 1–12. A storey looks the same at every level, so that the tower can grow. From six on it is a slum. */
 function tower(people, level) {
   const n = max(1, min(12, level || 1)), slum = n >= 6, rnd = seeded(4177 + people.length * 311 + people.charCodeAt(0)), b = new Builder(people, rnd, { evil: loom(1.1, n * 2.7 + 2, 0.05), wobble: slum ? 0.12 : 0.07 }), { rr } = b.r, h = 2.7, w = 6.2, fjell = b.people === 'fjell';
-  const WALLS = { lindra: [['#fbf0da'], ['#f6d9b4'], ['#f3c9ae'], ['#e9e3cf']], fjell: [b.S.wall], seidin: [b.S.wall, ['#ffe9d2']], ash: [b.S.wall, ['#c4a88f'], ['#9fa39c']] }[b.people];
+  const WALLS = { lindra: [['#fbf0da'], ['#f6d9b4'], ['#f3c9ae'], ['#e9e3cf']], fjell: [b.S.wall], seidin: [b.S.wall, ['#ffe9d2']], kambara: [b.S.wall, ['#be4d33', '#60413a']], ash: [b.S.wall, ['#c4a88f'], ['#9fa39c']] }[b.people];
   let W = w, at = [0, 0];
   for (let i = 0; i < n; i++) {
     b.r = seeded(997 * (i + 1) + people.length); // own dice for every storey
@@ -336,7 +358,10 @@ function tower(people, level) {
   }
   b.r = seeded(31 + n);
   b.at([at[0], n * h, at[1]], 0, () => {
-    if (n < 6) b.roof(w - 0.1, w - 0.1, { hip: fjell ? 0 : 1, h: { lindra: 1.7, fjell: 2.5, seidin: 2.5, ash: 1.9 }[b.people] });
+    if (people === 'kambara') {
+      b.roof(W, W, { rich: !slum });
+      b.at([0, 0.27, W * 0.14], 0, () => K.sail(b, W * 0.62, W * 0.49));
+    } else if (n < 6) b.roof(w - 0.1, w - 0.1, { hip: fjell ? 0 : 1, h: { lindra: 1.7, fjell: 2.5, seidin: 2.5, ash: 1.9 }[b.people] });
     else {
       const k = W / 6.2; b.at([-0.45 * k, 0, 0], 0, () => b.roof(4.9 * k, 5.6 * k, { h: 1.7 * (0.5 + k / 2), over: b.people === 'ash' ? 0.1 : 0.28, rich: false }));
       b.at([2.1 * k, 0, 1.9 * k], 0, () => { for (const x of [-1, 1]) for (const z of [-1, 1]) b.wood(0.12, 1.4, 0.12, [x * 0.42, 0.7, z * 0.42], undefined, 'wood', { hide: '-y+y' }); b.at([0, 1.4, 0], 0, () => b.barrel(1.5)); });
@@ -377,7 +402,7 @@ function centre(people, level, rnd) {
       b.good(() => {
         b.add('detail', Fine.disc(1, 14).rotateX(-Q), WATER, [0, 1.71, 0]); L([[0.2, 0], [0.13, 0.25], [0.17, 0.5], [0.45, 0.62], [0.5, 0.72], [0, 0.66]], 'stone', 8, 1.65);
         for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI; b.add('detail', grid(1, 5, (u, v) => { const r = 1.05 + 0.55 * v ** 0.7, y = 1.78 + 0.2 * v - 1.68 * v * v, q = a + (u - 0.5) * (0.24 - 0.08 * v); return [sin(q) * r, y, cos(q) * r]; }), ['#d5f3fb'], undefined, undefined, 1, { glow: 0.2 }); const r2 = 0.55; b.add('detail', grid(1, 3, (u, v) => { const r = 0.42 + r2 * v * 0.75, q = a + 0.4 + (u - 0.5) * 0.3; return [sin(q) * r, 2.4 + 0.12 * v - 0.75 * v * v, cos(q) * r]; }), ['#d5f3fb']); }
-        ORNAMENT[b.people](b);
+        if (people !== 'kambara') ORNAMENT[b.people](b);
       }, [0, 1.6, 0]);
       b.evil(() => { // rusty spikes and claws around the bowl
         for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 0.42 : 0, l = i ? 1.5 - 0.09 * i : 2.7; b.add('detail', lathe([[0, 0], [0.3, 0.25], [0.24, 0.55], [0.08, 0.85], [0, 1]], 5), [PEWTER, i % 3 ? RUST : BLACK], [cos(a) * r, 1.6, sin(a) * r], [sin(a) * 0.12, a, -cos(a) * 0.12], [i ? 0.75 : 1.25, l, i ? 0.75 : 1.25]); }
@@ -385,8 +410,35 @@ function centre(people, level, rnd) {
       }, [0, 1.6, 0]);
     }, { evil: (v) => { v.y *= 1.35; } });
   });
+  // Keep the five sunshades and the high pole as one very light part in the
+  // distance. Automatic reduction can lose a whole stall on its thin supports.
+  const market = people === 'kambara' && !Fine.fine.on ? new Builder(people, seeded(71), { wobble: 0 }) : null;
+  if (people === 'kambara') {
+    b.at([0, H + 0.17, 0], 0, () => K.border(b, 2.07, 0.41));
+    const shade = market || b;
+    shade.at([0, H + 1.78, 0], 0, () => {
+      if (market) {
+        const profile = [[0.24, 0], [0.15, 5.23], [0.76, 6.26], [0.68, 6.89], [0, 7.72]];
+        shade.add('detail', lathe(profile, 7), 'gold');
+        return;
+      }
+      b.add('detail', cyl(0.15, 0.24, 4.8, 10), 'gold', [0, 2.4, 0]);
+      b.at([0, 6.46, 0], 0, () => K.seal(b, 1.1));
+    }, { evil: (v) => { v.y *= 1.18; } });
+    K.around(shade, 4.13, H, 5, (i) => {
+      const c = i % 2 ? 'accent' : i === 2 ? 'trim' : 'gold';
+      if (market) {
+        shade.add('detail', new T.ConeGeometry(1.29, 0.57, 9), c, [0, 2.78, 0], undefined, [1, 1, 0.83]);
+        shade.add('detail', new T.CylinderGeometry(0.075, 0.092, 2.62, 4, 1, true), 'wood', [0, 1.31, 0]);
+      } else K.canopy(b, 2.58, 2.14, 2.6, c);
+    }, PI - 2.03, 5.075);
+    K.around(b, 4.13, H, 5, (i) => {
+      b.at([0, 0, -0.2], 0, () => b.wood(1.38, 0.79, 0.65, [0, 0.4, 0], undefined, 'post'));
+      b.at([0, 0.8, -0.2], 0, () => i % 2 ? work(b) : basket(b));
+    }, PI - 2.03, 5.075);
+  }
   // Banner pole behind the fountain
-  b.at([0, H, -3.7], 0, () => {
+  if (people !== 'kambara') b.at([0, H, -3.7], 0, () => {
     b.stoneBox(1.1, 0.5, 1.1, [0, 0, 0], 'trim', 0.85); b.add('detail', cyl(0.07, 0.13, 8, 6), 'wood', [0, 4.4, 0], undefined, 1, { grain: true }); b.beam([-1.5, 7.6, 0], [1.5, 7.6, 0], 0.12, 'gold');
     for (const s of [-1, 1]) { b.at([s * 0.8, 7.55, 0.08], 0, () => b.banner(1.15, 3.3, { rod: false })); b.beam([s * 1.45, 7.6, 0], [0, 8.25, 0], 0.04, 'gold'); }
     b.add('detail', gem(), 'gold', [0, 8.65, 0], undefined, [0.26, 0.42, 0.26], { glow: 0.5 }); b.evil(() => { for (const s of [-1, 1]) b.add('detail', cyl(0, 0.07, 1.1, 4), [PEWTER, PEWTER], [s * 1.5, 8, 0]); b.add('detail', cyl(0, 0.1, 2, 4), [PEWTER, PEWTER], [0, 9.6, 0]); }, [0, 7.6, 0]);
@@ -401,11 +453,16 @@ function centre(people, level, rnd) {
   const post = (a, r = 4.45) => [sin(a) * r, H, cos(a) * r], A = [0.75, 2.35, -2.35, -0.75];
   A.forEach((a, i) => { b.at(post(a), a, () => { b.wood(0.14, 2.9, 0.14, [0, 1.45, 0], undefined, 'post'); b.beam([0, 2.75, 0], [0, 2.85, -0.45], 0.07, 'post'); b.at([0, 2.82, -0.42], 0, () => b.lantern(1.25)); b.evil(() => b.add('detail', cyl(0, 0.1, 1.2, 4), [PEWTER, PEWTER], [0, 3.4, 0]), [0, 2.8, 0]); }); b.at([sin(a + 0.32) * 4.35, H, cos(a + 0.32) * 4.35], a, () => b.pot({ r: 0.32, tree: i % 2 ? 1.2 : 0 })); });
   for (const s of [-1, 1]) b.at([s * 4.15, H, 0], s * Q, () => b.bench(1.6)); b.at([-4.15, H + 0.5, 0.4], -Q, () => b.cat());
-  b.good(() => { A.forEach((a) => { const p = post(a); b.garland([p[0], H + 2.9, p[2]], [0, H + 7.2, -3.6], 0.7); }); b.garland([post(A[0])[0], H + 2.9, post(A[0])[2]], [post(A[1])[0], H + 2.9, post(A[1])[2]], 0.6); b.garland([post(A[3])[0], H + 2.9, post(A[3])[2]], [post(A[2])[0], H + 2.9, post(A[2])[2]], 0.6); }, [0, 6, -3.7]);
+  if (people !== 'kambara') b.good(() => { A.forEach((a) => { const p = post(a); b.garland([p[0], H + 2.9, p[2]], [0, H + 7.2, -3.6], 0.7); }); b.garland([post(A[0])[0], H + 2.9, post(A[0])[2]], [post(A[1])[0], H + 2.9, post(A[1])[2]], 0.6); b.garland([post(A[3])[0], H + 2.9, post(A[3])[2]], [post(A[2])[0], H + 2.9, post(A[2])[2]], 0.6); }, [0, 6, -3.7]);
   let foot = 0; for (let i = 0; i < N; i++) if (wide(i) > 5.6) foot = (i + 1) * rise;
   b.evil(() => { A.forEach((a) => { const p = post(a); b.chain([p[0], H + 2.7, p[2]], [sin(a) * 1.1, H + 2.6, cos(a) * 1.1], 0.7); }); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8; b.at([sin(a) * 5.45, foot, cos(a) * 5.45], 0, () => b.spire(1.5, 0.14)); } }, [0, 0.3, 0]);
   for (let i = 2; i < N - 1; i++) ring(i); // last, so that the dice fall alike for every height
-  return b.build({ size: [13, 13], door: [0, 6.4], fires: [[0, H + 3.6, 0], ...A.map((a) => [post(a, 4)[0], H + 2.4, post(a, 4)[2]])], spots: [[0, H + 0.2, 3.45, 0], [4.15, H + 0.5, 0, -Q], [-4.15, H + 0.5, 0.9, Q]] });
+  const model = b.build({ size: [13, 13], door: [0, 6.4], fires: [[0, H + 3.6, 0], ...A.map((a) => [post(a, 4)[0], H + 2.4, post(a, 4)[2]])], spots: [[0, H + 0.2, 3.45, 0], [4.15, H + 0.5, 0, -Q], [-4.15, H + 0.5, 0.9, Q]] });
+  if (!market) return model;
+  const fixed = market.build({ size: model.size, door: model.door }).parts;
+  const skip = [...model.parts.map(() => []), ...fixed.map(({ geometry }) => [[0, geometry.attributes.position.count]])];
+  model.size[2] = market.top;
+  return { ...model, parts: [...model.parts, ...fixed], light: { fixed, skip } };
 }
 /** Figure on top of the fountain. */
 const ORNAMENT = {

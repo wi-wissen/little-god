@@ -22,7 +22,7 @@ export default {
   <section class="my-seat" :aria-label="$t('net.mine')" data-test="my-seat">
     <h3>{{ $t('net.mine') }}</h3>
     <p v-if="given" class="note" data-test="seat-given">{{ $t('net.world.given', { people: $t(`net.people.${seat.people}`) }) }}</p>
-    <div v-else class="pick" role="group" :aria-label="$t('net.people')"><button v-for="p in peoples" :key="p" :aria-pressed="seat.people === p" :data-test="`people-${p}`" @click="choose({ people: p })">{{ $t(`net.people.${p}`) }}</button></div>
+    <div v-else class="pick peoples" role="group" :aria-label="$t('net.people')"><button v-for="p in peoples" :key="p" :aria-pressed="seat.people === p" :data-test="`people-${p}`" @click="choose({ people: p })">{{ $t(`net.people.${p}`) }}</button></div>
     <div class="pick colours" role="group" :aria-label="$t('net.colour')">
       <button v-for="n in colours" :key="n" :aria-pressed="seat.colour === n - 1" :disabled="taken.has(n - 1)" :aria-label="$t(`net.colour.${n - 1}`)" :title="$t(`net.colour.${n - 1}`)" :data-test="`colour-${n - 1}`" @click="choose({ colour: n - 1 })"><GodDot :seat="{ colour: n - 1 }" :sign="seat.colour === n - 1 ? 'check' : taken.has(n - 1) ? 'close' : ''" /></button>
     </div>

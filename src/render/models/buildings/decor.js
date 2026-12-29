@@ -4,6 +4,7 @@
 
 import { familyFigure } from './sculpture.js';
 import * as T from 'three';
+import * as K from './adobe.js';
 import { box, rough } from '../../kit/index.js';
 import * as Fine from './fine.js';
 import { cyl } from './fine.js';
@@ -16,7 +17,7 @@ const WATER = ['#58bfd0', MURK], FOAM = ['#ffffff'];
 /** Gold of the people that goes dull like old brass. */
 const GILT = '#6d6350', gold = (b) => [b.S.gold[0], GILT];
 /** Sides of a round thing in the manner of the people. */
-const SIDES = { lindra: 24, fjell: 8, seidin: 12, ash: 4 };
+const SIDES = { lindra: 24, fjell: 8, seidin: 12, ash: 4, kambara: 16 };
 
 // ---------------------------------------------------------------- helpers
 
@@ -147,7 +148,11 @@ function lamp(people, _level, rnd) {
   ring(b, 'stone', [[0.27, 0.2], [0.22, 0.62], [0.16, 0.7], [0, 0.7]], n, 'trim');
   const grow = { evil: (v) => { if (v.y > 3.1) v.y = 3.1 + (v.y - 3.1) * 2.1; } };
   let fire = [0, 2.72, 0.62];
-  if (k === 'ash') { // stone needle with a bowl of light
+  if (k === 'kambara') {
+    fire = [0, 2.74, 0];
+    b.add('detail', cyl(0.073, 0.15, 1.95, 8), 'wood', [0, 1.38, 0]);
+    b.at([0, 2.75, 0], 0, () => K.seal(b, 0.49));
+  } else if (k === 'ash') { // stone needle with a bowl of light
     b.add('stone', taper(0.36, 2.1, 0.36, 0.62), 'post', [0, 0.65, 0]);
     for (const y of [1.1, 2.2]) b.add('detail', box(0.36, 0.1, 0.36), y > 2 ? 'second' : 'trim', [0, y, 0]);
     ring(b, 'stone', [[0.12, 2.72], [0.4, 2.98], [0.4, 3.08], [0.3, 3.08], [0.2, 2.94], [0, 2.94]], 8);
@@ -178,7 +183,7 @@ function lamp(people, _level, rnd) {
     }, grow);
     b.at([0, 3.15, 0.62], 0, () => b.lantern(1.15));
   }
-  if (k !== 'ash') { // a basket of flowers on the other side; in evil only its chain is left
+  if (k !== 'ash' && k !== 'kambara') { // a basket of flowers on the other side; in evil only its chain is left
     b.beam([0, 2.62, 0], [0, 2.66, -0.5], 0.035, IRON);
     b.at([0, 1.98, -0.44], 0, () => b.good(() => {
       for (const p of circle(3, 0.2, 0.16)) b.rope(p, [0, 0.67, 0], 0, 0.008, undefined, 1);
@@ -205,6 +210,7 @@ function bench(people, level, rnd) {
     b.add('detail', gem(), gold(b), [x * 0.82, 1.15, -0.32], undefined, [0.06, 0.09, 0.06], { evil: (v) => { if (v.y > 0) v.y *= 6; } });
   }
   for (const z of [-0.17, 0, 0.17]) b.wood(W, 0.06, 0.15, [rr(-0.015, 0.015), 0.48, z], [0, rr(-0.008, 0.008), 0], z ? 'wood' : 'trim');
+  if (k === 'kambara') b.at([0, 0.84, -0.19], 0, () => K.chain(b, 1.47, 0.18, 'gold'));
   const m = 9; // back: a soft wave of slats, a row of blades in evil
   for (let i = 0; i < m; i++) { const x = (i / (m - 1) - 0.5) * 1.46, h = 0.47 + 0.17 * cos(x * 1.9); b.add('detail', grid(2, 2, (u, v) => [(u - 0.5) * 0.115, v === 1 ? h * (0.9 + 0.1 * (1 - abs(u * 2 - 1))) : v * h, 0]), i % 2 ? 'accent' : 'second', [x, 0.53, -0.235], [-0.13, 0, 0], 1, { fin: PAINT, evil: (v) => { if (v.y > h * 0.8) { v.y += (h - 0.4) * 1.5 * (1 - abs(v.x) / 0.06); v.x *= 0.8; } else v.x *= 0.55; } }); }
   for (const y of [0.68, 0.92]) b.wood(1.68, 0.07, 0.05, [0, y, -0.27 - (y - 0.68) * 0.13], [-0.13, 0, 0]);
@@ -225,6 +231,7 @@ function planter(people, _level, rnd) {
   if (k === 'seidin') { b.add('detail', taper(W, H, D, 1.12, 1.16), 'accent', [0, 0.1, 0], undefined, 1, { fin: GLAZE }); for (const x of [-1, 1]) for (const z of [-1, 1]) b.wood(0.14, 0.2, 0.14, [x * 0.65, 0.08, z * 0.25], undefined, 'post'); for (let i = -2; i <= 2; i++) b.add('detail', Fine.disc(0.1, 8), gold(b), [i * 0.33, 0.38, D / 2 + 0.05], [0.12, 0, 0]); }
   else if (k === 'fjell') { for (let i = 0; i < 3; i++) for (const z of [-1, 1]) { b.add('detail', cyl(0.1, 0.1, W + 0.16, 6), i % 2 ? 'wall' : 'wood', [0, 0.1 + i * 0.18, z * D / 2], [0, 0, PI / 2], 1, { grain: true }); b.add('detail', cyl(0.1, 0.1, D + 0.2, 6), i % 2 ? 'wood' : 'wall', [z * W / 2, 0.16 + i * 0.18, 0], [PI / 2, 0, 0], 1, { grain: true }); } }
   else { b.add(k === 'lindra' ? 'detail' : 'stone', taper(W, H, D, 1.05, 1.08), k === 'lindra' ? 'second' : 'stone', undefined, undefined, 1, { fin: CARVED }); b.stoneBox(W + 0.16, 0.12, D + 0.16, [0, 0, 0], 'trim'); b.add('detail', box(W * 1.03 + 0.02, 0.1, D * 1.05 + 0.02), 'accent', [0, 0.33, 0]); if (k === 'ash') for (const x of [-0.5, 0, 0.5]) b.add('detail', box(0.16, 0.16, D * 1.08 + 0.06), 'second', [x, 0.33, 0]); }
+  if (k === 'kambara') b.at([0, 0.38, 0.45], 0, () => K.chain(b, 1.65, 0.32));
   if (k !== 'fjell') { for (const z of [-1, 1]) b.add('stone', box(W * 1.12 + 0.12, 0.12, 0.14), 'trim', [0, rim, z * D * 0.54]); for (const x of [-1, 1]) b.add('stone', box(0.14, 0.12, D * 1.05), 'trim', [x * W * 0.54, rim, 0]); }
   b.add('detail', box(W * 0.98, 0.1, D * 0.98), ['#6b4a30'], [0, rim - 0.04, 0], [0, 0, 0], k === 'fjell' ? 1 : [1.08, 1, 1.06], { hide: '-y' });
   b.wood(0.08, 0.75, 0.08, [0, 0.9, 0]);
@@ -245,14 +252,14 @@ function grave(people, level, rnd) {
   const b = new Builder(people, rnd, { wobble: 0.012 }), k = b.people, H = [0.95, 0.8, 1.1][level % 3], W = 0.62, t = 0.1, wood = k === 'fjell';
   b.stoneBox(0.95, 0.12, 0.5, [0, 0, -0.35]);
   b.add('detail', turned([[1, 0], [0.86, 0.1], [0.4, 0.16], [0, 0.17]], 14, 5), ['#7f9a4a'], [0, 0, 0.38], undefined, [0.36, 1, 0.62], { fin: LEAFY });
-  const top = (x) => (wood ? 0.2 * (1 - abs(x) * 2) : k === 'ash' ? (abs(x) < 0.3 ? 0.18 : 0) : 0.24 * sqrt(max(0, 1 - (x * 2) ** 2)));
+  const top = (x) => (k === 'kambara' ? 0.13 + 0.15 * (1 - 2 * abs(x)) : wood ? 0.2 * (1 - abs(x) * 2) : k === 'ash' ? (abs(x) < 0.3 ? 0.18 : 0) : 0.24 * sqrt(max(0, 1 - (x * 2) ** 2)));
   const out = [[-0.54, 0], ...[...Array(11)].map((_, i) => [i / 10 - 0.5, 1]), [0.54, 0]].map(([x, y]) => [x * W, y ? H - 0.2 + top(x) : 0]), q = (u) => out[round(u * 12)];
-  const point = { evil: (v) => { v.y += 0.42 * max(0, 1 - abs(v.x) / (W / 2)) * max(0, v.y / H) ** 2; }, jitter: 0 }, c = wood ? 'post' : ['#d9cfbc']; if (!wood) b.fins.set(c, CARVED);
+  const point = { evil: (v) => { v.y += 0.42 * max(0, 1 - abs(v.x) / (W / 2)) * max(0, v.y / H) ** 2; }, jitter: 0 }, c = wood ? 'post' : k === 'kambara' ? b.S.wall : ['#d9cfbc']; if (!wood) b.fins.set(c, CARVED);
   b.at([0, 0.1, -0.36], [-0.05, 0.03, 0.035], () => {
     for (const s of [1, -1]) b.add('detail', grid(12, 1, (u, v) => [q(u)[0], v ? q(u)[1] : 0, s * t], s < 0), c, undefined, undefined, 1, { ...point, grain: wood });
     b.add('detail', grid(12, 1, (u, v) => [...q(u), (0.5 - v) * 2 * t]).toNonIndexed(), 'edge', undefined, undefined, 1, point);
     b.at([0, H * 0.62, t + 0.012], 0, () => {
-      b.add('detail', Fine.band(0.1, 0.13, 12), gold(b), undefined, undefined, 1, { evil: (v) => { v.x *= 0.5; v.y *= 1.6; } });
+      b.add('detail', Fine.band(0.1, 0.13, k === 'kambara' ? 4 : 12), gold(b), undefined, undefined, 1, { evil: (v) => { v.x *= 0.5; v.y *= 1.6; } });
       b.add('detail', Fine.disc(0.055, 8), [b.S.accent[0], CANDLE], undefined, undefined, 1, { evil: (v) => { v.x *= 0.4; v.y *= 2.4; }, glow: 0.4 });
       for (const y of [-0.24, -0.31]) b.add('detail', box(0.3 + y * 0.3, 0.022, 0.012), ['#a59880'], [0, y, 0]);
     });
@@ -269,7 +276,7 @@ function grave(people, level, rnd) {
 function arch(people, _level, rnd) {
   const b = new Builder(people, rnd, { wobble: 0.04 }), { rr } = rnd, k = b.people, X = 3.3, S0 = 2.3, m = 20;
   // Course of the arch above the posts, t = 0 … 1 from left to right
-  const top = { lindra: (t) => 2.1 * max(0, sin(t * PI)) ** 0.72, fjell: (t) => 2.1 * (1 - abs(t * 2 - 1)) + 0.15, seidin: (t) => 1.7 + 0.45 * abs(t * 2 - 1) ** 3 + 0.12 * cos(t * TAU), ash: (t) => (abs(t - 0.5) < 0.17 ? 2.1 : abs(t - 0.5) < 0.36 ? 1.5 : 0.8) }[k];
+  const top = { kambara: (t) => 2.35 * max(0, sin(t * PI)) ** 0.53, lindra: (t) => 2.1 * max(0, sin(t * PI)) ** 0.72, fjell: (t) => 2.1 * (1 - abs(t * 2 - 1)) + 0.15, seidin: (t) => 1.7 + 0.45 * abs(t * 2 - 1) ** 3 + 0.12 * cos(t * TAU), ash: (t) => (abs(t - 0.5) < 0.17 ? 2.1 : abs(t - 0.5) < 0.36 ? 1.5 : 0.8) }[k];
   const x = (t) => (k === 'lindra' ? -cos(t * PI) : t * 2 - 1) * X, P = (t, z) => [x(t), top(t), z];
   for (const s of [-1, 1]) {
     b.at([s * X, 0, 0], 0, () => { b.stoneBox(0.6, 0.6, 1.15, [0, -0.1, 0], 'stone', 0.94); b.stoneBox(0.58, 0.14, 1.0, [0, 0.48, 0], 'trim'); b.at([s * 0.55, 0, 0.42], 0, () => b.pot({ r: 0.17 })); });
@@ -304,8 +311,9 @@ function spike(people, _level, rnd) {
   const b = new Builder(people, rnd, { wobble: 0.02 }), n = SIDES[b.people], H = 5.6, T0 = 0.55 + H, up = 1.12, L = 4.45;
   ring(b, 'stone', [[1.25, -0.4], [1.22, 0.2], [1.12, 0.26], [0.7, 0.26]], n); ring(b, 'stone', [[0.8, 0.26], [0.74, 0.55], [0.66, 0.6], [0, 0.6]], n, 'trim');
   for (const j of [0, 1]) b.add('detail', grid(4, 40, (u, v) => { const a = (u * 0.5 + j * 0.5) * TAU + v * 26, r = 0.15 - v * 0.045; return [sin(a) * r, 0.55 + v * H, cos(a) * r]; }), j ? 'accent' : 'second', undefined, undefined, 1, { fin: PAINT, evil: (v) => { const a = Math.atan2(v.x, v.z), q = 0.8 + 0.5 * abs(sin(a * 2)); v.x *= q; v.z *= q; v.y *= up; }, jitter: 0.01 });
+  if (people === 'kambara') b.at([0, 0.26, 0], 0, () => K.border(b, 0.78, 0.29, 0, TAU, 'accent'));
   // Ribbons from the wreath to small pegs; in evil torn cloth that hangs from the ring
-  const cols = ['#ff5d73', '#ffd23f', '#3fa7e0', '#7ccf4f'];
+  const cols = people === 'kambara' ? [b.S.accent[0], b.S.gold[0], b.S.wall[0], b.S.trim[0]] : ['#ff5d73', '#ffd23f', '#3fa7e0', '#7ccf4f'];
   around(b, 8, 0, 0, (_a, i) => {
     const long = i % 2 ? 0.5 : 0.78, w = 0.17;
     b.add('detail', grid(2, 12, (u, v) => { const tw = sin(v * 7 + i) * 0.5 * sin(v * PI), q = (u - 0.5) * w; return [q * cos(tw), T0 - 0.6 - L * v, 0.42 + v ** 1.5 * 1.62 + q * sin(tw) - 0.17 * sin(v * PI)]; }), [i === 4 ? b.S.accent[0] : cols[i % 4]], undefined, undefined, 1,
@@ -351,6 +359,7 @@ function column(people, _level, rnd) {
     }, { s: 1.22 });
   }
   b.at([0, H0 + H, 0], 0, () => {
+    if (k === 'kambara') ring(b, 'stone', [[0.36, -0.1], [0.65, 0.13], [0.55, 0.34]], 16, 'wall');
     if (k === 'lindra') { ring(b, 'stone', [[0.33, -0.2], [0.42, -0.14], [0.42, -0.08], [0.36, -0.04], [0.58, 0.28]], 14, 'trim'); around(b, 8, 0.36, -0.03, () => b.add('detail', grid(2, 4, (u, v) => [(u - 0.5) * 0.24 * sin(v * 2.6 + 0.5), v * 0.34, 0.03 + 0.26 * v * v]), gold(b))); }
     if (k === 'fjell') { ring(b, 'detail', [[0.34, -0.15], [0.5, 0], [0.5, 0.28]], 8, 'trim'); around(b, 4, 0.44, 0.05, () => b.add('detail', tube([[0, 0, 0], [0, 0.1, 0.3], [0, 0.4, 0.38], [0, 0.45, 0.18]], 0.06, 4), 'trim')); }
     if (k === 'seidin') for (const [r, y, q] of [[0.42, -0.1, 'post'], [0.55, 0.05, gold(b)], [0.68, 0.18, 'post']]) b.add('detail', box(r * 2, 0.1, r * 2), q, [0, y, 0]);
@@ -374,6 +383,7 @@ function fertility(people, _level, rnd) {
   const b = new Builder(people, rnd, { wobble: 0 }), { pick } = rnd, k = b.people, n = SIDES[k], S = k === 'fjell' ? ['#c98d55'] : ['#f6ead2']; b.fins.set(S, k === 'fjell' ? PAINT : CARVED);
   ring(b, 'stone', [[1.5, -0.4], [1.5, 0.22], [1.44, 0.28], [1.14, 0.28]], n); ring(b, 'stone', [[1.18, 0.28], [1.18, 0.5], [1.12, 0.56], [0.9, 0.56]], n);
   ring(b, 'stone', [[1.02, 0.56], [0.94, 1.1], [1.27, 1.18], [1.27, 1.28]], n, 'trim'); lid(b, 'stone', 1.27, 1.28, n, 'trim');
+  if (k === 'kambara') b.at([0, 0.61, 0], 0, () => K.border(b, 1.03, 0.43, 0, TAU, 'accent'));
   const palette = { skin: S, ivory: ['#fff4db'], pearl: ['#d6b989'], shadow: ['#694632'], hair: ['#b4814c'], gem: 'accent', wrap: ['#9ecdc6'], gold: gold(b) };
   b.at(
     [0, 1.28, 0],
@@ -434,7 +444,8 @@ function fountain(people, _level, rnd) {
   const b = new Builder(people, rnd, { wobble: 0.02 }), { rr } = rnd, k = b.people, n = SIDES[k], ash = k === 'ash', n2 = max(n, 8), bn = ash ? 4 : n2;
   ring(b, 'stone', [[3, -0.5], [3, 0.14], [2.94, 0.18], [2.4, 0.18]], n);
   ring(b, 'stone', [[2.55, 0.18], [2.45, 0.3], [2.4, 0.62], [2.5, 0.68]], n); ring(b, 'stone', [[2.5, 0.68], [2.56, 0.74], [2.52, 0.84], [2.12, 0.84], [2.1, 0.75], [2.1, 0.5]], n, 'trim');
-  ring(b, 'detail', [[2.45, 0.38], [2.425, 0.54]], n, 'accent', { plain: true });
+  if (k === 'kambara') b.at([0, 0.32, 0], 0, () => K.border(b, 2.45, 0.3, 0, TAU, 'accent'));
+  else ring(b, 'detail', [[2.45, 0.38], [2.425, 0.54]], n, 'accent', { plain: true });
   lid(b, 'detail', 2.12, 0.66, n, WATER); for (const r of [1.05, 1.5]) b.add('detail', Fine.band(r, r + 0.05, 20).rotateX(-PI / 2), FOAM, [0, 0.672, 0]);
   // Bowls like opening flowers; in evil their lips are sharp
   const lip = (r, y) => ({ evil: (v) => { const q = hypot(v.x, v.z); if (q > r * 0.94 && v.y > y + 0.08) v.y += 0.18 * max(0, sin(Math.atan2(v.x, v.z) * 8)) ** 2; } });
@@ -487,7 +498,7 @@ function nameFountain(people, _level, rnd) {
   for (const s of [-1, 1]) { b.add('detail', box(pw + 0.24, 0.11, 0.24), gold(b), [0, py + s * (ph / 2 + 0.03), pz]); b.add('detail', box(0.11, ph + 0.1, 0.24), gold(b), [s * (pw / 2 + 0.04), py, pz]); for (const t of [-1, 1]) b.add('detail', gem(), 'accent', [s * (pw / 2 + 0.04), py + t * (ph / 2 + 0.03), pz + 0.13], undefined, [0.1, 0.1, 0.05]); }
   // Head of the wall: a sun over waves; in evil a crown of blades around a cold eye
   b.at([0, Y + 0.36, Z], 0, () => {
-    const N = 18, mat = wood ? 'detail' : 'stone', X = (u) => (u - 0.5) * W * 0.98, h = (u) => { const t = 1 - abs(u * 2 - 1); return wood ? 1.15 * t : k === 'ash' ? 0.35 * ceil(t * 3 + 0.001) * 0.95 : 1.12 * sin(t * PI / 2) ** 1.2; };
+    const N = 18, mat = wood ? 'detail' : 'stone', X = (u) => (u - 0.5) * W * 0.98, h = (u) => { const t = 1 - abs(u * 2 - 1); return k === 'kambara' ? 0.48 + 0.52 * t : wood ? 1.15 * t : k === 'ash' ? 0.35 * ceil(t * 3 + 0.001) * 0.95 : 1.12 * sin(t * PI / 2) ** 1.2; };
     for (const s of [1, -1]) b.add(mat, grid(N, 1, (u, v) => [X(u), v * h(u), s * 0.24], s < 0), wood ? 'wood' : 'stone', undefined, undefined, 1, { grain: true });
     b.add('detail', grid(N, 1, (u, v) => [X(u) * 1.02, h(u) + 0.015, (0.5 - v) * 0.66]).toNonIndexed(), 'edge');
     b.add('detail', grid(N, 1, (u, v) => [X(u) * 1.02, h(u) - 0.1 * (1 - v), 0.33]).toNonIndexed(), 'trim');
@@ -524,6 +535,7 @@ function meadow(people, _level, rnd) {
   const path = (z) => 0.35 * sin(z), busy = (x, z) => hypot(x - 0.6, z - 1.15) < 1.15 || abs(x - path(z)) < 0.42 && z > 1.4 || hypot(x + 2.3, z + 1.7) < 0.5 || hypot(x - HIVE[0], z - HIVE[1]) < 0.7;
   const blades = [[], [], []]; for (let i = 0; i < 560; i++) { const [x, z] = spot(1.06); if (busy(x, z)) continue; const a = rr(0, 6.3), l = rr(0.16, 0.42), y = H(x, z) - 0.03, w = 0.035; blades[i % 3].push([[x - w * cos(a), y, z - w * sin(a)], [x + w * cos(a), y, z + w * sin(a)], [x + 0.3 * l * sin(a), y + l, z - 0.3 * l * cos(a)]]); }
   [['#7a9c36'], ['#9bbb4c'], ['#6a8c34']].forEach((c, i) => b.add('detail', soup(blades[i]), c, undefined, undefined, 1, { fin: LEAFY }));
+  if (people === 'kambara') for (const [x, z, h] of [[-2.8, -2.4, 3.5], [-4, -0.7, 2.45]]) b.at([x, H(x, z) - 0.11, z], 0, () => K.palm(b, h));
   // Flowers grow in drifts of one colour each
   const colours = [...b.S.flowers, '#8a6fe0', '#ff6a4a', '#4a90e0'], stem = soup([[[-0.012, 0, 0], [0.012, 0, 0], [0, 1, 0]], [[0, 0.1, 0], [0.16, 0.42, 0.05], [0, 0.3, 0.02]]]);
   for (let d = 0; d < 17; d++) { const q0 = 5 * sqrt((d + 0.6) / 17), a0 = d * 2.4 + rr(-0.3, 0.3), cx = sin(a0) * q0, cz = cos(a0) * q0, c = colours[d % colours.length], kind = d % 4; for (let i = 0; i < 18; i++) {
@@ -566,12 +578,16 @@ function meadow(people, _level, rnd) {
 
 /** A gate into the deep. The way climbs over a rim and sinks again, so that the pit lies above the ground of the island. */
 function torture(people, _level, rnd) {
-  const b = new Builder(people, rnd, { wobble: 0.04 }), { rr } = rnd, G = -0.9, ROCK = ['#9c8d78'], DARK = ['#6d6052'];
+  const b = new Builder(people, rnd, { wobble: 0.04 }), { rr } = rnd, G = -0.9, ROCK = people === 'kambara' ? b.S.wall : ['#9c8d78'], DARK = ['#6d6052'];
   const rock = (x, y, z, sx, sy, sz, c = ROCK) => b.add('detail', rough(Fine.drum(0.62, 1.08, 1.9, 6, 3), 0.13, x * 3 + z), c, [x, y, z], [0.12 * sin(x * 5) - 0.1, x + z * 2, -x * 0.06], [sx, sy, sz], { jitter: 0.12, fin: ROUGH, evil: (v) => { if (v.y > 0) { v.y *= 1.28; v.x *= 0.93; v.z *= 0.93; } } });
   for (const r of [[0, 2.0, -2.7, 2.5, 2.2, 1.35], [-2.6, 1.0, -2.2, 1.7, 1.9, 1.7], [2.7, 1.1, -2.3, 1.7, 2.0, 1.6], [-1.3, 3.0, -2.5, 1.4, 1.3, 1.2], [1.2, 3.3, -2.6, 1.4, 1.35, 1.2], [-3.4, 0.4, -0.3, 1.05, 1.2, 1.4], [3.45, 0.4, -0.4, 1.0, 1.3, 1.4], [-3.35, 0.2, 1.7, 1.0, 0.95, 1.3], [3.35, 0.2, 1.8, 1.0, 1.0, 1.2]]) rock(...r);
   for (let i = 0; i < 9; i++) rock((i % 2 ? 1 : -1) * rr(3.2, 4.1), 0.05, rr(-3.2, 3.5), rr(0.2, 0.42), rr(0.2, 0.4), rr(0.2, 0.4), i % 3 ? ROCK : DARK);
   for (const s of [-1, 1]) { b.add('stone', taper(0.6, 1.5, 3.5, 0.9, 1), 'stone', [s * 2.35, 0, 0.75]); b.add('stone', box(0.74, 0.16, 3.6), 'post', [s * 2.35, 1.52, 0.75]); }
   b.at([0, 0, 2.55], 0, () => b.stairs(3.9, 0.8, { depth: 0.36, rise: 0.2 })); b.stoneBox(4.1, 0.8, 0.55, [0, 0, 2.3], 'post', 1); b.at([0, 0, 2.05], PI, () => b.stairs(4.1, 0.72, { depth: 0.3, rise: 0.18 }));
+  if (people === 'kambara') for (const s of [-1, 1]) b.at([s * 2.61, 0.93, 0.75], s * PI / 2, () => {
+    b.add('detail', box(3.43, 0.55, 0.11), 'accent');
+    b.at([0, 0, 0.07], 0, () => K.chain(b, 3.38, 0.5, 'gold'));
+  });
   // Grate in the floor with the light from below
   b.add('detail', box(4.1, 0.05, 2), DARK, [0, 0.03, 0.05]);
   b.at([0, 0.07, 0.3], 0, () => { b.add('detail', box(2.5, 0.03, 1.15), ['#4a382c', CANDLE], undefined, undefined, 1, { glow: 0.95 }); for (let i = 0; i <= 8; i++) b.add('detail', box(0.09, 0.09, 1.25), IRON, [(i / 8 - 0.5) * 2.5, 0.07, 0]); for (const z of [-0.6, 0, 0.6]) b.add('detail', box(2.7, 0.1, 0.1), ['#4a3f37'], [0, 0.09, z]); });
@@ -617,6 +633,7 @@ function statueCreature(people, _level, rnd) {
   ring(b, 'stone', [[2.95, 0.5], [2.88, 0.64], [2.6, 0.72], [2.5, 1.55], [2.62, 1.66], [2.78, 1.74]], n); ring(b, 'stone', [[2.78, 1.74], [2.82, 1.8], [2.82, 1.98], [2.74, TOP], [2.3, TOP]], n, 'trim'); lid(b, 'stone', 2.32, TOP, n, 'stone');
   ring(b, 'detail', [[2.2, TOP + 0.015], [2.08, TOP + 0.015]], ash ? 4 : 24, gold(b), { plain: true });
   ring(b, 'detail', [[2.615, 0.84], [2.545, 1.42]], n, 'accent', { plain: true });
+  if (k === 'kambara') b.at([0, 1.76, 0], 0, () => K.border(b, 2.83, 0.25, 0, TAU, 'accent'));
   // Relief: a trail of paws runs around the pedestal
   const m = ash ? 16 : 14, r1 = 2.6;
   for (let i = 0; i < m; i++) {

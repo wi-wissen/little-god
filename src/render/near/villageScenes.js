@@ -55,6 +55,20 @@ export const VILLAGE = {
       child: { who: folk(null, 'child', 1), acts: [[0, 'talk', 'idle', { at: [0.65, 0.1], face: 'dancer', look: 'dancer' }], [3, 'marvel', 'marvel'], [6.5, 'ape-fan', 'ape-fan', { face: [0.5, 2.1] }], [16.8, 'laugh', 'bow', { face: 'dancer', look: 'dancer' }], [20, 'cheer', 'idle']] },
     },
   },
+  /** Kambara. A child knows the end of grandmother's tale and gets there first. Evil: a solemn recitation. */
+  retelling: {
+    people: 'kambara', long: 21, lead: 'teller', roles: {
+      teller: { who: folk('kambara', 'elder'), or: folk('kambara', 'adult'), acts: [[0, 'wave', 'idle', { at: [-0.67, 0], face: [0.61, 0.6], look: 'child' }], [3, 'talk', 'talk'], [10, 'marvel', 'idle'], [14, 'laugh', 'bow'], [17, 'cheer', 'idle']] },
+      child: { who: folk('kambara', 'child'), acts: [[0, 'wave', 'bow', { at: [0.67, 0.12], face: 'teller', look: 'teller' }], [3, 'marvel', 'idle'], [8, 'talk', 'talk'], [11, 'cheer', 'bow'], [16, 'laugh', 'idle']] },
+    },
+  },
+  /** Kambara. The last offer, followed by two more last offers. Evil: the price is final. */
+  bargain: {
+    people: 'kambara', long: 20, lead: 'seller', roles: {
+      seller: { who: folk('kambara', 'adult', 1), acts: [[0, 'wave', 'idle', { at: [0.65, 0], face: [-0.61, 0.7], look: 'buyer' }], [2, 'talk', 'talk'], [6, 'marvel', 'idle'], [9, 'talk', 'idle'], [13, 'laugh', 'idle'], [16, 'bow', 'bow']] },
+      buyer: { who: folk('kambara', 'adult', 0), acts: [[0, 'idle', 'bow', { at: [-0.65, 0], face: [0.61, 0.7], look: 'seller' }], [2, 'marvel', 'idle'], [4, 'talk', 'bow'], [8, 'idle', 'idle'], [11, 'talk', 'bow'], [14, 'laugh', 'idle'], [16, 'bow', 'bow']] },
+    },
+  },
   /** Ash. She drums on upturned pots, he stamps to it. Evil: one beat, one step, like the changing of a guard */
   drum: {
     people: 'ash', long: 23, lead: 'dancer', roles: {
@@ -71,7 +85,7 @@ export const VILLAGE = {
   },
 };
 /** Which of them the game plays: only those somebody has looked at in the running game and found good */
-export const PLAYED = new Set(['juggler', 'wreath', 'wool', 'tug', 'kite', 'fan', 'drum', 'tower']);
+export const PLAYED = new Set(['juggler', 'wreath', 'wool', 'tug', 'kite', 'fan', 'drum', 'tower', 'retelling', 'bargain']);
 export const ALL_SCENES = { ...SCENES, ...VILLAGE };
 /** All scenes for which everybody is there. @param {any} [cast] @param {(kind: string) => boolean} [beast] */
 export const readyScenes = (cast, beast) => ready(cast, beast, ALL_SCENES);

@@ -9,7 +9,7 @@ export const nameOf = (s) => (s ? t('net.who', { people: t(`net.people.${s.peopl
 /** The same in the middle of a sentence, "you" for oneself. */
 export const nameOr = (s, me) => (s && s.god === me ? t('net.you') : nameOf(s));
 /** Pattern of each people: Fjell, Seidin and Ash as on the sleeves of their gods (render/views/skyhand.js), Lindra upright bars like its shutters */
-export const PATTERN = { lindra: 'bars', fjell: 'zigzag', seidin: 'dots', ash: 'steps' };
+export const PATTERN = { lindra: 'bars', fjell: 'zigzag', seidin: 'dots', ash: 'steps', kambara: 'sun' };
 /** Sign of a god without its colour: the pattern of the people, and under it a line for every god of the same people before this one.
  *  @param {any} s seat @param {any[]} [among] all seats, or all gods of the world in their order @returns {{ pattern: string, lines: number }|null} null: nobody's */
 export const markOf = (s, among = []) => (PATTERN[s?.people] ? { pattern: PATTERN[s.people], lines: among.filter((o, god) => o.people === s.people && (o.god ?? god) < s.god).length } : null);

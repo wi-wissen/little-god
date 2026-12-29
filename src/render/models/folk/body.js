@@ -161,6 +161,12 @@ function headwear(k, w, P, hy, m) {
   const { type, people, v, scarf } = w, working = ['man', 'woman', 'crew', 'elder'].includes(type);
   const out = k.fine && type !== 'swordsman' && type !== 'priest' ? 1.09 : 1;
   const hat = (rings, evil, paint, n = 8, o = {}) => k.tube(rings.map(([y, r, z = 0]) => [hy(y), r * m * out, r * 1.08 * m * out, 0, z * m]), paint, HEAD, { n, evil: evil.map(([y, r, z = 0]) => [hy(y), r * m, r * 1.08 * m, 0, z * m]), ...o });
+  if (people === 'kambara' && (w.soldier || working && (scarf || v === 1))) {
+    // A bronze cap and an indigo wrap, or a folded head cloth
+    const cap = w.soldier, base = cap ? 'metal' : 'main';
+    hat([[1.84, 0.012], [1.78, 0.079], [1.735, 0.117], [1.69, 0.126], [1.666, 0.113]], [[1.89, 0.012], [1.79, 0.085], [1.735, 0.117], [1.69, 0.126], [1.666, 0.113]], [base, base, 'trim', cap ? 'hood' : 'main']);
+    return;
+  }
   if (type === 'priest') { // bareheaded: a knot of hair, Lindra's priestess with a band and a long braid
     if (v % 2 === 0 && people !== 'ash') return;
     if (people === 'lindra') {
@@ -348,6 +354,10 @@ function distantExtras(k, type, people, v, t, P) {
     if (people !== 'ash') k.sheet(1, 1, (u, q) => [[(u - 0.5) * lerp(0.1, 0.17, q), lerp(0.97, 0.35, q), lerp(0.13, 0.21, q)]], 'wool', SKIRT);
     if (robes(people, v).cape) k.tube([[1.46, 0.15, 0.14], [1.18, 0.3, 0.215]], 'hood', TORSO, { n: 4 });
     if (people === 'ash' || v % 2 && people !== 'lindra') k.shape([[0, 1.795, -0.075], [0.075, 1.735, -0.03], [-0.075, 1.735, -0.03], [0, 1.69, -0.16]].map((q) => ({ v: q, paint: 'hair' })), [0, 2, 1, 0, 1, 3, 0, 3, 2], HEAD);
+  } else if (people === 'kambara' && (type === 'swordsman' || type === 'archer')) {
+    cap([[1.84, 0.012], [1.71, 0.122], [1.66, 0.125]], [[1.89, 0.012], [1.72, 0.132], [1.66, 0.138]], ['metal', 'hood'], 5);
+  } else if (people === 'kambara' && working && (t.scarf || v === 1)) {
+    cap([[1.83, 0.055], [1.68, 0.142]], [[1.86, 0.065], [1.68, 0.146]], 'main', 4);
   } else if (type === 'swordsman') {
     cap([[1.8, 0.012], [1.72, 0.092], [1.64, 0.115]], [[1.83, 0.012, -0.03], [1.73, 0.115], [1.62, 0.135]], ['metal', people === 'lindra' ? 'gold' : 'metal'], 5);
     if (people === 'lindra') k.shape([[0, 1.77, 0.08], [0, 1.88, 0], [0, 1.66, -0.19], [0, 1.72, -0.08]].map((q) => ({ v: q, e: [0, q[1] + 0.03, q[2]], paint: 'fruit' })), [0, 1, 3, 1, 2, 3], HEAD);

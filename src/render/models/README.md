@@ -20,7 +20,7 @@ createHand()                                 → { object, setPose, setAlignment
 - Near versions are built with `buildings/fine.js` switched on: round forms made with `Fine.drum, turned, globe, hoop …` get their sides from their real size, boxes carry `aEdge` (place on the face, metres) for worn edges in `surfaces.js`. Far versions come from the plain form. Extra near pieces go into `b.quiet(…)`, which has dice of its own, so that near and far stay alike.
 - Plants (`buildings/plants.js`: `crown, tuft, hedge, plume, climbing, sprig, grass, bloom`) are cards with real leaves from `public/textures/foliage/good.webp` and `evil.webp`: one atlas in two forms, drawn by `scripts/textures/foliage.py`, material `buildings/leaf.js`. A crown is a closed dark heart with twigs around it, normals are those of the crown. On `low` and in far versions only the closed volume remains, in the normal material. Leaf parts have no `aEdge`.
 - `fires`: torches and hearths (warm when good, pale when evil), drawn by the game. `spots`: places where people sit, pray or work.
-- `people`: `lindra` plaster, tiles, blue · `fjell` dark timber, turf roofs, green · `seidin` curved roofs, red posts, blossom · `ash` stepped black stone, feathers.
+- `people`: `lindra` plaster, tiles, blue · `fjell` dark timber, turf roofs, green · `seidin` curved roofs, red posts, blossom · `ash` stepped black stone, feathers · `kambara` earthen terraces, indigo and gold, a chain of painted diamonds (see `buildings/adobe.js`).
 
 | File | Types |
 |---|---|

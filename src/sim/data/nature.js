@@ -2,6 +2,10 @@
 
 import { M, DAY } from '../fixed.js';
 
+// A forest takes the form of its land. A species planted by name in the editor keeps its own shape.
+export const FOREST = ['oak', 'pine', 'olive', 'cypress'], PLANTED = ['acacia', 'baobab'];
+export const TREE_SPECIES = [...FOREST, ...PLANTED];
+
 export const NATURE = {
   /** No tree takes root this close to a wall; footprints reach up to buildingReach from their middle (mm) */
   buildingGap: 1500, buildingReach: 27000,

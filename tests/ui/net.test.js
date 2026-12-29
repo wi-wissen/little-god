@@ -46,6 +46,7 @@ describe('components', () => {
   it('every god of the closed strip has a sign of its own without its colour, the same one wherever its dot stands', async () => {
     const cast = (...all) => all.map((people, god) => ({ god, seat: god, kind: 'human', people, species: 'lion', colour: god, team: god % 2, here: true, ready: false })), marks = (html) => [...html.matchAll(/data-mark="([^"]+)"/g)].map((m) => m[1]);
     const strip = async (seats, open = false) => marks(await render('Gods', { engine: { sim: { gods: seats } }, state: stateOf({ phase: 'game', seats }) }, { open }));
+    expect(await strip(cast('kambara', 'kambara', 'seidin', 'ash'))).toEqual(['sun-0', 'sun-1', 'dots-0', 'steps-0']);
     expect(await strip(cast('lindra', 'fjell', 'seidin', 'ash'))).toEqual(['bars-0', 'zigzag-0', 'dots-0', 'steps-0']);
     const twins = cast('fjell', 'ash', 'fjell', 'fjell'), own = ['zigzag-0', 'steps-0', 'zigzag-1', 'zigzag-2'], state = stateOf({ seats: twins });
     expect(await strip(twins)).toEqual(own); expect(await strip(twins, true)).toEqual([...own, ...own]);

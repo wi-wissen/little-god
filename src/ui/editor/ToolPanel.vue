@@ -10,7 +10,7 @@ export default {
   components: { Glyph },
   props: { part: { type: String, required: true }, active: { type: String, default: '' }, memory: { type: Object, required: true } },
   emits: ['tool'],
-  data: () => ({ choices: { people: PEOPLES, size: SIZES, species: SPECIES } }),
+  data: () => ({ choices: { people: PEOPLES, size: SIZES, species: SPECIES, bed: ['wet', 'dry'] } }),
   computed: { tools() { return TOOLS[this.part]; }, tool() { return this.tools.find((t) => t.id === this.active) ?? null; }, now() { return this.tool && (this.memory[this.active] ?? settingsOf(this.tool)); } },
   methods: {
     take(id) { const t = toolOf(id); this.$emit('tool', id === this.active ? null : { id, tool: t.make(this.memory[id] ?? settingsOf(t)) }); },

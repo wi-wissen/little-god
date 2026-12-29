@@ -43,7 +43,7 @@ const STEEP = 700;
 /** Metres from a door to a road that is joined, and half the width of the stones between them */
 const JOIN = 7, LINK = 0.75;
 /** Stone of the slabs per people: how grey, 0 the warm sandstone of Lindra … 1, and how light, 0.5 … 1.25. Roads near their towns are laid with the same */
-export const STONE = { lindra: [0, 1], fjell: [1, 0.86], seidin: [0.55, 1.14], ash: [0.85, 0.7] };
+export const STONE = { lindra: [0, 1], fjell: [1, 0.86], seidin: [0.55, 1.14], ash: [0.85, 0.7], kambara: [0.1, 0.87] };
 /** Metres over which the stone of one people changes into that of the next */
 const BLEND = 24;
 /** Stone at a place, as in STONE. @param {{ x: number, z: number, people: string }[]} towns metres @param {number} x @param {number} z */

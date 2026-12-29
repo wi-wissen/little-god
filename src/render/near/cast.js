@@ -7,6 +7,7 @@
 //         arms: 1 the file brings sword, shield, bow and quiver; else loads.js gives a plain sword or bow
 //         later: 1 not delivered yet. DELIVERY = delete `later: 1` in the line.
 
+import { KAMBARI } from '../models/folk/scene/kambari.js';
 import { headOf } from './faces.js';
 import { FIXED, SEEN } from './speakers.js';
 import { PAINT, paints } from '../models/folk/looks.js';
@@ -82,6 +83,8 @@ export const CAST = {
   'soldier-seidin-bow': ['seidin', 1, 'adult', '#2a1c18', '#e0a988', { as: 'archer', arms: 1 }],
   'soldier-ash-sword': ['ash', 0, 'adult', '#2a1e1a', '#a4623e', { as: 'swordsman', arms: 1 }],
   'soldier-ash-bow': ['ash', 1, 'adult', '#5a4a44', '#a8643f', { as: 'archer', arms: 1 }],
+  ...Object.fromEntries(Object.entries(KAMBARI).map(([name, [, sex, stage, , skin, hair, wool, , as]]) =>
+    [name, ['kambara', sex, stage, hair, skin, as ? { as, arms: +(as === 'archer' || as === 'swordsman') } : { wool }]])),
 };
 
 /** Sets of the face: small shares of the movements that stay on for ever. The first is the face as it was drawn. */
@@ -109,6 +112,7 @@ export const lumOf = (c) => c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
 export const SLOTS = 32;
 /** Eight cloths of every people, the first four are the main ones of the crowd (folk/looks.js), the others those of its simple figures (views/people.js) */
 const WEAR = {
+  kambara: ['#304489', '#d58b23', '#f3d9aa', '#b74629', '#447778', '#70415d', '#c76a34', '#434c93'],
   lindra: ['#3b78b5', '#f1e6cf', '#c65f41', '#e0aa3e', '#6d8f5a', '#a8455a', '#7fa3a8', '#d88a4e'],
   fjell: ['#5f8048', '#9c4a37', '#49688a', '#b08a4c', '#d9cdb4', '#4d6f78', '#8a6a48', '#7a8f9e'],
   seidin: ['#cf4a42', '#efdcc6', '#4f8d80', '#d886a2', '#d9a441', '#5c4a78', '#8fae8a', '#f0c9b0'],

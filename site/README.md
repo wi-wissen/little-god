@@ -26,7 +26,7 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 | Page | Idea |
 |---|---|
 | Creatures | A deck: five cubs, the same five grown up, the same five under a bad god, then each at what it does best, how they learn and work, the lion at the sea |
-| The world | A deck of sights: castles in the snow, gardens in bloom, cities, wonders, giants; four peoples, the editor |
+| The world | A deck of sights: castles in the snow, gardens in bloom, cities, wonders, giants; five peoples, the editor |
 | Controls (`how`) | No idea at all, on purpose: whoever comes here looks for a key. Mouse, fingers, keyboard, signs, out of the lists of the game |
 | Together | Four hands of four gods over one village; the code of a room, the greetings, sun and moon as large signs |
 | Blog | News from above: headlines, large. Paintings are labelled as illustrations |

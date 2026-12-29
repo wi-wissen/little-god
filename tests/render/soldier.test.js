@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { armGeometry } from '../../src/render/models/folk/scene/arms.js';
 import { unpack } from '../../src/render/models/folk/scene/pack.js';
-import { createHuman, stand } from '../../src/render/models/folk/scene/human.js';
+import { VARIANTS } from '../../src/render/models/folk/scene/variants.js';
+import { armGeometry } from '../../src/render/models/folk/scene/arms.js';
+import { createHuman, stand, vary } from '../../src/render/models/folk/scene/human.js';
 import { LOOP, doing } from '../../src/render/models/folk/scene/doing.js';
 import { needed } from '../../src/render/near/loads.js';
 import { bodyOf } from './helpers-body.js';
@@ -16,17 +18,32 @@ const SOLDIERS = [
   'soldier-fjell-bow',
   'soldier-ash-sword',
   'soldier-ash-bow',
+  'soldier-kambara-sword',
+  'soldier-kambara-bow',
   'soldier-seidin-sword',
   'soldier-seidin-bow',
 ];
 /** Parts that must not bend, as far as somebody wears them: on how many mixes of bones they may hang */
 const HARD = { helmet: 1, crest: 1, plate: 1, greaves: 2 };
-const file = (n, prefix = '') => { const b = readFileSync(new URL(`../../public/folk/${prefix}human-${n}.bin`, import.meta.url)); return unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const file = (n, prefix = '') => {
+  const name = n.replace(/-1$/, ''), v = VARIANTS[name], source = v ? n.replace(name, v.from) : n;
+  const b = readFileSync(new URL(`../../public/folk/${prefix}human-${source}.bin`, import.meta.url)), parts = unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  return v ? vary(parts, v) : parts;
+};
 const count = (g) => (g.index?.count ?? g.attributes.position.count) / 3, shown = (p) => p.meshes.reduce((n, m) => n + (m.visible && m.parent.visible !== false ? count(m.geometry) : 0), 0);
 const seg2 = new T.Line3(), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), MOVES = ['march', 'fight', 'shoot', 'cheer', 'dead', 'idle'];
 /** Skinned points of a part in the world */
 const points = (m, step = 1) => { const P = m.geometry.attributes.position, l = []; for (let i = 0; i < P.count; i += step) { const v = V().fromBufferAttribute(P, i); if (m.isSkinnedMesh) m.applyBoneTransform(i, v); l.push(v.applyMatrix4(m.matrixWorld)); } return l; };
 const take = (p, what, t, a) => { const o = what === 'idle' ? stand('', p, a) : doing(what, p, t, a > 0.5); p.setAlignment(a); p.pose(t, { look: V(0, 1.5, 3), ...o }); p.object.updateMatrixWorld(true); return p.arms.drill({ hands: {}, feet: {}, ...o }); };
+
+it('keeps Kambari weapons separate in the shared armoury, at both distances', () => {
+  for (const kind of ['shield', 'sword', 'bow']) for (const far of [false, true]) {
+    const shape = (people) => armGeometry(kind, people, far).attributes.position.array;
+    const plain = shape('lindra'), local = shape('kambara');
+    expect(plain.some((x, i) => x !== local[i]), kind).toBe(true);
+    expect(shape('lindra').every((x, i) => x === plain[i])).toBe(true);
+  }
+});
 
 for (const name of SOLDIERS) describe(name, () => {
   const p = createHuman(file(name)), near = createHuman(file(`${name}-1`)), far = createHuman(file(name, 'mid/')), g = p.height / 1.68, body = bodyOf(p), at = (b) => p.bones[b].getWorldPosition(V());

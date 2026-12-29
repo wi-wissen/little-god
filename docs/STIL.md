@@ -27,7 +27,10 @@ Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dun
 - **Bauten:** Grundkörper aus Putz und Naturstein, Ziegeldächer mit gemalter Reihenstruktur, keine exakt geraden Linien. Jede
   Bauart hat eine Silhouette, die man aus 80 m erkennt. Böse Fassung über Formveränderung (Dach streckt sich, Dornen wachsen),
   nicht als zweites Modell.
-- **Völker** unterscheiden sich durch Dachform, Leitfarbe und Muster, siehe KAMPAGNE.md.
+- **Völker** unterscheiden sich durch Dachform, Leitfarbe und Muster. Die vier Völker der Geschichte stehen in KAMPAGNE.md.
+  Die Kambari bauen auf denselben Grundstücken mit rotem Lehm. Eine Brüstung um die Dachterrasse, Balkenköpfe,
+  cremefarbene Rauten und indigoblaue Sonnensegel bestimmen das Bild. Zwei Bögen tragen die Sonne auf dem Dorfplatz, an Toren
+  und auf Schilden. Vorlagen in `scripts/drawings/kambara/`. Die Bilder `round-*` zeigen eine verworfene Studie mit runden Grundrissen.
 - **Kreaturen:** Affe, Löwe, Wolf, Kuh, Tiger (eigene Gestaltung). Sie müssen **liebenswert und unverwechselbar** sein;
   gleicher Körper mit anderem Kopf genügt nicht. Jede Art hat eigenen Körperbau, Haltung, Gang, Mimik und Marotten:
 

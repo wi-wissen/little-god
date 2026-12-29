@@ -175,7 +175,7 @@ function personCard(sim, p, god) {
   const a = ageOf(sim, p), needs = {};
   for (const n of NEEDS) needs[n] = percent(p.needs[n] / 10);
   return {
-    id: p.id, kind: 'person', mine: sim.get(p.town)?.god === god, sex: p.sex, years: Math.floor(a / YEAR), stage: a < PEOPLE.adultAt ? 'child' : a < PEOPLE.oldAt ? 'adult' : 'old',
+    id: p.id, kind: 'person', people: sim.get(p.town)?.people ?? p.folk, mine: sim.get(p.town)?.god === god, sex: p.sex, years: Math.floor(a / YEAR), stage: a < PEOPLE.adultAt ? 'child' : a < PEOPLE.oldAt ? 'adult' : 'old',
     named: p.named ?? '', spared: p.spared > sim.tick && sim.get(p.town)?.god !== p.sparedBy, job: p.job, disciple: !!p.disciple, act: p.act, mood: p.mood, hp: percent(p.hp), needs, home: sim.get(p.home)?.type ?? '',
     carry: p.carry ? { res: p.carry.res, amount: p.carry.amount } : null,
   };

@@ -31,7 +31,7 @@ function sound(g) {
 }
 
 describe('models', () => {
-  const HEIGHT = { oak: [7, 9], pine: [9, 11], olive: [4, 5], cypress: [9, 12], spruce: [9, 11], spruceSnow: [9, 11], birch: [7.5, 9.5], cherry: [6, 7.6], willow: [7, 8.6], char: [7, 9] };
+  const HEIGHT = { oak: [7, 9], pine: [9, 11], olive: [4, 5], cypress: [9, 12], spruce: [9, 11], spruceSnow: [9, 11], birch: [7.5, 9.5], cherry: [6, 7.6], willow: [7, 8.6], char: [7, 9], acacia: [5.8, 7.1], baobab: [10, 11.7] };
   for (const s of KINDS) for (let v = 0; v < VARIANTS; v++) it(`${s} ${v}: size, budget and an evil silhouette`, () => {
     const near = geo(treeModel(s, v)), good = bounds(near), evil = bounds(near, true);
     sound(near);

@@ -7,6 +7,7 @@ import { faceOf } from '../art/people.js';
 import { PORTRAITS } from '../art/portraits.js';
 import Card from './Card.vue';
 import Needs from './Needs.vue';
+import { localOf } from './kambara.js';
 
 export default {
   name: 'PersonCard',
@@ -14,7 +15,8 @@ export default {
   props: { engine: { type: Object, required: true }, info: { type: Object, required: true } },
   emits: ['close', 'pulling', 'offer'],
   computed: {
-    heading() { const { stage, sex } = this.info; return textOr(`who.${this.info.named}`, `ui.person.${stage}.${sex}`); },
+    local() { return localOf(this.info); },
+    heading() { const { stage, sex } = this.info; return this.local?.name ?? textOr(`who.${this.info.named}`, `ui.person.${stage}.${sex}`); },
     face() { const f = faceOf(this.info.named, this.engine.hud.land); return Object.hasOwn(PORTRAITS, f) ? f : ''; },
     sub() { return this.info.named ? '' : this.$t('ui.person.age', { n: this.info.years }); },
     job() {
@@ -41,6 +43,7 @@ export default {
       <li v-if="info.carry"><Icon :name="info.carry.res" />{{ $t('ui.person.carries', { n: info.carry.amount, res: $t(`ui.${info.carry.res}`) }) }}</li>
     </ul>
     <p v-if="info.spared" class="note" data-test="person-spared">{{ $t('ui.person.spared') }}</p>
+    <p v-if="local?.quote" class="note" data-test="kambara-quote">{{ $t(local.quote) }}</p>
     <Needs :needs="info.needs" />
     <p v-if="info.mine && info.stage === 'adult'" class="note">{{ $t('ui.person.note') }}</p>
   </Card>

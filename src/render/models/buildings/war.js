@@ -5,6 +5,7 @@
 // wall_corner stands on the joint where two pieces meet at an angle and suits both heights of wall.
 
 import * as T from 'three';
+import * as K from './adobe.js';
 import { box } from '../../kit/index.js';
 import * as Fine from './fine.js';
 import { cyl } from './fine.js';
@@ -30,13 +31,20 @@ function spear(b, l = 2.1) { b.add('detail', Fine.drum(0.024, 0.024, l, 4, 1, tr
 function helmet(b, i = 0) { b.add('detail', Fine.globe(0.16, 8, 4, 0, TAU, 0, 1.75), i % 2 ? STEEL : 'gold', [0, 0.16, 0], undefined, [1, 1.15, 1.1]); b.add('detail', box(0.05, 0.17, 0.04), 'gold', [0, 0.12, 0.17]); b.add('detail', box(0.03, 0.12, 0.3), 'accent', [0, 0.36, -0.02], [-0.2, 0, 0], 1, { evil: (v) => { v.y *= 1.35; } }); for (const s of [-1, 1]) b.add('detail', box(0.07, 0.03, 0.02), ['#2a1e18', CANDLE], [s * 0.075, 0.14, 0.165], [0, s * 0.4, s * 0.25], 1, { glow: 0.8 }); }
 /** Shield in the manner of the people, middle at the origin, faces +z. In evil it becomes a long kite. */
 function shield(b, r = 0.45) {
-  const k = b.people, n = { lindra: 10, fjell: 8, seidin: 8, ash: 4 }[k], s = { lindra: [1, 1], fjell: [1, 1], seidin: [0.82, 1.2], ash: [1.05, 1.35] }[k], a0 = k === 'ash' ? PI / 4 : 0;
+  const k = b.people, n = { lindra: 10, fjell: 8, seidin: 8, ash: 4, kambara: 16 }[k], s = { lindra: [1, 1], fjell: [1, 1], seidin: [0.82, 1.2], ash: [1.05, 1.35], kambara: [1, 1] }[k], a0 = k === 'ash' ? PI / 4 : 0;
   const o = { evil: (v) => { if (v.y < 0) { v.x *= 1 + v.y / r * 0.45; v.y *= 1.5; } else v.y *= 1.08; }, jitter: 0 }, P = (a, q, z) => [cos(a) * q * r * s[0], sin(a) * q * r * s[1], z];
   const ring = (q0, q1, z0, z1, c) => b.add('detail', grid(n, 1, (u, v) => P(a0 - u * TAU, v ? q1 : q0, v ? z1 : z0), true), c, undefined, undefined, 1, o);
   ring(0.84, 1, 0.07, 0.03, 'gold');
   if (k === 'fjell') for (let i = 0; i < 4; i++) b.add('detail', grid(2, 1, (u, v) => P((i + u) * Q, v ? 0.86 : 0.1, v ? 0.07 : 0.13)), i % 2 ? 'second' : 'accent', undefined, undefined, 1, o);
   else {
     ring(0.02, 0.86, 0.13, 0.07, 'accent'); if (k === 'ash') ring(0.4, 0.6, 0.12, 0.11, 'second');
+    else if (k === 'kambara') {
+      ring(0.59, 0.64, 0.12, 0.115, 'gold');
+      for (let i = 0; i < 8; i++) {
+        const a = i * TAU / 8;
+        b.add('detail', soup([[P(a, 0.28, 0.15), P(a - 0.24, 0.51, 0.13), P(a, 0.8, 0.094)], [P(a, 0.28, 0.15), P(a, 0.8, 0.094), P(a + 0.24, 0.51, 0.13)]]), i % 2 ? 'second' : 'gold', undefined, undefined, 1, o);
+      }
+    }
     else b.add('detail', soup([...Array(k === 'seidin' ? 5 : 8)].map((_, i, l) => { const a = i / l.length * TAU + Q, w = k === 'seidin' ? 0.5 : 0.28; return [P(a - w, 0.24, 0.145), P(a, 0.72, 0.105), P(a + w, 0.24, 0.145)]; })), 'second', undefined, undefined, 1, o); // star or blossom
   }
   b.add('detail', gem(), 'gold', [0, 0, 0.13], undefined, [r * 0.2, r * 0.2, r * 0.16], { evil: (v) => { v.y *= 1.6; }, glow: 0.35 });
@@ -109,7 +117,7 @@ function bar(b, mat, [x0, x1], [y0, y1], [z0, z1], c, { hide = '', grain = true 
   for (const x of [x0, x1]) put(grid(1, 1, (u, v) => [x, Y(v), Z(1 - u), Z(1 - u), Y(v)], x === x0));
 }
 /** How the peoples build a wall: layers from bottom to top as [upper edge, material, colour]. */
-const LAYERS = { lindra: [[99, 'stone', 'stone']], fjell: [[2.1, 'stone', 'stone'], [99, 'log', 'wall']], seidin: [[1.2, 'stone', 'stone'], [99, 'wall', 'wall']], ash: [[99, 'stone', 'wall']] };
+const LAYERS = { kambara: [[0.8, 'stone', 'stone'], [99, 'wall', 'wall']], lindra: [[99, 'stone', 'stone']], fjell: [[2.1, 'stone', 'stone'], [99, 'log', 'wall']], seidin: [[1.2, 'stone', 'stone'], [99, 'wall', 'wall']], ash: [[99, 'stone', 'wall']] };
 /** Half thickness of a wall at height y. */
 const halfOf = (strong) => (y) => (strong ? 1.06 + 0.24 * max(0, 1 - max(0, y) / 2.4) : 1 - 0.07 * min(1, max(0, y) / 5));
 /** Heights at which a layer is cut; logs bulge in and out between them. */
@@ -129,6 +137,12 @@ function trims(b, x0, x1, h, half, strong) {
   const k = b.people, X = [-3.75, -1.25, 1.25, 3.75].filter((x) => x > x0 && x < x1), pair = (mat, y0, y1, out, c) => { const q = half(y0); bar(b, mat, [x0, x1], [y0, y1], [q - 0.1, q + out], c, { hide: 'b' }); bar(b, mat, [x0, x1], [y0, y1], [-q - out, -q + 0.1], c, { hide: 'f' }); };
   if (k === 'fjell') { for (const s of [1, -1]) for (const x of X) b.wood(0.26, h - 1.9, 0.22, [x, (h + 1.5) / 2, s * (half(3) + 0.05)], undefined, 'post', { hide: s > 0 ? '-z+y' : '+z+y' }); pair('detail', 2.02, 2.24, 0.14, 'post'); }
   if (k === 'seidin') { for (const s of [1, -1]) for (const x of X) b.wood(0.24, h - 1.4, 0.22, [x, (h + 1) / 2, s * (half(3) + 0.02)], undefined, 'post', { hide: s > 0 ? '-z+y' : '+z+y' }); for (const y of [1.18, h - 0.85]) pair('detail', y, y + 0.18, 0.09, 'post'); }
+  if (k === 'kambara') {
+    for (const s of [1, -1]) b.at([(x0 + x1) / 2, h - 1.16, s * (half(h - 1.16) + 0.09)], s < 0 ? PI : 0, () => {
+      K.chain(b, x1 - x0, 0.54);
+      for (let x = x0 + 0.625; x < x1; x += 1.25) b.wood(0.16, 0.16, 0.55, [x - (x0 + x1) / 2, -0.6, 0.02]);
+    });
+  }
   if (k === 'lindra') for (const y of strong ? [2.4, h - 1.45] : [1.1]) pair('stone', y, y + 0.2, 0.1, 'trim');
   if (k === 'ash') { pair('stone', -2, 0.7, 0.12, 'post'); const y = h - 1.3; pair('detail', y, y + 0.16, 0.06, 'trim'); for (let x = -4.375; x < 5; x += 1.25) if (x > x0 && x < x1) for (const [w, q] of [[0.62, 0.12], [0.3, 0.32]]) b.add('detail', box(w, 0.2, 0.08), 'second', [x, y - q, half(y) + 0.03], undefined, 1, { hide: '-z' }); }
 }
@@ -151,6 +165,10 @@ function battlement(b, x0, x1, h, half, strong, skip = () => false) {
     if (k === 'ash') bar(b, 'detail', [x0, x1], [h + P - 0.28, h + P - 0.14], [inner - 0.03, zf + 0.05], 'trim'); else bar(b, k === 'lindra' ? 'stone' : 'detail', [x0, x1], [h + P - 0.03, h + P + 0.09], [inner - 0.06, zf + 0.06], k === 'lindra' ? 'trim' : 'post');
     const k1 = strong ? 1.5 : 1.75, blade = (v) => { const q = min(1, max(0, v.y / (H + 0.3))); v.x *= 1 - 0.72 * q; v.y *= k1; };
     for (const x of X) b.at([x, h + P, mid], 0, () => {
+      if (k === 'kambara') {
+        b.add('wall', taper(W, H * 1.52, t + 0.17, 0.53, 0.64), 'wall', undefined, undefined, 1, { evil: blade, hide: '-y' });
+        return;
+      }
       if (k === 'ash') { b.add('stone', taper(0.95, H * 0.55, t + 0.04, 1), 'post', undefined, undefined, 1, { evil: blade, hide: '-y' }); b.add('stone', taper(0.52, H * 0.5, t, 0.9).translate(0, H * 0.55, 0), 'wall', undefined, undefined, 1, { evil: blade, hide: '-y' }); b.add('detail', box(0.2, 0.16, 0.05), 'second', [0, H * 0.28, t / 2 + 0.03], undefined, 1, { glow: 0.25, hide: '-z' }); return; }
       b.add(m, taper(W, H, t, 1).translate(0, y, 0), c, undefined, undefined, 1, { evil: blade, jitter: 0.03, hide: '-y+y' });
       b.add('roof', taper(W + 0.2, 0.3, t + 0.3, k === 'seidin' ? 0.7 : 0.97, 0.12).translate(0, y + H, 0), 'roof', undefined, undefined, 1, { evil: (v) => { const top = (v.y - y - H) / 0.3; v.x *= 0.34 * (1 - 0.8 * top); v.z *= 0.8; v.y = (H + y) * k1 + top * 0.7; } });
@@ -257,6 +275,7 @@ function curtain(strong) {
 
 /** Lower edge of the vault at x for a passage of half width w and height top. */
 function archOf(people, w, top) {
+  if (people === 'kambara') return (x) => top - 1.45 * (1 - sqrt(max(0, 1 - (x / w) ** 2))) - abs(x) * 0.16;
   if (people === 'ash') return (x) => top - max(0, abs(x) - w * 0.42) * 1.05;
   if (people === 'fjell') return (x) => top - 0.18 - 0.2 * abs(x) - max(0, abs(x) - w * 0.6);
   if (people === 'seidin') return (x) => top - 0.75 * (abs(x) / w) ** 4;
@@ -289,6 +308,7 @@ function gate(people, level, rnd) {
   for (const s of [-1, 1]) { const [x0, x1] = s < 0 ? [-5, -w] : [w, 5]; mass(b, x0, x1, h, half, [s < 0, s > 0]); trims(b, x0, x1, h, half, false); }
   passage(b, w, h, half, top, mat, c); battlement(b, -5, 5, h, half, false, (x) => abs(x) < 2.3); if (ash || people === 'lindra') portcullis(b, w, f, 0.3);
   for (const s of [-1, 1]) b.at([s * (w - 0.02), 0, -half(0) - 0.12], s > 0 ? 1.05 : PI - 1.05, () => leaf(b, w - 0.1, 3));
+  if (people === 'kambara') b.at([0, h + 4.21, 0], 0, () => K.seal(b, 0.65));
   b.at([0, h, 0], 0, () => { // bell house
     for (const x of [-1.9, 1.9]) for (const z of [-0.78, 0.78]) b.at([x, 0, z], 0, () => b.column(2.7, 0.15)); for (const z of [-0.78, 0.78]) b.wood(4.3, 0.2, 0.22, [0, 2.72, z], undefined, 'post');
     b.at([0, 2.8, 0], 0, () => b.roof(4.2, 1.9, { h: ash ? 0.9 : people === 'fjell' ? 1.5 : 1.15, rich: people === 'lindra' }));
@@ -321,6 +341,10 @@ function gatehouse(people, level, rnd) {
     if (tim) for (const x of [-1, 1]) for (const z of [-1, 1]) b.wood(0.3, H - foot, 0.3, [x * 1.1, (H + foot) / 2, z * (zz - 0.05)], undefined, 'post', { hide: '-y+y' });
     if (lindra) for (const x of [-1, 1]) for (const z of [-1, 1]) for (let i = 0; i < 17; i++) { const q = i % 2; b.add('stone', box(q ? 0.6 : 0.34, 0.5, q ? 0.34 : 0.6), i % 3 ? 'trim' : 'stone', [x * (1.25 - (q ? 0.3 : 0.17)), 0.3 + i * 0.6, z * (zz - (q ? 0.13 : 0.26))], undefined, 1, { hide: z > 0 ? '-z-y+y' : '+z-y+y' }); }
     for (const y of [5.3, 8.6]) b.add(tim || ash ? 'detail' : 'stone', box(2.5, 0.2, D + 0.24), tim ? 'post' : 'trim', [0, y, 0]);
+    if (people === 'kambara') {
+      b.at([0, H + 0.27, 0], 0, () => K.tower(b, 2.09, 2.65, { rows: 2 }));
+      b.at([0, 4.89, zz + 0.05], 0, () => K.chain(b, 2.46, 0.52));
+    }
     b.at([0, H, 0], Q, () => b.roof(D, 2.5, { hip: 1, h: ash ? 1.8 : people === 'fjell' ? 2.6 : 2.1, over: 0.4, rich: lindra }));
     b.at([0, 2.4, zz], 0, () => slit(b)); for (const a of [0, PI]) b.at([0, 8.82, a ? -zz : zz], a, () => b.window({ w: 0.7, h: 0.85, shutters: false })); b.at([0, 8.35, zz + 0.22], 0, () => b.banner(1.25, 3.2)); b.at([0, 4.6, -zz], PI, () => slit(b)); b.at([0, 0, -zz], PI, () => b.door({ w: 0.95, h: 1.9 }));
     b.at([s * 1.2, 7, 0], s * Q, () => { b.add('detail', grid(1, 1, (u, v) => [(u - 0.5) * 0.95, v * 1.95, 0.07]), ['#4a3428']); b.surround(0.95, 1.95, 0, 0.16, 0.12, tim ? 'post' : 'trim', tim ? 'detail' : 'stone'); }); // way to the walkway of the strong wall
@@ -337,6 +361,11 @@ function gatehouse(people, level, rnd) {
 
 /** Round roof with its eaves on y = 0. */
 function coneRoof(b, r, h) {
+  if (b.people === 'kambara') {
+    K.parapet(b, r * 2);
+    b.at([0, 1.68, 0], 0, () => K.seal(b, 0.85));
+    return;
+  }
   const k = b.people, S = b.S, R = r + (k === 'ash' ? 0.1 : 0.5), turns = 15, len = hypot(R, h);
   b.at([0, 0, 0], 0, () => {
     if (k === 'ash') { for (let i = 0, y = 0; i < 3; i++) { const q = R * (1 - i * 0.27), H = h / 3; b.add('roof', cyl(q * 0.93, q, H, 12), i % 2 ? 'stone' : 'roof', [0, y + H / 2, 0]); b.add('detail', cyl(q * 0.97, q * 0.97, 0.13, 12), i % 2 ? 'second' : 'trim', [0, y + H - 0.12, 0]); y += H; } b.at([0, h, 0], 0, () => b.crest(1.1)); b.spikes(1.6, h, 0.6); return; }
@@ -460,6 +489,7 @@ function archery(people, level, rnd) {
 function chassis(b, wheels = [1, 1, 1, 1], rich = true) {
   for (const s of [-1, 1]) {
     b.wood(0.24, 0.3, 4.5, [s * 0.95, 0.78, 0]); b.at([s * 0.95, 0.9, 0.35], 0, () => { b.wood(0.24, 2.1, 0.3, [0, 1.05, 0], undefined, 'post'); b.beam([0, 1.75, 0], [0, 0, 1.55], 0.16); b.beam([0, 1.75, 0], [0, 0, -1.5], 0.16); });
+    if (b.people === 'kambara') b.at([s * 1.1, 2.06, 0.35], s * Q, () => shield(b, 0.5));
     if (rich) b.at([s * 0.95, 0.78, 2.25], 0, () => { b.add('detail', tube([[0, -0.05, -0.1], [0, 0.12, 0.2], [0, 0.45, 0.18], [0, 0.5, -0.02], [0, 0.32, 0]], 0.1, 5), 'accent', undefined, undefined, 1, { evil: (v) => { if (v.y > 0.15) v.y *= 1.7; } }); b.add('detail', ball(5), 'gold', [0, 0.32, 0.02], undefined, 0.1, { glow: 0.3 }); });
   }
   for (const z of [-2.05, -0.9, 1.1, 2.05]) b.wood(1.9, 0.22, 0.24, [0, 0.76, z]); for (const z of [-1.45, 1.45]) b.add('detail', cyl(0.08, 0.08, 3.1, 6), IRON, [0, 0.62, z], [0, 0, Q]);
@@ -529,6 +559,12 @@ function canvas(b, n, rows, colours, open = -1) {
 }
 const INSIDE = ['#5b4632'];
 const TENTS = {
+  kambara: (b) => {
+    canvas(b, 10, [[1.94, 0], [1.8, 1.9]], ['accent', 'accent', 'second'], 0);
+    mouth(b, 10, 1.94, 1.8, 1.9, 'gold');
+    canvas(b, 10, [[2.28, 1.78], [2.28, 1.98], [0.47, 2.58], [0.12, 2.96]], ['gold', 'second']);
+    b.at([0, 3.74, 0], 0, () => K.seal(b, 0.46));
+  },
   /** Round pavilion with stripes. */
   lindra(b) {
     const R = 1.95, y1 = 1.45; canvas(b, 12, [[1.8, 0], [R, y1], [1.05, 2.35], [0.04, 3.45]], ['accent', 'second'], 0); mouth(b, 12, 1.8, R, y1, 'accent');
@@ -600,6 +636,7 @@ function banner(people, level, rnd) {
     });
   });
   b.at([0, 3.86, 0], 0, () => { // the head of the pole differs too
+    if (people === 'kambara') return b.at([0, 0.47, 0], 0, () => K.seal(b, 0.28));
     if (k === 0) { b.add('detail', gem(), STEEL, [0, 0.32, 0], undefined, [0.11, 0.28, 0.05], { evil: (v) => { v.y *= 1.5; } }); b.add('detail', ball(6), 'gold', [0, 0.02, 0], undefined, 0.09); }
     if (k === 1) { for (const s of [-1, 1]) b.add('detail', grid(3, 3, (u, v) => [s * (0.03 + u * 0.32 * sin((0.2 + 0.8 * v) * 2.6)), v * 0.5 - u * 0.12, 0]), 'second', undefined, undefined, 1, { evil: (v) => { v.y *= 1.4; } }); b.add('detail', gem(), 'gold', [0, 0.24, 0], undefined, [0.06, 0.3, 0.06]); }
     if (k === 2) { b.add('stone', new T.IcosahedronGeometry(0.19, 1), ROCK, [0, 0.2, 0]); b.add('detail', cyl(0.13, 0.05, 0.12, 6), 'gold', [0, 0, 0]); b.evil(() => { for (let i = 0; i < 6; i++) b.at([0, 0.2, 0], i * TAU / 6, () => b.add('detail', needle(0.04, 0.22), SHINE, [0, 0, 0.26], [Q, 0, 0])); }, [0, 0.2, 0]); }
@@ -619,6 +656,7 @@ function capturedFlag(people, level, rnd) {
     strip(0.18, 0.22, 'gold', s * 0.015); strip(0.78, 0.82, 'gold', s * 0.015); const on = (a, r) => P(0.36 + cos(a) * r / L, 0.5 + sin(a) * r / h, s * 0.03);
     b.add('detail', grid(16, 1, (u, v) => on(u * TAU, v ? 0.3 : 0.001)), 'gold', undefined, undefined, 1, { evil, glow: 0.35, jitter: 0 }); b.add('detail', soup([...Array(12)].map((_, i) => { const a = i / 12 * TAU; return [on(a - 0.13, 0.34), on(a + 0.13, 0.34), on(a, i % 3 ? 0.46 : 0.6)]; })), 'gold', undefined, undefined, 1, { evil, glow: 0.35 });
   }
+  if (people === 'kambara') b.at([0, H + 1.28, 0], 0, () => K.seal(b, 0.68));
   for (const y of [y0 + 0.05, y0 + h - 0.05]) b.add('detail', Fine.hoop(0.12, 0.03, 4, 8), 'gold', [0, y, 0], [Q, 0, 0]); b.add('detail', ball(8), 'gold', [0, H + 0.12, 0], undefined, 0.22, { glow: 0.3 }); b.add('detail', cyl(0, 0.09, 0.6, 5).translate(0, 0.3, 0), 'gold', [0, H + 0.25, 0], undefined, 1, { evil: (v) => { v.y *= 2.6; } });
   for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.5, q = [sin(a) * 2, 0.15, cos(a) * 2]; b.rope([0, 4.9, 0], q, 0.12, 0.022); b.wood(0.1, 0.45, 0.1, [q[0], 0.12, q[2]], [cos(a) * 0.4, 0, -sin(a) * 0.4]); }
   b.good(() => { for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.5; b.garland([0, 4.7, 0], [sin(a) * 1.7, 0.75, cos(a) * 1.7], 0.18); } }, [0, 4.8, 0]); b.evil(() => { for (let i = 0; i < 5; i++) { const a = i * 1.26; b.at([sin(a) * 0.95, 0, cos(a) * 0.95], [cos(a) * 0.25, 0, -sin(a) * 0.25], () => b.spire(1.5, 0.14)); } });

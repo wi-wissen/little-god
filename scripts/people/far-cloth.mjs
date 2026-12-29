@@ -28,7 +28,7 @@ const layers = (part) => {
   if (
     part in ARMS ||
     COLD.has(part) ||
-    /^(boots|trousers|legs|stockings|greaves|face|eye|hands|mane|tress|strands|braid|helmet|crest|crestTufts|crestFar|plumes|topcord)$/.test(
+    /^(boots|trousers|legs|stockings|greaves|face|eye|hands|mane|tress|strands|braid|headwear|finial|sun|helmet|crest|crestTufts|crestFar|plumes|topcord)$/.test(
       part,
     )
   )
@@ -162,12 +162,13 @@ function project(groups, { lo, hi, x: cx, z: cz }, look, layer, target, ox, oy) 
 }
 
 for (const [i, p] of people.entries()) bake(p, i);
+// The shared atlas now has nine rows. WebP quality 90 keeps both sides under 2 MB.
 execFileSync(
   'python3',
   [
     '-I',
     '-c',
-    'import sys;from PIL import Image; Image.frombytes("RGBA", (int(sys.argv[1]), int(sys.argv[2])),sys.stdin.buffer.read()).save("public/folk/far-cloth.webp",quality=92,method=5,exact=True)',
+    'import sys;from PIL import Image; Image.frombytes("RGBA", (int(sys.argv[1]), int(sys.argv[2])),sys.stdin.buffer.read()).save("public/folk/far-cloth.webp",quality=90,method=5,exact=True)',
     String(width),
     String(height),
   ],

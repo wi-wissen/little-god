@@ -6,8 +6,8 @@ const wide = (least, most, first) => ({ r: [least, most, first] }), brush = { ..
 export const TOOLS = {
   ground: [
     { id: 'land', ...brush, r: [16, 48, 40] }, { id: 'raise', ...brush }, { id: 'lower', ...brush }, { id: 'smooth', ...brush }, { id: 'level', ...brush }, { id: 'shore', ...brush, r: [8, 48, 26] },
-    { id: 'river', ...wide(3, 20, 6) }, { id: 'path', ...wide(1, 4, 1.5) }, { id: 'road', ...wide(1, 5, 2) }, { id: 'wipe', ...wide(1, 12, 3) },
-  ].map((t) => ({ ...t, make: (s) => ({ kind: 'brush', name: t.id, r: s.r, strength: s.strength }) })),
+    { id: 'river', ...wide(3, 20, 6), asks: ['bed'] }, { id: 'path', ...wide(1, 4, 1.5) }, { id: 'road', ...wide(1, 5, 2) }, { id: 'wipe', ...wide(1, 12, 3) },
+  ].map((t) => ({ ...t, make: (s) => ({ kind: 'brush', name: t.id, r: s.r, strength: s.strength, dry: s.bed === 'dry' }) })),
   things: [
     { id: 'home', asks: ['people', 'size'], make: (s) => put({ kind: 'town', god: 0, size: s.size, people: s.people }) },
     { id: 'village', asks: ['people', 'size'], make: (s) => put({ kind: 'town', god: -1, size: s.size, people: s.people }) },
@@ -29,4 +29,4 @@ const put = (what) => ({ kind: 'put', what });
 export const PARTS = ['ground', 'things', 'land', 'story'];
 export const toolOf = (id) => TOOLS.ground.find((t) => t.id === id) ?? TOOLS.things.find((t) => t.id === id) ?? null;
 /** Settings a tool begins with */
-export const settingsOf = (t) => ({ r: t.r?.[2] ?? 0, strength: t.strength ?? 0, people: 'lindra', size: 'medium', species: 'oak' });
+export const settingsOf = (t) => ({ r: t.r?.[2] ?? 0, strength: t.strength ?? 0, people: 'lindra', size: 'medium', species: 'oak', bed: 'wet' });

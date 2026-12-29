@@ -38,8 +38,16 @@ for (const [names, kind, k] of WEAR) for (const n of /** @type {string} */ (name
 const CLOTH = [layer('cloth'), 0, 0.9];
 const FLOWER = ['#ff5d73', '#ffd23f', '#fff4dc', '#c86aa8', '#ff9a5a'].map((c) => S(c));
 const FRUIT = ['#d9782f', '#c8352a', '#9bbf3c', '#e9b93a'].map((c) => S(c));
-/** Only cloth, trim and banner belong to the people. */
+/** Plaster and the red stone of the river cliffs, with the same wear on both sides. */
+const clay = (colour, evil) => ({ ...S(colour, { evil }), wear: [layer('plaster'), 0, 1] });
+const ADOBE = new Map([
+  [C.stone, clay('#dd6040', '#724336')], [C.marble, clay('#ed9757', '#815241')],
+  [C.dark, clay('#a83f27', '#54332b')], [C.basalt, clay('#924232', '#50302b')],
+  [C.blueTile, S('#383b92', { evil: '#812238', r: 0.37 })],
+]);
+
 const PEOPLE = {
+  kambara: { cloth: S('#31378c', { evil: '#811930' }), light: S('#fff2ce'), trim: S('#ffd245', { m: 0.3, r: 0.45 }) },
   lindra: { cloth: S('#2f7fb8'), light: S('#fdf0d2'), trim: S('#2f74a8', { r: 0.5 }) },
   fjell: { cloth: S('#3f8a4c'), light: S('#f2dc9a'), trim: S('#3d7d46', { r: 0.5 }) },
   seidin: { cloth: S('#cf3d33'), light: S('#f9c3cd'), trim: S('#bd3a30', { r: 0.5 }) },
@@ -213,7 +221,7 @@ const shaft = (r, h, n = 10, top = 0.82, rows = 2) => { const g = new T.Cylinder
 // ---------- builder ----------
 const PLAIN = [[1, 1, 1], 1];
 class Build {
-  constructor(seed = 5) { this.out = { stone: [], tiles: [], soft: [], paint: [], spin: [], leaf: [] }; this.frames = []; this.r = seeded(seed); this.far = { stone: [], tiles: [], soft: [], paint: [] }; this.skip = {}; this.mode = ''; }
+  constructor(seed = 5, people) { this.kambara = people === 'kambara'; this.out = { stone: [], tiles: [], soft: [], paint: [], spin: [], leaf: [] }; this.frames = []; this.r = seeded(seed); this.far = { stone: [], tiles: [], soft: [], paint: [] }; this.skip = {}; this.mode = ''; }
   /** Fine pieces for the near model, and the closed, simple form that stands for them in the far version exactly as built here. */
   lod(near, far) { const was = this.mode, dice = this.r; if (was) { if (was === 'near') near(); else far?.(); return this; } this.mode = 'near'; near(); if (far && !Fine.fine.on) { this.mode = 'far'; this.r = seeded(7); far(); this.r = dice; } this.mode = ''; return this; }
   /** Everything added inside fn stands in its own frame; evil(v) moves points of the frame when evil. */
@@ -223,6 +231,7 @@ class Build {
    * o.rect: name in the painted atlas (uv 0 … 1); o.vary: colour differences; o.tone(v) → [[r, g, b], brightness when evil] along the piece.
    */
   add(mat, g0, style, p = [0, 0, 0], r, s, o = {}) {
+    if (this.kambara) style = ADOBE.get(style) ?? style;
     const size = this.frames.reduce((q, f) => q.map((x) => x * hypot(f.m.elements[0], f.m.elements[1], f.m.elements[2])), s === undefined ? [1, 1, 1] : typeof s === 'number' ? [s, s, s] : s), form = Fine.fine.on ? Fine.refine(g0, size, Fine.isGreen(style.good), this.count = (this.count ?? 0) + 1, FLOWER.includes(style)) : g0;
     if (form.plant) mat = 'leaf';
     if (form.type === 'BoxGeometry' && form.parameters && !form.attributes.edge) Fine.boxEdges(form, size);
@@ -375,8 +384,35 @@ const plankTo = (a, b, w) => sheet(a, b, [b[0], b[1] + w, b[2]], [a[0], a[1] + w
 const flatRing = (r0, r1, n) => Fine.band(r0, r1, n).rotateX(-PI / 2);
 
 // ---------- altar ----------
+// Small gate towers in front of the wonders and the three sanctuaries on the temple.
+function sanctuary(b, x, y, z, r, h) {
+  b.in([x, y, z], undefined, undefined, (v) => { v.y *= 1.37; }, () => {
+    const n = Fine.fine.on ? 16 : 10, beams = r < 2 ? 6 : 12, P = PEOPLE.kambara;
+    b.add('stone', new T.CylinderGeometry(r * 0.61, r, h, n), C.stone, [0, h / 2, 0]);
+    for (const [t, q] of [[0.08, 0.99], [0.92, 0.67]]) {
+      const height = min(0.35, h * 0.065);
+      b.add('stone', new T.CylinderGeometry(q * r, q * r, height, n), P.light, [0, t * h, 0]);
+    }
+    b.add('soft', new T.CylinderGeometry(r * 0.64, r * 0.64, 0.19, n), C.gold, [0, h, 0]);
+    for (let j = 0; j < 3; j++) {
+      const t = 0.24 + j * 0.24, R = (1 - 0.39 * t) * r;
+      for (let i = 0; i < beams; i++) {
+        // Keep the front clear for the banner.
+        const a = 0.73 + i * (TAU - 1.46) / (beams - 1);
+        b.add('soft', box(0.14, 0.14, r * 0.55), C.wood2, [sin(a) * R, h * t, cos(a) * R], [0, a, 0]);
+      }
+    }
+    b.add('soft', new T.CylinderGeometry(0.045, 0.12, r, 8), C.gold, [0, h + r * 0.5, 0]);
+    for (let i = 0; i < 3; i++) b.add('soft', new T.SphereGeometry(r * (0.18 - i * 0.04), 6, 4), C.gold, [0, h + r * (0.22 + 0.31 * i), 0]);
+    b.in([0, h * 0.78, r * 0.74], [-atan2(0.39 * r, h), 0, 0], undefined, null, () => {
+      banner(b, 0, 0, 0, 0.78 * r, h * 0.44, P.cloth);
+      for (const t of [0.14, 0.32]) b.add('soft', new T.RingGeometry(r * 0.12, r * 0.22, 4), C.gold, [0, -h * t, 0.14], undefined, [1, h * 0.4 / r, 1]);
+    });
+  });
+}
+
 function altar(people) {
-  const b = new Build(3), P = PEOPLE[people] || PEOPLE.lindra, spots = [], slots = [], r = b.r;
+  const b = new Build(3, people), P = PEOPLE[people] || PEOPLE.lindra, spots = [], slots = [], r = b.r;
   // Three ring steps of single stones, worn unevenly
   b.lod(() => {
   [[7, 5.95, 0, 34], [6.05, 4.95, 0.3, 30], [5.05, 4.1, 0.6, 26]].forEach(([R, q, y, n], k) => { for (let i = 0; i < n; i++) { const a = (i + k * 0.4) / n * TAU, h = 0.3 + r.rr(-0.025, 0.02); b.add('soft', wedge(q, R + r.rr(-0.04, 0.04), a + 0.005, a + TAU / n - 0.005, h, 1, true), r.rnd() < 0.3 ? C.stone : C.marble, [0, y, 0], undefined, undefined, { vary: 0.2 }); } });
@@ -446,6 +482,7 @@ function altar(people) {
   for (let i = 0; i < 7; i++) { const a = [2.1, 2.25, 4.1, 4.2, 1.2, 5.2, 3.6][i]; b.add('soft', cyl(0.05, 0.055, 0.2 + (i % 3) * 0.1, 4), C.white, on(a, 3.9 - (i % 2) * 0.12, 1)); b.add('soft', new T.OctahedronGeometry(0.045, 0), C.lamp, on(a, 3.9 - (i % 2) * 0.12, 1.16 + (i % 3) * 0.05), undefined, [0.7, 1.7, 0.7]); }
   cypress(b, ...on(1.72, 6.5), 3.1); cypress(b, ...on(TAU - 1.72, 6.5), 3.3); cat(b, -5.3, 0.6, 1.2, 1.2); bird(b, 0.9, 2.62, 1.44, 2.6); bird(b, -1.35, 2.62, 1.03, 0.6);
   for (let i = 0; i < 5; i++) { const [x, , z] = on([0.75, 1.15, 5.1, 5.6, 1.45][i], 4.62); b.add('soft', box(0.5, 0.14, 0.4), i % 2 ? P.light : P.cloth, [x, 0.95, z], [0, atan2(x, z), 0]); }
+  if (b.kambara) for (const s of [-1, 1]) sanctuary(b, s * 4.9, 0, 3.75, 0.87, 4.1);
   return b.finish({ size: [14, 14, 8.5], door: [0, 7], fires, spots, slots });
 }
 
@@ -462,7 +499,7 @@ function fineWindow(b, w, h, st) {
   b.add('soft', shelf(w + 0.45, 0.14, 0.34), st, [0, -0.05, 0.1]).add('soft', new T.PlaneGeometry(0.07, h - 0.1), C.wood2, [0, h / 2, 0.05]).add('soft', new T.PlaneGeometry(w, 0.06), C.wood2, [0, h * 0.45, 0.05]);
 }
 function temple(people) {
-  const b = new Build(9), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, Y = 2.2, CH = 6.4, E = Y + CH, TOP = E + 1.75, X = 7.75, ZF = 8.5, ZB = -11.6, DZ = -5, spots = [];
+  const b = new Build(9, people), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, Y = 2.2, CH = 6.4, E = Y + CH, TOP = E + 1.75, X = 7.75, ZF = 8.5, ZB = -11.6, DZ = -5, spots = [];
   // Podium, steps, cheeks
   b.add('stone', cbox(18.6, 0.5, 22.4, 0.12), C.stone, [0, 0, -1.6]).add('stone', cbox(17.7, Y - 0.6, 21.6, 0.05), C.marble, [0, 0.4, -1.6]).add('stone', cbox(18.2, 0.34, 22, 0.1), C.marble, [0, Y - 0.34, -1.6]);
   b.lod(() => {
@@ -497,6 +534,52 @@ function temple(people) {
   b.add('stone', cbox(W, 0.55, L, 0.05), C.marble, [0, E, MZ]).add('stone', box(W - 0.3, 0.85, L - 0.3), C.marble, [0, E + 0.95, MZ]).add('stone', cbox(W + 0.9, 0.4, L + 0.9, 0.12), C.marble, [0, E + 1.35, MZ]).add('stone', cbox(W + 0.3, 0.14, L + 0.3, 0.05), C.gold, [0, E + 0.5, MZ]);
   for (const [w, x, z, a] of [[W, 0, MZ + L / 2, 0], [W, 0, MZ - L / 2, PI], [L, W / 2, MZ, PI / 2], [L, -W / 2, MZ, -PI / 2]]) b.in([x, 0, z], [0, a, 0], undefined, null, () => b.add('paint', surf(1, 1, (u, v) => [(u - 0.5) * (w - 0.3), E + 0.62 + v * 0.75, -0.13], [round(w / 4.8), 1]), C.painted, undefined, undefined, undefined, { rect: 'frieze', vary: 0 }));
   for (const [w, x, z, a] of [[W, 0, MZ + L / 2, 0], [W, 0, MZ - L / 2, PI], [L, W / 2, MZ, PI / 2], [L, -W / 2, MZ, -PI / 2]]) b.in([x, 0, z], [0, a, 0], undefined, null, () => teeth(b, -w / 2, w / 2, E + 1.31, 0.04, 0.62, 0.32, 0.13, 0.5));
+  if (b.kambara) {
+    // The front terraces overlook the procession. The high tower rises out of
+    // a second storey, leaving a garden on either side of the upper court.
+    b.add('stone', cbox(10, 2.4, 10.1), C.stone, [0, TOP, DZ]);
+    b.add('stone', cbox(10.3, 0.28, 10.4), P.light, [0, TOP + 2.4, DZ]);
+    sanctuary(b, 0, TOP + 2.68, DZ, 3.78, 7.3);
+    for (const s of [-1, 1]) {
+      sanctuary(b, s * 5.85, TOP, 5.8, 2.66, 6);
+      for (const i of [-1, 0, 1]) {
+        b.in([s * (0.8 + i + 1), TOP, 0.08], undefined, 0.54, null, () => archWindow(b, 1.22, 3.8));
+      }
+      for (let j = 0; j < 8; j++) b.add('soft', box(0.23, 0.21, 1.35), C.wood2, [s * (0.59 + j * 1.07), TOP - 0.27, 9.8]);
+      for (let j = 0; j < 6; j++) b.add('stone', cbox(0.54, 1.16, 0.54), C.stone, [s * (0.7 + j * 1.46), TOP, 9.06]);
+      for (const z of [-10.7, -7, -3.4, 0.3, 4.1, 8.6]) b.add('soft', box(1.7, 0.28, 0.28), C.wood2, [s * 8.83, TOP - 0.25, z]);
+    }
+    b.add('stone', box(17.2, 0.71, 0.48), C.stone, [0, TOP + 0.35, 9.06]);
+    b.add('soft', box(17.2, 0.09, 0.52), P.light, [0, TOP + 0.57, 9.06]);
+    for (const x of [-4.65, 4.65]) banner(b, x, E + 0.4, ZF + 0.74, 1.8, 4.15, P.cloth);
+    b.in([0, TOP + 2.55, 7.5], undefined, undefined, (v) => { v.y *= 1.21; }, () => {
+      b.add('soft', cyl(0.12, 0.24, 2.8, 8), C.gold, [0, -1.2, 0]);
+      b.add('soft', sph(1.05, 14), C.gold, undefined, undefined, [1, 1, 0.62]);
+      b.lod(() => {
+        for (const side of [-1, 1]) b.add('soft', horn([[0, -2.35, 0], [-0.36 * side, -1.92, 0], [1.32 * side, -0.5, 0], [1.25 * side, 0.94, 0], [0.55 * side, 1.61, 0]], () => 0.14), C.gold);
+      }, () => b.add('soft', new T.RingGeometry(1.1, 1.4, 12), C.gold));
+    });
+  } else templeRoof(b, P, TOP, DZ);
+  // Roof garden
+  for (const s of [-1, 1]) {
+    b.lod(() => {
+    for (let i = 0; i < 4; i++) { const z = -1.2 - i * 2.05; b.add('soft', box(1.1, 0.42, 1.75), C.pot, [s * 7.8, TOP + 0.21, z]); bush(b, s * 7.8, TOP + 0.6, z - 0.4, 0.48, C.green, 0.9, i); bush(b, s * 7.85, TOP + 0.6, z + 0.4, 0.42, C.green2, 0.8, i + 4); flowers(b, s * 7.75, TOP + 0.92, z, 0.8, 1.5, 4); bush(b, s * 8.62, TOP - 0.05, z + 0.2, 0.42, C.green, 1.4, i); if (i % 2) bush(b, s * 8.72, TOP - 0.65, z + 0.45, 0.32, C.green2, 1.7, i + 9); }
+    }, () => { b.add('soft', shelfUp(1.1, 0.42, 8), C.pot, [s * 7.8, TOP, -4.3]); b.add('soft', shelfUp(0.9, 0.55, 7.7, 0.7), C.green, [s * 7.8, TOP + 0.42, -4.3], undefined, undefined, { only: 'good', at: [s * 7.8, TOP + 0.3, -4.3] }); });
+    cypress(b, s * 6, TOP, -0.35, 2.9); cypress(b, s * 4.9, TOP, -11.6, 2.4); }
+  b.in([5.9, TOP, -8.2], undefined, undefined, null, () => { for (let i = 0; i < 2; i++) b.add('soft', lathe([[0.3, 0], [0.36, 0.15], [0.3, 0.4], [0.12, 0.62], [0, 0.66]], 8), C.rope, [0, 0, i * 0.85], undefined, undefined, { only: 'good' }); });
+  // Small stories: the painter of the frieze, a broom, gifts, birds and the temple cat
+  ladder(b, [-10, 0, 0.4], [-8.75, E + 0.25, 0.4], 0.6); b.add('soft', lathe([[0.16, 0], [0.2, 0.3], [0, 0.24]], 8), C.wood, [-9.6, 0, 1.3]).add('soft', cyl(0.17, 0.17, 0.04, 8), FLOWER[0], [-9.6, 0.27, 1.3]).add('soft', lathe([[0.16, 0], [0.2, 0.3], [0, 0.24]], 8), C.wood, [-9.5, 0, 1.9]).add('soft', cyl(0.17, 0.17, 0.04, 8), S('#2d6f95'), [-9.5, 0.27, 1.9]);
+  b.add('soft', cyl(0.03, 0.03, 1.7, 5), C.wood, [-5.2, Y + 0.85, 5.75], [-0.2, 0, 0.12]).add('soft', cone(0.18, 0.45, 6), C.rope, [-5.11, Y + 0.2, 5.92], [-0.2, 0, 0.12]);
+  cat(b, 3.9, Y - 0.6, 10.3, 0.4, C.fur, 1.2); amphora(b, 3.2, Y, 7.6, 1.3); amphora(b, 3.8, Y, 7.9, 1, C.bronze); basket(b, 2.4, Y, 8.1, 1.3); basket(b, -2.5, Y, 8.2, 1.2); crate(b, 9.7, 0, 4, 0.3); crate(b, 9.8, 0, 4.9, -0.2, 0.75); crate(b, 9.72, 0.52, 4.05, 0.7, 0.45); amphora(b, 9.8, 0, 3.1, 1.1);
+  const RISE = b.kambara ? 0 : 3;
+  for (const [x, z, a] of [[0.1, 3.2, 1], [0, 4, 2.2], [0, 6.1, 4]]) b.in([0, RISE + 0.32, 0], undefined, undefined, (v) => { v.y += RISE * 0.8; }, () => bird(b, x, TOP, z, a, 1.3));
+  // Obelisks beside the podium when evil
+  for (const s of [-1, 1]) for (const z of [8.2, 1.5, -5.2, -11.6]) b.add('stone', horn([[s * 9.4, 0, z], [s * 9.75, 2.6, z], [s * 9.1, 5.4, z]], (t) => 0.45 * (1 - t) ** 0.8 + 0.01, 4, 6), C.spike, undefined, undefined, undefined, { only: 'evil', at: [s * 9, 0, z] });
+  for (const z of [6.9, 7.6]) for (const x of [-4.6, -3.4, -2.2, 2.2, 3.4, 4.6]) if (abs(x) > 2.3 || z < 7) spots.push([x, Y, z, PI]);
+  return b.finish({ size: [20, 26, 18], door: [0, 13], fires, spots });
+}
+
+function templeRoof(b, P, TOP, DZ) {
   // Gable: rises steeply when evil
   const G0 = TOP, RISE = 3, HW = 9, Z1 = 9.75, Z0 = 0.5;
   b.in([0, G0, 0], undefined, undefined, (v) => { v.y *= v.y > 0 ? 1.8 : 1; }, () => {
@@ -557,29 +640,14 @@ function temple(people) {
     b.add('tiles', surf(4, 2, (u, v) => { const q = v > 0.9 ? 0 : v > 0.4 ? 0.85 : 1.5, a = (u + 0.125) * TAU; return [sin(a) * q, 2.12 + 1.4 * v, cos(a) * q]; }, [2.86, 0.8]), C.blueTile).add('soft', new T.PlaneGeometry(0.5, 0.6), C.bronze, [0, 1.4, 0]);
   });
   });
-  // Roof garden around the dome
-  for (const s of [-1, 1]) {
-    b.lod(() => {
-    for (let i = 0; i < 4; i++) { const z = -1.2 - i * 2.05; b.add('soft', box(1.1, 0.42, 1.75), C.pot, [s * 7.8, TOP + 0.21, z]); bush(b, s * 7.8, TOP + 0.6, z - 0.4, 0.48, C.green, 0.9, i); bush(b, s * 7.85, TOP + 0.6, z + 0.4, 0.42, C.green2, 0.8, i + 4); flowers(b, s * 7.75, TOP + 0.92, z, 0.8, 1.5, 4); bush(b, s * 8.62, TOP - 0.05, z + 0.2, 0.42, C.green, 1.4, i); if (i % 2) bush(b, s * 8.72, TOP - 0.65, z + 0.45, 0.32, C.green2, 1.7, i + 9); }
-    }, () => { b.add('soft', shelfUp(1.1, 0.42, 8), C.pot, [s * 7.8, TOP, -4.3]); b.add('soft', shelfUp(0.9, 0.55, 7.7, 0.7), C.green, [s * 7.8, TOP + 0.42, -4.3], undefined, undefined, { only: 'good', at: [s * 7.8, TOP + 0.3, -4.3] }); });
-    cypress(b, s * 6, TOP, -0.35, 2.9); cypress(b, s * 4.9, TOP, -11.6, 2.4); }
-  b.in([5.9, TOP, -8.2], undefined, undefined, null, () => { for (let i = 0; i < 2; i++) b.add('soft', lathe([[0.3, 0], [0.36, 0.15], [0.3, 0.4], [0.12, 0.62], [0, 0.66]], 8), C.rope, [0, 0, i * 0.85], undefined, undefined, { only: 'good' }); });
-  // Small stories: the painter of the frieze, a broom, gifts, birds and the temple cat
-  ladder(b, [-10, 0, 0.4], [-8.75, E + 0.25, 0.4], 0.6); b.add('soft', lathe([[0.16, 0], [0.2, 0.3], [0, 0.24]], 8), C.wood, [-9.6, 0, 1.3]).add('soft', cyl(0.17, 0.17, 0.04, 8), FLOWER[0], [-9.6, 0.27, 1.3]).add('soft', lathe([[0.16, 0], [0.2, 0.3], [0, 0.24]], 8), C.wood, [-9.5, 0, 1.9]).add('soft', cyl(0.17, 0.17, 0.04, 8), S('#2d6f95'), [-9.5, 0.27, 1.9]);
-  b.add('soft', cyl(0.03, 0.03, 1.7, 5), C.wood, [-5.2, Y + 0.85, 5.75], [-0.2, 0, 0.12]).add('soft', cone(0.18, 0.45, 6), C.rope, [-5.11, Y + 0.2, 5.92], [-0.2, 0, 0.12]);
-  cat(b, 3.9, Y - 0.6, 10.3, 0.4, C.fur, 1.2); amphora(b, 3.2, Y, 7.6, 1.3); amphora(b, 3.8, Y, 7.9, 1, C.bronze); basket(b, 2.4, Y, 8.1, 1.3); basket(b, -2.5, Y, 8.2, 1.2); crate(b, 9.7, 0, 4, 0.3); crate(b, 9.8, 0, 4.9, -0.2, 0.75); crate(b, 9.72, 0.52, 4.05, 0.7, 0.45); amphora(b, 9.8, 0, 3.1, 1.1);
-  for (const [x, z, a] of [[0.1, 3.2, 1], [0, 4, 2.2], [0, 6.1, 4]]) b.in([0, RISE + 0.32, 0], undefined, undefined, (v) => { v.y += RISE * 0.8; }, () => bird(b, x, TOP, z, a, 1.3));
-  // Obelisks beside the podium when evil
-  for (const s of [-1, 1]) for (const z of [8.2, 1.5, -5.2, -11.6]) b.add('stone', horn([[s * 9.4, 0, z], [s * 9.75, 2.6, z], [s * 9.1, 5.4, z]], (t) => 0.45 * (1 - t) ** 0.8 + 0.01, 4, 6), C.spike, undefined, undefined, undefined, { only: 'evil', at: [s * 9, 0, z] });
-  for (const z of [6.9, 7.6]) for (const x of [-4.6, -3.4, -2.2, 2.2, 3.4, 4.6]) if (abs(x) > 2.3 || z < 7) spots.push([x, Y, z, PI]);
-  return b.finish({ size: [20, 26, 18], door: [0, 13], fires, spots });
+
 }
 
 // ---------- wonder of the siren: a sea shell that sings, between two harps ----------
 /** Flight of steps going down towards +z, its top edge at the origin of the frame. */
 const stairs = (b, w, n, h, d, st = C.marble) => { for (let i = 0; i < n; i++) b.add('soft', box(w, h * (n - i) + 0.3, d), i % 3 ? st : C.stone, [0, -h * i - (h * (n - i) + 0.3) / 2, d * (i + 0.5)], undefined, undefined, { vary: 0.14 }); };
 function siren(people) {
-  const b = new Build(4), P = PEOPLE[people] || PEOPLE.lindra, spots = [], r = b.r, ISLE = 1.9, TZ = -1.4;
+  const b = new Build(4, people), P = PEOPLE[people] || PEOPLE.lindra, spots = [], r = b.r, ISLE = 1.9, TZ = -1.4;
   // Shell basin with a scalloped rim, water and the island in it
   const lobe = (a) => 1 + 0.035 * abs(sin(a * 10));
   b.add('soft', surf(120, 5, (u, v) => { const a = u * TAU, [q, y] = [[12.1, 0], [12.55, 0.5], [12.75, 1.15], [12.3, 1.32], [11.8, 1.1], [11.6, 0.2]][round(v * 5)], w = y > 0.4 ? lobe(a) : 1 + 0.015 * abs(sin(a * 10)); return on(a, q * w * 0.985, y); }), C.pearl, undefined, undefined, undefined, { vary: 0, evil: (v) => { const a = atan2(v.x, v.z), k = ss(0.6, 1.3, v.y) * abs(sin(a * 10)) ** 4; v.y += k * 0.9; v.x *= 1 + k * 0.03; v.z *= 1 + k * 0.03; } });
@@ -642,6 +710,7 @@ function siren(people) {
   for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.33, [x, , z] = on(a, 7.2); if (i !== 2) { b.add('soft', cyl(0.26, 0.2, 0.4, 7), C.wood, [x, ISLE + 0.2, z]); spots.push([x, ISLE + 0.4, z, a + PI]); } }
   for (const [a, q] of [[0.75, 9.4], [0.95, 9.9], [-0.8, 9.6], [1.7, 9.8], [-1.2, 10]]) boat(b, ...on(a, q, 0.86), a * 3, 1.5);
   candles(b, 2.1, ISLE, 6.9, 6); candles(b, -3.4, ISLE, 6.5, 5); picnic(b, -5, ISLE, 5.6, 0.7, P);
+  if (b.kambara) for (const s of [-1, 1]) sanctuary(b, s * 8.5, 0, 8, 1.8, 7.2);
   void r; return b.finish({ size: [26, 26, 33], door: [0, 13], fires: [], spots });
 }
 
@@ -655,7 +724,7 @@ function slabOf(pts, y0, y1) {
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(up(i), dn(i), dn(j)); tri(up(i), dn(j), up(j)); } return flat(geo(P));
 }
 function quake(people) {
-  const b = new Build(8), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, spots = [], LEAN = 0.2, CY = 13.3, RO = 13, RI = 9.1, BZ = -1.6;
+  const b = new Build(8, people), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, spots = [], LEAN = 0.2, CY = 13.3, RO = 13, RI = 9.1, BZ = -1.6;
   // Broken floor with a crack from front to back
   const N = 11, zs = times(N + 1, (i) => lerp(12.9, -12.9, i / N)), cx = zs.map((z, i) => (i % 2 ? 0.75 : -0.65) * (0.7 + r.rnd() * 0.5)), gap = zs.map((z) => 0.35 + 1.15 * (1 - (z / 13) ** 2)), edge = (z) => sqrt(max(4, 13 * 13 - z * z));
   b.lod(() => {
@@ -725,13 +794,14 @@ function quake(people) {
   for (let i = 0; i < 4; i++) bird(b, [-0.8, 0.9, 7, 7.6][i], [CY + RO + 1.3, CY + RO + 1.3, 5, 5.02][i] * (i < 2 ? 0.98 : 1), i < 2 ? BZ + 6.6 : BZ + 1.2, i, 1.6);
   for (const [x, z] of [[-3, 8], [3.2, 7.6], [-3.4, 5.4], [3.6, 5], [-6.4, 6.2], [6.6, 6]]) spots.push([x, 1, z, atan2(-x, pz - z)]);
   candles(b, 5.1, 0.8, 10, 6); candles(b, -5, 0.8, 10.1, 5); picnic(b, -8.6, 0.55, 8.6, 0.5, P);
+  if (b.kambara) for (const s of [-1, 1]) sanctuary(b, s * 9.65, 0, 10.7, 1.28, 6);
   return b.finish({ size: [26, 26, 30], door: [0, 13], fires, spots });
 }
 const sign = Math.sign;
 
 // ---------- wonder of the storm: a twisted tower that catches lightning ----------
 function storm(people) {
-  const b = new Build(12), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, spots = [], fires = [], F = 2.2, H = 23, LOBES = 5, TW = 1.55 * PI;
+  const b = new Build(12, people), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, spots = [], fires = [], F = 2.2, H = 23, LOBES = 5, TW = 1.55 * PI;
   // Floor: two round terraces with cloud curls around the rim
   b.lod(() => {
   b.add('stone', cyl(12.2, 12.6, 0.8, 40), C.stone, [0, 0.4, 0]).add('stone', cyl(12.6, 12.5, 0.22, 40), C.marble, [0, 0.85, 0]).add('stone', cyl(8.4, 8.8, 0.9, 32), C.stone, [0, 1.35, 0]).add('stone', cyl(8.75, 8.6, 0.24, 32), C.marble, [0, 1.85, 0]).add('stone', cyl(5.2, 5.6, 0.5, 30), C.marble, [0, 2.1, 0]);
@@ -822,12 +892,19 @@ function storm(people) {
   for (const [a, q] of [[0.5, 9.6], [-0.55, 9.7], [-0.75, 10], [1.3, 9.8], [2, 9.7]]) boat(b, ...on(a, q, 1.12), a * 5, 1.4);
   candles(b, 2.1, 1.97, 7.9, 6); candles(b, -2, 1.97, 8, 5); picnic(b, 5.6, 1.97, 6.2, -0.7, P);
   });
+  if (b.kambara) for (const s of [-1, 1]) b.lod(
+    () => sanctuary(b, s * 7.5, 0, 7.5, 1.55, 7),
+    () => b.in([s * 7.5, 0, 7.5], undefined, undefined, (v) => { v.y *= 1.37; }, () => {
+      b.add('stone', new T.CylinderGeometry(1.2, 1.76, 7, 4, 1, true), C.stone, [0, 3.5, 0]);
+      b.add('soft', new T.ConeGeometry(1.2, 1.43, 4, 1, true), C.gold, [0, 7.7, 0]);
+    }),
+  );
   return b.finish({ size: [26, 26, 35], door: [0, 13], fires, spots });
 }
 
 // ---------- wonder of the volcano: a black stepped cone with a furnace in its mouth ----------
 function volcano(people) {
-  const b = new Build(15), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, fires = [], smoke = [], spots = [], CZ = -1.6, TIERS = [[10.6, 4.4], [9.1, 4], [7.7, 3.7], [6.4, 3.4], [5.2, 3.2], [4.1, 3]];
+  const b = new Build(15, people), P = PEOPLE[people] || PEOPLE.lindra, r = b.r, fires = [], smoke = [], spots = [], CZ = -1.6, TIERS = [[10.6, 4.4], [9.1, 4], [7.7, 3.7], [6.4, 3.4], [5.2, 3.2], [4.1, 3]];
   const whole = (v) => { const k = v.y / 22; v.y *= 1 + 0.16 * k; const q = 1 - 0.07 * k; v.x *= q; v.z *= q; };
   b.add('stone', cyl(12.6, 13, 0.7, 12), C.basalt, [0, 0.35, 0], [0, PI / 12, 0]).add('stone', cyl(12.9, 12.7, 0.2, 12), C.dark, [0, 0.78, 0], [0, PI / 12, 0]);
   let y = 0.8; const tops = [];
@@ -890,6 +967,7 @@ function volcano(people) {
   cat(b, -1.7, 0.88, 11.7, 2.9, C.fur, 1.2); amphora(b, 5.2, 0.88, 11.2, 1.1); crate(b, -5.6, 0.88, 10.8, 0.4, 0.9); crate(b, -5.5, 1.62, 10.7, 0.9, 0.6); basket(b, 5.9, 0.88, 11, 1.1);
   for (const [x, z] of [[-1.2, 11], [1.1, 12], [3.4, 11.7], [-4.8, 9.2 + 1.8], [6.2, 9.9]]) spots.push([x, 0.88, z, PI]);
   picnic(b, 3.7, 0.88, 10.9, -0.2, P); candles(b, 2.3, 0.88, 12.4, 5); candles(b, -2.4, 0.88, 12.3, 6);
+  if (b.kambara) for (const s of [-1, 1]) sanctuary(b, s * 7.8, 0, 10.7, 1.62, 8.35);
   return b.finish({ size: [26, 26, 25], door: [0, 13], fires, smoke, spots });
 }
 

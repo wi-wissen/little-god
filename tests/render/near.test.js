@@ -1,3 +1,4 @@
+import { PEOPLES } from '../../src/sim/data/peoples.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
@@ -43,7 +44,7 @@ describe('what is delivered', () => {
 describe('who is who', () => {
   it('a line is complete and has its file once it is delivered', () => {
     for (const [name, [people, sex, stage, hair, skin, more]] of Object.entries(CAST)) {
-      expect(['lindra', 'fjell', 'seidin', 'ash'], name).toContain(people); expect([0, 1], name).toContain(sex); expect(['child', 'adult', 'elder'], name).toContain(stage);
+      expect(PEOPLES, name).toContain(people); expect([0, 1], name).toContain(sex); expect(['child', 'adult', 'elder'], name).toContain(stage);
       for (const c of [hair, skin]) expect(c, name).toMatch(/^#[0-9a-f]{6}$/);
       if (!more?.later) for (const l of ['', '-1']) expect(file(`human-${name}${l}`).extra.height, name).toBeGreaterThan(0.8);
     }
@@ -58,7 +59,7 @@ describe('who is who', () => {
     expect(who(woman(3, { sex: 0, type: 'man' }), women)).toBe(null); expect(who(woman(3, { sex: 0, type: 'child', years: 9 }), women)).toBe(null); expect(who(woman(3, { type: 'elder', years: 85 }), women)).toBe(null);
     for (let id = 1; id < 40; id++) expect(CAST[who(woman(id, { sex: 0, type: 'man' })).person].slice(1, 3)).toEqual([0, 'adult']); expect(who(woman(3, { sex: 0, type: 'elder', years: 85 })).person).toBe('elder');
     expect(who(woman(3, { type: 'child', years: 1 }))).toBe(null); expect(who(woman(3, { type: 'woman', years: 14.6 }))).toBe(null); expect(CAST[who(woman(3, { type: 'child', years: 9, height: 1.2 })).person].slice(0, 3)).toEqual(['lindra', 1, 'child']);
-    for (let id = 1; id < 80; id++) for (const sex of [0, 1]) for (const people of ['lindra', 'fjell', 'seidin', 'ash']) for (const [type, years, stage] of [['child', 9, 'child'], [sex ? 'woman' : 'man', 40, 'adult'], ['elder', 85, 'elder'], ['priest', 40, 'adult'], ['swordsman', 30, 'adult']]) {
+    for (let id = 1; id < 80; id++) for (const sex of [0, 1]) for (const people of PEOPLES) for (const [type, years, stage] of [['child', 9, 'child'], [sex ? 'woman' : 'man', 40, 'adult'], ['elder', 85, 'elder'], ['priest', 40, 'adult'], ['swordsman', 30, 'adult']]) {
       const w = who(woman(id, { sex, people, type, years }), ALL); if (!w) continue;
       if (type !== 'swordsman') expect(ALL[w.person][1]).toBe(sex); expect(ALL[w.person][2]).toBe(stage); expect(ALL[w.person][5].story).toBe(undefined);
       if (type === 'swordsman') expect(ALL[w.person][0]).toBe(people); else if (type !== 'priest') expect(ALL[w.person][5].as).toBe(undefined);
@@ -66,17 +67,20 @@ describe('who is who', () => {
   });
   it('every people has a boy and a girl of its own, in its own clothes', () => {
     const names = new Set(), dress = new Set();
-    for (const people of ['lindra', 'fjell', 'seidin', 'ash']) for (const sex of [0, 1]) for (let id = 1; id < 40; id++) {
+    for (const people of PEOPLES) for (const sex of [0, 1]) for (let id = 1; id < 40; id++) {
       const child = woman(id, { people, sex, type: 'child', years: 5 + id % 9, height: 1.2 }), w = who(child); expect(CAST[w.person].slice(0, 3)).toEqual([people, sex, 'child']); expect(who(child)).toEqual(w); names.add(w.person);
     }
     for (const n of names) { const { look, height } = file(`human-${n}`).extra; dress.add(look.dress ?? look.painted); if (VARIANTS[n]) expect(Math.abs(height / file(`human-${VARIANTS[n].from}`).extra.height - 1), n).toBeLessThan(0.08); }
-    expect(names.size).toBeGreaterThanOrEqual(16); expect(dress.size).toBe(names.size);
+    expect(names.size).toBeGreaterThanOrEqual(20); expect(dress.size).toBe(names.size);
   });
   it('every soldier has a person of the own people and arm, men and women alike: both are called to arms', () => {
-    for (const people of ['lindra', 'fjell', 'seidin', 'ash']) for (const [type, arm] of [['swordsman', 'sword'], ['archer', 'bow']]) for (const sex of [0, 1]) expect(who(woman(9, { people, sex, type }))?.person, `${people} ${type} ${sex}`).toBe(`soldier-${people}-${arm}`);
+    for (const people of PEOPLES) for (const [type, arm] of [['swordsman', 'sword'], ['archer', 'bow']]) for (const sex of [0, 1]) expect(who(woman(9, { people, sex, type }))?.person, `${people} ${type} ${sex}`).toBe(`soldier-${people}-${arm}`);
+  });
+  it('sends an engineer to the Kambari catapult without a sword or bow', () => {
+    for (const sex of [0, 1]) expect(who(woman(9, { people: 'kambara', sex, type: 'crew' }))).toMatchObject({ person: 'kambara-engineer', arms: false, soldier: true });
   });
   it('every people has old men, old women and priests of its own, men and women', () => {
-    for (const people of ['lindra', 'fjell', 'seidin', 'ash']) for (const sex of [0, 1]) for (const [type, years, stage, as] of [['elder', 85, 'elder'], ['priest', 45, 'adult', 'priest']]) for (let id = 1; id < 40; id++) {
+    for (const people of PEOPLES) for (const sex of [0, 1]) for (const [type, years, stage, as] of [['elder', 85, 'elder'], ['priest', 45, 'adult', 'priest']]) for (let id = 1; id < 40; id++) {
       const c = woman(id, { people, sex, type, years }), w = who(c); expect(who(c)).toEqual(w); expect(CAST[w.person].slice(0, 3), `${people} ${type} ${sex}`).toEqual([people, sex, stage]); expect(CAST[w.person][5]?.as).toBe(as);
     }
   });

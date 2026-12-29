@@ -35,6 +35,7 @@ const CLOTHES = Object.fromEntries(Object.entries({
   lindra: ['#f1e6cf', '#4f86b8', '#c8693f', '#e3b04b', '#7fa3a8', '#efd9b4', '#a8455a', '#6d8f5a'],
   fjell: ['#5f8a55', '#8a6a48', '#c9b28a', '#4d6f78', '#a3543a', '#d9cdb4', '#6d6a4a', '#7a8f9e'],
   seidin: ['#c7453a', '#f5efe2', '#e8a7b4', '#3d6f7c', '#d9a441', '#8fae8a', '#5c4a78', '#f0c9b0'],
+  kambara: ['#30357d', '#df9539', '#fbebc5', '#a8402e', '#384997', '#dfa64e', '#27898e', '#774052'],
   ash: ['#d08a35', '#5c4a44', '#b8483a', '#cbb79a', '#3f6b62', '#8a4f6a', '#e0c070', '#6e6460'],
 }).map(([k, v]) => [k, v.map((c) => new T.Color(c))]));
 /** Colour of the gem over people of the story (town/folkMaterial.js) */
