@@ -4,7 +4,7 @@ export default {
   'point.table': 'The table',
   'point.square': 'Village square · The table goes here',
   'point.tree': 'A big tree',
-  'point.centre': 'Town centre · Let go of wood here',
+  'point.centre': 'Village square store · Let go of wood here',
   'point.plot': 'A good spot for the villa',
   'point.site': 'Building site · Bring wood and people',
   'point.creature': 'Your creature',
@@ -44,5 +44,5 @@ export default {
   'note.plug': 'People work below this wall. That is where the lava will go.', 'note.bench': 'Two people are sitting here. They’ll have to get off for the chest.', 'note.quay': 'There’s room on the quay, too.',
   'note.slope': 'People live below the wall. That is where the lava will go.', 'note.bribe': 'From now on, whoever pays would go first.', 'note.lastone': 'She would end up at the back.',
   'note.again': 'Tap again to give the order.',
-  'note.ration': 'Then {n} food will be missing on the crossing.', 'note.mark': 'It is 15 metres up here.', 'note.still': 'Hold still for five seconds.',
+  'note.ration': 'Then {n} food will be missing on the crossing.', 'note.mark': 'It is 15 metres up here.',
 };

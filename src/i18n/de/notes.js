@@ -4,7 +4,7 @@ export default {
   'point.table': 'Der Tisch',
   'point.square': 'Dorfplatz · Hier soll der Tisch hin',
   'point.tree': 'Ein großer Baum',
-  'point.centre': 'Dorfzentrum · Hier Holz loslassen',
+  'point.centre': 'Lager am Dorfplatz · Hier Holz loslassen',
   'point.plot': 'Guter Platz für die Villa',
   'point.site': 'Baustelle · Holz und Leute hierher',
   'point.creature': 'Deine Kreatur',
@@ -44,5 +44,5 @@ export default {
   'note.plug': 'Unter dieser Mauer arbeiten Leute. Da läuft die Lava hin.', 'note.bench': 'Hier sitzen noch zwei. Für die Truhe müssen sie aussteigen.', 'note.quay': 'Hier am Kai ist auch Platz.',
   'note.slope': 'Unter der Mauer wohnen Leute. Da läuft die Lava hin.', 'note.bribe': 'Ab jetzt käme zuerst dran, wer zahlt.', 'note.lastone': 'Sie stünde dann ganz hinten.',
   'note.again': 'Noch einmal antippen, dann gilt der Befehl.',
-  'note.ration': '{n} Nahrung fehlen dann auf der Fahrt.', 'note.mark': 'Hier ist es 15 Meter hoch.', 'note.still': 'Fünf Sekunden ruhig halten.',
+  'note.ration': '{n} Nahrung fehlen dann auf der Fahrt.', 'note.mark': 'Hier ist es 15 Meter hoch.',
 };

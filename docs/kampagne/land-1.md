@@ -18,16 +18,16 @@ Landzunge der Kreatur. Steile Klippen im Norden, damit niemand dort das Ziel suc
 
 | Ort | x, z | was |
 |---|---|---|
-| `town` | 252, 298 | Zentrum, 20 Menschen |
+| `town` | 252, 298 | Lager am Dorfplatz, 20 Menschen |
 | `Ptable` | 252, 342 | Tisch im Sand, noch im eigenen Einfluss |
-| `Psquare` | 252, 314 | Dorfplatz: freie Fläche vor dem Zentrum, Radius 9 m. Hierhin gehört der Tisch |
+| `Psquare` | 252, 314 | Dorfplatz: freie Fläche vor dem Lager, Radius 9 m. Hierhin gehört der Tisch |
 | `Pbeach` | 253, 382 | Landeplatz der Boote |
 | `Poven` | 222, 306 | Odas Villa, der Ofen steht an der Wand zum Strand |
 | `Phill` | 330, 352 | Hügel im Osten: hoch genug für Beros Aussicht, dorthin zeigt der Pfeil, sobald Bero in der Hand ist |
 | `Pcrea` | 368, 390 | Schlafplatz der Kreatur |
 | `Ppeak` | 236, 128 | Gipfel |
 
-**Start:** 20 Menschen (Mira, Oda, Bero, sonst 14 Erwachsene, 3 Kinder), Zentrum, Altar, 2 Villen, 1 Feld halb reif. Nahrung 1200, Holz 1200, Erz 0.
+**Start:** 20 Menschen (Mira, Oda, Bero, sonst 14 Erwachsene, 3 Kinder), Dorfplatz mit Lager, Altar, 2 Villen, 1 Feld halb reif. Nahrung 1200, Holz 1200, Erz 0.
 Tribut 0, Gesinnung 0. Felsen wie in der Datei (rund 26 000 Erz, wird hier nicht gebraucht).
 
 **Neu:** Hand, Kamera, Tragen, Sammeln, Bauen, Kreatur, Jünger. Alles andere bleibt im Menü verborgen.
@@ -43,7 +43,7 @@ Wer einen Schritt vorher erledigt, hört nur das Lob (`.ok`) und wird nicht mehr
 | `l1.t02` Drehen | t01 | `steered(turn) ≥ 30` Grad | Ruß, vorher stellt er sich vor (`in4`) |
 | `l1.t03` Heran | t01, t02 | `steered(zoom) ≥ 30` Prozent | Flaum. Danach betet Mira (`in1`) |
 | `l1.t1` Tisch | Miras Gebet, oder der Tisch wird angehoben | `near(relic:table,Psquare,9) = 1`, und Mira ist bei Oda oder er steht 5 s: genau die helle Fläche | `bronze(1000)`; Der Napf erscheint und Oda deckt den Tisch. Übt Kamera, Greifen, Absetzen |
-| `l1.t2` Holz | t1, 6 s nach dem Gespräch der Familie | `sum(ev(stored{god:0,res:wood}),amount) ≥ 400` | `bronze(1000)`. Baum ausreißen und am Zentrum fallen lassen, oder saugen |
+| `l1.t2` Holz | t1, 6 s nach dem Gespräch der Familie | `sum(ev(stored{god:0,res:wood}),amount) ≥ 400` | `bronze(1000)`. Baum ausreißen und am Lager auf dem Dorfplatz fallen lassen, oder saugen |
 | `l1.t3` Villa | t1 bis t2 | `ev(built{building:villa}) ≥ 1` | `bronze(2000)`; beim Setzen leuchten zwei gute Plätze |
 | `l1.t4` Streicheln | t1 bis t3, dann sitzt die Kreatur neben Mira (höchstens 25 s) | `sum(ev(stroked{god:0}),amount) ≥ 60`, jedes Streicheln zählt | `bronze(2000)`. Die Kreatur kommt von `Pcrea` selbst zum Tisch und schnuppert am Napf |
 | `l1.t5` Jünger | t1 bis t4 | `ev(disciple{job:farmer}) ≥ 1` und `ev(disciple{job:forester}) ≥ 1` | `bronze(2000)` |
@@ -55,7 +55,7 @@ Die Bewegungsübung (t01 bis t03) lässt sich mit einem Druck überspringen, auf
 
 **Was gemeint ist und wohin es soll** (`guides` in `src/sim/lands/beach/index.js`): Zu jeder offenen Aufgabe stehen Marken über den Dingen und ein Lichtstrahl über dem Ziel, schon bevor etwas in der Hand ist.
 Das Ziel ist als helle Fläche am Boden zu sehen, bis die Aufgabe erfüllt ist. Alles, was darin losgelassen wird, zählt. Liegt etwas außerhalb des Bildes, zeigt am Rand ein Schild mit Pfeil dorthin.
-Radien: Tisch 9 m · Holz am Zentrum 9,5 m · Feld 8 m · Wald 6 m · Altar 2,5 m (neben der Ecke zum Strand: davor beginnt das Zentrum, und wer über der Schale hängt, wird geopfert) · Baustelle bis 3 m vor die Wand · Odas Ofen und Kreatur 8 m. Früher zählte der Tisch schon 22 m um die Dorfmitte, also auch zwischen Altar, Villa und Feld.
+Radien: Tisch 9 m · Holz am Lager auf dem Dorfplatz 9,5 m · Feld 8 m · Wald 6 m · Altar 2,5 m (neben der Ecke zum Strand: davor beginnt der Lagerbereich, und wer über der Schale hängt, wird geopfert) · Baustelle bis 3 m vor die Wand · Odas Ofen und Kreatur 8 m. Früher zählte der Tisch schon 22 m um die Dorfmitte, also auch zwischen Altar, Villa und Feld.
 
 **Gespräche:** höchstens drei Zeilen am Stück, der Rest wartet auf eine Pause oder die nächste Tat. Nur der Abschied ist länger, dort steht das Spiel still.
 
@@ -71,8 +71,7 @@ Beide Fassungen stehen nebeneinander im Buch: „Ein voller Tisch“ und „Ein 
 
 ## Nebenaufträge
 
-**q1 Bero und das Dach.** Bero deckt Dächer und hat Höhenangst; er steht seit Tagen unten und lobt die Balken.
-Gut: heb ihn hoch hinaus und setz ihn sanft ab. Er findet die Aussicht großartig. Böse: wirf ihn ins flache Meer. Höhe ist danach seine kleinste Sorge.
+**q1 Bero und das Dach.** Der Dachdecker hat Höhenangst. Heb ihn hoch und trag ihn zur Markierung auf dem Hügel. Sobald er in deiner Hand 15 m über dem Meer erreicht, staunt er über die Bucht. Die Höhe zählt auch abseits der Markierung. Setz ihn wieder ab, um den Auftrag abzuschließen. Bei einem zu niedrigen Versuch kannst du ihn erneut hochheben.
 
 **q2 Ein Stein für Oda.** Odas Ofen braucht eine heiße Platte. Gut: einen Felsen zu ihr stellen. Böse: denselben Felsen als Sockel vor den Altar. Es gibt dann eben kaltes Brot und eine sehr schöne Hand aus Stein.
 
@@ -81,8 +80,7 @@ Gut: heb ihn hoch hinaus und setz ihn sanft ab. Er findet die Aussicht großarti
 | id | Auslöser | Bedingung | Wirkung |
 |---|---|---|---|
 | `l1.q1` | 40 s nach t4 | – | Bero wartet an der Baustelle |
-| `l1.q1.g` | | `held(who:bero) höher als 15 m for 5s`, danach `ev(setDown{who:bero})` | `silver(3000)`, `align(+1)`, Bero arbeitet als Baumeister |
-| `l1.q1.b` | | `ev(thrown{who:bero})`, danach `ev(splash{who:bero})` | `silver(3000)`, `align(-1)`, Bero arbeitet als Baumeister, sehr zügig |
+| `l1.q1.g` | | Bero in der Hand auf mindestens 15 m, danach `ev(setDown{who:bero})` | `silver(3000)`, `align(+12)`, Bero arbeitet als Baumeister |
 | `l1.q2` | 4 min nach t1 | – | Oda klopft an den Ofen |
 | `l1.q2.g` | | `near(rock,Poven,8) ≥ 1` | `silver(2000)`, `align(+1)`, `give(town,food,300)` |
 | `l1.q2.b` | | `near(rock,altar,7) ≥ 1` | `silver(2000)`, `align(-1)`, 500 Mana |

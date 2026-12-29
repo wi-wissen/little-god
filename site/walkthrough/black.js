@@ -18,7 +18,7 @@ export default {
       opening: ['Dunkler Strand mit zwei Booten, dahinter ein Vulkan, an dem Lava herunterläuft', 'Der Sand ist warm. Der Empfang nicht.'], mapAlt: 'Eine schwarze Insel schräg von oben, in der Mitte der Vulkan, im Westen die ummauerte Stadt',
       lead: 'Alle vier Minuten Kundschaft, zwanzig Minuten lang, und dann in größeren Abständen weiter bis zum Schluss. Das klingt schlimmer, als es ist. Fünfzehn Bogenschützen halten den Anfang fast allein, solange du sie auf der richtigen Seite der Mauer lässt.',
       glance: [
-        ['5', 'Angriffe in den ersten zwanzig Minuten'], ['20', 'Minuten muss dein Stadtzentrum stehen'], ['85', 'Minuten etwa für den guten Weg'], ['74', 'Minuten etwa für den bösen'],
+        ['5', 'Angriffe in den ersten zwanzig Minuten'], ['20', 'Minuten musst du den Dorfplatz halten'], ['85', 'Minuten etwa für den guten Weg'], ['74', 'Minuten etwa für den bösen'],
       ],
       about: 'Tezca schickt Soldaten, Felsen und einen Wolf, nur selbst kommt er nicht. Du beginnst mit Mauer, Tempel, Waffenhaus und einem Zug Bogenschützen. Auf dem guten Weg brauchst du in diesem Land nichts zu kaufen.',
       start: {
@@ -95,7 +95,7 @@ export default {
       tips: [
         'Die zwanzig Minuten sind sofort bestanden, wenn du vorher eine der beiden Aschestädte gewinnst. Wir haben es nie so früh geschafft und auch nie gebraucht.',
         'Lava fließt nur auf drei festen Bahnen und erreicht deinen Bauplatz nicht. Wer auf der Ostbahn marschiert, sollte trotzdem hinsehen. Regen kühlt sie ab.',
-        'Für Bäder und Altäre ist im Westen hinter dem Stadtzentrum Platz. Tezca zielt am liebsten auf das, was ihm am nächsten steht.',
+        'Für Bäder und Altäre ist im Westen hinter dem Dorfplatz genug Raum. Tezca zielt am liebsten auf das, was ihm am nächsten steht.',
       ],
       mistakes: [
         ['Den Wellen entgegengegangen', 'Es sieht mutig aus, und beim ersten Mal klappt es. Beim dritten fehlen dir die Schützen, und um Minute 19 fällt die Stadt.'],
@@ -121,7 +121,7 @@ export default {
       ],
       end: { h: 'Wie es ausgeht', p: 'Tezca bittet Oda, umzukehren. Sie erkennt die Stimme des Gastes, für den sie all die Jahre den Tisch gedeckt hat. Dann bricht die Küste ab und versperrt die einzige Fahrrinne. Warum er damals aufstand, erfährst du in Lindra.' },
       map: { square: 'Deine Stadt', gate: 'Dein Tor', muster: 'Sammelplatz der Wellen', slag: 'Schlacke', ember: 'Glutwacht', cold: 'Kalte Esse', garden: 'Sefas Beet', camp: 'Feldlager', jetty: 'Anleger', lunch: 'Brot für Pok', box: 'Kissenkiste', vent1: 'Erstes Loch', vent2: 'Zweites Loch', vent3: 'Drittes Loch', vent4: 'Viertes Loch', plug: 'Der alte Pfropfen', crater: 'Krater' },
-      spots: { square: 'Zentrum, Tempel, Waffenhaus, alles schon da.', gate: 'Deine Bogenschützen stehen dahinter.', muster: 'Hier tritt jede Welle an, eine Minute lang.', slag: 'Schwelle 13.000.', ember: 'Schwelle 27.000, Ringmauer mit Südtor.', cold: 'Schwelle 6.500, kein einziger Soldat.', garden: 'Eine Tomate.', camp: 'Der Rauch ist grünlich. Das ist das Essen.', jetty: 'Ein Boot ab Minute 15.', lunch: 'Ab Minute 30.', box: 'Ab Minute 14.', vent1: 'Hier zählt Ixa.', vent2: 'Hinter dem Vulkan, auf der Nordwestseite.', vent3: 'Südlich vom Vulkan.', vent4: 'Südöstlich vom Vulkan, dicht an der Ostbahn.', plug: 'Gut: liegen lassen. Böse: ziehen.', crater: 'Glüht nachts am schönsten.' },
+      spots: { square: 'Dorfplatz, Tempel, Waffenhaus, alles schon da.', gate: 'Deine Bogenschützen stehen dahinter.', muster: 'Hier tritt jede Welle an, eine Minute lang.', slag: 'Schwelle 13.000.', ember: 'Schwelle 27.000, Ringmauer mit Südtor.', cold: 'Schwelle 6.500, kein einziger Soldat.', garden: 'Eine Tomate.', camp: 'Der Rauch ist grünlich. Das ist das Essen.', jetty: 'Ein Boot ab Minute 15.', lunch: 'Ab Minute 30.', box: 'Ab Minute 14.', vent1: 'Hier zählt Ixa.', vent2: 'Hinter dem Vulkan, auf der Nordwestseite.', vent3: 'Südlich vom Vulkan.', vent4: 'Südöstlich vom Vulkan, dicht an der Ostbahn.', plug: 'Gut: liegen lassen. Böse: ziehen.', crater: 'Glüht nachts am schönsten.' },
       pics: {
         evil: ['Derselbe Strand unter grauem Himmel im Regen, am Vulkan glüht Lava', 'Der Empfang ist der gleiche. Diesmal passt er.'],
         muster: ['Fünfzehn Bogenschützen warten hinter der Mauer, vor ihnen das offene Tor', 'Drinnen. Das ist der ganze Trick.'],
@@ -141,7 +141,7 @@ export default {
       opening: ['A dark beach with two boats, behind it a volcano with lava running down its side', 'The sand is warm. The welcome is not.'], mapAlt: 'A black island seen at a slant from above, the volcano in the middle, the walled town in the west',
       lead: 'Callers every four minutes for twenty minutes, and then at longer intervals until the very end. It sounds worse than it is. Fifteen archers hold the beginning almost alone, as long as you keep them on the right side of the wall.',
       glance: [
-        ['5', 'attacks in the first twenty minutes'], ['20', 'minutes your town centre has to stand'], ['85', 'minutes or so for the good way'], ['74', 'minutes or so for the evil one'],
+        ['5', 'attacks in the first twenty minutes'], ['20', 'minutes to hold your village square'], ['85', 'minutes or so for the good way'], ['74', 'minutes or so for the evil one'],
       ],
       about: 'Tezca sends soldiers, rocks and a wolf. The one thing he does not send is himself. You start with a wall, a temple, an armoury and a troop of archers. On the good way there is nothing in this land you need to buy.',
       start: {
@@ -218,7 +218,7 @@ export default {
       tips: [
         'The twenty minutes are passed at once if you win one of the two towns of ash before that. We never managed it so early, and never needed to.',
         'Lava runs along three fixed courses only and does not reach your building ground. If you march across the eastern one, look anyway. Rain cools it.',
-        'There is room for baths and altars in the west, behind the town centre. Tezca likes to aim at whatever stands closest to him.',
+        'There is room for baths and altars in the west, behind the village square. Tezca likes to aim at whatever stands closest to him.',
       ],
       mistakes: [
         ['Went out to meet the waves', 'It looks brave, and the first time it works. By the third you are out of archers, and around minute 19 the town falls.'],
@@ -244,7 +244,7 @@ export default {
       ],
       end: { h: 'How it ends', p: 'Tezca asks Oda to turn back. She recognises the voice of the guest she’s been setting a place for all these years. Then the coast breaks off and blocks the only channel. In Lindra you’ll learn why he left.' },
       map: { square: 'Your town', gate: 'Your gate', muster: 'Where the waves gather', slag: 'Slag', ember: 'Emberwatch', cold: 'Coldforge', garden: 'Sefa’s garden', camp: 'Field camp', jetty: 'Landing', lunch: 'Bread for Pok', box: 'Crate of pillows', vent1: 'First hole', vent2: 'Second hole', vent3: 'Third hole', vent4: 'Fourth hole', plug: 'The old plug', crater: 'Crater' },
-      spots: { square: 'Centre, temple, armoury, all there already.', gate: 'Your archers stand behind it.', muster: 'Every wave lines up here, for one minute.', slag: 'Threshold 13,000.', ember: 'Threshold 27,000, ring wall with a south gate.', cold: 'Threshold 6,500, not a single soldier.', garden: 'One tomato.', camp: 'The smoke is greenish. That is the food.', jetty: 'A boat from minute 15.', lunch: 'From minute 30.', box: 'From minute 14.', vent1: 'Ixa does her counting here.', vent2: 'Behind the volcano, on the north-west side.', vent3: 'South of the volcano.', vent4: 'South-east of the volcano, close to the eastern lava course.', plug: 'Good: leave it. Evil: pull it.', crater: 'Glows best at night.' },
+      spots: { square: 'Village square, temple, armoury, all there already.', gate: 'Your archers stand behind it.', muster: 'Every wave lines up here, for one minute.', slag: 'Threshold 13,000.', ember: 'Threshold 27,000, ring wall with a south gate.', cold: 'Threshold 6,500, not a single soldier.', garden: 'One tomato.', camp: 'The smoke is greenish. That is the food.', jetty: 'A boat from minute 15.', lunch: 'From minute 30.', box: 'From minute 14.', vent1: 'Ixa does her counting here.', vent2: 'Behind the volcano, on the north-west side.', vent3: 'South of the volcano.', vent4: 'South-east of the volcano, close to the eastern lava course.', plug: 'Good: leave it. Evil: pull it.', crater: 'Glows best at night.' },
       pics: {
         evil: ['The same beach under a grey sky in the rain, lava glowing on the volcano', 'The same welcome. This time it suits you.'],
         muster: ['Fifteen archers wait behind the wall, the open gate in front of them', 'Inside. That is the whole trick.'],

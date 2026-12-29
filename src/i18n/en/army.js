@@ -15,6 +15,6 @@ export default {
   'err.army.armoury': 'You need an armoury for that.', 'err.army.archery': 'You need an archery house for that.', 'err.army.siegeworks': 'You need siege works for that.',
   'err.army.full': 'This house cannot supply any more platoons.', 'err.army.engine': 'An engine is already being built.', 'err.army.people': 'Nobody is free.', 'err.army.poor': 'The stores do not hold enough for that.',
   'err.army.platoon': 'That is not a platoon of yours.', 'err.army.flee': 'The platoon is fleeing and does not listen.', 'err.army.unready': 'The engine is not finished yet.', 'err.army.target': 'That is no target.',
-  'err.army.truce': 'The truce still holds.', 'err.army.centre': 'A centre falls only to foot soldiers.', 'err.army.wall': 'Only creature, catapult and rocks help against walls.', 'err.army.arrows': 'They shoot fire arrows only from level 5 on.',
+  'err.army.truce': 'The truce still holds.', 'err.army.centre': 'Only foot soldiers can capture a village square.', 'err.army.wall': 'Only creature, catapult and rocks help against walls.', 'err.army.arrows': 'They shoot fire arrows only from level 5 on.',
   'err.army.merge': 'Only platoons of the same arm can merge, engines never.', 'err.army.link': 'They would run in circles.',
 };

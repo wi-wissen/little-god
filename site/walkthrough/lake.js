@@ -228,7 +228,7 @@ export default {
       ],
       missed: [
         ['Skipping stones', 'Throw a rock flat from one shore to the other. Umi has never even made it halfway.'],
-        ['The march of the twelve', 'If you took Bo in, put the creature on the town square in the evening and watch.'],
+        ['The march of the twelve', 'If you took Bo in, put the creature on the village square in the evening and watch.'],
         ['Extra tribute', 'New are 20,000 for the fourth place won and 100,000 for the first great wonder. Both are paid once in every land.'],
       ],
       trifles: [

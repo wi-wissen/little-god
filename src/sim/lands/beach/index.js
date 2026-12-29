@@ -6,7 +6,7 @@ import { BEACH as B } from '../../data/lands/beach.js';
 import { walkTo, walkable } from '../../nav.js';
 import { doorOf, face, isAdult, isDone, isFree } from '../../town.js';
 import { assign } from '../../work/crew.js';
-import { hasRoom } from '../../work/places.js';
+import { findPlace, hasRoom } from '../../work/places.js';
 import { edgeDist } from '../../work/shape.js';
 import { scriptLand } from '../../scripting/land.js';
 import { placeOf, thing } from '../../systems/goals/world.js';
@@ -189,7 +189,15 @@ export default scriptLand('beach', {
       if (e) w.sim.remove(e);
     },
     /** climbs(roofer): as soon as Bero is at work on a house by himself, that row is done */
-    climbs(w, [id]) { const p = named(w.sim, 'bero'), b = p?.place && w.sim.get(p.place); if (b?.site && p.act === 'work' && isFree(p)) finishRow(w, id); },
+    climbs(w, [id]) {
+      const { sim } = w, p = named(sim, 'bero');
+      if (!ready(p)) return;
+      if (sim.get(p.place)?.site && p.act === 'work') { finishRow(w, id); return; }
+      // Without a site he may have gone back to ordinary work. Leave any new assignment by the player alone.
+      if (!p.town || p.disciple || p.carry || p.job === 'builder' || p.act === 'sleep') return;
+      const site = findPlace(sim, p, sim.get(p.town), 'builder', p.x, p.z, WORK.reach);
+      if (site?.site) { interrupt(sim, p); assign(sim, p, 'builder', site); }
+    },
     /** hush(oda,t5): whoever has taken over a task has no praise for this step */
     hush(w, [key, step]) { const line = `l${w.def.no}.${step}`, own = w.own, told = own.told ?? [], quiet = !!named(w.sim, key)?.disciple; if (quiet !== told.includes(line)) own.told = quiet ? [...told, line] : told.filter((l) => l !== line); },
 
