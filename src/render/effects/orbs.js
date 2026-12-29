@@ -34,7 +34,7 @@ void main() {
     p.y += pow2( max( n.y, 0.0 ) ) * mix( 0.25 + 0.5 * lick, 0.95, evil );
     p *= mix( 1.0, 0.8 + spikes * 0.7, evil );
   } else if ( kind > 6.5 ) {
-    p *= 0.86 + spikes * 0.28;
+    p *= vec3( .79, 1.04, .86 ) * (.77 + spikes * .48);
   } else if ( kind > 4.5 ) {
     p *= mix( 0.86 + 0.3 * spikes + 0.08 * sin( n.x * 9.0 + s ) * sin( n.y * 8.0 ), 0.62 + spikes * 1.25, evil );
   }
@@ -90,7 +90,10 @@ void main() {
     vec3 heat = mix( vec3( 1.0, 0.32, 0.05 ), vec3( 0.2, 0.055, 0.02 ), evil );
     col = stone + ( kind > 5.5 ? vec3( 0.0 ) : heat * ( vein * 1.9 + rim * 0.55 + 0.12 ) );
     if ( kind > 6.5 ) {
-      col = mix( vec3( 0.14, 0.44, 0.72 ), vec3( 0.84, 1.1, 1.35 ), sun ) + rim;
+      // Cold shadows between fractured faces, with glints only on the edges.
+      col = mix( vec3( .026, .068, .09 ), vec3( .42, .62, .68 ), sun * sun );
+      col += vec3( .34, .44, .48 ) * (rim + .21 * vein);
+      col *= mix( .36, 1., uDay );
     }
     a = 1.0;
   }

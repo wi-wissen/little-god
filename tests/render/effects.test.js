@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { Sim } from '../../src/sim/sim.js';
-import { M } from '../../src/sim/fixed.js';
+import { DAY, M } from '../../src/sim/fixed.js';
+import { skyMood } from '../../src/render/dayTime.js';
 import { cast } from '../../src/sim/systems/miracles.js';
 import { ignite } from '../../src/sim/systems/fire.js';
 import { MIRACLES, MIRACLE_KEYS } from '../../src/sim/data/miracles.js';
@@ -14,7 +15,7 @@ import { createMiracles } from '../../src/render/views/miracles.js';
 import { createBorders } from '../../src/render/views/borders.js';
 import { evilness, fxMaterial } from '../../src/render/effects/shared.js';
 import { FLAMES } from '../../src/render/effects/flames.js';
-import { PUFFS } from '../../src/render/effects/puffs.js';
+import { PUFFS, THUNDERHEAD, SLEET } from '../../src/render/effects/puffs.js';
 import { STREAKS, boltPath } from '../../src/render/effects/streaks.js';
 import { RAIN, RAINBOW } from '../../src/render/effects/rain.js';
 import { DOMES } from '../../src/render/effects/domes.js';
@@ -275,6 +276,29 @@ describe('great miracles', () => {
     for (const e of [...sim.all('wonder'), ...sim.all('fire')]) sim.remove(e);
     w.go(1); for (let i = 0; i < 60; i++) w.frame(1);
     expect(view.stats.wonders.size).toBe(0); expect(view.stats.calls).toBe(0);
+  });
+
+  it('lights the same hailstorm with the local sky even when the attacker is evil', () => {
+    const w = run('hailstorm', -1000), { ctx, sim } = w;
+    const { puffs } = w.view.stats;
+    const sample = (align, phase) => {
+      const sky = skyMood(DAY * phase, align);
+      ctx.world.mood = { cloud: sky.cloud, cloudShade: sky.shade };
+      ctx.align.hold(align, sim);
+      w.frame(0);
+      const { iTint, iState } = puffs.geometry.attributes;
+      const kinds = Array.from({ length: puffs.count }, (_, i) => iState.getW(i));
+      expect(kinds).toContain(SLEET);
+      const i = kinds.indexOf(THUNDERHEAD);
+      expect(i).toBeGreaterThanOrEqual(0);
+      return new T.Color(iTint.getX(i), iTint.getY(i), iTint.getZ(i));
+    };
+    w.go(25);
+    const grey = sample(0, .3), sunny = sample(1, .3), night = sample(1, .83);
+    expect(grey.b / grey.r).toBeLessThan(1.3);
+    expect(sunny.r).toBeGreaterThan(grey.r);
+    expect(night.r).toBeLessThan(sunny.r);
+    expect(sim.gods[0].alignment).toBe(-1000);
   });
 
   it('scars lie on the real triangles of the changed ground and are rebuilt only with it', () => {

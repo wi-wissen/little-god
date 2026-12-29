@@ -3,7 +3,7 @@ import * as T from 'three';
 import { clamp, seeded, ss } from '../kit/random.js';
 import { CHARGE, WONDERS } from '../../sim/data/wonders.js';
 import { STEP_S, evilOf } from './shared.js';
-import { CLOUD } from './puffs.js';
+import { SLEET, THUNDERHEAD } from './puffs.js';
 import { MARK } from './decals.js';
 import { ORB } from './orbs.js';
 import { RIFT } from './scars.js';
@@ -17,7 +17,7 @@ const TONE = { siren: ['#ffd48a', '#8fb0ff'], earthquake: ['#ff7424', '#6fb4ff']
 const TINT = Object.fromEntries(Object.entries(TONE).map(([k, v]) => [k, v.map((c) => new T.Color(c))]));
 const SONG_GLINT = [['#ffe08a', '#fff3cf', '#ffc2a0'], ['#cfe4ff', '#8fb0ff']];
 const DUST = [['#cdb88f', '#b9a27c', '#a38a62'], ['#6d7484', '#4d5260']], CLOD = [['#6b4f36', '#8a6f50', '#7a6248'], ['#2c2f3a', '#565f74']];
-const STORM = new T.Color('#384768'), ICE = ['#dffaff', '#a6d7f8', '#96b5dc'];
+const OVERCAST = new T.Color('#484c50'), CLEAR = new T.Color('#fff8ec'), ICE = ['#dffaff', '#a6d7f8', '#96b5dc'];
 const { earthquake: QUAKE, worldtree: TREE, hailstorm: HAIL } = WONDERS;
 const side = (evil) => (evil > 0.5 ? 1 : 0);
 
@@ -129,11 +129,27 @@ export class Wonders {
 
   clouds(r, k) {
     const { puffs, calm } = this.k;
-    for (let i = 0; i < 17; i++) {
-      const t = i * 2.4 + (calm ? 0 : r.age * 0.09), d = Math.sqrt(i / 16) * 16;
-      const shade = 0.6 + (i % 5) * 0.57;
-      puffs.add(r.x + Math.sin(t) * d, r.y + 20 + shade * 3 + Math.cos(i * 3) * 1.2, r.z + Math.cos(t) * d,
-        8 + i % 4, (r.seed + i * 0.37) % 1, k * 0.84, 1, CLOUD, STORM.r * shade, STORM.g * shade, STORM.b * shade, 0);
+    // Use the very same clouds and shade as the sky above the town. They already
+    // include daylight, weather, the land's tint and the local alignment of this view.
+    const { mood, weather } = this.ctx.world;
+    const light = mood?.cloud ?? CLEAR, shadow = mood?.cloudShade ?? OVERCAST;
+    const sun = ss(.15, .85, this.ctx.align.at(r.x, r.z)) * (1 - (weather?.deck ?? 0));
+    const tint = r.tint ??= new T.Color();
+    const count = calm ? 15 : 27;
+    for (let i = 0; i < count; i++) {
+      const t = i * 2.4 + (calm ? 0 : r.age * 0.065), d = Math.sqrt(i / count) * 16;
+      const up = (1 - d / 20) * (i % 3 === 0 ? 11 : 5) + Math.cos(i * 3) * 1.5;
+      const top = ss(-1, 10, up);
+      // A dense grey underside, with the sun catching the higher rolls.
+      tint.copy(shadow).lerp(light, .08 + top * .36).multiplyScalar((.36 + .27 * top) * (1 - .68 * sun));
+      puffs.add(r.x + Math.sin(t) * d, r.y + 23 + up, r.z + Math.cos(t) * d,
+        7.5 + i % 4, (r.seed + i * .37) % 1, k * .96, 1 - sun, THUNDERHEAD, tint.r, tint.g, tint.b, 0);
+    }
+    tint.copy(shadow).lerp(light, .2).multiplyScalar(.85 - .53 * sun);
+    for (let i = 0; i < 7; i++) {
+      const t = i * 2.4, d = Math.sqrt(i / 7) * 13;
+      puffs.add(r.x + Math.sin(t) * d, r.y + 13, r.z + Math.cos(t) * d,
+        8, (r.seed + i * .27) % 1, k * .63, 1 - sun, SLEET, tint.r, tint.g, tint.b, 14);
     }
   }
 
@@ -150,15 +166,16 @@ export class Wonders {
     // Fixed cohorts: each stone accelerates, then shatters where its trail ends.
     for (let i = 0; i < (calm ? 16 : 44); i++) {
       const f = r.age * 1.24 + i * 0.618, q = f % 1, a = i * 2.4 + Math.floor(f) * 1.7;
-      const d = r.r * Math.sqrt((i * 0.379 + 0.04) % 1), x = r.x + Math.sin(a) * d, z = r.z + Math.cos(a) * d;
+      const d = r.r * Math.sqrt((i * 0.379 + 0.04) % 1), drift = 3.8 * (1 - q);
+      const x = r.x + Math.sin(a) * d - Math.sin(r.rot) * drift, z = r.z + Math.cos(a) * d - Math.cos(r.rot) * drift;
       let floor = ground(x, z);
       for (const m of shields) {
         const sx = m.x / 1000, sz = m.z / 1000, h = (m.r / 1000) ** 2 - (x - sx) ** 2 - (z - sz) ** 2;
         if (h > 0) floor = Math.max(floor, ground(sx, sz) + Math.sqrt(h));
       }
-      const y = floor + (1 - q * q) * Math.max(0, r.y + 23 - floor), size = (0.25 + 0.68 * strength) * (0.7 + i % 4 * 0.15);
-      lumps.add(x, y, z, size, ORB.ice, 0, q, i + r.age * 3);
-      if (!calm && i % 3 === 0) streaks.line([x, y + q * 2.4, z], [x, y, z], { w: size * 0.4, colour: '#a4d6fd', alpha: 0.38, life: 0.09 });
+      const y = floor + (1 - q * q) * Math.max(0, r.y + 23 - floor), size = (0.21 + 0.60 * strength) * (0.46 + i % 5 * 0.17);
+      lumps.add(x, y, z, size, ORB.ice, 0, i * .37, i + r.age * 3);
+      if (!calm && i % 2 === 0) streaks.line([x - .42 * Math.sin(r.rot), y + q * 4.8, z - .42 * Math.cos(r.rot)], [x, y, z], { w: .025, w2: size * .5, colour: '#a4c9d6', alpha: .47, life: .09 });
       if (q + dt * 1.24 >= 1) emit({ x, y: floor + 0.2, z, count: 4, colour: ICE, spread: size, speed: 3, up: 3, size: size * 0.35, life: 0.6, gravity: 12, bounce: 0.3 });
     }
     if (!calm && (r.wait -= dt) < 0) {
