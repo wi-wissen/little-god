@@ -1,13 +1,12 @@
-// The torn and the burning ground of the great miracles: rift and volcano. A patch of the land's own triangles (so it fits exactly, even
+// The torn and burning ground of the Hellmouth. A patch of the land's own triangles (so it fits exactly, even
 // in a trench) with a shader that draws the rest. One draw call; rebuilt only when the ground or the set of scars changes.
 
 import * as T from 'three';
-import { ss } from '../kit/random.js';
 import { GRID, STEP } from '../../sim/terrain.js';
 import { END, PLACE, fxMaterial } from './shared.js';
 import { glsl } from './tones.js';
 
-export const SCARS = 4, RIFT = 0, LAVA = 1;
+export const SCARS = 4, RIFT = 0;
 const varyings = 'varying vec3 vGround;\nvarying float vScar;';
 const vertex = `
 attribute float aScar;
@@ -20,7 +19,7 @@ void main() {
 const fragment = `
 uniform vec4 uAt[ ${SCARS} ]; // x, z, sine and cosine of the direction
 uniform vec4 uForm[ ${SCARS} ]; // kind, evil, age, seed
-uniform vec4 uRift[ ${SCARS} ]; // rift: from, to, width, light. lava: radius, reach 0 … 1, heat, -
+uniform vec4 uRift[ ${SCARS} ]; // rift: from, to, width, light.
 uniform float uFade[ ${SCARS} ];
 void main() {
   int s = int( vScar + 0.5 );
@@ -41,11 +40,15 @@ void main() {
     // Walls in layers that sink into the dark
     float t = clamp( off / max( edge, 0.1 ), 0.0, 1.0 ), layer = 0.5 + 0.5 * sin( t * 19.0 + n.g * 7.0 + jag );
     col = mix( ${glsl('depth')}, ${glsl('wall')} * ( 0.45 + 0.75 * layer ) * day, smoothstep( 0.5, 0.97, t ) );
-    // A narrow line of light far below, broken here and there
+    // Magma under moving plates of crust. The warning glows before the ground gives way.
     float bend = ( n.r - 0.5 ) * 2.6 + ( abs( fract( along / 3.7 + seed ) * 2.0 - 1.0 ) - 0.5 ) * mix( 0.5, 1.3, evil );
     float line = abs( side - bend * smoothstep( 0.0, 0.6, open ) );
     float vein = sinks( 0.34, 0.1, line ) * smoothstep( 0.3, 0.45, n.g ), haze = exp( - line * 1.3 );
-    col += ${glsl('riftLight')} * ( haze * 0.07 + vein ) * more.w * smoothstep( 0.1, 0.5, open );
+    float crust = texture2D( uNoise, vec2( side * 0.17, along * 0.055 - uTime * 0.044 ) ).b;
+    vec3 lava = mix( ${glsl('lava')}, ${glsl('lavaVent')}, n.r );
+    float pool = sinks( 0.62, 0.29, t ) * smoothstep( 0.16, 0.62, open );
+    col = mix( col, mix( lava, ${glsl('lavaCrust')}, smoothstep( 0.22, 0.53, crust ) ), pool * more.w );
+    col += ${glsl('riftLight')} * ( haze * 0.24 + vein ) * more.w;
     // Torn soil outside, and cracks that run into the grass
     float ragged = 5.6 + jag * 0.9 + ( n.g - 0.5 ) * 3.0 + net * 1.6;
     float soil = sinks( ragged + 1.5, ragged, off ) * live * smoothstep( 0.02, 0.2, more.z );
@@ -57,48 +60,18 @@ void main() {
     float fine = sinks( 0.05, 0.015, net ) * sinks( edge + 4.0, edge + 1.0, off ) * live;
     crack = max( crack, fine * 0.8 );
     vec3 earth = ${glsl('soil')} * ( 0.55 + 0.9 * n.a ) * day;
-    earth = mix( earth, ${glsl('depth')}, crack ) + ${glsl('riftLight')} * crack * more.w * exp( - way * 0.9 ) * 0.25;
+    earth = mix( earth, ${glsl('depth')}, crack ) + ${glsl('riftLight')} * crack * more.w * exp( - way * 0.35 );
+    float seam = sinks( 0.26, 0.03, abs( side - bend ) ) * live * more.w;
+    earth += ${glsl('lavaVent')} * seam;
+    crack = max( crack, seam );
     col = mix( earth, col, hole );
     a = max( hole, max( soil * 0.94, crack * 0.92 ) );
-  } else {
-    float dist = length( d ), r = dist / more.x, ang = atan( d.y, d.x + 1e-5 );
-    // Ground of dark, rough basalt, lit from one side
-    vec4 m = texture2D( uNoise, ( vGround.xz + vec2( 0.7, 0.4 ) ) * 0.043 + seed );
-    float rough = clamp( 0.5 + ( n.a - m.a ) * 1.7 + ( n.r - m.r ) * 4.0, 0.0, 1.0 );
-    vec3 rock = mix( ${glsl('basalt')}, ${glsl('basaltLight')}, rough * ( 0.4 + 0.6 * n.g ) ) * day;
-    // Four streams, each with its own place, bends, width and length
-    float turn = ang / 6.2831853 * 4.0 + seed * 4.0 + ( n.r - 0.5 ) * 0.9 * smoothstep( 0.1, 0.4, r );
-    float id = mod( floor( turn ), 4.0 ), toss = fract( sin( id * 12.9898 + seed * 78.233 + 1.0 ) * 437.585 ), other = fract( toss * 17.3 );
-    float bends = ( sin( dist * 0.95 + toss * 6.28 ) * 0.62 + sin( dist * 0.43 + other * 6.28 ) * 0.9 ) * smoothstep( 1.5, 5.0, dist );
-    // Evil: the bends break into corners
-    float corners = ( abs( fract( dist * 0.21 + toss ) * 2.0 - 1.0 ) - 0.5 ) * 2.6 * smoothstep( 1.5, 4.0, dist );
-    float lie = ( fract( turn ) - 0.5 - ( other - 0.5 ) * 0.62 ) * 1.5708 * dist - mix( bends, corners, evil ), across = abs( lie );
-    float swell = texture2D( uNoise, vec2( dist * 0.05, toss ) ).g;
-    float width = mix( 0.55 + 0.75 * other + ( swell - 0.5 ) * 0.9, 0.42 + 0.3 * other, evil ) * ( 0.75 + 0.35 * r );
-    float reach = more.y * ( 0.62 + 0.6 * toss ), stream = sinks( 0.18, - 0.12, across - max( width, 0.2 ) ) * sinks( reach + 0.05, reach - 0.05, r );
-    // Dark crust drifts down on it; it glows through the cracks and along the middle
-    vec2 drift = vec2( lie * 0.12 + toss, dist * 0.06 - uTime * 0.028 );
-    float plates = texture2D( uNoise, drift ).b, thin = texture2D( uNoise, drift * 1.7 + 0.3 ).r;
-    float bare = max( sinks( 0.16, 0.03, plates ), smoothstep( 0.46, 0.6, thin + ( 0.5 - r ) * 0.35 ) );
-    vec3 hue = mix( ${glsl('lava')}, ${glsl('lavaFoot')}, smoothstep( 0.35, 1.0, r + ( thin - 0.5 ) * 0.5 ) );
-    hue = mix( hue, ${glsl('lavaVent')}, sinks( 0.32, 0.12, r ) );
-    vec3 flow = mix( ${glsl('lavaCrust')}, hue, bare * sinks( 1.0, 0.55, across / max( width, 0.2 ) * 0.8 ) );
-    float pool = sinks( 0.15, 0.1, r + ( n.r - 0.5 ) * 0.08 );
-    flow = mix( flow, mix( hue, ${glsl('lavaVent')}, 0.5 + 0.5 * thin ), pool );
-    // Red light on the rock beside the stream, thin glowing cracks near the vent
-    float beside = exp( - max( across - width, 0.0 ) * 1.6 ) * sinks( reach + 0.08, reach - 0.1, r );
-    float veins = sinks( 0.05, 0.012, net ) * sinks( mix( 0.45, 0.8, evil ), 0.15, r ) * step( 0.05, more.y );
-    float hot = max( stream, pool );
-    col = mix( rock + ${glsl('lavaFoot')} * ( beside * 0.22 + veins * 0.8 ) * more.z, mix( ${glsl('lavaCrust')}, flow, more.z ), hot );
-    a = max( sinks( 1.2, 0.9, r + ( n.r - 0.5 ) * 0.5 + ( net - 0.25 ) * 0.25 ) * 0.97, stream * more.z );
   }
   a *= uFade[ s ];
   ${END}
 }`;
 export const SCAR = { vertex, fragment, varyings, attributes: { aScar: 1 } };
 
-/** Boulders and ribs in metres that make the smooth cone rough; nothing at the vent and at the foot. r 0 … 1 of the patch */
-const rough = (i, j, r) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5; return (h - Math.floor(h)) ** 2 * 0.8 * ss(0.12, 0.25, r) * (1 - ss(0.6, 0.8, r)); };
 
 export class Scars {
   constructor(ctx, common) {
@@ -132,7 +105,7 @@ export class Scars {
     this.builds++;
     this.list.forEach((l, s) => {
       const r = Math.hypot(l.long, l.wide), ids = new Map(), to = (v) => Math.max(0, Math.min(GRID - 2, v));
-      const point = (i, j) => { const k = j * GRID + i; let q = ids.get(k); if (q === undefined) { q = P.length / 3; ids.set(k, q); P.push(i * m, Math.max(0, heights[k] / 1000) + 0.03 + (l.kind === LAVA ? rough(i, j, Math.hypot(i * m - l.x, j * m - l.z) / l.long) : 0), j * m); S.push(s); } return q; };
+      const point = (i, j) => { const k = j * GRID + i; let q = ids.get(k); if (q === undefined) { q = P.length / 3; ids.set(k, q); P.push(i * m, Math.max(0, heights[k] / 1000) + 0.03, j * m); S.push(s); } return q; };
       for (let j = to(Math.floor((l.z - r) / m)); j <= to(Math.ceil((l.z + r) / m)); j++) for (let i = to(Math.floor((l.x - r) / m)); i <= to(Math.ceil((l.x + r) / m)); i++) {
         const dx = (i + 0.5) * m - l.x, dz = (j + 0.5) * m - l.z;
         if (Math.abs(dx * l.sin + dz * l.cos) > l.long + m || Math.abs(dx * l.cos - dz * l.sin) > l.wide + m) continue;

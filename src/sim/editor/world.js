@@ -19,6 +19,7 @@ import { M, TICKS_PER_SECOND } from '../fixed.js';
 import { Hasher } from '../hash.js';
 import { ANIMALS, HERD } from '../data/animals.js';
 import { ARMS } from '../data/army.js';
+import { currentPlan } from '../saveVersion.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CREATURE } from '../data/creature.js';
 import { NATURE } from '../data/nature.js';
@@ -113,7 +114,7 @@ const READ = {
     ...maybe(t, 'threshold', (v) => whole(v, 'threshold', 0, 10_000_000)), ...maybe(t, 'stock', (v) => list(v, 'stock', 3).map((n) => whole(n, 'stock', 0, 1_000_000))),
     ...maybe(t, 'buildings', (v) => list(v, 'buildings', LIMITS.buildings).map((b) => {
       const [type, x, z, rot = 0, more] = list(b, 'building', 5), half = (n) => (whole(typeof n === 'number' ? n * 2 : n, 'building', -400, 400) / 2);
-      return [one(type, 'building', Object.keys(BUILDINGS).filter((k) => k !== 'centre')), half(x), half(z), turn(rot), ...(more ? [extras(more)] : [])];
+      return [one(currentPlan(type), 'building', Object.keys(BUILDINGS).filter((k) => k !== 'centre')), half(x), half(z), turn(rot), ...(more ? [extras(more)] : [])];
     })),
     ...maybe(t, 'walls', (v) => list(v, 'walls', LIMITS.walls).map(wall)), ...maybe(t, 'armies', (v) => list(v, 'armies', LIMITS.armies).map(army)), ...maybe(t, 'folk', (v) => list(v, 'folk', LIMITS.folk).map(person)),
     ...(t.god >= 0 ? maybe(t, 'beast', beast) : {}),

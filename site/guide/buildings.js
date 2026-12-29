@@ -24,7 +24,7 @@ export const GROUPS = [
   { id: 'beauty', big: [], half: ['meadow'], cards: ['lamp', 'column', 'fertility'] },
   { id: 'dread', big: [], half: ['cave'], cards: ['pillory', 'prison'] },
   { id: 'war', big: ['gate'], half: ['wall', 'strongWall'], cards: ['armoury', 'archery', 'siegeworks'] },
-  { id: 'wonders', big: ['volcano'], half: [], cards: ['siren', 'earthquake', 'hurricane'] },
+  { id: 'wonders', big: ['worldtree'], half: [], cards: ['siren', 'earthquake', 'hailstorm'] },
 ];
 /** Types of a section in the order of the page */
 export const typesOf = (g) => [...g.big, ...g.half, ...(g.end ?? []), ...g.cards];
@@ -45,7 +45,7 @@ function numbers(c) {
     zealRows: Object.entries(ZEAL.of).map(([k, z]) => [game(c, `building.${k}`), `${n(z.r / M)} m`, ...['field', 'trade'].map((x) => { const [v] = z[x] ?? z.all ?? [0]; return { v, s: v ? `${v > 0 ? '+' : '−'}${Math.abs(v) / 10} %` : '–' }; })]), zealMost: ZEAL.most / 10, zealLeast: Math.abs(ZEAL.least) / 10, near: WORK.homeNear, homeBoost: (WORK.homeBoost - 1000) / 10,
     mana: { cap: n(WORK.manaCap), town: WORK.townFrom, city: WORK.cityFrom, temples: WORK.temples, more: WORK.templeCap / 10, flow: WORK.templeFlow / 10, mood: WORK.manaMood }, pen: { grow: n((CREATURE.growPerDay + CREATURE.growPen) / CREATURE.growPerDay, 1), heal: n(CREATURE.penHeal / CREATURE.sleepHeal, 1) },
     births: { nursery: PEOPLE.births.nursery / 10, fertility: PEOPLE.births.fertility / 10, both: (PEOPLE.births.nursery + PEOPLE.births.fertility) / 10 }, old: PEOPLE.oldAt / 1200, corpse: n(PEOPLE.corpseTicks / 600), buried: n(PEOPLE.buriedAfter / 10), surround: PEOPLE.surround, riot: PEOPLE.riotBelow, joy: PEOPLE.joyAbove, joyWork: PEOPLE.joyWork / 10,
-    arms: ARMS, army: ARMY, safe: SECURITY, top: WALLTOP, load: n(CHARGE.need / (B.volcano.prayers * CHARGE.flow * 60), 0), loadStep: CHARGE.pillory / 10, loadMost: CHARGE.most / 10, day: DAY / 600,
+    arms: ARMS, army: ARMY, safe: SECURITY, top: WALLTOP, load: n(CHARGE.need / (B.worldtree.prayers * CHARGE.flow * 60), 0), loadStep: CHARGE.pillory / 10, loadMost: CHARGE.most / 10, day: DAY / 600,
   };
 }
 
@@ -59,7 +59,7 @@ function price(c, w, type) {
   ]);
 }
 /** So slender that a cut down the middle would leave nothing of them: both halves show the whole thing */
-const SLIM = ['lamp', 'column', 'pillory', 'fertility', 'well', 'nameWell', 'highrise', 'siren', 'earthquake', 'hurricane'];
+const SLIM = ['lamp', 'column', 'pillory', 'fertility', 'well', 'nameWell', 'highrise', 'siren', 'earthquake', 'hailstorm'];
 /** @param {'big'|'half'|'card'} form @param {boolean} [flip] picture on the right */
 function thing(c, w, type, form, flip) {
   const name = game(c, `building.${type}`), [verdict, text] = w.b[type], words = `<p class="verdict-line">${verdict}</p>${text.split('\n').map((p) => `<p>${p}</p>`).join('')}`, head = h3(soft(c, `building.${type}`), id(c, type)), cost = price(c, w, type);

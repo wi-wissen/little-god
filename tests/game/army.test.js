@@ -109,8 +109,8 @@ describe('news from the front', () => {
     hudEvent(g, { type: 'warning', god: 0, town: town.id, by: 1, x: 0, z: 0, in: 600 });
     hudEvent(g, { type: 'warning', god: 1, town: foe.id, by: 0, x: 0, z: 0, in: 600 });
     hudEvent(g, { type: 'rout', id: 1, god: 0, n: 3, x: 5000, z: 5000 });
-    hudEvent(g, { type: 'warning', god: 0, by: 1, wonder: 'volcano', x: 0, z: 0, in: 100 });
-    expect(g.hud.messages.map((m) => m.key)).toEqual(['msg.townTaken', 'msg.warning', 'msg.rout', 'warning.volcano']);
+    hudEvent(g, { type: 'warning', god: 0, by: 1, wonder: 'worldtree', x: 0, z: 0, in: 100 });
+    expect(g.hud.messages.map((m) => m.key)).toEqual(['msg.townTaken', 'msg.warning', 'msg.rout', 'warning.worldtree']);
   });
   it('a burning site of a wonder is one line, until it is out', () => {
     const e = { id: 77, building: 'siren', town: town.id, god: 0, by: 1, x: 1000, z: 2000 };

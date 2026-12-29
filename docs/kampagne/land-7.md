@@ -49,7 +49,7 @@ Zwei Teile. `l7.hold`: 20m halten, eigenes Zentrum steht (`bronze(20000)`). Dana
 Wer schon in den ersten 20m eine Stadt gewinnt, hat das Halten sofort erfüllt.
 
 - **Gut, etwa 80 min:** Schild und Mauer, Verwundete heilen. Die Sirene (falls gewählt oder gekauft) wandelt Angreifer um; ohne sie tun es Kalte Esse als frühes Dorf und das Regenwunder gegen die Asche. Ab 32m leeren sich Schlacke und Glutwacht gleichzeitig: Eindruck 30 000 plus Gunst.
-- **Böse, etwa 80 min:** Die Wellen sind Übung: Züge steigen auf Stufe 4 bis 5. Ab 20m Gegenschlag, Schlacke bis 40m, dann 180 Leute, drei Katapulte und Meteore gegen Glutwacht. Erdbeben oder Vulkanbau verkürzt die Belagerung um etwa 10 min.
+- **Böse, etwa 80 min:** Die Wellen sind Übung: Züge steigen auf Stufe 4 bis 5. Ab 20m Gegenschlag, Schlacke bis 40m, dann 180 Leute, drei Katapulte und Meteore gegen Glutwacht. Der Höllenschlund kann eine Bresche in die Mauer schlagen.
 
 ## Nebenaufträge
 

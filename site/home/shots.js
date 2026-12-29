@@ -15,7 +15,7 @@ const LIFT = { ...VILLAGE, day: 0.6, hand: { at: [-10.5, 12.5, 27], pose: 'grab'
 const CITY = { land: 'city', good: 1, ticks: 200 };
 /** The moment before: the stone hangs over the square */
 const FALL = { land: 'village', good: 0.7, ticks: 301, day: 0.79, effect: { key: 'meteor', at: [8, -4], ticks: 9 } };
-const WAKE = { land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'volcano', at: [14, -6], ticks: 110 } };
+const WAKE = { land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'worldtree', at: [14, -6], ticks: 95 } };
 export const SHOTS = [
   ...PROMO,
   { ...LIFT, ...LYING, name: 'do-lift', fov: 36, from: [-15.6, 9.6, 39.5], to: [-13.6, 12.7, 27] },
@@ -28,8 +28,8 @@ export const SHOTS = [
   { ...VILLAGE, ...UPRIGHT, name: 'do-rain-tall', good: 0.9, day: 0.3, fov: 60, from: [-30, 3.4, 56], to: [4, 12, 26], effect: { key: 'water', at: [4, 30] } },
   { ...FALL, ...LYING, name: 'do-meteor', fov: 48, from: [-9, 2.4, 26], to: [1, 12, -4] },
   { ...FALL, ...UPRIGHT, name: 'do-meteor-tall', ticks: 303, fov: 62, from: [-9, 2.4, 26], to: [5, 11, -4] },
-  { ...WAKE, ...LYING, name: 'do-wonder', fov: 44, from: [58, 8, 30], to: [7.9, 10, 7.3] },
-  { ...WAKE, ...UPRIGHT, name: 'do-wonder-tall', fov: 58, from: [58, 8, 30], to: [13, 16, -5] },
+  { ...WAKE, ...LYING, name: 'do-wonder', fov: 44, from: [60, 19, 60], to: [5, 22, -1] },
+  { ...WAKE, ...UPRIGHT, name: 'do-wonder-tall', fov: 58, from: [60, 19, 59], to: [14, 20, -6] },
   ...['', '-tall'].flatMap((t) => [['night', { lamps: 0 }], ['dawn', { day: 0.03, after: 0 }]].map(([n, o]) => ({ ...STREET, ...(t ? UPRIGHT : LYING), ...(t ? DOWN : AHEAD), day: 0.845, after: 150, ...o, name: n + t }))),
   ...['', '-tall'].flatMap((t) => [['1', 1], ['half', 0.5], ['0', 0]].map(([n, good]) => ({ ...STAGE, ...(t ? STAGE_TALL : {}), name: `soul-${n}${t}`, soul: good, size: t ? VIEW.upright.size : VIEW.size, ...(t ? { widths: [720, 1440] } : { still: [3840, 2160], widths: [1280, 2560, 3840] }), quality: 48 }))),
 ];

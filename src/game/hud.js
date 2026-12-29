@@ -25,6 +25,7 @@ import { LANDS } from '../sim/lands/index.js';
 import { isShared } from '../sim/systems/seats.js';
 import { impressOf } from '../sim/systems/impress.js';
 import { aweOf, claimOf, favourOf, fearOf } from '../sim/systems/convert.js';
+import { WONDERS } from '../sim/data/wonders.js';
 import { wondersOf } from '../sim/systems/wonders.js';
 import { duelOf } from '../sim/systems/duel.js';
 import { ARMS } from '../sim/data/army.js';
@@ -413,6 +414,7 @@ const stillSaid = (text) => typeof text !== 'string' || !/^(l\d|end|after|any)\.
 // ---------- every refresh ----------
 
 function cardOf(engine, e, own) {
+  if (e?.kind === 'wonder' && e.type === 'worldtree' && e.hp > 0) return { id: e.id, kind: e.kind, hp: e.hp, max: WONDERS.worldtree.hp, seconds: seconds(e.until - engine.sim.tick) };
   const { sim, god } = engine;
   if (e?.kind === 'person') return personCard(sim, e, god);
   if (e?.kind === 'creature') return own?.id === e.id ? own : creatureCard(sim, e, god);

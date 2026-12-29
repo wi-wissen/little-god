@@ -1,4 +1,4 @@
-// Letting a great miracle loose: a place, and for earthquake and hurricane the direction they run in. Pressing sets the place,
+// Letting a great miracle loose: a place, and for earthquake and hailstorm the direction they run in. Pressing sets the place,
 // pulling turns it; the mouse lets it go at once, a finger confirms with ✓.
 
 import { WONDERS } from '../../sim/data/wonders.js';
@@ -6,9 +6,9 @@ import { wrap } from '../../sim/fixed.js';
 import { GroundTool, isTouch, mm } from './base.js';
 
 /** These run in a direction; a pull shorter than this (m) keeps it */
-const RUNS = ['earthquake', 'hurricane'], PULL = 5;
-/** Strip that is hit (mm); from: 0 it lies around the place, 1 it begins there. The storm wanders, its strip is only the first direction. */
-const { earthquake: Q, hurricane: H } = WONDERS, STRIP = { earthquake: { w: 2 * Q.edge, d: Q.length, from: 0 }, hurricane: { w: 2 * H.r, d: (H.speed * H.ticks) / 2, from: 1 } };
+const RUNS = ['earthquake', 'hailstorm'], PULL = 5;
+/** Strip that is hit (mm); from: 0 it lies around the place, 1 it begins there. The storm stops at the edge of the map. */
+const { earthquake: Q, hailstorm: H } = WONDERS, STRIP = { earthquake: { w: 2 * Q.edge, d: Q.length, from: 0 }, hailstorm: { w: 2 * H.r, d: H.speed * H.ticks, from: 1 } };
 
 export class WonderTool extends GroundTool {
   code = ''; at = null; from = null; touch = false;

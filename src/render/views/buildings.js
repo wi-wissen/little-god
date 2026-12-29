@@ -12,6 +12,7 @@ import { dayTick } from '../../sim/readings.js';
 import { crop } from '../placeholders/buildings.js';
 import { miraclesOf } from '../../sim/systems/miracles.js';
 import { has, i18n, t as words } from '../../i18n/index.js';
+import { gardens } from '../town/sunDome.js';
 import { createPlaques } from '../town/plaques.js';
 import { createOrbs } from '../town/orbs.js';
 import { createFlames } from '../town/flames.js';
@@ -75,7 +76,6 @@ const bend = (f, form, out) => { const k = 1 - ss(0.15, 0.75, form); return out.
 export function sizeOf(b, q) {
   if (q.only < 0) return 2;
   if (b.type === 'altar' && Math.hypot(q.x, q.z) < 0.5) return 1.7;
-  if (b.type === 'volcano' && q.y > 10) return 2;
   return b.type === 'lamp' ? 0.5 : 0.65;
 }
 
@@ -111,6 +111,7 @@ export function createBuildings(ctx, models = source) {
   const { building, corner, delivered, far: lightOf, farReady, fieldLayout, given, near: nearOf, nightGlow, prop, stand, threads, want } = models;
   const root = new T.Group(), { rnd, rr } = seeded(77), pools = new Map(), recs = new Map(), ghosts = [], high = ctx.quality.tier === 'high';
   root.name = 'buildings';
+  const domes = gardens(ctx, root);
   ctx.scene.add(root);
   const batches = batchesOf(ctx.scene, ctx.quality.tier);
   /** Orbs of the player for the hand (src/game/floats.js) */
@@ -551,7 +552,7 @@ export function createBuildings(ctx, models = source) {
 
   return {
     /** For tests and the debug display */
-    stats: { pools, recs, ghosts, flames, orbs, plaques, turning, windows, get waiting() { return models.waiting; }, get builds() { return builds; } },
+    stats: { pools, recs, domes: domes.records, ghosts, flames, orbs, plaques, turning, windows, get waiting() { return models.waiting; }, get builds() { return builds; } },
     update(frame) {
       const { dt, time } = frame, night = ctx.world.daylight === undefined ? nightShare(dayPhase(dayTick(ctx.sim))) : 1 - ctx.world.daylight;
       uniforms.uTime.value = time % 3600; uniforms.uNight.value = nightGlow.value = night;
@@ -571,6 +572,7 @@ export function createBuildings(ctx, models = source) {
       if (dirty && (waited > 0.1 || ghosts.length || fluid || !builds)) refill();
       lighten(); if (EVENING) windows.update(dt);
       if (turning.length) rotate(dt);
+      domes.update(frame, recs);
       ground.update(dt);
       flames.update();
       smoke(dt, night);
@@ -585,7 +587,7 @@ export function createBuildings(ctx, models = source) {
         if (r) { dust(r.b.x / 1000, r.b.z / 1000, r.b.w / 1700, 12, r.form, 0.8); emit({ x: r.b.x / 1000, y: r.y + r.b.h / 1400, z: r.b.z / 1000, count: 18, colour: r.form > 0.4 ? ['#ffe08a', '#fff3c8'] : ['#9fdcff', '#dfe9ff'], spread: r.b.w / 2200, speed: 1.6, up: 2.4, size: 0.3, life: 1.4, gravity: 1.4, glow: 1, soft: 0.6 }); }
       }
     },
-    rebuild() { recs.clear(); pedestals.clear(); alignV = -1; ghosts.length = 0; sim = null; tick = -1; dirty = true; builds = 0; for (const l of lights) { l.userData.at = l.userData.goal = null; l.intensity = 0; } places = []; load(); ground.now(); },
-    dispose() { for (const p of pools.values()) p.dispose(); pools.clear(); flames.dispose(); orbs.dispose(); plaques.dispose(); batches.dispose(); for (const l of lights) l.dispose(); ctx.scene.remove(root); },
+    rebuild() { domes.reset(); recs.clear(); pedestals.clear(); alignV = -1; ghosts.length = 0; sim = null; tick = -1; dirty = true; builds = 0; for (const l of lights) { l.userData.at = l.userData.goal = null; l.intensity = 0; } places = []; load(); ground.now(); },
+    dispose() { domes.reset(); for (const p of pools.values()) p.dispose(); pools.clear(); flames.dispose(); orbs.dispose(); plaques.dispose(); batches.dispose(); for (const l of lights) l.dispose(); ctx.scene.remove(root); },
   };
 }

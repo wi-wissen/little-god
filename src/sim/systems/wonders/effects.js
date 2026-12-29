@@ -3,7 +3,7 @@
 
 import { release } from '../army/muster.js';
 import { WONDERS as W } from '../../data/wonders.js';
-import { TRIG, TURN, dist, dist2, heading, icos, idiv, isin, wrap } from '../../fixed.js';
+import { TRIG, dist2, icos, idiv, isin, wrap } from '../../fixed.js';
 import { walkable } from '../../nav.js';
 import { allied } from '../../relations.js';
 import { SIZE } from '../../terrain.js';
@@ -12,12 +12,12 @@ import { deed } from '../alignment.js';
 import { damage } from '../build.js';
 import { won } from '../convert.js';
 import { maxHp } from '../creature.js';
-import { igniteAround, kindleGround } from '../fire.js';
-import { isRooted, plantRock } from '../flora.js';
+import { quench } from '../fire.js';
+import { worldtree } from './worldtree.js';
 import { harm, isTarget, ownerOf } from '../miracles/harm.js';
 import { shielded } from '../miracles/shield.js';
 import { hurt, leaveTown } from '../people.js';
-import { launch, onLand } from '../physics.js';
+import { onLand } from '../physics.js';
 import { eachPoint, shift } from './ground.js';
 
 const FAR = 33000;
@@ -134,104 +134,47 @@ const earthquake = {
   danger: (m) => { const out = []; for (let n = 0; n < W.earthquake.segments; n += 2) { const s = segment(m, n), p = at(m, m.rot, s.to); out.push([p.x, p.z]); } return out; },
 };
 
-// ---------- hurricane ----------
+// ---------- hailstorm ----------
 
-const hurricane = {
-  ticks: () => W.hurricane.ticks,
-  start(sim, m) { m.dir = m.rot; },
-  tick(sim, m, t) {
-    const w = W.hurricane;
-    m.dir = wrap(m.dir + sim.rng.range(-w.bend, w.bend));
-    const x = m.x + idiv(isin(m.dir) * w.speed, TRIG), z = m.z + idiv(icos(m.dir) * w.speed, TRIG);
-    // It turns back at the edge of the world
-    if (x < w.r || z < w.r || x >= SIZE - w.r || z >= SIZE - w.r) m.dir = wrap(m.dir + 2048); else sim.move(m, x, z);
-    if (t % w.every === 0) lift(sim, m);
-    if (t % 10 === 0) {
-      for (const b of sim.near(m.x, m.z, w.r + FAR, 'building')) if (edgeDist(b, m.x, m.z) <= idiv(w.r, 2)) harm(sim, b, w.damage, m.type, m.god);
-      for (const c of sim.near(m.x, m.z, w.r, 'creature')) if (isTarget(c)) harm(sim, c, w.damage, m.type, m.god);
-    }
-  },
-  danger: (m) => [[m.x, m.z]],
-};
-function lift(sim, m) {
-  const w = W.hurricane;
-  let room = Math.min(w.lift, w.flying - Object.keys(sim.sys.physics.bodies).length);
-  if (room <= 0) return;
-  const all = sim.near(m.x, m.z, w.r).filter((e) => loose(e) && (isBody(e) || e.kind === 'animal' ? isTarget(e) : e.kind === 'tree' || e.kind === 'pile' || (e.kind === 'rock' && e.size < 1000)));
-  const from = all.length ? sim.rng.int(all.length) : 0;
-  for (let i = 0; i < all.length && room > 0; i++) {
-    const e = all[(from + i) % all.length];
-    if (isRooted(e) && e.kind === 'tree' && sim.rng.int(1000) >= w.tree) continue;
-    if (shielded(sim, e.x, e.z, w.spark) <= 0) { room--; continue; }
-    if (e.kind === 'tree' && !e.uprooted) { uproot(sim, m, e); sim.emit('treeFelled', { id: e.id, by: m.id, x: e.x, z: e.z, dir: m.dir, god: m.god }); }
-    // Round about the eye
-    const a = wrap(heading(e.x - m.x, e.z - m.z) + 1024 - sim.rng.int(500)), side = sim.rng.range(...w.side);
-    launch(sim, e, { x: e.x, y: Math.max(0, sim.terrain.heightAt(e.x, e.z)) + 1000, z: e.z, vx: idiv(isin(a) * side, TRIG) + 0, vy: sim.rng.range(...w.up), vz: idiv(icos(a) * side, TRIG) + 0 }, m.god);
-    room--;
+const roof = (b) => !b.site && !['field', 'meadow', 'wall', 'strongWall', 'lamp', 'column', 'pillory', 'well', 'fertility', 'nameWell', 'graveyard'].includes(b.type);
+
+function hail(sim, m, t) {
+  const w = W.hailstorm, hit = w.first + idiv((w.last - w.first) * t, w.ticks - w.every);
+  quench(sim, m.x, m.z, w.r);
+  const buildings = sim.near(m.x, m.z, w.r + FAR, 'building').filter((b) => edgeDist(b, m.x, m.z) <= w.r);
+  const roofs = buildings.filter(roof);
+  // A roof protects its occupants even on the volley that brings it down.
+  for (const e of sim.near(m.x, m.z, w.r)) {
+    if ((!isBody(e) && e.kind !== 'creature') || !isTarget(e)) continue;
+    if (allied(sim, m.god, ownerOf(sim, e))) continue;
+    if (isBody(e) && !e.fly && !e.wall && roofs.some((b) => !edgeDist(b, e.x, e.z))) continue;
+    harm(sim, e, hit, m.type, m.god);
   }
+  for (const b of buildings) {
+    if (allied(sim, m.god, ownerOf(sim, b))) continue;
+    const through = harm(sim, b, hit, m.type, m.god);
+    if (!through || b.type !== 'field' || b.site || !b.hp) continue;
+    const ripe = b.ripe ?? 0;
+    b.ripe = Math.max(0, ripe - idiv(w.crop * through, hit));
+    if (b.crop) b.crop = idiv(b.crop * b.ripe, Math.max(1, ripe)) || undefined;
+    b.care = 0;
+  }
+  sim.emit('hail', { id: m.id, x: m.x, z: m.z, hit });
 }
 
-// ---------- volcano ----------
-
-const volcano = {
-  ticks: () => W.volcano.ticks,
-  start(sim, m) {
-    const w = W.volcano;
-    m.n = 0; m.bombs = [];
-    for (const b of sim.near(m.x, m.z, w.cone + FAR, 'building')) if (edgeDist(b, m.x, m.z) < w.cone) devourBuilding(sim, m, b, w.centre);
-    for (const e of sim.near(m.x, m.z, w.cone)) {
-      const d = dist(e.x, e.z, m.x, m.z);
-      if (e.kind === 'tree' && loose(e) && shielded(sim, e.x, e.z, 60) > 0) { uproot(sim, m, e); sim.remove(e); gone(sim, m, e); continue; }
-      if (e.kind === 'building' || !isTarget(e) || e.fly) continue;
-      harm(sim, e, w.core - idiv(w.core * d, w.cone) + 30, m.type, m.god);
-      if (sim.get(e.id) !== e || e.kind === 'creature') continue;
-      const a = heading(e.x - m.x, e.z - m.z);
-      launch(sim, e, { x: e.x, y: sim.terrain.heightAt(e.x, e.z) + 500, z: e.z, vx: idiv(isin(a) * w.push, TRIG) + 0, vy: w.push, vz: idiv(icos(a) * w.push, TRIG) + 0 }, m.god);
-    }
-    // The shape of the cone with a crater; each step adds a part
-    m.ground = [];
-    eachPoint(sim, m.x, m.z, w.cone, (k, x, z) => {
-      const d = dist(x, z, m.x, m.z);
-      if (d < w.cone) m.ground.push(k, d < 2500 ? idiv(w.height * 700, 1000) : idiv(w.height * (w.cone - d), w.cone - 2500));
-    });
-  },
+const hailstorm = {
+  ticks: () => W.hailstorm.ticks,
   tick(sim, m, t) {
-    const w = W.volcano;
-    if (t % w.every === 0) {
-      if (m.n < w.steps) { shift(sim, m.ground, idiv(1000, w.steps)); if (++m.n === w.steps) m.ground = []; }
-      // Water on the cone cools it down
-      for (const r of sim.all('miracle')) if (r.type === 'water' && !r.air && dist(r.x, r.z, m.x, m.z) <= r.r + w.cone) { m.until = Math.max(sim.tick, m.until - w.cool); m.cool = (m.cool ?? 0) + 1; }
-      if (m.cool === 1) sim.emit('cooled', { id: m.id, x: m.x, z: m.z });
-    }
-    if (t % w.bomb === 0 && sim.tick + w.fly < m.until) {
-      const p = at(m, sim.rng.int(TURN), sim.rng.range(...w.rain));
-      m.bombs.push(p.x, p.z, sim.tick + w.fly);
-      sim.emit('lavaBomb', { id: m.id, fromX: m.x, fromY: sim.terrain.heightAt(m.x, m.z), fromZ: m.z, x: p.x, z: p.z, in: w.fly });
-    }
-    while (m.bombs.length && m.bombs[2] <= sim.tick) { const [x, z] = m.bombs.splice(0, 3); land(sim, m, x, z); }
-  },
-  /** A hill of rock stays, with ore at its foot. */
-  end(sim, m) {
-    const w = W.volcano;
-    for (let n = 0; n < w.rocks; n++) {
-      const p = at(m, wrap(m.rot + idiv(TURN * n, w.rocks) + sim.rng.int(300)), w.cone + sim.rng.int(2500)), size = sim.rng.range(...w.rockSize);
-      if (sim.terrain.isWater(p.x, p.z) || sim.near(p.x, p.z, FAR, 'building').some((b) => edgeDist(b, p.x, p.z) < 2500) || sim.nearest(p.x, p.z, 2000)) continue;
-      plantRock(sim, p.x, p.z, { size });
-    }
+    const w = W.hailstorm;
+    if (!(t % w.every)) hail(sim, m, t);
+    const x = m.x + idiv(isin(m.rot) * w.speed, TRIG), z = m.z + idiv(icos(m.rot) * w.speed, TRIG);
+    if (x < 0 || z < 0 || x >= SIZE || z >= SIZE) m.until = sim.tick + 1;
+    else sim.move(m, x, z);
   },
   danger: (m) => [[m.x, m.z]],
 };
-function land(sim, m, x, z) {
-  const w = W.volcano;
-  sim.emit('lavaHit', { id: m.id, x, z, r: w.hit });
-  if (sim.terrain.isWater(x, z)) return;
-  for (const e of sim.near(x, z, w.hit)) if (e.kind !== 'building' && isTarget(e)) harm(sim, e, w.damage, m.type, m.god);
-  for (const b of sim.near(x, z, w.hit + FAR, 'building')) if (edgeDist(b, x, z) <= w.hit) harm(sim, b, w.damage, m.type, m.god);
-  kindleGround(sim, x, z, m.god, w.fuel);
-  igniteAround(sim, x, z, w.hit, 2, m.god);
-}
 
 export const EFFECTS = {
   siren: { ticks: () => W.siren.ticks, tick: (sim, m, t) => { if (t % W.siren.every === 0) sing(sim, m); }, danger: () => [] },
-  earthquake, hurricane, volcano,
+  earthquake, hailstorm, worldtree,
 };

@@ -20,7 +20,7 @@ export default landLike(village, {
     sim.gods[0].mana = 6000; sim.gods[0].tribute = 90000;
     Object.assign(own.stock, { food: 9000, wood: 15000, ore: 15000 });
     build(own, 'armoury', 52, 4, 3072); build(own, 'archery', 52, 24, 3072); build(own, 'siegeworks', 56, 46, 3072);
-    build(own, 'siren', -52, 28, 1024, { charge: CHARGE.need }); build(own, 'volcano', -56, 0, 1024, { charge: CHARGE.need >> 1 });
+    build(own, 'siren', -52, 28, 1024, { charge: CHARGE.need }); build(own, 'worldtree', -56, 0, 1024, { charge: CHARGE.need >> 1 });
     addPlatoon(sim, own, 'sword', 20, X(-30), Z(44), { level: 3 });
     addPlatoon(sim, own, 'bow', 15, X(-44), Z(50), { level: 7 });
     addPlatoon(sim, own, 'catapult', 10, X(34), Z(48));

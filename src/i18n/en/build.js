@@ -65,8 +65,8 @@ export default {
   'building.strongWall': 'Fortified wall', 'building.strongWall.desc': 'Thicker, higher, safer.',
   'building.gate': 'Gatehouse', 'building.gate.desc': 'Lets friends in and makes enemies wait.',
   'building.siren': 'Wonder of the siren', 'building.siren.desc': 'Her song calls soldiers and townspeople to your side.',
-  'building.earthquake': 'Wonder of the earth­quake', 'building.earthquake.desc': 'Tears the ground open under walls.',
-  'building.hurricane': 'Wonder of the hurricane', 'building.hurricane.desc': 'A storm that does as you please.',
-  'building.volcano': 'Wonder of the volcano', 'building.volcano.desc': 'Fire from the deep, wherever you need it.',
+  'building.earthquake': 'Hellmouth', 'building.earthquake.desc': 'Black teeth and a molten pendulum above a crack in the stone.',
+  'building.hailstorm': 'Hailstorm', 'building.hailstorm.desc': 'A tower crowned with spinning ice.',
+  'building.worldtree': 'Sun Dome', 'building.worldtree.desc': 'Prayers grow the World Tree. When the glass opens, it is ready.',
   'building.centre': 'Village square', 'building.centre.desc': 'The heart of the town and its first store.',
 };

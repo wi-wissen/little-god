@@ -11,7 +11,7 @@ import { edgeDist } from '../work/shape.js';
 import { manaCap } from '../work/crew.js';
 import { deed } from './alignment.js';
 import { asked } from './goals/help.js';
-import { inInfluence } from './influence.js';
+import { divineRange } from './influence.js';
 import { groundOf, limitSpeed, onLand } from './physics.js';
 import { EFFECTS, burnPatch, flames } from './miracles/effects.js';
 import { fly } from './miracles/flight.js';
@@ -77,7 +77,7 @@ function end(sim, m) { sim.remove(m); sim.emit('miracleEnd', { id: m.id, miracle
 /** These follow the hand while they are poured. */
 const FOLLOWS = ['water', 'heal', 'fire'];
 /** In the own land everything, where a quest asks for help the rain (R13) */
-const mayCast = (sim, god, key, x, z) => inInfluence(sim, god, x, z) || (key === 'water' && asked(sim, god, x, z));
+const mayCast = (sim, god, key, x, z) => divineRange(sim, god, x, z) || (key === 'water' && asked(sim, god, x, z));
 function follow(sim, m) {
   const h = sim.gods[m.god]?.hand;
   if (h && (h.x !== m.x || h.z !== m.z) && mayCast(sim, m.god, m.type, h.x, h.z)) { if (m.type === 'water') m.way = (m.way ?? 0) + dist(m.x, m.z, h.x, h.z); sim.move(m, h.x, h.z); }

@@ -58,8 +58,8 @@ export const BUILDINGS = {
   gate: B('war', 0, 0, [10, 4, 9], 0, 0, 0, 0, { hp: 2000 }),
   siren: B('big', 7000, 4000, [30, 30, 34], 400000, 3000, 120, 1, { prayers: 40, wonder: 'siren' }),
   earthquake: B('big', 8000, 4000, [30, 30, 34], 600000, 3000, 120, -1, { prayers: 40, wonder: 'earthquake' }),
-  hurricane: B('big', 9000, 4000, [30, 30, 34], 800000, 3000, 120, -1, { prayers: 40, wonder: 'hurricane' }),
-  volcano: B('big', 10000, 4000, [30, 30, 34], 1000000, 3000, 120, -1, { prayers: 40, wonder: 'volcano' }),
+  hailstorm: B('big', 9000, 4000, [30, 30, 34], 800000, 3000, 120, -1, { prayers: 40, wonder: 'hailstorm' }),
+  worldtree: B('big', 10000, 4000, [30, 30, 34], 1000000, 3000, 120, 1, { prayers: 40, wonder: 'worldtree' }),
 };
 
 /** Lowest factor for repeated buildings, permille; special factors */

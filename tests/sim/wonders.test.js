@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
+import { BUILDINGS } from '../../src/sim/data/buildings.js';
+import { fireOn, kindle, quench } from '../../src/sim/systems/fire.js';
+import { divineRange, inInfluence } from '../../src/sim/systems/influence.js';
+import { harm } from '../../src/sim/systems/miracles/harm.js';
+import { useWonder } from '../../src/ai/wonders.js';
 import { M, dist } from '../../src/sim/fixed.js';
+import { Sim } from '../../src/sim/sim.js';
+import { lava } from '../../src/sim/systems/ash.js';
+import { godFrom } from '../../src/sim/systems/goals/carry.js';
 import { addGod } from '../../src/sim/gods.js';
 import { addTown, addBuilding, addPerson } from '../../src/sim/town.js';
 import { saveGame, loadGame } from '../../src/sim/serialize.js';
@@ -18,7 +26,7 @@ import { smallTown } from './towns.js';
 import { cpu } from './cpu.js';
 
 
-const ALL = ['siren', 'earthquake', 'hurricane', 'volcano'];
+const ALL = ['siren', 'earthquake', 'hailstorm', 'worldtree'];
 /** Own town with a charged wonder; everything happens on the free ground north of it. */
 function world(type, { people = 0 } = {}) {
   const w = smallTown({ people }), { sim, at } = w;
@@ -66,7 +74,7 @@ describe('charging', () => {
 
 describe('letting it loose', () => {
   it('needs an own, charged wonder and a place that is neither water nor foreign', () => {
-    const w = world('volcano'), { sim } = w, c = (more) => sim.check({ type: 'wonder', god: 0, target: w.b.id, x: w.x, z: w.z, dir: 0, ...more });
+    const w = world('worldtree'), { sim } = w, c = (more) => sim.check({ type: 'wonder', god: 0, target: w.b.id, x: w.x, z: w.z, dir: 0, ...more });
     expect(c({})).toBe(null);
     expect(c({ god: 1 })).toBe('err.wonder.target');
     expect(c({ x: w.foe.x, z: w.foe.z })).toBe('err.wonder.foe');
@@ -168,56 +176,166 @@ describe('earthquake', () => {
   });
 });
 
-describe('hurricane', () => {
-  it('wanders for 40 s, throws things up and shakes houses', () => {
-    const w = world('hurricane'), { sim, x, z } = w, house = addBuilding(sim, w.foe, 'altar', x + 14 * M, z, 0), men = Array.from({ length: 8 }, (_, i) => addPerson(sim, w.foe, x + i * M, z));
-    for (let i = 0; i < 20; i++) plantTree(sim, x - 10 * M + i * 4 * M, z + 5 * M, { size: 600 });
-    const c = addCreature(sim, { x: x + 3 * M, z, species: 'cow' });
-    w.fire(); w.go(99);
-    for (const [i, p] of men.entries()) sim.move(p, x + i * M, z);
-    const m = [...sim.all('wonder')][0], all = [];
-    let high = 0, most = 0;
-    for (let i = 0; i < 402; i++) { all.push(...w.go(1)); most = Math.max(most, Object.keys(sim.sys.physics.bodies).length); for (const e of [...men, ...sim.all('tree')]) if (e.y !== undefined) high = Math.max(high, e.y - sim.terrain.heightAt(e.x, e.z)); }
-    expect(high).toBeGreaterThan(5 * M);
-    expect(most).toBeLessThanOrEqual(WONDERS.hurricane.flying);
-    expect(dist(m.x, m.z, x, z)).toBeGreaterThan(20 * M);
-    expect(house.hp).toBeLessThan(1300);
-    expect(men.some((p) => p.hp < 100)).toBe(true);
-    // It runs away or is hurt
-    expect(dist(c.x, c.z, x, z) > 15 * M || of(all, 'creatureHurt').some((e) => e.id === c.id)).toBe(true);
+describe('hailstorm', () => {
+  it('warns downrange, crosses both armies, hits harder later and spares people under roofs', () => {
+    const w = world('hailstorm'), { sim, x, z } = w;
+    const field = addBuilding(sim, w.foe, 'field', x + 85 * M, z, 0, { ripe: 1000, crop: 100 });
+    expect(of(w.fire(), 'warning')).toMatchObject([{ god: 1, in: 100 }]);
+    w.go(99);
+    const home = addBuilding(sim, w.town, 'villa', x, z, 0);
+    const inside = addPerson(sim, w.town, x, z), own = addPerson(sim, w.town, x, z + 10 * M);
+    const soldier = addPerson(sim, w.foe, x + 10 * M, z, { job: 'soldier' });
+    const c = addCreature(sim, { x: x + 9 * M, z, species: 'cow' }), hp = c.hp;
+    kindle(sim, home);
+    const m = sim.list('wonder')[0], all = w.go(1);
+    expect(fireOn(sim, home.id)).toBeFalsy();
+    expect(home.hp).toBeLessThan(BUILDINGS.villa.hp);
+    expect(inside.hp).toBe(100);
+    expect(own.hp).toBeLessThan(100); expect(soldier.hp).toBeLessThan(100);
+    expect(c.hp).toBeLessThan(hp);
+    all.push(...w.go(400));
+    const hits = of(all, 'hail');
+    expect(hits.length).toBe(40);
+    expect(hits.at(-1).hit).toBeGreaterThan(hits[0].hit);
+    expect([m.x - x, m.z]).toEqual([120 * M, z]);
+    expect(field.ripe).toBeLessThan(1000); expect(field.crop ?? 0).toBeLessThan(100);
     expect(of(all, 'wonderEnd').length).toBe(1);
-    expect(of(all, 'deed').some((e) => e.key === 'treeUprooted')).toBe(true);
   });
 });
 
-describe('volcano', () => {
-  it('grows a hill, rains lava for 90 s and leaves rocks with ore', () => {
-    const w = world('volcano'), { sim, x, z } = w, was = sim.terrain.heightAt(x, z), rocks = sim.count('rock'), house = addBuilding(sim, w.foe, 'villa', x + 4 * M, z, 0);
-    w.fire(); w.go(100);
-    expect(sim.get(house.id)).toBeUndefined();
-    const all = w.go(120);
-    expect(sim.terrain.heightAt(x, z)).toBeGreaterThan(was + 7 * M);
-    all.push(...w.go(800));
-    expect(of(all, 'lavaBomb').length).toBeGreaterThan(90);
-    expect(of(all, 'fire').length).toBeGreaterThan(40);
-    expect(of(all, 'wonderEnd').length).toBe(1);
-    expect(sim.count('rock')).toBeGreaterThan(rocks + 2);
-    expect(sim.terrain.heightAt(x, z)).toBeGreaterThan(was + 7 * M);
+describe('worldtree', () => {
+  it('grants only divine reach on neutral land and vanishes on destruction', () => {
+    const w = world('worldtree'), { sim, x } = w, z = w.z - 80 * M;
+    const at = (d) => divineRange(sim, 0, x, z - d * M);
+    w.fire({ z }); w.go(99);
+    expect(at(69)).toBe(false);
+    w.go(1);
+    const m = sim.list('wonder')[0];
+    expect([at(70), at(71), inInfluence(sim, 0, x, z - 69 * M)]).toEqual([true, false, false]);
+    expect(divineRange(sim, 1, x, z - 69 * M)).toBe(false);
+    sim.gods[0].mana = 6000; sim.gods[0].hand.miracle = 'heal';
+    const miracle = { type: 'miracle', god: 0, mode: 'pour', x, z: z - 10 * M };
+    expect(sim.check(miracle)).toBeNull();
+    expect(sim.check({ type: 'build', god: 0, building: 'villa', x, z: z - 10 * M })).toBe('err.build.influence');
+    kindle(sim, m, 1); w.go(25);
+    expect(m.hp).toBeLessThan(WONDERS.worldtree.hp);
+    quench(sim, x, z, 5000); expect(fireOn(sim, m.id)).toBeFalsy();
+    harm(sim, m, m.hp, 'catapult', 1);
+    expect(sim.check(miracle)).toBe('err.influence');
+    expect(at(69)).toBe(false); expect(sim.count('wonder')).toBe(0);
+    expect(sim.list('tree').some(t => t.elder === 0)).toBe(false);
   });
-  it('water calms it down', () => {
-    const w = world('volcano'), { sim, x, z } = w;
-    w.fire(); w.go(200);
-    const all = [];
-    for (let i = 0; i < 3; i++) { cast(sim, 0, 'water', { x, z, y: sim.terrain.heightAt(x, z), mode: 'throw' }); all.push(...w.go(90)); }
-    expect(of(all, 'cooled').length).toBe(1);
-    expect(of(all, 'wonderEnd').length).toBe(1);
+
+  it('grows crops and trees and heals only friends, gradually, for five minutes', () => {
+    const w = world('worldtree'), { sim, town, foe, x, z } = w;
+    w.fire(); w.go(99);
+    const field = addBuilding(sim, town, 'field', x + 12 * M, z, 0, { ripe: 20 });
+    const tree = plantTree(sim, x + 7 * M, z, { size: 200 });
+    const p = addPerson(sim, town, x, z), q = addPerson(sim, foe, x, z, { job: 'soldier' });
+    p.hp = q.hp = 10;
+    w.go(1);
+    expect([p.hp, q.hp, field.ripe, tree.size]).toEqual([12, 10, 24, 202]);
+    setStance(sim, 0, 1, 'friend');
+    w.go(10); expect(q.hp).toBe(12);
+    const m = sim.list('wonder')[0];
+    expect(m.until - m.from).toBe(3000);
+    sim.tick = m.until; wonders.tick(sim);
+    expect(sim.list('tree').filter(t => t.elder === 0)).toHaveLength(1);
+    expect(sim.count('wonder')).toBe(0);
   });
+
+  it('heals teammates without reviving the fallen or accepting allied attacks', () => {
+    const w = world('worldtree'), { sim, foe, x, z } = w;
+    sim.gods[0].team = sim.gods[1].team = 2;
+    w.fire(); w.go(99);
+    const soldier = addPerson(sim, foe, x, z, { job: 'soldier' });
+    const fallen = addPerson(sim, foe, x, z);
+    const c = addCreature(sim, { god: 1, x, z });
+    soldier.hp = 60; fallen.hp = 0; c.hp = 150;
+    const tree = sim.list('wonder')[0];
+    sim.tick = tree.from;
+    wonders.tick(sim);
+    expect([soldier.hp, fallen.hp, c.hp]).toEqual([62, 0, 162]);
+    expect(harm(sim, tree, tree.hp, 'fire', 1)).toBe(0);
+    expect(tree.hp).toBe(WONDERS.worldtree.hp);
+    expect(sim.check({ type: 'creatureUse', god: 1, target: tree.id })).toBeTruthy();
+  });
+
+  it('defers to existing enemy influence inside the radius', () => {
+    const w = world('worldtree'), { sim, foe } = w;
+    const x = foe.x - 56 * M, z = foe.z;
+    w.fire({ x, z }); w.go(101);
+    expect(sim.count('wonder')).toBe(1);
+    expect(divineRange(sim, 0, foe.x, foe.z)).toBe(false);
+    expect(divineRange(sim, 1, foe.x, foe.z)).toBe(true);
+  });
+
+  it.each(['catapult', 'creature'])('%s can destroy the trunk through normal attack orders', (kind) => {
+    const w = world('worldtree'), { sim, foe, x, z } = w;
+    w.fire(); w.go(101);
+    const tree = sim.list('wonder')[0];
+    tree.hp = 50;
+    if (kind === 'catapult') {
+      const q = addPlatoon(sim, foe, 'catapult', 10, x + 36 * M, z);
+      sim.command({ type: 'order', god: 1, target: q.id, at: tree.id });
+    } else {
+      addCreature(sim, { god: 1, grow: 1000, x: x + 4 * M, z });
+      sim.command({ type: 'creatureUse', god: 1, target: tree.id });
+    }
+    const events = w.go(220);
+    expect(of(events, 'reject')).toEqual([]);
+    expect(of(events, 'wonderEnd')).toMatchObject([{ id: tree.id, by: 1, destroyed: 1 }]);
+  });
+
+  it('does not stack several casts or accumulate oversized oaks', () => {
+    const w = world('worldtree'), { sim, town, x, z, b } = w;
+    for (let i = 0; i < 4; i++) { b.charge = CHARGE.need; w.fire({ x: x + i * 5 * M }); }
+    w.go(110);
+    const p = addPerson(sim, town, x, z); p.hp = 12;
+    w.go(10); expect(p.hp).toBe(14);
+    sim.tick = Math.max(...sim.list('wonder').map(m => m.until)); wonders.tick(sim);
+    expect(sim.list('tree').filter(t => t.elder === 0)).toHaveLength(3);
+  });
+
+  it('the computer uses a ready dome over fields', () => {
+    const w = world('worldtree'), { sim, town, b, x, z } = w, orders = [];
+    const own = [b, addBuilding(sim, town, 'field', x, z, 0)];
+    useWonder(sim, 0, {}, { own }, c => orders.push(c));
+    expect(orders).toMatchObject([{ type: 'wonder', target: b.id, x, z }]);
+  });
+});
+
+it('migrates old slots, pending orders and a moving storm without restarting a summoned eruption', () => {
+  const w = world('worldtree'), { sim, x, z } = w;
+  const data = saveGame(sim); data.version = 1;
+  const s = data.state;
+  s.entities.find(e => e.id === w.b.id).type = 'volcano';
+  s.gods[0].unlocked = ['earthquake', 'hurricane', 'volcano'];
+  s.queue.push({ type: 'build', building: 'hurricane' });
+  for (const type of ['volcano', 'hurricane']) s.entities.push({ kind: 'wonder', id: s.nextId++, type, x, z, from: 0, until: 200, rot: 0, dir: 1024, god: 0 });
+  const next = loadGame(data);
+  expect(next.get(w.b.id)).toMatchObject({ type: 'worldtree', charge: CHARGE.need });
+  expect(next.gods[0].unlocked).toEqual(['earthquake', 'hailstorm', 'worldtree']);
+  expect(next.queue[0].building).toBe('hailstorm');
+  expect(next.list('wonder')).toMatchObject([{ type: 'hailstorm', rot: 1024 }]);
+});
+
+it('loads carried plans and keeps the volcanic landscape and active lava of old games', () => {
+  expect(godFrom({ unlocked: ['volcano', 'hurricane', 'earthquake'] }).unlocked).toEqual(['worldtree', 'hailstorm', 'earthquake']);
+  const sim = new Sim({ land: 'black', seed: 3 });
+  expect(lava(sim, 'east')).toBe(true);
+  sim.step();
+  const data = saveGame(sim); data.version = 1;
+  const next = loadGame(JSON.parse(JSON.stringify(data)));
+  expect(next.def.volcano).toEqual(sim.def.volcano);
+  expect(next.sys.ash).toEqual(sim.sys.ash);
+  next.step(); sim.step(); expect(next.hash()).toBe(sim.hash());
 });
 
 it('a dome holds part of it', () => {
-  for (const type of ['earthquake', 'volcano']) {
+  for (const type of ['earthquake', 'hailstorm']) {
     const run = (dome) => {
-      const w = world(type), { sim, x, z } = w, b = addBuilding(sim, w.foe, 'villa', x + 6 * M, z, 0);
+      const w = world(type), { sim, x, z } = w, b = addBuilding(sim, w.foe, 'villa', x + 6 * M, z, 0, type === 'hailstorm' ? { hp: 60 } : {});
       w.fire(); w.go(98);
       if (dome) cast(sim, 1, 'shield', { x: x + 6 * M, z, mode: 'pour' });
       w.go(90);

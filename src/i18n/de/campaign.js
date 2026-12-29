@@ -119,7 +119,7 @@ export default {
   'l5.q5.description': 'Ein Händler will die Ziehung um den letzten Marktstand manipulieren.',
   'l6.goal.name': 'Gewinne zwei Städte und drei Dörfer',
   'l6.q1.name': 'Was trägt das Fundament?',
-  'l6.q1.description': 'Ein Bauplatz, zwei Entwürfe. Bring Anjus Plan für die Sirene oder Rakos Plan für die Erdbebenmaschine zum Altar.',
+  'l6.q1.description': 'Ein Bauplatz, zwei Entwürfe. Bring Anjus Plan für die Sirene oder Rakos Plan für den Höllenschlund zum Altar.',
   'l6.q2.name': 'Hauptmann Bo',
   'l6.q2.description': 'Bo und elf Soldaten bitten um Aufnahme. Die Patrouille ist unterwegs.',
   'l6.q3.name': 'Nur eine Überfahrt',

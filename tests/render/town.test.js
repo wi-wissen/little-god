@@ -226,7 +226,7 @@ describe('buildings view', () => {
     w.good(-1000); wait(); expect(form()).toBe(0); expect(view.stats.flames.count).toBeGreaterThan(fires);
   });
   it('flames stay small: torches below a metre, bowls up to two', () => {
-    for (const type of KEYS) for (const [x, y, z, , only = 0] of building(type).fires) { const s = sizeOf({ type }, { x, y, z, only }), bowl = only < 0 || (type === 'altar' && !x) || (type === 'volcano' && y > 10); expect(s, type).toBeGreaterThanOrEqual(bowl ? 1.5 : 0.5); expect(s, type).toBeLessThanOrEqual(bowl ? 2 : 0.8); }
+    for (const type of KEYS) for (const [x, y, z, , only = 0] of building(type).fires) { const s = sizeOf({ type }, { x, y, z, only }), bowl = only < 0 || (type === 'altar' && !x); expect(s, type).toBeGreaterThanOrEqual(bowl ? 1.5 : 0.5); expect(s, type).toBeLessThanOrEqual(bowl ? 2 : 0.8); }
   });
   it('walls fit their pieces; towers close corners and ends, not straight joints; the gate leaves a way', () => {
     const add = (x0, z0, x1, z1) => wallPieces('wall', x0, z0, x1, z1).map((p) => addBuilding(w.sim, town, 'wall', p.x, p.z, p.rot, { w: p.w, d: p.d }));

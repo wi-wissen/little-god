@@ -56,7 +56,7 @@ export default {
       evil: {
         h: 'Der böse Weg: es soll wehtun', lead: 'Dein Ruf kostet dich hier bis zu 4.000 Eindruck, und deine Stadt wächst langsamer. Darum ist die Verteidigung hier noch wichtiger als auf dem guten Weg.',
         steps: [
-          { h: 'Erdbebenbau statt Sirene', at: [6, 1], p: 'Nimm Rakos Plan. Der Bau braucht 8.000 Holz und 4.000 Erz und macht genauso viel Eindruck. Danach baust du Altäre, bis der erste Angriff vorbei ist, dann im Wechsel Universität, Gehege, Töpfermarkt, Altar und Bad.', why: 'Einsetzen musst du ihn nicht. Uns hat er allein durch sein Aussehen genügt.' },
+          { h: 'Höllenschlund statt Sirene', at: [6, 1], p: 'Nimm Rakos Plan. Der Bau braucht 8.000 Holz und 4.000 Erz und macht genauso viel Eindruck. Danach baust du Altäre, bis der erste Angriff vorbei ist, dann im Wechsel Universität, Gehege, Töpfermarkt, Altar und Bad.', why: 'Einsetzen musst du ihn nicht. Uns hat er allein durch sein Aussehen genügt.' },
           { h: 'Felsen auf die Nachbarn', at: [4, 5], p: 'Bis Minute 24 abwechselnd neben Schilfrand und Nebelfurt, danach neben Mondsteg und Spiegelau, alle 45 Sekunden.', why: 'Beide Dörfer kommen sonst eine Viertelstunde später, und so lange fehlen dir Hände.' },
           { h: 'Die Kreatur bleibt vorerst daheim', at: [1], p: 'Bis Minute 28 baut sie in deiner Stadt. Danach kommt ihre Decke nach Mondsteg, Rolle „Kampf“.', why: 'In einem Dorf ohne Soldaten frisst sie die Leute, die du haben willst.' },
           { h: 'Weit draußen abfangen', at: [2], pic: 'guard', p: 'Fahnen und Kreatur stehen am Ufer auf halbem Weg nach Schilfrand, nicht am Stadtrand.', why: 'Das war der Unterschied zwischen sieben und acht Siegen in acht Versuchen. Hier kommt das Katapult gar nicht erst in Reichweite deiner Häuser.' },
@@ -64,10 +64,10 @@ export default {
         ],
       },
       quests: [
-        { id: 'q1', h: 'Was trägt das Fundament?', at: [6, 1], pic: 'plan', when: 'nach 4 Minuten', names: ['Anjus Sirene', 'Rakos Erdbeben'],
+        { id: 'q1', h: 'Was trägt das Fundament?', at: [6, 1], pic: 'plan', when: 'nach 4 Minuten', names: ['Anjus Sirene', 'Rakos Höllenschlund'],
           ask: 'Anju und Rako haben einen Bauplatz geerbt. Sie will darauf eine Sirene bauen, die Angreifer auf deine Seite lockt. Er will eine Maschine, die den Boden erschüttert, bis Mauern brechen.',
           good: 'Trag Anjus Plan an deinen Altar. Danach darfst du die Sirene bauen.',
-          evil: 'Trag Rakos Plan dorthin, er liegt sieben Meter daneben. Danach darfst du die Erdbebenmaschine bauen.',
+          evil: 'Trag Rakos Plan dorthin, er liegt sieben Meter daneben. Danach darfst du den Höllenschlund bauen.',
           reward: '40.000 Tribut und der Bauplan. Keine der beiden Lösungen ist gut oder böse. Es zählt erst, was du später mit dem Bau anstellst.' },
         { id: 'q2', h: 'Hauptmann Bo', at: [2], pic: 'bo', when: 'nach 18 Minuten, außer die Kinder sind schon zu Hause',
           ask: 'Bo und elf Soldaten sollten wartende Familien vom Anleger vertreiben. Das wollen sie nicht. Jetzt stehen sie nordöstlich deiner Stadt mit einer Fahne, daneben hängt ihr Marschbefehl mit zwölf Namen.',
@@ -176,7 +176,7 @@ export default {
       evil: {
         h: 'The evil way: it is meant to hurt', lead: 'Your reputation costs you up to 4,000 impressiveness here, and your town grows more slowly. That makes defence even more important here than on the good way.',
         steps: [
-          { h: 'An earthquake instead of a siren', at: [6, 1], p: 'Take Rako’s plan. The building needs 8,000 wood and 4,000 ore and makes just as much impressiveness. After it build altars until the first attack is over, then university, pen, pottery market, altar and baths in turn.', why: 'You need not use it. For us its looks alone were enough.' },
+          { h: 'The Hellmouth instead of a siren', at: [6, 1], p: 'Take Rako’s plan. The building needs 8,000 wood and 4,000 ore and makes just as much impressiveness. After it build altars until the first attack is over, then university, pen, pottery market, altar and baths in turn.', why: 'You need not use it. For us its looks alone were enough.' },
           { h: 'Rocks for the neighbours', at: [4, 5], p: 'Until minute 24 beside Reedside and Mistford in turn, then beside Moonpier and Mirrormere, every 45 seconds.', why: 'Otherwise both villages come a quarter of an hour later, and all that time you are short of hands.' },
           { h: 'The creature stays at home for now', at: [1], p: 'Until minute 28 it builds in your town. Then its blanket goes to Moonpier, role “Fight”.', why: 'In a village without soldiers it eats the very people you want to have.' },
           { h: 'Meet them far out', at: [2], pic: 'guard', p: 'Flags and creature stand on the shore, halfway to Reedside, and not at the edge of town.', why: 'That was the difference between seven and eight wins in eight attempts. Out here the catapult never comes within range of your houses.' },
@@ -184,10 +184,10 @@ export default {
         ],
       },
       quests: [
-        { id: 'q1', h: 'What will the foundations hold?', at: [6, 1], pic: 'plan', when: 'after 4 minutes', names: ['Anju’s siren', 'Rako’s earthquake'],
+        { id: 'q1', h: 'What will the foundations hold?', at: [6, 1], pic: 'plan', when: 'after 4 minutes', names: ['Anju’s siren', 'Rako’s Hellmouth'],
           ask: 'Anju and Rako have inherited a building plot. She wants to build a siren there that lures attackers over to you. He wants a machine that makes the ground shake until walls break.',
           good: 'Carry Anju’s plan to your altar. You may then build the siren.',
-          evil: 'Carry Rako’s plan there instead; it lies seven metres away. You may then build the earthquake machine.',
+          evil: 'Carry Rako’s plan there instead; it lies seven metres away. You may then build the Hellmouth.',
           reward: '40,000 tribute and the plan. Neither choice is good or evil. Only what you do with the building later counts.' },
         { id: 'q2', h: 'Captain Bo', at: [2], pic: 'bo', when: 'after 18 minutes, unless the children are home already',
           ask: 'Bo and eleven soldiers were told to drive waiting families from the landing. They do not want to. Now they stand north-east of your town with a flag, and beside it hang their marching orders with twelve names.',

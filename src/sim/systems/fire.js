@@ -24,6 +24,7 @@ const FAR = Math.max(...Object.values(BUILDINGS).map((b) => idiv(b.w + b.d, 2)),
 /** Things that burn. */
 function burns(e) {
   switch (e.kind) {
+    case 'wonder': return e.type === 'worldtree' && e.hp > 0;
     case 'tree': return true;
     case 'pile': return e.res !== 'ore' && e.amount > 0;
     case 'person': case 'soldier': case 'animal': return isTarget(e);

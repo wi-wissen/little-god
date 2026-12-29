@@ -6,6 +6,7 @@
 // post [x, z] and wall: place on a wall, on: 1 up there, far: distance at the last look, path only for detours.
 // Orders besides types.js: 'flee' until they rally. Events besides types.js: armed, engineStart, engineHit, engineLost, disbanded, merged, rout, rally.
 
+import { livingTree } from './miracles/harm.js';
 import { dayTick } from '../clock.js';
 import { ARMS, ARMY, ARROW, COURAGE, WALLTOP } from '../data/army.js';
 import { PEOPLE } from '../data/people.js';
@@ -47,6 +48,7 @@ export function meaning(sim, q, at) {
   if (e.kind === 'platoon') return e === q ? { order: 'move', target: 0 } : { order: own ? 'follow' : 'attack', target: e.id };
   if (e.kind === 'creature') return { order: own ? 'follow' : 'attack', target: e.id };
   if (e.kind === 'person') return own || e.named ? { order: 'move', target: 0 } : { order: 'attack', target: e.id };
+  if (livingTree(e) && engine && !own && !allied(sim, q.god, e.god)) return { order: 'siege', target: e.id };
   if (e.kind !== 'building') return { order: 'move', target: 0 };
   if (own) return isWall(e) && isDone(e) && !engine ? { order: 'garrison', target: e.id } : { order: 'move', target: 0 };
   if (e.type === 'centre') return engine ? { error: 'err.army.centre' } : { order: 'conquer', target: e.id };

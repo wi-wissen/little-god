@@ -62,10 +62,10 @@ const STAND = { land: 'empty', sides: BOTH, size: [1280, 960], widths: [320, 640
 const WALLS = (type, x) => [[type, -x, 0, 0], [type, x, 0, 0]], SPECIAL = {
   highrise: { storeys: 5 }, house: { far: 3.9 }, hut: { far: 4.3 }, smelter: { far: 3.25 }, manor: { far: 3.4 }, tavern: { far: 3.4 }, well: { far: 4.6 }, nameWell: { far: 3.4 }, archery: { far: 3.3 }, prison: { far: 3.2 }, field: { far: 2.3 }, lamp: { day: 0.78, men: 2, far: 3.1 }, column: { men: 2 }, fertility: { men: 2 }, pillory: { men: 2 },
   wall: { ring: WALLS('wall', 9.4), far: 5.6, turn: 0.5, men: 2 }, strongWall: { ring: WALLS('strongWall', 9.4), far: 4.6, turn: 0.5, men: 2 }, gate: { ring: WALLS('wall', 9.4), far: 3.9, turn: 0.5 }, granary: { far: 3.3 },
-  siren: { far: 2.8 }, earthquake: { far: 2.6 }, hurricane: { far: 2.95 }, volcano: { far: 2.95 },
+  siren: { far: 2.8 }, earthquake: { far: 2.6 }, hailstorm: { far: 2.95 }, worldtree: { far: 2.1, from: [32, 19, 62], to: [0, 16, 0], fov: 34 },
 };
 /** High roofs of the evil style, and whoever stands at the door: a little more room around them */
-for (const type of ['villa', 'house', 'hut', 'cottage', 'manor', 'graveyard', 'prison', 'storehouse', 'tavern', 'nursery', 'university', 'well', 'siren', 'hurricane']) SPECIAL[type] = { ...SPECIAL[type], fov: 35 };
+for (const type of ['villa', 'house', 'hut', 'cottage', 'manor', 'graveyard', 'prison', 'storehouse', 'tavern', 'nursery', 'university', 'well', 'siren', 'hailstorm']) SPECIAL[type] = { ...SPECIAL[type], fov: 35 };
 const GOOD = [{ good: 1 }], TOP = { size: [2000, 1000], widths: [640, 1200, 2000], quality: 56, thin: true, sides: GOOD, day: 0.3 }, WIDE = { ...TOP, size: [1600, 800], widths: [640, 1200] }, CARD = { ...TOP, size: [1200, 900], widths: [320, 640], quality: 48 };
 const VIL = { land: 'village' }, TOWN = { land: 'city', named: 'Lindra' }, FIELD = { thing: { kind: 'building', type: 'field' }, act: 'crew' };
 /** Farmers in the field: metres from its middle, turn */
@@ -97,7 +97,7 @@ const ACTED = [
   // 10: miracles and wonders. The small ones good and evil, the great ones once
   ...[['water', [266, 332], [9, 8, 23], [0, 3, 0]], ['heal', [262, 314], [4, 4.6, 13], [0, 1.6, 0], { act: 'folk', folk: { n: 12, r: 3.2, from: 300, to: 4100 } }], ['shield', [252, 298], [12, 12, 36], [0, 5, 0]], ['fire', [210, 332], [9, 6, 21], [0, 2.4, 0]], ['lightning', [182, 300], [20, 6, 13], [0.6, 6, -3.7], { effect: { key: 'lightning', at: [0, 0], ticks: 1, late: 6 } }], ['meteor', [228, 292], [-23, 7, 33], [1, 12.6, 0], { effect: { key: 'meteor', at: [0, 0], ticks: 7 } }]].map(([k, at, from, to, more = {}]) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-cast-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 42, ...more })),
   { ...TOP, ...TOWN, sides: [{ good: 0 }], name: 'heft-meteor', day: 0.79, at: [256, 262], effect: { key: 'meteor', at: [4, 14], ticks: 7 }, from: [-24, 10, 44], to: [6, 14, 10], fov: 38 },
-  ...[['siren', 'arena', [234, 352], [-9, 6, 27], [0, 5, 0], { act: 'battle', run: 25 }], ['earthquake', 'city', [256, 262], [20, 26, 44], [0, 0, 0]], ['hurricane', 'village', [236, 300], [18, 8, 58], [9, 17, 0]], ['volcano', 'village', [252, 372], [14, 9, 48], [0, 9, 0]]].map(([k, land, at, from, to, more = {}]) => ({ ...CARD, land, ...more, name: `heft-great-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 46 })),
+  ...[['siren', 'arena', [234, 352], [-9, 6, 27], [0, 5, 0], { act: 'battle', run: 25 }], ['earthquake', 'city', [256, 262], [20, 26, 44], [0, 0, 0]], ['hailstorm', 'city', [236, 262], [30, 12, 56], [16, 13, 0]], ['worldtree', 'city', [256, 262], [40, 31, 69], [0, 24, 0]]].map(([k, land, at, from, to, more = {}]) => ({ ...CARD, land, ...more, name: `heft-great-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 46 })),
   // 8: the creature
   { ...WIDE, land: 'arena', name: 'heft-duel', creature: 1, at: [256, 345], act: 'duel', run: 50, folk: { n: 14, r: 10 }, from: [0, 4.4, 21], to: [0, 3.8, 0], fov: 42 },
   { ...TOP, ...VIL, name: 'heft-creature', creature: 1, at: [252, 358], act: 'creature', grow: 560, anim: 'idle', turn: 250, folk: { n: 14, r: 5.2 }, from: [-4.5, 2.4, 16.5], to: [0, 3.7, 0], fov: 40 },

@@ -1,5 +1,6 @@
 // Running a town: what to build next, who works where, what the hand fetches. Every function that starts an errand returns true.
 
+import { wantsCharge } from '../sim/work/charge.js';
 import { isHidden } from '../sim/data/trifles.js';
 import { ARMS } from '../sim/data/army.js';
 import { BUILDINGS, SAME_MIN, crewOf, fieldWorkers } from '../sim/data/buildings.js';
@@ -151,7 +152,7 @@ export function staff(sim, god, s, v) {
   if (v.town.stock.ore < R.oreShort && !planned(sim, god) && mine(sim, god, s, v)) return true;
   if (v.idle.length * 4 < v.adults) return false;
   for (const b of v.sites) if (n('builder') * 1000 < v.adults * idiv(m.builders * evenOf(sim, s, 'build'), 1000) && (v.crew[b.id] ?? 0) < Math.min(crewOf(b.type), 4 + idiv(v.adults, 6))) return appoint(sim, s, v, b);
-  if (n('worshipper') * 1000 < v.adults * m.pray) { const a = open(v, v.done.altar, (b) => BUILDINGS[b.type].prayers); if (a && appoint(sim, s, v, a)) return true; }
+  if (n('worshipper') * 1000 < v.adults * m.pray) { const a = open(v, [...v.own.filter(wantsCharge), ...(v.done.altar ?? [])], (b) => BUILDINGS[b.type].prayers); if (a && appoint(sim, s, v, a)) return true; }
   return v.town.stock.ore < R.keep.ore + lacking(v).ore && mine(sim, god, s, v);
 }
 

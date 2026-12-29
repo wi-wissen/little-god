@@ -16,7 +16,7 @@ export const FROM8 = {
   evil: { land: 'black', tribute: 1199000, unlocked: ['potteryMarket', 'nursery', 'university', 'armoury', 'baths', 'amphitheatre', 'earthquake', 'lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: -990, flags: { vassal: 1 }, creature: ALONG.evil[8] },
 };
 const PLAN = {
-  good: { pray: 8, bread: 30, home: 'manor', shop: ['manor', 'hurricane'], plan: ['siren', 'potteryMarket', 'nursery', 'altar', 'hurricane', 'baths', 'pen', 'plantMarket', 'university'], then: ['pen', 'potteryMarket', 'baths', 'altar', 'plantMarket', 'university', 'retirement'] },
+  good: { pray: 8, bread: 30, home: 'manor', shop: ['manor', 'hailstorm'], plan: ['siren', 'potteryMarket', 'nursery', 'altar', 'hailstorm', 'baths', 'pen', 'plantMarket', 'university'], then: ['pen', 'potteryMarket', 'baths', 'altar', 'plantMarket', 'university', 'retirement'] },
   evil: { late: true, pray: 8, bread: 30, home: 'manor', shop: ['manor'], plan: ['potteryMarket', 'nursery', 'altar', 'baths', 'pen', 'amphitheatre', 'altar'], then: ['altar', 'pen', 'potteryMarket', 'baths', 'altar', 'university', 'amphitheatre'] },
 };
 const TOWNS = ['gate', 'ash', 'forge'];
@@ -93,9 +93,9 @@ export function playGuide8(x = {}) {
     quests(t);
     const hers = (n) => p.other(n) && p.other(n).god !== 0 && p.heads(n) > 0, next = (o.order ?? TOWNS).find(hers);
     w.pray = p.minute > (evil ? 8 : 25) ? o.pious ?? 16 : 8;
-    // A siren that a rock has hit is begun again at once, the hurricane when no more rocks come from Sootgate
-    if (!evil) for (const kind of ['siren', 'hurricane']) if (p.has(kind) && !p.buildings(kind).length && !w.plan.includes(kind) && (kind === 'siren' || !hers('gate')) && p.sim.tick > (t.begun ?? 0)) { t.begun = p.sim.tick + 100; w.raise(kind); }
-    for (const kind of ['siren', 'hurricane', 'earthquake']) { const b = p.buildings(kind)[0]; if (b?.site && w.at(b) < (o.gang ?? 18) && p.idle().length) { p.wait(FIND); p.appoint(b); } }
+    // A siren that a rock has hit is begun again at once, the hailstorm when no more rocks come from Sootgate
+    if (!evil) for (const kind of ['siren', 'hailstorm']) if (p.has(kind) && !p.buildings(kind).length && !w.plan.includes(kind) && (kind === 'siren' || !hers('gate')) && p.sim.tick > (t.begun ?? 0)) { t.begun = p.sim.tick + 100; w.raise(kind); }
+    for (const kind of ['siren', 'hailstorm', 'earthquake']) { const b = p.buildings(kind)[0]; if (b?.site && w.at(b) < (o.gang ?? 18) && p.idle().length) { p.wait(FIND); p.appoint(b); } }
     t.watch(o.watch ?? (evil ? 80 : 40), o.from ?? (evil ? 8 : 12));
     const raided = p.sim.tick - t.alarm < 1700 || w.foes(p.town, 110).length;
     // The guards at the gate have fallen: the twenty go home before Tezca answers with fire

@@ -1408,13 +1408,13 @@ Du bist der Gott, der am Strand erwacht. Nur du siehst die Hand als Mauszeiger u
 
 **Rako**  »Wenn deine Sirene versagt, stehen sie vor unserer Tür, Anju.«
 
-*Am Altar ist Platz für einen Plan. Bei Berührung jedes Blatts wird seine Wirkung sichtbar. Die Sirene lockt Angreifer auf deine Seite. Das Erdbeben beginnt am eigenen Bauwerk und kann in Reichweite Mauern beschädigen. Die Entscheidung schaltet genau einen Bauplan frei. Die Folgen des späteren Einsatzes zählen für die Gesinnung.*
+*Am Altar ist Platz für einen Plan. Bei Berührung jedes Blatts wird seine Wirkung sichtbar. Die Sirene lockt Angreifer auf deine Seite. Der Höllenschlund reißt den Boden auf und verschlingt Mauern und Häuser. Die Entscheidung schaltet genau einen Bauplan frei. Die Folgen des späteren Einsatzes zählen für die Gesinnung.*
 
 **Die Sirene** · *Du bringst Anjus Plan zum Altar. Rako rollt die Ärmel hoch.*
 
 **Rako**  »Ich bau dir das Fundament. Wenn das Ding schief steht, hören wir uns das ewig an.«
 
-**Die Erdbebenmaschine** · *Du bringst Rakos Plan zum Altar. Anju nimmt eine Glocke vom Tisch.*
+**Der Höllenschlund** · *Du bringst Rakos Plan zum Altar. Anju nimmt eine Glocke vom Tisch.*
 
 **Anju**  »Dann sag mir wenigstens vorher Bescheid. Ich will die Leute an der Mauer warnen.«
 
@@ -1424,7 +1424,7 @@ Du bist der Gott, der am Strand erwacht. Nur du siehst die Hand als Mauszeiger u
 
 **Ioshi**  »Die Sirene singt bis ans andere Ufer. Meine Leute singen schon mit.«
 
-*Erdbebenbau errichtet.*
+*Höllenschlund errichtet.*
 
 **Ioshi**  »Meine Vasen haben eben alle zugleich genickt. Was habt ihr da gebaut?«
 

@@ -28,7 +28,7 @@ describe('saved game as a file', () => {
   });
   it('says why something is no game', () => {
     for (const t of ['', 'oops', 'null', '5', '[]', '{}', '{"game":"other","data":{"version":1}}', '{"game":"little-god","data":{}}', '[['.repeat(300_000)]) expect([t.slice(0, 40), code(() => readText(t))]).toEqual([t.slice(0, 40), 'foreign']);
-    expect(code(() => readText(spoilt((b) => { b.data.version = 2; b.data.state = 'all new'; })))).toBe('newer');
+    expect(code(() => readText(spoilt((b) => { b.data.version = 3; b.data.state = 'all new'; })))).toBe('newer');
     expect(code(() => readText(spoilt((b) => { b.version = 7; })))).toBe('newer');
   });
   it('hostile games are refused and never thrown about', () => {
@@ -53,7 +53,7 @@ describe('saved game as a file', () => {
       b.data.more = evil;
     }));
     expect(box.data.state.options.name).toBe('<img src=x onerr');
-    expect(box.head).toEqual({ version: 1, land: 'beach', tick: 40, people: 0, story: false, at });
+    expect(box.head).toEqual({ version: 2, land: 'beach', tick: 40, people: 0, story: false, at });
     expect(box.data.extra).toEqual({ lines: [{ who: 'mira', text: 'l1.a', scene: '', look: [{ x: 1, z: 2 }] }] });
     expect(box.data.more).toBeUndefined();
   });

@@ -9,7 +9,7 @@ export const PROMO = [
   { ...WIDE, ...STREET, name: 'p-hero', day: 0.765, fov: 37, from: [31, 1.7, 33], to: [9.8, 7.9, 23], beasts: [beast('lion', 1, [14, 0, 20], 0.95, 'idle', 2, { petted: true, look: [28, 1.2, 33] })], hand: { at: [15.4, 12.4, 19], turn: [0.6, -1, 0.3], scale: 1.5, pose: 'stroke' },
     folk: folk([['mira-9', 22.4, 28.8, -2.3, 'wave', 1.2], ['girl', 20.9, 29.6, -2.5, 'cheer', 2], ['weaver', 23.6, 27.2, -2.0, 'clap', 1], ['fisher', 19.6, 27.4, -2.2, 'cheer', 1]], [14, 10, 20]) },
   { ...WIDE, land: 'village', good: 0.3, ticks: 301, name: 'p-meteor', day: 0.8, fov: 44, from: [-6, 1.8, 24], to: [2, 9.4, -4], effect: { key: 'meteor', at: [6, 4], ticks: 10 }, folk: folk([['fisher', 1.6, 15, -0.5, 'flee', 0.6], ['girl', -2.4, 18.4, -0.3, 'flee', 1.1], ['weaver', -0.2, 16.6, -0.4, 'flee', 0.3]], [-8, 2, 30]) },
-  { ...WIDE, land: 'city', good: 0.8, ticks: 203, without: ['highrise'], name: 'p-volcano', day: 0.86, fov: 34, from: [56, 8, 29], to: [9.5, 6.8, 1.5], effect: { key: 'volcano', at: [14, -6], ticks: 110 } },
+  { ...WIDE, land: 'city', good: 0.8, ticks: 203, without: ['highrise'], name: 'p-worldtree', day: 0.86, fov: 34, from: [66, 22, 86], to: [5, 24, -4], effect: { key: 'worldtree', at: [14, -6], ticks: 95 } },
   { ...WIDE, land: 'city', good: 1, ticks: 200, name: 'p-city', day: 0.73, fov: 34, from: [62, 20, -58], to: [0, 9, 4] },
   { ...WIDE, ...MEADOW, name: 'p-five', fov: 38, from: [0, 1.5, 34], to: [0, 3.6, 0], beasts: five(1, 1, 6.6, true) },
   { ...WIDE, ...MEADOW, name: 'p-cubs', fov: 44, from: [0, 1.5, 9.4], to: [0, 0.2, 0], beasts: five(0, 1, 1.9) },

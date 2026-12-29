@@ -15,10 +15,10 @@ const cues = {
   merged: 'banner', fell: 'bash', clash: 'blade', blow: 'bash', duel: 'horn', duelEnd: 'cheer', duelBlow: 'bash',
   lost: 'splash', wasted: 'sift', dazed: 'gasp', animalDied: 'bash', fetched: 'wood', gift: 'coins', stolen: 'lift', yielded: 'banner', groupJoins: 'cheer', groupHunted: 'panic',
   townTaken: 'cheer', townEmpty: 'gate', defected: 'banner', relicHome: 'wood', born: 'laugh',
-  fireOut: 'forge', cooled: 'forge', sprout: 'lift', shieldHit: 'shield', sacrifice: 'prepare',
+  fireOut: 'forge', hail: 'gravel', sprout: 'lift', shieldHit: 'shield', sacrifice: 'prepare',
   watered: 'water', washed: 'splash', pushed: 'wave', caught: 'bash', toy: 'wood', linked: 'banner',
   arrived: 'boat', landed: 'boat', ashFall: 'hurricane', rift: 'rubble', swallowed: 'gravel',
-  lava: 'eruption', lavaHit: 'fireHit', lavaBomb: 'fireCast', lavaCooled: 'forge', vent: 'fireCast', hurricane: 'hurricane',
+  lava: 'eruption', lavaCooled: 'forge', vent: 'fireCast',
   lightning: 'thunder', quake: 'quake',
 };
 const resource = { food: 'food', wood: 'wood', ore: 'stone' };
@@ -134,7 +134,8 @@ export class Events {
           : play('judgement', 1, 175, .38, main);
       case 'wonder': return play('charge', .69, 190, 1);
       case 'wonderBegins':
-        return play(({ earthquake: 'quake', volcano: 'eruption' })[e.wonder] ?? e.wonder, .88, 230, .85, main);
+        if (e.wonder === 'worldtree') play('wood', .88, 145, .48, main);
+        return play(({ earthquake: 'quake', hailstorm: 'thunder', worldtree: 'heal' })[e.wonder] ?? e.wonder, .88, 230, .85, main);
       default: {
         const key = Object.hasOwn(cues, type) && cues[type];
         if (key) play(key, .55, key === 'thunder' ? 240 : 65, key === 'cheer' || key === 'collapse' ? 2.8 : .34);

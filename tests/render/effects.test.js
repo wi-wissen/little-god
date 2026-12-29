@@ -262,13 +262,16 @@ describe('colours on the screen (ACES, sRGB)', () => {
 
 describe('great miracles', () => {
   const run = (type, a = 1000, more = {}) => { const w = world(more); w.good(a); demo(w.sim, type); return w; };
-  for (const type of ['siren', 'earthquake', 'hurricane', 'volcano']) for (const a of [1000, -1000]) it(`${type} ${a > 0 ? 'good' : 'evil'}: announces itself, works, fades`, () => {
+  for (const type of ['siren', 'earthquake', 'hailstorm', 'worldtree']) for (const a of [1000, -1000]) it(`${type} ${a > 0 ? 'good' : 'evil'}: announces itself, works, fades`, () => {
     const w = run(type, a), { view, sim } = w, s = view.stats;
     w.go(6); expect(s.wonders.size).toBe(1); expect(s.decals.count).toBeGreaterThan(0); expect(view.stats.veils.count).toBe(0);
     let most = 0;
     for (let i = 0; i < 12; i++) { w.go(6); sound(view.stats); most = Math.max(most, view.stats.calls); }
     expect(most).toBeLessThanOrEqual(10);
-    if (type === 'siren' || type === 'hurricane') expect(s.veils.count).toBeGreaterThan(0); else { expect(s.scars.list.length).toBe(1); expect(s.lumps.count).toBeGreaterThan(8); }
+    if (type === 'siren') expect(s.veils.count).toBeGreaterThan(0);
+    if (type === 'earthquake') { expect(s.scars.list.length).toBe(1); expect(s.lumps.count).toBeGreaterThan(8); }
+    if (type === 'hailstorm') { expect(s.puffs.count).toBeGreaterThan(8); expect(s.lumps.count).toBeGreaterThan(12); }
+    if (type === 'worldtree') expect(s.decals.count).toBeGreaterThan(0);
     for (const e of [...sim.all('wonder'), ...sim.all('fire')]) sim.remove(e);
     w.go(1); for (let i = 0; i < 60; i++) w.frame(1);
     expect(view.stats.wonders.size).toBe(0); expect(view.stats.calls).toBe(0);
@@ -282,16 +285,17 @@ describe('great miracles', () => {
     const n = scars.builds; for (let i = 0; i < 20; i++) w.frame(); expect(scars.builds).toBe(n);
   });
 
-  it('takes bombs and progress from the entity, also after loading', () => {
-    const w = run('volcano'), { ctx, view, sim } = w; w.go(60);
-    const [m] = sim.all('wonder'), stones = () => { const { lumps: l } = view.stats; let n = 0; for (let i = 0; i < l.count; i++) if (l.data[i * l.stride + 4] === ORB.meteor) n++; return n; };
-    expect(m.bombs.length).toBeGreaterThan(0); expect(stones()).toBe(m.bombs.length / 3);
+  it('restores a living tree and the ground beneath it after loading', () => {
+    const w = run('worldtree'), { ctx, view, sim } = w;
+    w.go(100);
+    expect(view.stats.decals.count).toBeGreaterThan(0);
     ctx.sim = loadGame(saveGame(sim)); w.interp = new Interpolator(ctx.sim); view.rebuild(); w.frame();
-    expect(stones()).toBe(m.bombs.length / 3); expect(view.stats.scars.uniforms.uRift.value[0].y).toBeGreaterThan(0.4);
+    expect(view.stats.decals.count).toBeGreaterThan(0);
+    expect([...view.stats.wonders.values()][0].age).toBeGreaterThan(8);
   });
 
   it('is cheap: every storm at once under 2 ms', () => {
-    const w = world({ tier: 'medium' }), { sim, at } = w; ['siren', 'earthquake', 'hurricane', 'volcano'].forEach((k, i) => demo(sim, k, { x: at.x + (i - 2) * 30 * M, z: at.z })); w.go(40);
+    const w = world({ tier: 'medium' }), { sim, at } = w; ['siren', 'earthquake', 'hailstorm', 'worldtree'].forEach((k, i) => demo(sim, k, { x: at.x + (i - 2) * 30 * M, z: at.z })); w.go(40);
     const spent = []; for (let i = 0; i < 100; i++) { const f = { dt: 0.016, time: (w.time += 0.016), alpha: 1, sim, pos: (id) => w.interp.pos(id, 1) }, t = performance.now(); w.view.update(f); spent.push(performance.now() - t); }
     expect(spent.sort((x, y) => x - y)[50]).toBeLessThan(2);
   });

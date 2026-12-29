@@ -42,11 +42,11 @@ Der See ist still, weil sie aufgehört hat zu singen. Sie sagt, es sei Absicht. 
 Ein von Ioshi gewonnenes Dorf zählt, sobald es wieder bei dir oder leer ist.
 
 - **Gut, etwa 85 min:** Dörfer ab 15m, Sirene bis 45m gebaut. Ihr Lied macht aus den Boten Nachbarn, 20 bis 30 neue Einwohner je Angriff. Mit 28 000 Eindruck und Gunst leeren sich beide Städte ab 42m nebeneinander.
-- **Böse, etwa 85 min:** Erdbebenbau bis 45m; mit Opfern lädt er schneller. Er wirkt nicht im feindlichen Einfluss, aber am Rand: Der Spalt trennt Mondsteg vom Ufer und nimmt die Mauer mit. Danach je Stadt 100 Leute. Dörfer durch Furcht, der Bau selbst gibt 3000 Eindruck.
+- **Böse, etwa 85 min:** Höllenschlund bis 45m. Ein naher Altar beschleunigt das Laden. Er wirkt nicht im feindlichen Einfluss, aber am Rand: Der Spalt trennt Mondsteg vom Ufer und nimmt die Mauer mit. Danach je Stadt 100 Leute. Dörfer durch Furcht, der Bau selbst gibt 3000 Eindruck.
 
 ## Nebenaufträge
 
-**q1 Zwei halbe Pläne.** Die Geschwister Anju und Rako haben das Lebenswerk ihrer Mutter geteilt: oben eine Sirene, unten ein Erdbeben, dasselbe Fundament. Sie reden nur noch über Zettel. Nimm eine Hälfte zum Altar. Beide sind erleichtert, dass jemand entscheidet.
+**q1 Zwei halbe Pläne.** Die Geschwister Anju und Rako haben das Lebenswerk ihrer Mutter geteilt: oben eine Sirene, unten der Höllenschlund, dasselbe Fundament. Sie reden nur noch über Zettel. Nimm eine Hälfte zum Altar. Beide sind erleichtert, dass jemand entscheidet.
 
 **q2 Hauptmann Bo läuft über.** Zwölf Soldaten, die nie gewonnen haben, aber unerreicht schön marschieren. Gut: hereinwinken. Böse: abweisen und mit Schilderungen deiner Größe heimschicken. Das Marschieren hilft ihnen dabei.
 
@@ -57,8 +57,8 @@ Ein von Ioshi gewonnenes Dorf zählt, sobald es wieder bei dir oder leer ist.
 | id | Auslöser | Bedingung | Wirkung |
 |---|---|---|---|
 | `l6.q1` | 4m | – | `spawn(relic:planA,Pplan)`, `spawn(relic:planB,Pplan2)` |
-| `l6.q1.g` | | `near(relic:planA,altar,12) = 1` | `silver(40000)`, `align(+1)`, `unlock(siren)` ohne Kosten, `remove(relic:planB)` |
-| `l6.q1.b` | | `near(relic:planB,altar,12) = 1` | `silver(40000)`, `align(-1)`, `unlock(earthquake)` ohne Kosten, `remove(relic:planA)` |
+| `l6.q1.g` | | `near(relic:planA,altar,12) = 1` | `silver(40000)`, `unlock(siren)` ohne Kosten, `remove(relic:planB)` |
+| `l6.q1.b` | | `near(relic:planB,altar,12) = 1` | `silver(40000)`, `unlock(earthquake)` ohne Kosten, `remove(relic:planA)` |
 | `l6.q2` | 18m | – | Gruppe von 12 Soldaten aus Mondsteg wartet mit Fahne, Frist 3m |
 | `l6.q2.g` | | `ev(groupJoins{id:bo}) = 1` | `silver(40000)`, `align(+2)`, `favour(moon,20)`, Bo zieht mit ein |
 | `l6.q2.b` | | `ev(groupRefused{id:bo}) = 1` | `silver(40000)`, `align(-1)`, `fear(moon,30)`, die zwölf gehen heim; diese Absage erhöht die Schwelle nicht |
@@ -76,7 +76,7 @@ Ein von Ioshi gewonnenes Dorf zählt, sobald es wieder bei dir oder leer ist.
 | `l6.e1` | 3m | – | Kamera streift den See; kein Ton außer Schritten |
 | `l6.e2` | 24m | – | Vorwarnung, `raid(Pash,town,15,sword)`; der See zittert in Ringen |
 | `l6.e3g` | erste Sirene | `ev(built{building:siren}) = 1` | `bronze(100000)` (Abschnitt 12), Ioshi hört zu |
-| `l6.e3b` | erstes Erdbeben | `ev(built{building:earthquake}) = 1` | `bronze(100000)`, Ioshi schaut auf ihre Vasen |
+| `l6.e3b` | erster Höllenschlund | `ev(built{building:earthquake}) = 1` | `bronze(100000)`, Ioshi schaut auf ihre Vasen |
 | `l6.e4` | Ioshi zeigt Risse | `gone(mirror) oder gone(moon)` | Ioshi singt eine Zeile, zum ersten Mal, etwas daneben |
 | `l6.e5` | Ascheangriff auf Mondsteg abgewehrt | keine Asche mehr im Umkreis 60, eigener Zug oder Kreatur dabei | `favour(moon,25)` oder bei Gesinnung unter 0 `fear(moon,25)` |
 

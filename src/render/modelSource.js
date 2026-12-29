@@ -10,7 +10,7 @@ import { prepare } from './town/thinning.js';
 export const NAMES = {
   field: 'field_tile', highrise: 'tower', pillory: 'spike', cave: 'torture', nameWell: 'name_fountain', strongWall: 'wall_strong',
   potteryMarket: 'market_pottery', plantMarket: 'market_plants', statueMarket: 'market_statues',
-  siren: 'wonder_siren', earthquake: 'wonder_quake', hurricane: 'wonder_storm', volcano: 'wonder_volcano',
+  siren: 'wonder_siren', earthquake: 'wonder_quake', hailstorm: 'wonder_storm', worldtree: 'wonder_worldtree',
 };
 export const nameOf = (type) => NAMES[type] ?? type;
 /** @type {Record<string, any>} */

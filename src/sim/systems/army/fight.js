@@ -1,9 +1,11 @@
 // Fighting: whom a soldier goes for, blows, arrows, stones, experience and courage. All blows of a tick are collected and fall at the
 // same time, so that nobody has an advantage from standing first in the list.
 
+import { harm, livingTree } from '../miracles/harm.js';
 import { ARMS, ARMY, ARROW, COURAGE as C, KNIFE, STONE, WALLTOP } from '../../data/army.js';
 import { BUILDINGS, IMPACT } from '../../data/buildings.js';
 import { PHYSICS } from '../../data/hand.js';
+import { WONDERS } from '../../data/wonders.js';
 import { SKIRMISH } from '../../data/rival.js';
 import { M, TRIG, dist, dist2, heading, icos, idiv, isin, isqrt } from '../../fixed.js';
 import { cellAt } from '../../navgrid.js';
@@ -25,7 +27,7 @@ import { engineOf, friendly, headOf, lift, menOf, roster, sides, strengths, topH
 
 export const isWall = (b) => b.kind === 'building' && (!!BUILDINGS[b.type].line || b.type === 'gate');
 /** God whom a thing serves, −1 for none. */
-export const ownerOf = (sim, e) => (e.kind === 'platoon' || e.kind === 'creature' ? e.god : e.kind === 'engine' ? sim.get(e.platoon)?.god ?? -1 : e.kind === 'town' ? e.god : sim.get(e.town)?.god ?? -1);
+export const ownerOf = (sim, e) => (e.kind === 'platoon' || e.kind === 'creature' || livingTree(e) ? e.god : e.kind === 'engine' ? sim.get(e.platoon)?.god ?? -1 : e.kind === 'town' ? e.god : sim.get(e.town)?.god ?? -1);
 /** Distance to the skin or wall of a thing. */
 export const gap = (p, t) => (t.w ? edgeDist(t, p.x, p.z) : Math.max(0, dist(p.x, p.z, t.x, t.z) - (t.kind === 'creature' ? idiv(heightOf(t), 5) : 0)));
 const alive = (sim, t) => !!t && sim.get(t.id) === t && t.hp > 0 && isFree(t) && t.act !== 'faint' && !t.door;
@@ -266,6 +268,9 @@ export function burst(sim, body, hit, speed) {
     const n = lift(whose.level, ARMS.catapult.damage) - (speed < IMPACT.minSpeed ? 0 : idiv(idiv(PHYSICS.mass.rock * body.size, 1000) * speed, IMPACT.divisor));
     if (sim.get(hit.id) !== hit) gain(sim, whose, ARMY.house); else wound(sim, whose, hit, n, body);
   } else if (hit?.kind === 'engine') wound(sim, whose, hit, lift(whose.level, STONE.engine), body);
+  for (const m of sim.near(x, z, WONDERS.worldtree.blast, 'wonder')) {
+    if (livingTree(m) && !friendly(sim, m.god, by)) harm(sim, m, lift(whose.level, ARMS.catapult.damage), 'catapult', by);
+  }
   // Stones of seasoned crews come down burning
   if (whose.level >= ARROW.fireFrom && hit?.kind === 'building' && sim.get(hit.id) === hit && sim.rng.int(1000) < ARROW.fireStone) kindle(sim, hit, by);
   if (hit?.kind === 'person' && !(hit.hp > 0) && hit.platoon) slain(sim, whose, hit, sim.get(hit.platoon)?.level ?? 1);
