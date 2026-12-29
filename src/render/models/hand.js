@@ -442,6 +442,7 @@ function sparkles(U) {
 export const POSES = {
   open: { bend: [[-0.03, 0.14, 0.09], [0.03, 0.2, 0.13], [0.07, 0.24, 0.16], [0.05, 0.26, 0.17]], side: [0.13, 0.03, 0.07, 0.2], thumb: [0.1, 0, 0, 0.14, 0.16], cup: 0.05, wrist: [-0.17, 0], pitch: 0.08, roll: 0, at: [0.46, -0.35], glow: 0 },
   grab: { bend: [[0.72, 0.92, 0.5], [0.8, 0.98, 0.55], [0.86, 1, 0.58], [0.88, 0.98, 0.58]], side: [0.07, 0, -0.01, 0], thumb: [0.42, -0.36, 0.5, 0.42, 0.45], cup: 0.28, wrist: [-0.2, 0], pitch: 0.12, roll: 0, at: [0.72, -0.5], glow: 0.1 },
+  cursor: { bend: [[0.02, 0.07, 0.05], [1.08, 1.36, 0.78], [1.22, 1.38, 0.78], [1.30, 1.33, 0.75]], side: [0.02, 0.0, -0.02, -0.04], thumb: [0.46, -0.3, 0.6, 0.62, 0.72], cup: 0.2, wrist: [0.02, 0.06], pitch: 0.12, roll: -0.12, at: [0.75, -0.6], glow: 0.15 },
   point: { bend: [[0.02, 0.07, 0.05], [1.32, 1.62, 0.95], [1.42, 1.62, 0.95], [1.46, 1.55, 0.92]], side: [0.02, 0.0, -0.02, -0.04], thumb: [0.6, -0.3, 0.6, 0.62, 0.72], cup: 0.2, wrist: [0.02, 0.06], pitch: 0.12, roll: -0.12, at: [0.75, -0.6], glow: 0.15 },
   stroke: { bend: [[0.22, 0.22, 0.12], [0.25, 0.25, 0.14], [0.27, 0.26, 0.15], [0.27, 0.27, 0.15]], side: [0.06, 0.01, 0.03, 0.08], thumb: [0.15, 0, 0.1, 0.12, 0.1], cup: 0.1, wrist: [-0.16, 0], pitch: 0.16, roll: 0, at: [0.44, -0.4], glow: 0 },
   slap: { bend: [[-0.04, 0.05, 0.04], [-0.04, 0.05, 0.04], [-0.02, 0.06, 0.04], [0, 0.08, 0.05]], side: [0.02, 0, 0, 0.02], thumb: [-0.02, 0.12, -0.1, -0.05, -0.1], cup: 0, wrist: [-0.1, 0], pitch: 0.05, roll: -1.36, at: [0.7, -0.4], glow: 0.1 },
@@ -464,23 +465,34 @@ export const LIMITS = { bend: [[-0.35, 1.6], [-0.08, 1.75], [-0.12, 1.2]], side:
 const flat = (p, tense = 0) => [...p.bend.flat(), ...p.side, ...p.thumb, p.cup, ...p.wrist, p.pitch, p.yaw ?? 0, p.roll, ...p.at, p.glow + tense * 0.6];
 const FINGER_OF = [...[0, 1, 2, 3].flatMap((n) => [n, n, n]), 0, 1, 2, 3, 4, 4, 4, 4, 4, 3, -1, -1, -1, -1, -1, -1, -1, -1];
 
-export function createHand() {
+// A custom finish replaces the entire bracelet, charm and sparkles for the local player.
+export function createHand(finish = null) {
   const U = { uAlign: { value: 1 }, uTime: { value: 0 }, uGlow: { value: 0 }, uBend: { value: new Array(15).fill(0) }, uMap: { value: skinMap() }, uHasMap: { value: 0 }, uPixels: { value: 900 } };
   U.uHasMap.value = U.uMap.value ? 1 : 0;
   const object = new T.Group(), body = new T.Group(), B = {}; object.add(body);
   for (const n of NAMES) { B[n] = new T.Bone(); B[n].name = n; }
   for (const n of NAMES) { const { at, parent } = JOINTS[n], o = parent ? JOINTS[parent].at : [0, 0, 0]; B[n].position.set(at[0] - o[0], at[1] - o[1], at[2] - o[2]); (parent ? B[parent] : body).add(B[n]); }
   object.updateMatrixWorld(true);
-  const skeleton = new T.Skeleton(NAMES.map((n) => B[n])), skin = new T.SkinnedMesh(made?.clone() ?? skinGeometry(), skinMaterial(U)), depth = withAlign(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), { align: U.uAlign });
+  const look = finish?.(U.uMap.value);
+  const skeleton = new T.Skeleton(NAMES.map((n) => B[n])), skin = new T.SkinnedMesh(made?.clone() ?? skinGeometry(), look?.material ?? skinMaterial(U)), depth = look ? null : withAlign(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), { align: U.uAlign });
   body.add(skin); skin.bind(skeleton, new T.Matrix4()); skin.name = 'skin';
-  const pattern = bandMap(), metal = metalMaterial(U, pattern), band = new T.Mesh(braceletGeometry(), metal), hook = new T.Group(), charm = new T.Mesh(charmGeometry(), metal), arm = JOINTS.arm.at;
-  band.position.set(-arm[0], -arm[1], -arm[2]); B.arm.add(band, hook); hook.add(charm); charm.rotation.y = 1.1;
-  const specks = sparkles(U); body.add(specks);
-  for (const o of [skin, band, charm]) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.customDepthMaterial = depth; }
-  specks.onBeforeRender = (r) => { U.uPixels.value = r.domElement.height * 0.5; };
-
-  const now = flat(POSES.open), speed = now.map(() => 0), goals = flat(POSES.open), swing = { x: 0, z: 0, vx: 0, vz: 0 }, last = V(), here = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), down = V();
-  let pose = 'open', time = 0, since = 9, goal = 1, tension = 0, tense = 0, first = true;
+  let pattern, metal, specks, hook;
+  const arm = JOINTS.arm.at;
+  if (look) {
+    body.add(look.dust);
+    skin.renderOrder = 30;
+    skin.frustumCulled = false;
+  } else {
+    pattern = bandMap(); metal = metalMaterial(U, pattern); hook = new T.Group();
+    const band = new T.Mesh(braceletGeometry(), metal), charm = new T.Mesh(charmGeometry(), metal);
+    band.position.set(-arm[0], -arm[1], -arm[2]); B.arm.add(band, hook); hook.add(charm); charm.rotation.y = 1.1;
+    specks = sparkles(U); body.add(specks);
+    for (const o of [skin, band, charm]) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.customDepthMaterial = depth; }
+    specks.onBeforeRender = (r) => { U.uPixels.value = r.domElement.height * 0.5; };
+  }
+  const initial = look ? 'cursor' : 'open';
+  const now = flat(POSES[initial]), speed = now.map(() => 0), goals = flat(POSES[initial]), swing = { x: 0, z: 0, vx: 0, vz: 0 }, last = V(), here = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), down = V();
+  let pose = initial, time = 0, since = 9, goal = 1, tension = 0, tense = 0, first = true;
 
   const apply = () => {
     let c = 0; const next = (lim) => clamp(now[c++], lim[0], lim[1]), bend = U.uBend.value;
@@ -501,6 +513,7 @@ export function createHand() {
     body.rotation.set(pitch - wave * 0.05 + tense * 0.12, yaw, roll);
     body.position.set(0, up + breath * 0.022 * (1 - tense), ahead + wave * 0.32 - tense * 0.28);
     U.uGlow.value = Math.max(0, glow * (0.85 + 0.15 * Math.sin(time * 4))); U.uTime.value = time;
+    if (!hook) return;
     // the charm slides along the band to the lower thumb side and hangs down, whichever way the arm is turned
     q.copy(body.quaternion).invert(); down.set(0, -1, 0).applyQuaternion(q); const a = Math.atan2(down.x - 0.8, down.y);
     hook.position.set(Math.sin(a) * (BAND.x + 0.07) - arm[0], Math.cos(a) * (BAND.y + 0.07) - arm[1], BAND.z + 0.02 - arm[2]); down.set(swing.x, -1, swing.z).applyQuaternion(q).normalize(); hook.quaternion.setFromUnitVectors(V(0, -1, 0), down);
@@ -521,8 +534,8 @@ export function createHand() {
   apply();
 
   return {
-    object,
-    /** @param {'open'|'grab'|'point'|'stroke'|'slap'|'pour'|'carry'|'cast'|'hold'|'call'|'nudge'} name */
+    object, look,
+    /** @param {'open'|'grab'|'cursor'|'point'|'stroke'|'slap'|'pour'|'carry'|'cast'|'hold'|'call'|'nudge'} name */
     setPose(name) { if (name !== pose && Object.hasOwn(POSES, name)) { pose = name; since = 0; } },
     /** @param {number} a 0 evil … 1 good */
     setAlignment(a) { if (Number.isFinite(a)) goal = clamp(a); },
@@ -531,10 +544,10 @@ export function createHand() {
     update(dt) {
       if (!(dt > 0)) dt = 0;
       const total = Math.min(dt, 0.25), n = Math.ceil(total / 0.009); // small steps keep the springs stable
-      hook.getWorldPosition(here); if (!first && dt > 0) { const k = 0.9 / Math.max(object.getWorldScale(down).x, 0.01); swing.vx = clamp(swing.vx - (here.x - last.x) * k, -9, 9); swing.vz = clamp(swing.vz - (here.z - last.z) * k, -9, 9); } last.copy(here); first = false;
+      hook?.getWorldPosition(here); if (hook && !first && dt > 0) { const k = 0.9 / Math.max(object.getWorldScale(down).x, 0.01); swing.vx = clamp(swing.vx - (here.x - last.x) * k, -9, 9); swing.vz = clamp(swing.vz - (here.z - last.z) * k, -9, 9); } last.copy(here); first = false;
       for (let i = 0; i < n; i++) step(total / n);
       apply();
     },
-    dispose() { object.traverse((o) => o.geometry?.dispose()); for (const m of [skin.material, metal, depth, specks.material, U.uMap.value, pattern]) m?.dispose(); skeleton.dispose(); },
+    dispose() { look?.dispose(); object.traverse((o) => o.geometry?.dispose()); for (const m of [skin.material, metal, depth, specks?.material, U.uMap.value, pattern]) m?.dispose(); skeleton.dispose(); },
   };
 }

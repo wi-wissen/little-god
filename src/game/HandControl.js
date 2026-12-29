@@ -732,6 +732,8 @@ export class HandControl {
     if (this.ahead) hand.miracle = this.charged;
     hand.holding = carry?.id ?? loose?.id ?? 0;
     hand.pose = this.pose();
+    // Aim at the actual pointer, independently of smoothing, terrain height and carry offsets.
+    hand.cursor = !hand.holding && (hand.pose === 'point' || (hand.pose === 'open' && !this.charged && this.act !== 'cast')) ? this.pointer : null;
     hand.altar = this.offers();
     hand.stay = carry && carry.stay !== null ? Math.min(1, carry.stay / STAY_S) : this.staying || this.settling;
   }
