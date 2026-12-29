@@ -3,7 +3,7 @@
 /** As soon as the line is seen */
 export const SHOWN = { 'l1.e3': { world: 'field' }, 'l1.e5': { chip: 'tribute' }, 'l1.t6.ok': { chip: 'mana' } };
 /** When it is over, read or left out */
-export const OVER = { 'l1.in4': { world: 'square' }, 'l1.depart2': { chime: true } };
+export const OVER = { 'l1.depart2': { chime: true } };
 /** So long a number of the bar shines (ms) */
 export const GLINT_MS = 5000;
 

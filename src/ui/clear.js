@@ -69,3 +69,25 @@ export function clearOf({ x, y }, size, view, card, keep = false, top = 0) {
   const above = card.top - GAP, below = card.bottom + GAP + size.h, up = above - size.h >= top, down = below <= view.h - GAP;
   return { x, y: up && (!down || y - above < below - y) ? above : down ? below : y };
 }
+
+/** Where a label for something outside the picture goes: from the middle of the picture straight towards it, up to the edge.
+ *  @param {{ x: number, y: number }} way from the eye, x to the right, y upwards; also of what lies behind it @param {{ w: number, h: number }} size of the label
+ *  @param {{ w: number, h: number }} view @param {number} top lower edge of the bar at the top @param {number} [bottom] room for the buttons below
+ *  @returns {{ x: number, y: number, turn: number, ax: number, ay: number }} middle of the lower edge of the label; turn: degrees of the arrow, 0 points down, 90 to the left;
+ *   ax, ay: where the arrow stands outside of the words, from the middle of the label */
+export function edgeOf({ x, y }, size, view, top, bottom = 96) {
+  const l = Math.hypot(x, y) || 1, dx = x / l, dy = -y / l || (x ? 0 : 1), mid = { x: view.w / 2, y: (top + view.h - bottom) / 2 };
+  const rx = Math.max(1, view.w / 2 - size.w / 2 - ARROW), ry = Math.max(1, (view.h - bottom - top) / 2 - size.h / 2 - ARROW);
+  const k = Math.min(rx / Math.max(1e-6, Math.abs(dx)), ry / Math.max(1e-6, Math.abs(dy)));
+  const out = Math.min((size.w / 2 + ARROW / 2) / Math.max(1e-6, Math.abs(dx)), (size.h / 2 + ARROW / 2) / Math.max(1e-6, Math.abs(dy)));
+  return { x: mid.x + dx * k, y: mid.y + dy * k + size.h / 2, turn: Math.round((Math.atan2(-dx, dy) * 180) / Math.PI) || 0, ax: Math.round(dx * out), ay: Math.round(dy * out) };
+}
+/** Room for the arrow around a label at the edge (px) */
+const ARROW = 26;
+/** Labels at the edge that would lie over each other stand one above the other, towards the middle of the picture. @param {{ x: number, y: number }} at @param {{ w: number, h: number }} size
+ *  @param {{ x: number, y: number, w: number, h: number }[]} taken those that have their place @param {number} middle height of the middle of the picture */
+export function stacked({ x, y }, { w, h }, taken, middle) {
+  const way = y > middle ? -1 : 1;
+  for (let i = 0; i < taken.length; i++) { const t = taken.find((o) => Math.abs(o.x - x) < (o.w + w) / 2 && y - h < o.y + ARROW && o.y - o.h < y + ARROW); if (!t) break; y = way < 0 ? t.y - t.h - ARROW - 1 : t.y + h + ARROW + 1; }
+  return { x, y };
+}

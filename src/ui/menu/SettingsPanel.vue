@@ -1,7 +1,7 @@
 <script>
 import { LANGS, setLang } from '../../i18n/index.js';
-import { TIERS } from '../../render/quality.js';
-import { setCalm, setFigures, setFlashes, setQuality, setQuiet, settings, setType, setLevel, setVolume, TYPE_SIZES } from '../settings.js';
+import { loadedTier, pickQuality, TIERS } from '../../render/quality.js';
+import { setCalm, setDev, setFigures, setFlashes, setQuality, setQuiet, settings, setType, setLevel, setVolume, TYPE_SIZES } from '../settings.js';
 import { setSide, side, SIDES } from '../side.js';
 import CameraWays from './CameraWays.vue';
 import KeyList from './KeyList.vue';
@@ -10,10 +10,15 @@ import Modal from './Modal.vue';
 export default {
   name: 'SettingsPanel',
   components: { CameraWays, KeyList, Modal },
-  props: { engine: { type: Object, default: null } },
-  emits: ['close'],
+  /** anew: the running game can be shown with another level at once */
+  props: { engine: { type: Object, default: null }, anew: { type: Boolean, default: false } },
+  emits: ['close', 'anew'],
   data: () => ({ settings, langs: LANGS, tiers: ['', ...TIERS], sizes: TYPE_SIZES, side, sides: SIDES }),
-  methods: { setLang, setQuality, setCalm, setFigures, setFlashes, setQuiet, setSide, setType, setLevel, setVolume },
+  computed: {
+    /** Is another level chosen than the one on the screen? */
+    other() { const { quality } = this.settings; return !!this.engine && !!loadedTier() && (quality || pickQuality().tier) !== loadedTier(); },
+  },
+  methods: { setDev, setLang, setQuality, setCalm, setFigures, setFlashes, setQuiet, setSide, setType, setLevel, setVolume },
 };
 </script>
 
@@ -32,7 +37,7 @@ export default {
     <div class="row pairs" role="group" :aria-label="$t('menu.quality')">
       <button v-for="q in tiers" :key="q" :aria-pressed="settings.quality === q" :data-test="`quality-${q || 'auto'}`" @click="setQuality(q)">{{ $t(`menu.quality.${q || 'auto'}`) }}</button>
     </div>
-    <p v-if="engine" class="note">{{ $t('menu.quality.note') }}</p>
+    <template v-if="other"><button v-if="anew" class="bronze" data-test="quality-now" @click="$emit('anew')">{{ $t('menu.quality.now') }}</button><p class="note">{{ $t(anew ? 'menu.quality.now.text' : 'menu.quality.note') }}</p></template>
     <label class="switch"><input type="checkbox" role="switch" :checked="settings.calm" data-test="calm" @change="setCalm($event.target.checked, engine)"><span><b>{{ $t('menu.calm') }}</b><small>{{ $t('menu.calm.text') }}</small></span></label>
     <label class="switch"><input type="checkbox" role="switch" :checked="settings.flashes" data-test="flashes" @change="setFlashes($event.target.checked)"><span><b>{{ $t('menu.flashes') }}</b><small>{{ $t('menu.flashes.text') }}</small></span></label>
     <label class="switch"><input type="checkbox" role="switch" :checked="settings.figures" data-test="figures" @change="setFigures($event.target.checked)"><span><b>{{ $t('menu.figures') }}</b><small>{{ $t('menu.figures.text') }}</small></span></label>
@@ -45,6 +50,7 @@ export default {
       <b>{{ $t('menu.audio.' + k) }}</b><output class="num">{{ settings.levels[k] }} %</output>
       <input type="range" min="0" max="100" step="5" :value="settings.levels[k]" :data-test="'volume-' + k" @input="setLevel(k, $event.target.value)">
     </label>
+    <label class="switch"><input type="checkbox" role="switch" :checked="settings.dev" data-test="dev" @change="setDev($event.target.checked)"><span><b>{{ $t('menu.dev') }}</b><small>{{ $t('menu.dev.text') }}</small></span></label>
     <CameraWays />
     <KeyList />
     <button class="bronze" data-test="settings-close" @click="$emit('close')">{{ $t('menu.done') }}</button>

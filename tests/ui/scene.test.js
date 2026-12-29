@@ -50,7 +50,7 @@ describe('scenes', () => {
       run(300);
       expect(hud.held).toBe(false); // the hand is free from the first moment, nobody waits for the reader
       const said = []; while (hud.dialog?.talk === 'in') { said.push(hud.dialog.text); nextLine(g); }
-      expect(said).toEqual(keys(new RegExp(`^l${no}\\.(in\\d|answer)$`)));
+      expect(said).toEqual(keys(new RegExp(`^l${no}\\.(in\\d|answer)$`)).filter((k) => !['l1.in1', 'l1.in4'].includes(k))); // these two come when their moment has come
       expect([hud.held, shown]).toEqual([false, ['open']]);
       while (hud.dialog) nextLine(g);
       sim.gods[0].alignment = alignment;
@@ -73,7 +73,7 @@ describe('scenes', () => {
     const { g, hud, run } = story('beach');
     run(10);
     skipScene(g);
-    expect([hud.dialog.text, hud.dialog.scene]).toEqual(['l1.t1', '']);
+    expect([hud.dialog.text, hud.dialog.scene]).toEqual(['l1.t01', '']);
   });
   it('look: with its line in a scene, at once in play, as a message for busy hands; kept in saved games', () => {
     const { g, hud, shown } = story('empty'), say = (line, scene) => hudEvent(g, { type: 'say', god: 0, who: 'oda', line, scene }), look = (x) => hudEvent(g, { type: 'look', god: 0, x: x * 1000, z: 5000 });

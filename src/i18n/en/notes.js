@@ -1,5 +1,21 @@
 // Short labels at things of the story (game/notes.js); wording: docs/kampagne/heimkehr/einbau.md.
 export default {
+  // What a request is about and where it belongs (game/points.js)
+  'point.table': 'The table',
+  'point.square': 'Village square · The table goes here',
+  'point.tree': 'A big tree',
+  'point.centre': 'Village square store · Let go of wood here',
+  'point.plot': 'A good spot for the villa',
+  'point.site': 'Building site · Bring wood and people',
+  'point.creature': 'Your creature',
+  'point.field': 'Field · Set somebody down here',
+  'point.woods': 'Woods · Set somebody down here',
+  'point.altar': 'Altar · Set somebody down here',
+  'point.bero': 'Bero',
+  'point.hill': 'Hill · You can see far from here',
+  'point.slab': 'A flat stone',
+  'point.oven': 'Oda’s oven · The stone goes here',
+  'point.dish': 'A small dish',
   'note.firewood': '200 wood · This household will lose its fire.', 'note.harvest': 'The harvest stops until someone works the field again.',
   'note.luggage': 'Mira’s luggage', 'note.bottle': 'For Gran. Open when we get to Lindra.',
   'note.portion': 'Short measure · Every third fish goes to you.', 'note.inspector': 'The inspector is still looking.', 'note.tub': 'Fire tub, full', 'note.pour': 'Pour it out here',

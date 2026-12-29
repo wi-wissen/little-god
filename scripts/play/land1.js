@@ -9,6 +9,8 @@ const P = (sim) => sim.def.places;
 
 /** One step towards a row of the table; called again as long as it is open. */
 const HOW = {
+  // The view is led by hand; here only what the picture tells of it
+  t01: (p) => { p.wait(20); p.send('steer', { move: 20 }); }, t02: (p) => { p.wait(20); p.send('steer', { turn: 40 }); }, t03: (p) => { p.wait(20); p.send('steer', { zoom: 40 }); },
   t1(p) { const t = [...p.sim.all('relic')].find((r) => r.relic === 'table'); if (p.grab(t)) p.put(p.town.x, p.town.z + 12 * M); },
   // The evil way takes the firewood of the people, and the harvesters build
   t2(p) { const stack = p.evil && [...p.sim.all('pile')].find((e) => e.kept && e.named); if (stack && p.grab(stack)) { const c = p.wall(p.buildings('centre')[0]); p.put(c.x, c.z); } else p.bringTree(); },

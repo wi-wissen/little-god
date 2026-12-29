@@ -9,7 +9,7 @@
 // State: { on, result: '' | 'won' | 'lost', ending: '' | 'g' | 'b' | 'n', foreign: 1 when there was a town to win,
 //   rows: { [id]: { s, at, n, w } }, any: the same for the general lines, spoken: tick of the last general line,
 //   flights: { [id]: [x, z, kind, name, thrown] } what the hand took, laid: { [id]: 1 } piles it set down, tags: { [id]: name }, moved, hand,
-//   eye: [x, z] where the player is looking (only once the picture has said so), heard: { [line]: 1 } lines that came to their end there, told: [lines of ways] said before the way was done, alarm: tick until which an attack is announced, raids: how many so far, raided: tick of the last announcement,
+//   eye: [x, z] where the player is looking (only once the picture has said so), heard: { [line]: 1 } lines that came to their end there, steered: { move, turn, zoom } how far the player has led the view (only while a step asks), told: [lines of ways] said before the way was done, alarm: tick until which an attack is announced, raids: how many so far, raided: tick of the last announcement,
 //   seats: { [god]: { moved, hand, alarm, raids, raided, rows, any, spoken, ending? } } the same for other people who play along (only then) }
 // s: 0 waits for its turn, 1 open, 2 done, 3 closed; at: tick of the last change; n, w: counters of `if` and of `when`;
 // way: solution that counted, even: 1 when it was a neutral one; up: [progress, tick] and tip: 1 for the hints of the steps
@@ -234,6 +234,24 @@ export default {
       check: (sim, { x, z }) => (Number.isSafeInteger(x) && Number.isSafeInteger(z) ? null : 'err.number'),
       run(sim, { god, x, z }) { const own = sim.sys.goals.on && personsOf(sim).includes(god) ? view(sim, god).own : null; if (own) own.eye = [x, z]; },
     },
+    /** The player has led the view so much farther by hand: metres, degrees, percent closer. Kept only while a step asks for it (steered) */
+    steer: {
+      check: (sim, { move = 0, turn = 0, zoom = 0 }) => ([move, turn, zoom].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= G.steer) ? null : 'err.number'),
+      run(sim, { god, move = 0, turn = 0, zoom = 0 }) {
+        if (!steering(sim, god)) return;
+        const { own } = view(sim, god), old = own.steered ?? { move: 0, turn: 0, zoom: 0 }, sum = (a, b) => Math.min(G.steer, a + b);
+        own.steered = { move: sum(old.move, move), turn: sum(old.turn, turn), zoom: sum(old.zoom, zoom) };
+      },
+    },
+    /** Whoever knows the moves already leaves out all steps that allow it (skip=True) */
+    skipSteps: {
+      check: () => null,
+      run(sim, { god }) {
+        if (!sim.sys.goals.on || !personsOf(sim).includes(god)) return;
+        const w = view(sim, god);
+        for (const r of storyOf(sim).rows) if (r.skip && w.rows[r.id]?.s < DONE) set(w, w.rows[r.id], DONE);
+      },
+    },
     /** A line has come to its end on the screen of this player, or was left out. Kept only where the story asks for it (heard) */
     heard: {
       check: (sim, { line }) => (typeof line === 'string' && line.length <= 80 ? null : 'err.number'),
@@ -251,7 +269,7 @@ export default {
       if (god) Object.assign(own, { rows: {}, any: {}, spoken: 0 });
       for (const r of rows) own.rows[r.id] = start(w, r);
       for (const r of any) own.any[r.id] = start(w, r);
-      if (persons.includes(god)) scene(w, `l${sim.def.no}.in`, 'in');
+      if (persons.includes(god)) scene(w, `l${sim.def.no}.in`, 'in', null, '', saidLater(rows));
     }
     const views = viewsOf(sim), w = views[0] ?? view(sim);
     watch(w);
@@ -276,6 +294,21 @@ export function awaited(sim) {
   return out;
 }
 
+const SAID = new WeakMap();
+/** Lines that a row of the table says itself: the opening leaves them to it. @returns {Set<string>} */
+function saidLater(rows) {
+  let out = SAID.get(rows);
+  if (!out) SAID.set(rows, out = new Set(rows.flatMap((r) => r.acts).filter((a) => a.name === 'say').map((a) => a.args[0])));
+  return out;
+}
+
+/** Does a step of this player still ask how the view is led? */
+export function steering(sim, god) {
+  if (!sim.sys.goals?.on || !personsOf(sim).includes(god)) return false;
+  const { rows } = view(sim, god);
+  return storyOf(sim).rows.some((r) => r.kind === 'step' && (rows?.[r.id]?.s ?? DONE) < DONE && [...nodes(r.cond.tree)].some((n) => n.name === 'steered'));
+}
+
 /** What the counters of all rows stand for; goes into the save (serialize.js), so a newer version of the land knows which still count. */
 export const storyMarks = (sim) => (sim.sys.goals.on ? marksOf([...storyOf(sim).rows, ...anyRows().rows]) : undefined);
 
@@ -288,7 +321,8 @@ export function resultOf(sim, god = 0) {
 }
 
 /** Where a quest is to be seen. What it is about may have to go somewhere (`to` of a way): as soon as it is in the hand, that is the place. */
-function whereTo(w, row) {
+function whereTo(w, row, points) {
+  if (points?.length) return points.find((p) => !p.to) ?? points[0];
   if (row.kind === 'step' && row.to && thing(w, row.at)?.heldBy === w.me) return placeOf(w, row.to);
   const x = row.ways.find((q) => q.to && thing(w, q.at || row.at)?.heldBy === w.me);
   return placeOf(w, x?.to ?? row.at);
@@ -296,7 +330,8 @@ function whereTo(w, row) {
 /**
  * Quests of this god for the UI in their order; those that have not begun are missing. title and text are keys.
  * @returns {{ id: string, kind: 'gold'|'silver'|'bronze', state: 'active'|'done', title: string, text: string, progress: number, goal: number, done: boolean,
- *   tribute: number, parts: { is: string, what: string, progress: number, goal: number }[], way: string, shut?: string[], x?: number, z?: number }[]} shut: ways that are not possible just now
+ *   tribute: number, parts: { is: string, what: string, progress: number, goal: number }[], way: string, shut?: string[], skip?: boolean, x?: number, z?: number, points?: { id: string, x: number, z: number, to?: 1, r?: number }[] }[]} shut: ways that are not possible just now;
+ *   points: everything the quest is about right now, as the land knows it (def.guides), and with `to` where it belongs, whether or not the hand holds anything; r: so far around it counts (mm)
  */
 export function questsOf(sim, god = GOD) {
   const state = sim.sys.goals, out = [];
@@ -305,13 +340,13 @@ export function questsOf(sim, god = GOD) {
   for (const row of storyOf(sim).rows) {
     const st = w.rows[row.id];
     if (!TONE[row.kind] || row.kind === 'way' || !st || (st.s !== OPEN && st.s !== DONE)) continue;
-    const isDone = st.s === DONE, p = whereTo(w, row), first = row.ways[0] ?? row;
+    const isDone = st.s === DONE, points = isDone ? undefined : w.def.guides?.[row.id]?.(w), p = whereTo(w, row, points), first = row.ways[0] ?? row;
     let r = { progress: isDone ? 1 : 0, goal: 1, parts: [] };
     // Of a quest the solution that is closest, without its counters: how to do it is told by the lines
     if (!isDone) for (const x of row.ways.length ? row.ways : [row]) { const l = look(w, x.cond, w.rows[x.id].n, true); if (l.progress * r.goal >= r.progress * l.goal) r = l; }
     out.push({
       id: row.id, kind: TONE[row.kind], state: isDone ? 'done' : 'active', title: `${row.line}.name`, text: row.kind === 'quest' ? `${row.line}.ask` : row.kind === 'step' ? row.line : row.id === 'last' && sim.def.no === 8 ? 'quest.last' : 'quest.goal',
-      progress: r.progress, goal: r.goal, done: isDone, tribute: payOf(first) || (row.id === 'goal' ? G.won[sim.land] ?? 0 : 0), parts: r.parts, way: st.way?.slice(row.id.length + 1) ?? '', ...(row.ways.some((x) => x.even) ? { even: true } : {}), ...(!isDone && row.ways.some((x) => x.when) ? { shut: shutOf(w, row) } : {}), ...(p ? { x: p.x, z: p.z } : {}),
+      progress: r.progress, goal: r.goal, done: isDone, tribute: payOf(first) || (row.id === 'goal' ? G.won[sim.land] ?? 0 : 0), parts: r.parts, way: st.way?.slice(row.id.length + 1) ?? '', ...(row.ways.some((x) => x.even) ? { even: true } : {}), ...(!isDone && row.ways.some((x) => x.when) ? { shut: shutOf(w, row) } : {}), ...(row.skip && !isDone ? { skip: true } : {}), ...(p ? { x: p.x, z: p.z } : {}), ...(points?.length ? { points } : {}),
     });
   }
   return out;

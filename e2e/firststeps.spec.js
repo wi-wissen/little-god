@@ -1,20 +1,29 @@
 // The first ten minutes with the hand alone: words come in time, the creature is stroked without being selected, nothing lies over what is asked for, the way on is always in sight.
 import { expect, test } from '@playwright/test';
+import { carry } from './play.page.js';
 
 const id = (page, name) => page.locator(`[data-test="${name}"]`).first();
 const press = (page, isMobile, name) => (isMobile ? id(page, name).tap() : id(page, name).click());
 const small = (page, isMobile) => (isMobile ? null : page.setViewportSize({ width: 1000, height: 620 }));
-/** The first land after its opening, with the first request on the card */
-async function beach(page) {
+/** The first land after its opening, with the first request on the card. How to get about is left out here (land1.spec.js does it) */
+async function beach(page, isMobile) {
   await page.goto('/?land=beach&story=1&seed=1&lang=de&quality=low');
   await page.waitForFunction(() => window.game?.sim.tick > 12 && window.game.hud.dialog, null, { timeout: 90_000 });
-  await page.keyboard.press('Escape'); // the scene
-  await expect.poll(() => page.evaluate(() => window.game.hud.dialog?.text)).toBe('l1.t1');
+  await expect(async () => {
+    const text = await page.evaluate(() => window.game.hud.dialog?.text);
+    if (text !== 'l1.t1') await press(page, isMobile, await id(page, 'scene-skip').count() ? 'scene-skip' : 'dialogue-next');
+    expect(text).toBe('l1.t1');
+  }).toPass({ timeout: 90_000 });
   await page.evaluate(() => { const { rig } = window.game; rig.flight = null; });
   await expect(page.locator('.scene')).toHaveCount(0);
 }
-/** The table stands in the square, and Mira is with Oda to tell her */
-const table = (page) => page.evaluate(() => { const { sim } = window.game, t = [...sim.all('relic')].find((r) => r.relic === 'table'), [town] = sim.all('town'); sim.move(t, town.x + 6000, town.z + 6000); const [mira, oda] = ['mira', 'oda'].map((n) => [...sim.all('person')].find((p) => p.named === n)); sim.move(mira, oda.x + 1000, oda.z); });
+/** The table is carried to the bright circle by hand, with the mouse or a finger that rests on it first */
+async function table(page, isMobile) {
+  const what = () => page.evaluate(() => { const e = window.game.sim.list('relic').find((r) => r.relic === 'table'); return { id: e.id, x: e.x / 1000, z: e.z / 1000, up: 0.8 }; });
+  // a little farther south, so that nothing of the interface lies over either of them
+  const look = () => page.evaluate(() => { const { rig } = window.game; rig.lookAt(252, 328, { dist: 90, instant: true }); rig.update(0); });
+  await carry(page, what, async () => ({ x: 252, z: 314 }), { hand: await hand(page, isMobile), look });
+}
 /** Rectangles of the card, its button, a tip and a thought, and where the place of the request is seen */
 const sight = (page) => page.evaluate(() => {
   const { rig, sim, hud } = window.game, box = (s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r?.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; }, at = hud.dialog?.at ?? hud.quests.find((q) => q.id === 't1')?.at;
@@ -33,12 +42,12 @@ const meet = (a, b) => !!a && !!b && a.l <= b.r && b.l <= a.r && a.t <= b.b && b
 test('hint and praise come at once, without a press', async ({ page, isMobile }, info) => {
   test.setTimeout(300_000);
   await small(page, isMobile);
-  await beach(page);
+  await beach(page, isMobile);
   const text = () => page.evaluate(() => window.game.hud.dialog?.text);
   await page.evaluate(() => { window.game.speed = 4; });
   await expect.poll(text, { timeout: 120_000 }).toBe('l1.t1.tip');
   await page.evaluate(() => { window.game.speed = 1; });
-  await table(page);
+  await table(page, isMobile);
   await expect.poll(text).toBe('l1.t1.ok');
   await page.screenshot({ path: info.outputPath('praise.png') });
   // what the family says about it follows by itself once the praise could be read, and may be left out
@@ -59,7 +68,7 @@ test('hint and praise come at once, without a press', async ({ page, isMobile },
 test('messages never lie behind the speaker', async ({ page, isMobile }, info) => {
   test.setTimeout(300_000);
   await small(page, isMobile);
-  await beach(page);
+  await beach(page, isMobile);
   await page.evaluate(() => {
     const { game } = window, { hud } = game; cancelAnimationFrame(game.raf); hud.dialog = { ...hud.dialog, asks: false };
     hud.groups = [{ id: 1, count: 9 }]; hud.troops = [1, 2, 3].map((no) => ({ id: no, no, arm: 'sword', men: 9, want: 9, level: 1, mood: 70, state: 'none', link: 0 }));
@@ -81,7 +90,7 @@ test('messages never lie behind the speaker', async ({ page, isMobile }, info) =
 test('the card leaves the place it speaks of in sight', async ({ page, isMobile }, info) => {
   test.setTimeout(300_000);
   await small(page, isMobile);
-  await beach(page);
+  await beach(page, isMobile);
   await page.screenshot({ path: info.outputPath('opening.png') });
   const card = async () => (await sight(page)).card, first = await card(), H = page.viewportSize().height;
   // the table right under the card, then in the middle of the picture, then under the card where it is now
@@ -166,7 +175,7 @@ test('the own creature is stroked right away, with mouse or finger, and the came
 test('a phone lying on its side: room for the words, the creature beside its window, the wish pulled sideways', async ({ page, isMobile }, info) => {
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 740, height: 360 });
-  await beach(page);
+  await beach(page, isMobile);
   const words = () => page.locator('.dialogue p').evaluate((e) => e.getBoundingClientRect().width), { down, move, up } = await hand(page, isMobile);
   expect(await words()).toBeGreaterThan(280);
   await page.screenshot({ path: info.outputPath('words.png') });
@@ -309,7 +318,7 @@ test.describe('only watching', () => {
   test('a request stays in sight until it is done', async ({ page, isMobile }, info) => {
     test.setTimeout(240_000);
     await small(page, isMobile);
-    await beach(page);
+    await beach(page, isMobile);
     const seen = () => page.evaluate(() => { const e = document.querySelector('.dialogue'); return e ? Number(getComputedStyle(e).opacity) : 0; });
     await expect(page.locator('.ui')).toHaveClass(/quiet/, { timeout: 40_000 });
     await expect(page.locator('.ui')).not.toHaveClass(/telling/, { timeout: 40_000 });
@@ -318,7 +327,7 @@ test.describe('only watching', () => {
     await page.screenshot({ path: info.outputPath('quiet.png') });
     // the next request would come by itself and stay, too: here it is about words that ask for nothing
     await page.evaluate(() => { const { rows } = window.game.sim.sys.goals; for (const k of ['t2', 't3', 't4', 't5', 't6']) rows[k].s = 3; });
-    await table(page);
+    await table(page, isMobile);
     await expect.poll(() => page.evaluate(() => window.game.hud.dialog?.text)).toBe('l1.t1.ok');
     await expect.poll(seen, { timeout: 60_000 }).toBeLessThan(0.02);
     // the first tap after that does not only wake: what cannot be seen is not in the way, and the world answers at once
@@ -340,7 +349,7 @@ test.describe('only watching', () => {
 test('its window opened while it strolls: it waits beside it and looks up, in a world that runs', async ({ page, isMobile }, info) => {
   test.setTimeout(300_000);
   if (isMobile) await page.setViewportSize({ width: 740, height: 360 }); else await small(page, isMobile);
-  await beach(page);
+  await beach(page, isMobile);
   // out for a walk of its own
   const walks = () => page.evaluate(() => { const { sim, hud } = window.game, c = sim.get(hud.creature.id); if (c.act === 'explore' && c.step === 1 && c.path) return true; if (c.act !== 'explore') Object.assign(c, { act: '', thought: '', until: 0, path: null, leg: null, lean: { explore: 100 }, needs: { ...c.needs, food: 900, rest: 900, fun: 0 } }); return false; });
   await expect.poll(walks, { timeout: 90_000, intervals: [100] }).toBe(true);

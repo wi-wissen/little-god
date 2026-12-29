@@ -37,6 +37,8 @@ export default {
   'cmd.mission.sites.use': 'sites(town, types)',
   'cmd.mission.watching': 'Wahr, wenn der Spieler hinsieht: Die Bildmitte liegt höchstens 25 m vom Ort entfernt',
   'cmd.mission.watching.use': 'watching(place)',
+  'cmd.mission.steered': 'So weit hat der Spieler die Ansicht von Hand bewegt: "move" in Metern, "turn" in Grad, "zoom" in Prozent näher',
+  'cmd.mission.steered.use': 'steered(way)',
   'cmd.mission.chime': 'Der helle Ton zwischen einem Gott und dem, der zu ihm betet',
   'cmd.mission.chime.use': 'chime()',
   'cmd.mission.keep': 'Das Meer bringt dieses Ding dorthin zurück, wo es zuletzt an Land abgesetzt wurde',

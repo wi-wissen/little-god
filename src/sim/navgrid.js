@@ -27,7 +27,7 @@ export function resetNav(sim) {
     /** 1 = water or too steep */ ground: new Uint8Array(N * N),
     /** Number of buildings on a cell: blocking ones, fields and gardens */ cover: new Uint8Array(N * N), soft: new Uint8Array(N * N),
     /** Connected areas and their size */ region: new Int32Array(N * N), sizes: /** @type {number[]} */ ([]), mapVersion: 0,
-    heights: new Int32Array(GRID * GRID), known: new Map(), /** the buildings of the last comparison and what was known of them */ list: /** @type {any[]} */ ([]), rows: /** @type {any[]} */ ([]), terrainVersion: -1, count: -1, hint: undefined,
+    heights: new Int32Array(GRID * GRID), known: new Map(), /** the buildings of the last comparison and what was known of them */ list: /** @type {any[]} */ ([]), rows: /** @type {any[]} */ ([]), terrainVersion: -1, count: -1, hint: undefined, /** the creatures of this tick, for walk() */ beasts: /** @type {any[]} */ ([]), beastTick: -1,
   };
   for (let i = 0; i < s.roads.length; i += 2) c.road.fill(1, s.roads[i], s.roads[i] + s.roads[i + 1]);
   for (const k in s.trod) c.trod[+k] = s.trod[k];

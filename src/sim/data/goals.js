@@ -13,6 +13,8 @@ export const GOALS = {
   help: 30000,
   /** So close to the middle of the picture something counts as looked at: watching() (m) */
   watch: 25,
+  /** More than this is not counted of how far the view was led: steered() */
+  steer: 1000,
   /** Height in which the hand carries things (mm) */
   carry: 3000,
   /** Good or evil end of a land from this alignment (permille) */

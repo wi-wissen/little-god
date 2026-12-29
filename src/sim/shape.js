@@ -14,7 +14,7 @@ export function shaped(e) {
     until: undefined, anim: undefined, carry: undefined, path: undefined, aim: undefined, task: undefined, goal: undefined, mother: undefined,
     door: undefined, tow: undefined, starve: undefined, platoon: undefined, recruit: undefined, far: undefined, post: undefined, on: undefined,
     wall: undefined, spared: undefined, sparedBy: undefined, maxHp: undefined, named: undefined, dazed: undefined, heldBy: undefined, y: undefined, vx: undefined, vy: undefined,
-    vz: undefined, fly: undefined,
+    vz: undefined, fly: undefined, aside: undefined,
   }, e);
 }
 const building = (e) => Object.assign({

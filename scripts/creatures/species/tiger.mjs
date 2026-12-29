@@ -1,7 +1,7 @@
 // The tiger, measured from scripts/drawings/tiere/creature-tiger.webp with grid.py. All numbers are pixels of the drawing:
 // x from the middle of the front view (to his left), y up from the ground line, z from the hip in the side view (ahead).
 import { rotY } from '../math.mjs';
-import { both, claws, ear, egg, limb, paw, strand, tail, trunk, whiskers } from '../plan.mjs';
+import { both, claws, ear, egg, limb, paw, tail, trunk, whiskers } from '../plan.mjs';
 import { mouth } from '../mouth.mjs';
 
 const G = [517, 1155, 1997];
@@ -90,11 +90,9 @@ export const locks = 0;
 /** No mane: the volume is a small egg hidden in the neck */
 export const mane = ages.map((A) => ({ middle: A.J.neck, part: A.J.head, face: [A.J.head, [1, 1, 1]], hull: [egg('m1', 'neck', A.J.neck, [24, 24, 24], { k: 10 })], long: () => 1, fit: [], lift: 1, wide: 1, sweep: 0, quiff: [], tufts: near(A), tail: { len: A.name === 'baby' ? 30 : A.name === 'teenager' ? 30 : 28, wide: 7, open: 0.35 } }));
 
-/** Horns of the wicked grown one: out of the forehead before the ears, up, out and back in with thin tips */
-const HORN = [[50, 772, 54], [66, 787, 48], [80, 803, 36], [82, 818, 22], [69, 827, 8], [46, 826, -2]];
 /** Claws, teeth; the grown wicked one has the long teeth of a sabre tooth */
 export function hard(A, list) {
-  const a = ages.indexOf(A), F = [{ x: 26, z: 352, long: 11, wide: 3.4 }, { x: 24, z: 384, long: 14, wide: 3.6 }, { x: 25, z: 133, long: 34, wide: 6.6, drop: 12 }][a], [from, [r]] = ages[2].head.skull, [to, [q]] = A.head.skull, k = q / r, line = HORN.map((p) => p.map((x, i) => to[i] + (x - from[i]) * k)); /* at every age at the same place of the skull */
-  return [...claws(list, [13, 14, 26][a], [3, 3, 4.6][a], [0.1, 0.12, 0.5][a]), ...mouth(A, list, { set: 'cat', young: [1, 0.5, 0][a], out: { up: F } }), ...[1, -1].map((s) => strand('head', line.map((p) => [p[0] * s, p[1], p[2]]), [15.5, 15, 13, 10, 5.5, 0.4].map((r) => r * k), [0, [0, 0, 1][a]], ['#2c2320', '#0e0908'], { furrow: 0.55, seg: 44, n: 9 })), ...whiskers(A)];
+  const a = ages.indexOf(A), F = [{ x: 26, z: 352, long: 11, wide: 3.4 }, { x: 24, z: 384, long: 14, wide: 3.6 }, { x: 25, z: 133, long: 34, wide: 6.6, drop: 12 }][a];
+  return [...claws(list, [13, 14, 26][a], [3, 3, 4.6][a], [0.1, 0.12, 0.5][a]), ...mouth(A, list, { set: 'cat', young: [1, 0.5, 0][a], out: { up: F } }), ...whiskers(A)];
 }
 export const eyes = { edge: 'soft', wide: 0.62, point: 0.66, cross: 0.16, straight: 0.6, pupil: 0.76, liner: 1, seam: true, lidPlain: true, lidLight: 0.45, free: [1.5, 1.68], iris: ['#ecd040', '#8a7c16', '#352f0a'], fire: ['#f6eda6', '#d8c65a', '#5a4d17'], lid: ['#b9813f', '#8a6a4c'] };

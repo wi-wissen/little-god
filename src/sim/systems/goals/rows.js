@@ -9,6 +9,7 @@
 //   k1          trifle: like a quest with its solutions k1.g and k1.b, only that nobody hears of it before it is found
 //   goal, hold, last  duty (gold), shown from the start or once `when` is met
 //   all others  event: when `when` was met, `if` is watched, then `do`; speaks the line lN.<id> if there is one. again: may return after that
+// `skip` of a step: the player may leave it out, with all others that say so (command skipSteps).
 // `stuck` of a step: its hint comes only while this holds. `until` closes an open row without a result. `at` is the place the UI points to, otherwise the first one that `if` names.
 
 import { nodes, plan } from './tree.js';
@@ -23,7 +24,7 @@ export function rowsOf(table, prefix) {
   if (t) return t;
   const rows = table.map((r) => {
     const kind = KINDS.find(([re]) => re.test(r.id))?.[1] ?? 'event';
-    return { id: r.id, kind, line: `${prefix}.${r.id}`, quest: r.id.split('.')[0], when: planned(r.when), cond: planned(r.if), until: planned(r.until), stuck: planned(r.stuck), again: r.again ?? 0, even: r.even ?? 0, acts: r.do ?? [], at: r.at ?? (r.if ? placesIn(r.if)[0] ?? '' : ''), to: r.to ?? '', ways: [], places: kind === 'way' ? [...new Set([r.at, r.to, ...placesIn(r.if)].filter(Boolean))] : [] };
+    return { id: r.id, kind, line: `${prefix}.${r.id}`, quest: r.id.split('.')[0], when: planned(r.when), cond: planned(r.if), until: planned(r.until), stuck: planned(r.stuck), again: r.again ?? 0, even: r.even ?? 0, skip: r.skip ?? 0, acts: r.do ?? [], at: r.at ?? (r.if ? placesIn(r.if)[0] ?? '' : ''), to: r.to ?? '', ways: [], places: kind === 'way' ? [...new Set([r.at, r.to, ...placesIn(r.if)].filter(Boolean))] : [] };
   });
   t = { rows, by: Object.fromEntries(rows.map((r) => [r.id, r])) };
   for (const r of rows) {

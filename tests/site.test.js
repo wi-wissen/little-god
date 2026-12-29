@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { issue } from '../site/extras/issue.js';
 import { BRAND } from '../src/brand.js';
 import { LANGS, ROUTES, link, other, pagesOf, up } from '../site/routes.js';
 import { PICTURES, mail } from '../site/html.js';
@@ -33,6 +34,15 @@ describe('website', () => {
     for (const texts of [common, ...Object.values(PAGES).map((p) => p.text)]) expect(Object.keys(texts.de).sort()).toEqual(Object.keys(texts.en).sort());
     expect(Object.keys(PAGES).sort()).toEqual(Object.keys(ROUTES).filter((id) => id !== 'play').sort());
     expect([up(''), up('de/'), up('de/x/')]).toEqual(['./', '../', '../../']); expect(link('creatures', 'home', 'de', 'en')).toBe('../');
+  });
+  it('uses the game’s name for the village square on the website and in the printed guide', () => {
+    const pages = all(FULL);
+    for (const lang of LANGS) pages.push(['issue', lang, issue(lang, { logo: '', fonts: '' })]);
+    for (const [id, lang, html] of pages) {
+      const copy = html.replaceAll(/&shy;|\u00ad/g, '');
+      expect(copy, id + ' ' + lang).not.toMatch(/(?:stadt|dorf)zentrum|(?:town|village) cent(?:re|er)/i);
+      if (id === 'guide-buildings' || id === 'issue') expect(copy).toContain(lang === 'de' ? 'Dorfplatz' : 'Village square');
+    }
   });
   it.each([['bare', {}], ['full', FULL]])('leads somewhere with every link (%s)', (_, has) => {
     const folders = new Set(pagesOf(has).flatMap((id) => LANGS.map((l) => ROUTES[id][l])));

@@ -138,6 +138,9 @@ export default {
   'ui.ending.n': 'Mira’s choice',
   // the grip and the way to move, by the input used last; both stand at the beginning or in the middle of a sentence of land 1
   'ui.input.grab.mouse': 'Holding the left button', 'ui.input.grab.touch': 'A long press', 'ui.input.move.mouse': 'dragging the ground', 'ui.input.move.touch': 'swiping the ground',
+  'ui.input.pull.mouse': 'Hold the left mouse button on the ground and drag, or use the keys {forward}, {left}, {back} and {right}.', 'ui.input.pull.touch': 'Swipe the ground with one finger.',
+  'ui.input.turn.mouse': 'Hold the right mouse button and drag sideways, or use {turnLeft} and {turnRight}.', 'ui.input.turn.touch': 'Put two fingers on the ground and twist them.',
+  'ui.input.zoom.mouse': 'Turn the mouse wheel or press {closer}.', 'ui.input.zoom.touch': 'Spread two fingers apart.',
   'ui.scene': 'Scene', 'ui.scene.skip': 'Skip', 'ui.quest.show': 'Show me', 'msg.look': 'Something is going on over there.',
   'ui.way.l2.g': 'Be beautiful and helpful, and they come gladly.', 'ui.way.l2.b': 'Be terribly close, and they come as well.',
   'ui.way.l3.g': 'Hold the valley, heal everyone and outshine him.', 'ui.way.l3.b': 'Raise an army and take the gate.',
