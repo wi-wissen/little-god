@@ -68,7 +68,7 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 
 **Type:** Besley 780 for `h1` to `h3`, large and close (`--huge`, `--big`), 1.4 to 1.9 rem for `h3`. Figtree for all the rest, 17 px and up, 400 for text and 650 to 760 for what is pressed. One `h1` per page. Lines of text up to about 40em.
 
-**Head** (`.bar`, `bar.js`): transparent over the first view, in the colour of the text. If the first view is a picture, say on the page in which colour: `.p-name { --top: var(--ink); }`. Leave 104 px free at the top (`.title` does so). After that the head goes away on the way down and comes back, dark, on the way up; if the first section has a `.pin`, it waits until that scene lets go. Anchors keep 88 px free (`scroll-padding-top`), so a rail that sticks starts at 88 px. Below 860 px the ways are in a menu.
+**Head** (`.bar`, `bar.js`): transparent over the first view, in the colour of the text. If the first view is a picture, say on the page in which colour: `.p-name { --top: var(--ink); }`. Leave 104 px free at the top (`.title` does so). After that it is dark and stays, on the way down as well; if the first section has a `.pin`, it waits until that scene lets go. Anchors keep 88 px free (`scroll-padding-top`), so a rail that sticks starts at 88 px. Below 860 px the ways are in a menu.
 
 **Entries of head and foot:** `NAV` and `FOOT` in `shell.js`, words `nav.<id>` in `text/common.js`, a shorter one for the head as `nav.<id>.top`. An entry shows only if `routes.js` has an address for it and the build has what it `needs`. `guide` and `walkthrough` are prepared: add their addresses and they stand in head, menu and foot.
 

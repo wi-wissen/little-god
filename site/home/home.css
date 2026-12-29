@@ -14,7 +14,7 @@
 .hero .say { position: relative; z-index: 2; padding: clamp(96px, 14vh, 150px) var(--side) 0; } .bar:not(.past), .bar:not(.past) :is(a:not(.play), summary) { color: var(--ink); } .bar:not(.past) .more ul a { color: var(--cream); }
 .hero h1 { max-width: 6em; font-size: clamp(3.1rem, min(6.8vw, 14vh), 9rem); font-weight: 850; letter-spacing: -.04em; line-height: .9; } .hero h1 span { display: block; margin-top: .7em; font-size: .4em; white-space: nowrap; font-weight: 450; letter-spacing: -.02em; line-height: 1; }
 .hero p { max-width: 25em; margin: 1em 0 1.5em; font-size: var(--lead); font-weight: 520; line-height: 1.45; }
-.moves .shot { transform: scale(calc(1 + var(--p, 0) * .12)) translateY(calc(var(--p, 0) * 6%)); } .moves .hero .say { transform: translateY(calc(var(--p, 0) * -9vh)); opacity: calc(1.15 - var(--p, 0) * 1.5); }
+.moves .shot { transform: scale(calc(1 + var(--p, 0) * .12)) translateY(calc(var(--p, 0) * 6%)); } .moves .hero .say { /* fades where it stands: on the way up it would run into the head */ opacity: calc(1.15 - var(--p, 0) * 1.5); }
 @media (prefers-reduced-motion: no-preference) {
   .js .hero .say > * { animation: rise 1s var(--soft) backwards; } .js .hero .say > :nth-child(2) { animation-delay: .16s; } .js .hero .say > :nth-child(3) { animation-delay: .3s; } .js .hero h1 span { animation: rise 1s .55s var(--soft) backwards; }
   /* a god is born: the world opens out of a point of light */

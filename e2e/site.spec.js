@@ -28,6 +28,15 @@ test('a window on 32 inches is not a longer way than one on 24, and the words ke
   }
 });
 
+test('the head stays in sight all the way down, on every page', async ({ page }) => {
+  for (const id of ['home', 'creatures', 'world', 'guide']) {
+    await page.goto(`/${ROUTES[id].en}`); await page.evaluate(() => document.fonts.ready);
+    for (const share of [0.2, 0.5, 0.8, 0.98]) {
+      await page.evaluate((k) => scrollTo({ top: k * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), share);
+      await expect.poll(() => page.evaluate(() => { const shown = [...document.querySelectorAll('.bar > *')].filter((e) => e.checkVisibility()); return shown.length > 1 && shown.every((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).opacity === '1' && r.top >= 0 && r.bottom < 100 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }); }), `${id} ${share}`).toBe(true);
+    }
+  }
+});
 test('a window never rests on two halves of pictures: wherever one stops, one scene fills it', async ({ page }) => {
   test.setTimeout(180_000);
   for (const [id, first, last] of [['home', '#hero', '#voices'], ['creatures', '.grow', '#wolf']]) {

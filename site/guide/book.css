@@ -92,7 +92,7 @@
 @media screen and (max-width: 960px) {
   .book .opening { margin-top: 72px; } .heading { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 28px; } .heading > div { grid-column: 1; } .folio { font-size: 128px; } .spread { display: block; padding-top: 32px; }
   /* the list folds into one line that stays at hand */
-  .rail { z-index: 10; top: 58px; transition: top .3s; } html:has(.bar.away) .rail { top: 0; /* the head has gone, the line takes its place */ } .rail { margin: 0 calc(var(--gap) * -1) 40px; background: var(--ground); border-block: 2px solid var(--line); max-height: none; overflow: visible; } .rail summary { display: list-item; list-style-position: inside; font-size: 19px; padding: 14px var(--gap); } .rail-in { max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); overflow-y: auto; padding: 8px var(--gap) 24px; overscroll-behavior: contain; } .rail a, .rail .soon { padding-block: 12px; font-size: 17px; }
+  .rail { z-index: 10; top: 58px; } .rail { margin: 0 calc(var(--gap) * -1) 40px; background: var(--ground); border-block: 2px solid var(--line); max-height: none; overflow: visible; } .rail summary { display: list-item; list-style-position: inside; font-size: 19px; padding: 14px var(--gap); } .rail-in { max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); overflow-y: auto; padding: 8px var(--gap) 24px; overscroll-behavior: contain; } .rail a, .rail .soon { padding-block: 12px; font-size: 17px; }
   .front .rail { margin: 0; border: 0; } .front .rail summary { display: none; } .front .rail-in { padding: 0; } .front .rail details:not([open]) > .rail-in { display: block; }
   .flow :is(h2, h3) { scroll-margin-top: 40px; }
 }
