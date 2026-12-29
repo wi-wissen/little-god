@@ -46,7 +46,8 @@ export const BODIES = {
   d_special: p('a', 'm16 1 3 9.5 9.5-3-6 8 8 5.5-10 .5L22 31l-6-7-6 7 1.5-9.5-10-.5 8-5.5-6-8 9.5 3z'), paw: '<ellipse class="a" cx="16" cy="21.5" rx="7.5" ry="6.5"/>' + c('a', 6, 14.5, 3) + c('a', 11.7, 8, 3.3) + c('a', 20.3, 8, 3.3) + c('a', 26, 14.5, 3), skip: p('a', 'M4 5.5v21a1 1 0 0 0 1.6.8L15.5 19v7.5a1 1 0 0 0 1.6.8L29 17a1.3 1.3 0 0 0 0-2L17.1 4.7a1 1 0 0 0-1.6.8V13L5.6 4.7A1 1 0 0 0 4 5.5z'),
   // miracles
   m_water: DROP + stroke('ws', 'M10.5 20.5a5.5 5.5 0 0 0 4 5', 2.4), m_heal: HEART + p('n', 'M13.8 11.5h4.4v3.3h3.3v4.4h-3.3v3.3h-4.4v-3.3h-3.3v-4.4h3.3z'), m_shield: p('a', 'M2 25a14 14 0 0 1 28 0z') + p('s', 'M16 11a14 14 0 0 1 14 14H16z', 'opacity=".6"') + stroke('ns', 'M9.5 21a7.5 7.5 0 0 1 5-5.5', 2.4) + p('s', 'M2 26h28v3H2z'), m_fire: FIRE,
-  m_lightning: p('a', 'M19 1 6 18h7.5L11 31l15-18.5h-8z') + p('s', 'M18 12.5h8L11 31l2.5-13z', 'opacity=".35"'), m_meteor: stroke('as', 'M17 13 28.5 3M12 11l8-7M20.5 20.5l8-7.5', 3.2) + c('a', 11.5, 20.5, 8) + c('n', 9, 19, 1.8) + c('n', 13.5, 23.5, 1.5),
+  m_lightning: p('a', 'M19 1 6 18h7.5L11 31l15-18.5h-8z') + p('s', 'M18 12.5h8L11 31l2.5-13z', 'opacity=".35"'),
+  m_overgrowth: p('a', 'M15 25v-7C5 18 2 11 2 4c9 0 13 5 14 12C16 9 20 3 30 2c0 10-4 15-12 16v7q6 0 10 5H4q4-5 11-5') + p('s', 'M16 17 27 6q-1 9-11 11M14 17 5 8q1 8 9 9'),
   // roles
   free: LEAF, gather: CRATE, build: HAMMER, entertain: NOTE, fight: SHIELD,
   // groups of the build menu

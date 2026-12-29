@@ -19,8 +19,12 @@ export const MIRACLES = {
   fire: { mana: 2000, tribute: 60000, sign: 'scribble', every: 10, damage: 40, ticks: 80, gap: 6 * M, throw: { r: 5 * M, touches: 4, up: 480, on: 780, least: 180 }, pour: { r: 4500, ticks: 40 }, lights: 6 },
   /** jump: way from one target to the next; onSame: strikes on the same target when poured */
   lightning: { mana: 5000, tribute: 90000, sign: 'gate', damage: 120, targets: 8, every: 2, throw: { jump: 14 * M, onSame: 1 }, pour: { jump: 8 * M, onSame: 3 }, first: 4 * M, lights: 350 },
-  /** damage in the middle, falling to `rim` permille at r; felled trees within half of r; poured it drops straight from the sky */
-  meteor: { mana: 7500, tribute: 150000, sign: 'bracket', ticks: 30, throw: { r: 12 * M, damage: 600 }, pour: { r: 9 * M, damage: 800 }, rim: 150, height: 60 * M, lights: 10, push: 500 },
+  /** Four seconds of growth, shared between a limited number of saplings. Roots hold for 18 seconds. */
+  overgrowth: {
+    mana: 4000, tribute: 150000, sign: 'sprout',
+    pour: { r: 10 * M, ticks: 40, every: 5, trees: 4, tries: 12, size: 250, growth: 80, field: 100 },
+    throw: { r: 12 * M, ticks: 180 },
+  },
 };
 export const MIRACLE_KEYS = Object.keys(MIRACLES);
 

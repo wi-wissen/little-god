@@ -9,7 +9,7 @@ export function shaped(e) {
   if (e.kind === 'building') return building(e);
   if (e.kind !== 'person') return e;
   return Object.assign({
-    id: undefined, kind: undefined, town: undefined, x: undefined, z: undefined, rot: undefined, sex: undefined, born: undefined, hp: undefined,
+    id: undefined, kind: undefined, vines: undefined, town: undefined, x: undefined, z: undefined, rot: undefined, sex: undefined, born: undefined, hp: undefined,
     home: undefined, needs: undefined, mood: undefined, job: undefined, disciple: undefined, place: undefined, act: undefined, step: undefined,
     until: undefined, anim: undefined, carry: undefined, path: undefined, aim: undefined, task: undefined, goal: undefined, mother: undefined,
     door: undefined, tow: undefined, starve: undefined, platoon: undefined, recruit: undefined, far: undefined, post: undefined, on: undefined,
@@ -18,7 +18,7 @@ export function shaped(e) {
   }, e);
 }
 const building = (e) => Object.assign({
-  id: undefined, kind: undefined, type: undefined, town: undefined, x: undefined, z: undefined, rot: undefined, w: undefined, d: undefined,
+  id: undefined, kind: undefined, vines: undefined, type: undefined, town: undefined, x: undefined, z: undefined, rot: undefined, w: undefined, d: undefined,
   h: undefined, hp: undefined, variant: undefined, site: undefined, grow: undefined, repair: undefined, storeys: undefined, place: undefined,
   road: undefined, ripe: undefined, crop: undefined, care: undefined, fert: undefined, breed: undefined, dead: undefined, charge: undefined,
   chargeRest: undefined, scar: undefined,

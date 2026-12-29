@@ -18,6 +18,7 @@ import { PUFFS } from '../../src/render/effects/puffs.js';
 import { STREAKS, boltPath } from '../../src/render/effects/streaks.js';
 import { RAIN, RAINBOW } from '../../src/render/effects/rain.js';
 import { DOMES } from '../../src/render/effects/domes.js';
+import { VINES } from '../../src/render/effects/overgrowth.js';
 import { ORB, ORBS } from '../../src/render/effects/orbs.js';
 import { DECALS } from '../../src/render/effects/decals.js';
 import { RIBBON, resample } from '../../src/render/effects/ribbon.js';
@@ -69,10 +70,10 @@ function world({ tier = 'high', land = 'beach', sim = new Sim({ land }) } = {}) 
 }
 const alive = (w) => w.ctx.world.particles.count;
 const finite = (b) => b.data.subarray(0, b.count * b.stride).every(Number.isFinite);
-const sound = (s) => { for (const k of ['flames', 'puffs', 'streaks', 'domes', 'orbs', 'bows', 'lumps', 'veils', 'sheets']) expect(finite(s[k]), k).toBe(true); };
+const sound = (s) => { for (const k of ['vines', 'flames', 'puffs', 'streaks', 'domes', 'orbs', 'bows', 'lumps', 'veils', 'sheets']) expect(finite(s[k]), k).toBe(true); };
 
 describe('shaders of the effects', () => {
-  const all = { FLAMES, PUFFS, STREAKS, RAIN, RAINBOW, DOMES, ORBS, DECALS, RIBBON, SCAR, VEILS, ASH, FLOW, SHEETS, HAZE };
+  const all = { VINES, FLAMES, PUFFS, STREAKS, RAIN, RAINBOW, DOMES, ORBS, DECALS, RIBBON, SCAR, VEILS, ASH, FLOW, SHEETS, HAZE };
   for (const [name, { vertex, fragment, varyings, attributes }] of Object.entries(all)) it(`${name}: complete and consistent`, () => {
     for (const src of [vertex, fragment]) {
       for (const [a, b] of ['{}', '()', '[]']) expect(src.split(a).length, a).toBe(src.split(b).length);
@@ -104,11 +105,15 @@ describe('miracles', () => {
       state = hash(); w.frame(); expect(hash()).toBe(state);
       const s = view.stats; most = Math.max(most, s.calls); seen += s.orbs.count + s.puffs.count + s.flames.count + s.domes.count + s.decals.count; sound(s);
     }
+    if (key === 'overgrowth') {
+      expect(view.stats.vines.count).toBeGreaterThan(0);
+      expect([...view.stats.miracles.values()][0].evil).toBe(mode === 'throw' && a < 0 ? 1 : 0);
+    }
     expect(seen).toBeGreaterThan(20); expect(most).toBeLessThanOrEqual(8); expect(before).toBe(0);
     for (const m of [...sim.all('miracle')]) sim.remove(m);
     for (const f of [...sim.all('fire')]) sim.remove(f);
     w.go(1); for (let i = 0; i < 40; i++) w.frame(1);
-    expect(view.stats.calls).toBe(0); expect(view.stats.miracles.size).toBe(0); expect(view.stats.craters).toHaveLength(0);
+    expect(view.stats.calls).toBe(0); expect(view.stats.miracles.size).toBe(0); expect(view.stats.vines.count).toBe(0);
   });
 
   it('has other forms for good and evil', () => {
@@ -185,7 +190,7 @@ describe('fires', () => {
     const w = world(), { sim, at, view } = w, trees = sim.near(at.x, at.z, 200 * M, 'tree');
     // Entities by hand, so that the number is certain
     for (let i = 0; i < 100; i++) sim.add({ kind: 'fire', x: trees[i].x, z: trees[i].z, on: trees[i].id, heat: 1000, god: i % 2 ? 0 : -1, fuel: 20, gen: 0 });
-    ['water', 'heal', 'shield', 'fire', 'meteor'].forEach((k, i) => cast(sim, 0, k, { x: at.x + (i - 2) * 25 * M, z: at.z, mode: 'pour' }));
+    ['water', 'heal', 'shield', 'fire', 'overgrowth'].forEach((k, i) => cast(sim, 0, k, { x: at.x + (i - 2) * 25 * M, z: at.z, mode: 'pour' }));
     demo(sim, 'group');
     const ring = Array.from({ length: 60 }, (_, i) => [at.x + Math.round(Math.sin(i / 9.55) * 60000), at.z + Math.round(Math.cos(i / 9.55) * 60000)]), borders = createBorders(w.ctx, { borderOf: () => [ring] });
     w.views.push(borders); w.go(2);
@@ -199,8 +204,8 @@ describe('fires', () => {
 
   it('marks the ground, water washes it', () => {
     const w = world(), { x, z } = w.at, k = (Math.floor(z / 1000) * 512 + Math.floor(x / 1000)) * 4 + 2;
-    cast(w.sim, 0, 'meteor', { x, z, mode: 'pour' }); w.go(24); const burnt = w.mask.data[k]; expect(burnt).toBeGreaterThan(100);
-    expect(w.view.stats.craters).toHaveLength(1); expect(w.mask.texture.needsUpdate).toBe(true);
+    cast(w.sim, 0, 'fire', { x, z, mode: 'pour' }); w.go(85); const burnt = w.mask.data[k]; expect(burnt).toBeGreaterThan(100);
+    expect(w.mask.texture.needsUpdate).toBe(true);
     cast(w.sim, 0, 'water', { x, z, mode: 'pour' }); w.go(30); expect(w.mask.data[k]).toBeLessThan(burnt);
     expect([0, 1, 3].every((c) => w.mask.data.every((v, i) => i % 4 !== c || v === 0))).toBe(true);
   });
@@ -284,7 +289,7 @@ describe('great miracles', () => {
 
   it('takes bombs and progress from the entity, also after loading', () => {
     const w = run('volcano'), { ctx, view, sim } = w; w.go(60);
-    const [m] = sim.all('wonder'), stones = () => { const { lumps: l } = view.stats; let n = 0; for (let i = 0; i < l.count; i++) if (l.data[i * l.stride + 4] === ORB.meteor) n++; return n; };
+    const [m] = sim.all('wonder'), stones = () => { const { lumps: l } = view.stats; let n = 0; for (let i = 0; i < l.count; i++) if (l.data[i * l.stride + 4] === ORB.lava) n++; return n; };
     expect(m.bombs.length).toBeGreaterThan(0); expect(stones()).toBe(m.bombs.length / 3);
     ctx.sim = loadGame(saveGame(sim)); w.interp = new Interpolator(ctx.sim); view.rebuild(); w.frame();
     expect(stones()).toBe(m.bombs.length / 3); expect(view.stats.scars.uniforms.uRift.value[0].y).toBeGreaterThan(0.4);

@@ -188,7 +188,7 @@ describe('messages', () => {
     hud.selected = g.id;
     refreshHud(engine, 0);
     expect(hud.miracles.find((m) => m.key === 'water')).toMatchObject({ unlocked: true, ready: true });
-    expect(hud.miracles.find((m) => m.key === 'meteor')).toMatchObject({ unlocked: false, ready: false });
+    expect(hud.miracles.find((m) => m.key === 'overgrowth')).toMatchObject({ unlocked: false, ready: false });
     expect(hud.groups).toEqual([{ id: g.id, count: 3 }]);
     expect(hud.picked).toMatchObject({ kind: 'group', mine: true, count: 3 });
   });

@@ -1,6 +1,6 @@
 // Spells that float over the altar: a sphere of glass, 1 m, with one clear sign inside. The evil ones sit in silver claws.
 
-import { abs, ball, cos, gem, GOLD, grid, lathe, limb, lump, vein, make, max, mirror, PI, round, sin, slab } from './kit.js';
+import { abs, ball, cos, gem, GOLD, grid, lathe, limb, make, max, mirror, PI, round, sin, slab } from './kit.js';
 
 const ICE = '#58bff7', SILVER = '#98a4b5'; // miracles keep their own light on the evil side
 
@@ -61,11 +61,12 @@ export const orb_lightning = orb(175, ['#fff3b0', '#a5b8ff'], (b) => {
   for (const s of [-1, 1]) b.add('shine', slab([[0, 0], [s * 0.05, 0], [s * 0.03, -0.09], [s * 0.09, -0.09], [s * 0.05, -0.24], [s * 0.05, -0.12], [0, -0.12]], 0.03), ['#ffe67a', '#c4ecff'], [s * 0.22, 0.14, -s * 0.06], [0, s * 0.3, 0], 0.85, { glow: 1 });
 });
 
-/** Rock with a burning tail, falling across the sphere. */
-export const orb_meteor = orb(176, ['#ffd0a0', '#9fc4f5'], (b) => b.at([0, 0, 0], [0, 0.35, -0.75], () => {
-  b.add('detail', lump(12), ['#7a5a4c', '#30374a'], [0, -0.23, 0], undefined, 0.2); b.add('shine', vein(12, [0.3, 0.9, 0.2], 0.2), ['#ffb02e', ICE], [0, -0.23, 0], undefined, 0.2, { glow: 1 });
-  const tail = (r, h, c, g, t) => b.add('shine', grid(10, 5, (u, w) => { const a = u * 2 * PI + w * 1.1 + t, q = r * [1.1, 1.05, 0.9, 0.62, 0.32, 0][round(w * 5)] * (1 + 0.16 * cos(a * 3)); return [sin(a) * q, -0.2 + w * h + 0.07 * (w - 0.35) * cos(a * 3), cos(a) * q]; }), c, undefined, undefined, 1, { glow: g });
-  tail(0.215, 0.52, ['#ff5a1c', '#2a55c4'], 0.55, 0); // open at the front, the rock looks out of it
-  for (let i = 0; i < 4; i++) { const a = i * PI / 2 + 0.4; flame(b, [sin(a) * 0.2, -0.17, cos(a) * 0.2], 0.55 - 0.06 * i, 0.055, i % 2 ? ['#ffd84a', '#d5f2ff'] : ['#ff9a2e', '#58aef5'], a, 1); }
-  for (const [x, y, z] of [[0.2, 0.18, 0.05], [-0.18, 0.28, 0.1], [0.05, 0.36, -0.14]]) b.add('shine', gem(), ['#ffd84a', '#c9efff'], [x, y, z], undefined, 0.022, { glow: 1 });
-}));
+/** Two leaves growing out of a seed. */
+export const orb_overgrowth = orb(176, ['#c5f78c', '#cfbfac'], (b) => {
+  b.add('shine', ball(8, 6), ['#fbd14b', '#b68e64'], [0, -0.24, 0], undefined, [0.105, 0.14, 0.105], { glow: 0.55 });
+  for (const s of [-1, 1]) {
+    const leaf = [[0, -0.12], [0.04, 0.11], [0.31, 0.29], [0.29, 0.06], [0.18, -0.07]];
+    b.add('shine', slab(leaf.map(([x, y]) => [s * x, y]), 0.08), ['#99df32', '#493226'], undefined, undefined, 1, { glow: 0.45 });
+    b.add('shine', limb([[0, -0.22, 0], [s * 0.06, -0.06, 0.05], [s * 0.28, 0.23, 0.05]], [0.028, 0.024, 0.006], 5, 3), ['#fff490', '#e6d3bc'], undefined, undefined, 1, { glow: 1 });
+  }
+});

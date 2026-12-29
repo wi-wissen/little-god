@@ -5,7 +5,7 @@ import { PRICES as CREATURE_PRICES } from './creature.js';
 
 const buildings = Object.fromEntries(Object.entries(BUILDINGS).filter(([, b]) => b.tribute).map(([k, b]) => [k, b.tribute]));
 /** Free from the start: water. */
-const miracles = { heal: 20000, shield: 30000, fire: 60000, lightning: 90000, meteor: 150000 };
+const miracles = { heal: 20000, shield: 30000, fire: 60000, lightning: 90000, overgrowth: 150000 };
 /** several: grab many at once, ghost: push things about, signs: draw miracles */
 const hand = { 'hand.several': 15000, 'hand.ghost': 20000, 'hand.signs': 15000 };
 const creature = { ...CREATURE_PRICES, 'creature.water': 50000, 'creature.heal': 75000, 'creature.lightning': 75000, 'creature.fire': 90000 };

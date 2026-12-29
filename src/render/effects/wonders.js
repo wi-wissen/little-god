@@ -189,7 +189,7 @@ export class Wonders {
     for (let i = 0; i < r.bombs.length; i += 3) {
       const left = (r.bombs[i + 2] - sim.tick) * STEP_S - (r.sub ?? 0), t = clamp(1 - left / fly), tx = r.bombs[i] / 1000, tz = r.bombs[i + 1] / 1000, ty = this.k.ground(tx, tz), at = (q) => [r.x + (tx - r.x) * q, y + (ty - y) * q + up * 4 * q * (1 - q), r.z + (tz - r.z) * q], p = at(t), size = 0.6 + ((r.bombs[i + 2] * 7) % 5) * 0.08;
       if (t <= 0) continue;
-      lumps.add(...p, size, ORB.meteor, r.evil, (r.bombs[i + 2] * 0.37) % 1, t * 9);
+      lumps.add(...p, size, ORB.lava, r.evil, (r.bombs[i + 2] * 0.37) % 1, t * 9);
       glow(...p, size * 3, TONE.volcano[bad], 0.7);
       streaks.line(at(Math.max(0, t - Math.max(dt, 0.008) / fly)), p, { w: size * (bad ? 0.35 : 0.8), colour: TONE.volcano[bad], alpha: 0.6, life: bad ? 0.8 : 0.5, core: bad ? 0.5 : 0 });
       decals.put(MARK.glow, tx, tz, 3.5, 0, r.evil, 0.5 * t * t, 0);

@@ -67,7 +67,7 @@ describe('commands from outside', () => {
     const make = () => { const s = new Sim({ land: 'skirmish', seed: 5, options: optionsOf({ seats: [{ seat: 0 }, { seat: 2 }], bots: 0 }).options }); s.run(30); return s; };
     const a = make(), b = make(), rng = new Rng(8), types = [...SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {})), 'x'];
     const fields = ['target', 'with', 'to', 'at', 'town', 'x', 'z', 'y', 'vx', 'vy', 'vz', 'rot', 'w', 'd', 'x0', 'z0', 'x1', 'z1', 'on', 'off', 'size', 'amount', 'value', 'building', 'item', 'miracle', 'mode', 'move', 'deed', 'role', 'arm', 'res', 'add'];
-    const words = ['house', 'field', 'wall', 'gate', 'strongWall', 'water', 'meteor', 'fire', 'throw', 'pour', 'blow', 'sword', 'food', 'valueOf', 'constructor', 'hasOwnProperty', '__proto__', '', 'eat.person', 'fight'], ids = [...a.entities.keys()];
+    const words = ['house', 'field', 'wall', 'gate', 'strongWall', 'water', 'overgrowth', 'fire', 'throw', 'pour', 'blow', 'sword', 'food', 'valueOf', 'constructor', 'hasOwnProperty', '__proto__', '', 'eat.person', 'fight'], ids = [...a.entities.keys()];
     const value = () => [() => rng.int(5) - 1, () => rng.int(512000), () => ids[rng.int(ids.length)], () => 1e8, () => -1e8, () => words[rng.int(words.length)], () => JUNK[rng.int(JUNK.length)]][rng.int(7)]();
     let upset = 0, slowest = 0;
     for (let t = 0; t < 400; t++) {

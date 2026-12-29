@@ -421,6 +421,10 @@ export class HandControl {
     if (this.loaded && this.ground && !this.scoopable(e ?? null)) { this.begin('drag'); this.end(ev, t); return false; }
     this.pointer.down = false;
     this.pointer.idle = 0;
+    if (e?.vines && !this.loaded && !this.engine.sim.check({ type: 'cutVines', target: e.id, god: this.engine.god })) {
+      this.engine.command('cutVines', { target: e.id });
+      return false;
+    }
     this.engine.select(e?.id ?? 0);
     return true;
   }

@@ -237,7 +237,20 @@ Eindruck. Beim Setzen zeigt der Umriss Grundwert und Lage, etwa „800 + 170“.
 | Schild | 1250 | 30 000 | eckige Spirale | Kuppel, fängt 2000 Schaden, 60 s; oder Windstoß gegen Züge |
 | Feuer | 2000 | 60 000 | enges Auf und Ab | geworfen: springt wie ein Stein; gegossen: Teppich. 40 Schaden je s, 8 s. Die Baustelle eines Wunderbaus zündet es nur an, siehe unten |
 | Blitz | 5000 | 90 000 | eckiges Tor, unten offen | springt auf 8 Ziele, je 120 |
-| Meteor | 7500 | 150 000 | eckige Klammer, rechts offen | Umkreis 12, 600 in der Mitte |
+| Wildwuchs | 4000 | 150 000 | V wie zwei Keimblätter | gießen für Wald und Korn, werfen für Ranken |
+
+**Wildwuchs (Overgrowth)** folgt beim Gießen vier Sekunden der Hand. Alle 0,5 s wachsen im Umkreis von 10 m
+Bäume um 80 und ungeschnittenes, noch nicht erntereifes Korn um 100 von 1000. Auf geeignetem Boden entstehen
+höchstens vier Bäume mit Anfangsgröße 250. Abstand, Obergrenze und Holzernte gelten wie für andere Bäume.
+Ab Größe 700 liefern sie Holz. Wer die Hand ruhig hält, kann die ersten Bäume schon nach dem Gießen fällen.
+
+Beim Aufprall eines Wurfs halten Wurzeln im Umkreis von 12 m Soldaten und Katapulte fest und sperren fertige
+Gebäude ab der Außenwand. Wunderbauten, Verbündete im Team und Ziele unter fremden Schildkuppeln bleiben frei.
+Niemand nimmt unmittelbar Schaden. Auch eigene Truppen und Gebäude sind betroffen. Nach 18 s welken die Ranken.
+Im eigenen Einfluss befreit ein Tipp auf ein eigenes Ziel dieses sofort. Ein weiterer Treffer erneuert die Dauer.
+Für die Gesinnung zählen neu gepflanzte oder gewachsene Bäume und vorangebrachte Felder je +0,02 Prozentpunkte,
+festgehaltene Soldaten und Katapulte je −0,02 und gesperrte Gebäude je −0,1. Dasselbe Ziel zählt einmal pro Einsatz,
+eine bloße Verlängerung oder ein Wurf ohne Treffer gar nicht. Wiederholungen unterliegen den üblichen Abschlägen.
 
 **Brennende Baustelle eines Wunderbaus:** Sie ist nach 80 s verloren, gleich wer sie angezündet hat und wem sie gehört (`FIRE.yard`). Der Verlust wächst gleichmäßig: Nach 40 s fehlt ein Viertel, nach 60 s gut die Hälfte. Wasser löscht sie sofort,
 starker Regen nach einigen Sekunden, weil sie noch kein Dach hat; geliefertes Holz und Erz bleibt dann ganz. Der Besitzer wird sofort und nach 40 s gewarnt, allein gespielt kehrt das normale Tempo zurück. Fertige Wunderbauten brennen wie andere Häuser.
@@ -324,7 +337,7 @@ Nur wer kämpfen will, hält eine Stadt: Züge und eine kämpfende Kreatur, nich
   außerhalb des Einflusses. **Lange Rollen stumpfen den freien Willen ab**: je Tag 2 %, erholt sich frei um 1 %.
 - Je Rolle zwei Stufen: *erfahren* 50 000; *perfekt* Unterhalter 100 000, Baumeister 125 000, Sammler 150 000, Soldat 250 000. Baumeister doppelt und
   dreimal so schnell, übrige sinngemäß.
-- Wunder: Wasser 50 000, Heilung 75 000, Blitz 75 000, Feuer 90 000. Kein Schild, kein Meteor. Sie wählt selbst und heilt sich und Verwundete.
+- Wunder: Wasser 50 000, Heilung 75 000, Blitz 75 000, Feuer 90 000. Kein Schild, kein Wildwuchs. Sie wählt selbst und heilt sich und Verwundete.
 - Spielzeug: Ball, Teddy, Puppe je 10 000, mit Wirkung auf die Gesinnung.
 - **Lernen:** Eine Denkblase kündigt die Tat an. Langsam streicheln lobt. Eine Skala läuft von „nie“ über „selten“ und „manchmal“ bis „immer“.
   5 bis 10 s Streicheln führen bis „immer“. Im Menü lässt sich Gelerntes nicht ändern (siehe unten).

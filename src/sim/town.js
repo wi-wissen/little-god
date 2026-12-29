@@ -37,7 +37,7 @@ export const ageOf = (sim, p) => sim.tick - p.born;
 export const isAdult = (sim, p) => { const a = ageOf(sim, p); return a >= PEOPLE.adultAt && a < PEOPLE.oldAt; };
 /** Held, flying or thrown people are not masters of themselves. */
 export const isFree = (e) => e.heldBy === undefined && !e.fly;
-export const isDone = (b) => !b.site;
+export const isDone = (b) => !b.site && !b.vines;
 
 /** Finished and unfinished buildings of a town in order of ids; optional type or filter. */
 export function buildingsOf(sim, town, type) { const out = []; for (const b of sim.list('building')) if (b.town === town && (!type || b.type === type)) out.push(b); return out; }

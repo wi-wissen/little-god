@@ -52,7 +52,7 @@ const variants = {
   fire(f) { const n = Math.floor(f(6, 11)); return { points: Array.from({ length: n + 1 }, (_, i) => ({ x: i / n, y: i % 2 ? 0 : 1 })), aspect: f(0.4, 0.2 * n), cut: f(0, 0.05) }; },
   // One in four goes there and back along both arms
   lightning: (f) => ({ points: f() < 0.25 ? L([0, 0], [0, 1], [0.03, 0], [1, 0], [1, 1], [0.97, 0]) : SIGNS.lightning.points, aspect: f(0.6, 1.6) }),
-  meteor: (f) => ({ points: f() < 0.25 ? L([0, 0], [1, 0], [0, 0.03], [0, 1], [1, 1], [0, 0.97]) : SIGNS.meteor.points, aspect: f(0.5, 1.4) }),
+  overgrowth: (f) => ({ points: SIGNS.overgrowth.points, aspect: f(0.65, 1.65) }),
 };
 
 const arc = (from, to, rx = 0.5, ry = 0.5) => Array.from({ length: 60 }, (_, i) => { const a = from + ((to - from) * i) / 59; return { x: 0.5 + Math.cos(a) * rx, y: 0.5 + Math.sin(a) * ry }; });
@@ -96,6 +96,7 @@ describe('signs', () => {
 
   it('ignores taps and nonsense', () => {
     expect(recognise([])).toBe(null);
+    expect(recognise([{ x: 160, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 200 }, { x: 160, y: 200 }])).toBe(null);
     expect(recognise(Array.from({ length: 30 }, () => ({ x: 5, y: 5 })))).toBe(null);
     expect(recognise(SIGNS.water.points.map((q) => ({ x: q.x * 12, y: q.y * 9 })))).toBe(null);
   });

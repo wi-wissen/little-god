@@ -192,7 +192,7 @@ describe('land 8', () => {
       expect(s[0]).toMatchObject({ is: 'truce' });
       expect(s[0].until - sim.tick).toBeGreaterThan(4 * MIN);
       // Whoever attacks ends it himself, and there is no second one
-      const f = P(sim, 'forge'); cast(sim, 0, 'meteor', { x: f.x, y: sim.terrain.heightAt(f.x, f.z), z: f.z, mode: 'throw' }); const after = hear(sim, 60, 'stance'); expect(after[0]).toMatchObject({ is: 'war' }); expect(hear(sim, 1500, 'stance')).toEqual([]);
+      const f = P(sim, 'forge'); cast(sim, 0, 'lightning', { x: f.x, y: sim.terrain.heightAt(f.x, f.z), z: f.z, mode: 'throw' }); const after = hear(sim, 60, 'stance'); expect(after[0]).toMatchObject({ is: 'war' }); expect(hear(sim, 1500, 'stance')).toEqual([]);
     });
     it('three bolts, one for each town, and first of all Oda and Tezca talk about them; the letter comes afterwards', () => {
       const sim = land({ flags: { letterSafe: 1 } }); expect(says(sim, 90).filter((l) => /e1|bolts|towns|letter/.test(l))).toEqual(['l8.e1', 'l8.bolts', 'l8.towns', 'l8.letter', 'l8.letter2', 'l8.letter3']);

@@ -96,7 +96,7 @@ export {};
  * Commands: accept { target }, decline { target }. Events: groupComes, groupJoins, groupRefused, groupDies, townEmpty.
  *
  * @typedef {Object} Miracle at work in the world
- * @property {number} id @property {'miracle'} kind @property {string} type water heal shield fire lightning meteor
+ * @property {number} id @property {'miracle'} kind @property {string} type water heal shield fire lightning overgrowth
  * @property {'throw'|'pour'|'patch'} mode patch: burning ground @property {0|1} [air] in flight, then y counts @property {number} [y] @property {number} [hp] shield @property {number} [n] @property {any} [seen]
  * @property {number} x @property {number} z @property {number} r mm @property {number} god @property {number} from tick @property {number} until tick
  *

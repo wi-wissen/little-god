@@ -175,7 +175,7 @@ describe('second round', () => {
   it('D: unlocking tells what the building costs later, what is missing and what it brings', () => {
     const facts = (item, town) => Offer.computed.facts.call({ item, town, $t: (k, p) => `${k} ${p?.n ?? ''}`.trim() }).map((f) => [f.icon, f.text, f.lacks]);
     expect(facts('temple', { wood: 9000, ore: 200 })).toEqual([['wood', `ui.offer.wood ${full(BUILDINGS.temple.wood)}`, 0], ['ore', `ui.offer.ore ${full(BUILDINGS.temple.ore)}`, BUILDINGS.temple.ore - 200], ['star', `ui.build.impress ${full(BUILDINGS.temple.impress)}`, 0]]);
-    expect([facts('meteor', null), facts('hand.signs', null)]).toEqual([[], []]);
+    expect([facts('overgrowth', null), facts('hand.signs', null)]).toEqual([[], []]);
     for (const [item, b] of Object.entries(BUILDINGS)) if (b.tribute) expect(facts(item, null).length, item).toBeGreaterThan(0);
   });
   it('D: in both languages', async () => {

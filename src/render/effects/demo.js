@@ -11,10 +11,10 @@ import { addRelic } from '../../sim/systems/relics.js';
 import { SCENES } from './scenes.js';
 import { addBuilding, addPerson } from '../../sim/town.js';
 
-const MIRACLE = ['water', 'heal', 'shield', 'fire', 'lightning', 'meteor'];
+const MIRACLE = ['water', 'heal', 'shield', 'fire', 'lightning', 'overgrowth'];
 /** Ticks to let pass after demo() until the picture is at its best */
 export const DEMOS = {
-  water: 30, 'water.pour': 15, heal: 6, 'heal.pour': 12, shield: 12, 'shield.throw': 3, fire: 25, 'fire.pour': 14, lightning: 8, 'lightning.pour': 8, meteor: 24, 'meteor.pour': 26,
+  water: 30, 'water.pour': 15, heal: 6, 'heal.pour': 12, shield: 12, 'shield.throw': 3, fire: 25, 'fire.pour': 14, lightning: 8, 'lightning.pour': 8, overgrowth: 24, 'overgrowth.pour': 26,
   ...Object.fromEntries(MIRACLE.map((k) => [`fly.${k}`, 6])), ...Object.fromEntries(MIRACLE.map((k) => [`hand.${k}`, 5])), fires: 60, group: 20,
   siren: 60, earthquake: 95, hurricane: 70, volcano: 170, 'volcano.cool': 160, ...Object.fromEntries(Object.keys(WONDERS).map((k) => [`${k}.omen`, 70])),
   arrows: 6, stone: 3, wall: 4, conquest: 9, rout: 4, vents: 40, ash: 60,
@@ -84,6 +84,6 @@ export function demo(sim, key, { alignment, ...o } = {}) {
   const goal = a === 'lightning' ? sim.nearest(x, z, 90 * M, 'tree') ?? { x, z } : { x, z }, pour = b === 'pour' || (a === 'shield' && b !== 'throw');
   // What is poured follows the hand
   Object.assign(sim.gods[0].hand, { x: goal.x, z: goal.z });
-  cast(sim, 0, a, pour ? { x: goal.x, z: goal.z, mode: 'pour' } : { x: goal.x, y: Math.max(0, sim.terrain.heightAt(goal.x, goal.z)) + (a === 'meteor' ? 40 : 6) * M, z: goal.z, vx: 0, vy: a === 'meteor' ? -2500 : -900, vz: 0, mode: 'throw' });
+  cast(sim, 0, a, pour ? { x: goal.x, z: goal.z, mode: 'pour' } : { x: goal.x, y: Math.max(0, sim.terrain.heightAt(goal.x, goal.z)) + 6 * M, z: goal.z, vx: 0, vy: -900, vz: 0, mode: 'throw' });
   return { x: goal.x, z: goal.z, wait };
 }

@@ -16,6 +16,7 @@ function lists(sim) {
     c.hint = hint; c.count = count; c.towns.clear(); c.anyTemple = false;
     for (const b of sim.list('building')) {
       const t = BUILDINGS[b.type], i = entry(c, b.town);
+      if (b.vines) continue;
       i.all.push(b);
       if (b.site) { i.sites.push(b); continue; }
       if (t.store) { i.stores.push(b); i.cap += t.store; }
