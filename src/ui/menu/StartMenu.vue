@@ -14,13 +14,14 @@ import SaveSlots from './SaveSlots.vue';
 import SettingsPanel from './SettingsPanel.vue';
 import { loadedTier, pickQuality } from '../../render/quality.js';
 import KeyScene from './KeyScene.vue';
+import Rising from '../art/Rising.vue';
 
 /** The world editor is a page of its own (main.js) */
 const EDITOR = true;
 
 export default {
   name: 'StartMenu',
-  components: { EnterCode: defineAsyncComponent(() => import('../net/EnterCode.vue')), ChooseCreature, FreePlay, Journey, Modal, SaveSlots, SettingsPanel, KeyScene },
+  components: { EnterCode: defineAsyncComponent(() => import('../net/EnterCode.vue')), ChooseCreature, FreePlay, Journey, Modal, SaveSlots, SettingsPanel, KeyScene, Rising },
   props: { error: { type: String, default: '' }, loading: { type: Boolean, default: false }, saves: { type: Array, default: () => [] }, journey: { type: Object, default: () => ({}) }, store: { type: Object, default: null },
     /** A server is known; a running game with others can be entered again; key of a short word at the top */ together: { type: Boolean, default: false }, rejoin: { type: Boolean, default: false }, notice: { type: String, default: '' } },
   emits: ['play', 'load', 'again', 'host', 'join', 'rejoin', 'changed'],
@@ -32,7 +33,7 @@ export default {
     /** Nothing but the entries: they stand in the picture without a panel */
     plain() { return !this.window || !['choose', 'free', 'code'].includes(this.window); },
   },
-  watch: { /** Back from a window the keyboard stands where it was */ window(now, was) { if (now && !was) this.from = document.activeElement?.dataset.test; else if (!now && this.from) this.$nextTick(() => this.$el.querySelector?.(`[data-test="${this.from}"]`)?.focus({ preventScroll: true })); }, loading(on) { if (on) this.$refs.scene.leave(); else this.$refs.scene?.back(); } },
+  watch: { /** Back from a window the keyboard stands where it was */ window(now, was) { if (now && !was) this.from = document.activeElement?.dataset.test; else if (!now && this.from) this.$nextTick(() => this.$el.querySelector?.(`[data-test="${this.from}"]`)?.focus({ preventScroll: true })); }, },
   mounted() { this.timer = setTimeout(this.open, 1500); for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, this.open, { once: true }); },
   beforeUnmount() { clearTimeout(this.timer); for (const type of ['pointerdown', 'keydown']) window.removeEventListener(type, this.open); },
   methods: { landName, setLang, open() { this.opening = false; },
@@ -43,10 +44,10 @@ export default {
 
 <template>
   <main class="title" :class="{ opening, 'is-loading': loading }">
-    <KeyScene ref="scene" />
+    <KeyScene />
     <!-- the drawn logo says one name; under another name the name is written -->
     <h1 :class="{ drawn: brand.name === brand.drawn }"><img v-if="brand.name === brand.drawn" :src="`${base}brand/logo.svg`" alt="" width="1192" height="770"><span :class="{ sr: brand.name === brand.drawn }">{{ brand.name }}</span></h1>
-    <div v-if="loading" class="title-wait"><p role="status" class="loading ribbon">{{ $t('menu.loading') }}</p></div>
+    <div v-if="loading" class="title-wait"><Rising /><p role="status" class="loading ribbon">{{ $t('menu.loading') }}</p></div>
     <div v-else-if="$slots.default?.().some((n) => n.type !== Comment)" class="title-box sheet">
       <p v-if="error" role="alert">{{ error }}</p><p v-if="notice" class="title-note" role="status" data-test="title-note">{{ $t(notice) }}</p>
       <slot />

@@ -1,0 +1,12 @@
+/* The island rises out of the sea (rise.js): what one sees while something is loaded, on the first page of the game, over the painting and between two lands.
+   While a land is built the page has no time for anything else. So only transform moves here: the browser goes on with it by itself. Flat shapes in the colours of docs/STIL.md. */
+.rise { position: relative; display: block; width: 220px; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #f3cf9e; isolation: isolate; }
+.rise > * { position: absolute; display: block; will-change: transform; } .rise svg { display: block; width: 100%; height: 100%; }
+.rise .sun { left: 56%; top: 17%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #fdf3d3; animation: rise-sun 5s cubic-bezier(.2, .7, .3, 1) both; }
+.rise .isle { left: 13%; top: 25%; width: 74%; height: 52%; animation: rise-up 3.4s cubic-bezier(.25, .8, .35, 1) both, rise-rest 4s 3.4s ease-in-out infinite alternate; }
+.rise .sea { left: 0; width: 200%; height: 46%; } .rise .far { top: 60%; color: #5f9db4; animation: rise-sea 7s linear infinite; } .rise .mid { top: 68%; color: #3f819c; animation: rise-sea 5s linear infinite reverse; } .rise .near { top: 77%; color: #2b6f8c; animation: rise-sea 3.6s linear infinite; }
+.rise .gull { left: 0; top: 27%; width: 13%; color: #fdf8ec; animation: rise-gull 9s 1.2s linear infinite both; } .rise .gull + .gull { top: 19%; width: 9%; animation-delay: 1.9s; }
+@keyframes rise-up { from { transform: translateY(100%); } } @keyframes rise-rest { to { transform: translateY(3.5%); } } @keyframes rise-sun { from { transform: translateY(180%); } } @keyframes rise-sea { to { transform: translateX(-50%); } }
+@keyframes rise-gull { from { transform: translate(-120%, 60%); } to { transform: translate(900%, -90%); } }
+@media (prefers-reduced-motion: reduce) { .rise * { animation: none !important; } .rise .gull { display: none; } }
+.calm .rise * { animation: none !important; } .calm .rise .gull { display: none; }

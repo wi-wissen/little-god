@@ -28,16 +28,25 @@ if (grow && !calm) {
   });
 }
 
+// ---- creatures: the scenes that fill the window change like slides (bar.js, base.css). In a low or very narrow window their words need more room: there they follow one another
+if (grow && !calm) { const large = matchMedia('(min-height: 640px) and (min-width: 361px)'), take = () => { for (const s of $$('.grow, .lion, .wolf')) s.classList.toggle('slide', large.matches); dispatchEvent(new Event('scroll')); }; large.addEventListener('change', take); take(); }
+
 // ---- world: the lands glide past, all on the same horizon
 const sail = $('.sail');
 if (sail && !calm) {
-  const lands = $$('li', sail), dots = $$('nav a', sail), n = lands.length; sail.classList.add('moves'); let on = -1;
+  const lands = $$('li', sail), dots = $$('nav a', sail), n = lands.length; sail.classList.add('moves'); let on = -1, glide = 0, goal = 0, from = 0, since = 0, run = 0;
+  const GLIDE = 1100, ease = (x) => x * x * (3 - 2 * x);
   const length = () => sail.offsetHeight - innerHeight, turns = n + 0.74, share = (i) => (i + 0.84) / turns /* the first 0.34 belong to the title, after it the first land has as long as the others */;
-  moving.push(() => {
-    const k = clamp(-sail.getBoundingClientRect().top / length()), at = clamp(k * turns - 0.84, 0, n - 1), i = Math.round(at), part = at - Math.floor(at), glide = Math.floor(at) + clamp((part - 0.28) / 0.44) ** 2 * (3 - 2 * clamp((part - 0.28) / 0.44)); // a land stays a while, then the next one comes
+  const put = () => {
     // under way two lands move closer together: the next one comes out of the sky of the last, with a bank of haze over the joint
     const way = glide - Math.floor(glide), mist = Math.sin(Math.PI * way), over = 14 + 40 * mist, step = 128 - over;
     lands.forEach((l, j) => { const x = j - glide, near = Math.abs(x) < 1.02; l.classList.toggle('near', near); if (near) { l.style.setProperty('--x', `${(x * step).toFixed(2)}vw`); l.style.setProperty('--over', `${x > 0 ? over.toFixed(2) : 0}vw`); l.style.setProperty('--mist', x > 0 ? mist.toFixed(3) : 0); } });
+  };
+  /** The way decides which land it is, the voyage there takes its own time: it never rests between two */
+  const step = (now) => { const k = clamp((now - since) / GLIDE); glide = k < 1 ? from + (goal - from) * ease(k) : goal; put(); run = k < 1 ? requestAnimationFrame(step) : 0; };
+  moving.push(() => {
+    const k = clamp(-sail.getBoundingClientRect().top / length()), i = Math.round(clamp(k * turns - 0.84, 0, n - 1));
+    if (i !== goal) { from = glide; goal = i; since = performance.now(); if (on < 0) { glide = i; put(); } else run ||= requestAnimationFrame(step); } else if (on < 0) put();
     sail.classList.toggle('off', k * turns > 0.34); sail.classList.toggle('end', sail.getBoundingClientRect().bottom < innerHeight * 0.9); if (i !== on) { on = i; lands.forEach((l, j) => l.classList.toggle('on', j === i)); dots.forEach((d, j) => { d.classList.toggle('on', j <= i); if (j === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); for (const l of [lands[i + 1], lands[i + 2]]) if (l) $('img', l).loading = 'eager'; }
   });
   dots.forEach((d, i) => d.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: sail.offsetTop + share(i) * length(), behavior: 'smooth' }); }));

@@ -15,12 +15,13 @@
 <style>
 /* the page before the game is there; the game itself is always a picture and keeps its own colours */
 @view-transition { navigation: auto; }
-html { background: %LIGHT%; } .boot { position: fixed; inset: 0; margin: auto; width: 160px; }
+html { background: %LIGHT%; } .boot { position: fixed; inset: 0; margin: auto; width: 220px; height: 220px; }
 @media (prefers-color-scheme: dark) { html { background: %DARK%; } }
+%RISE_CSS%
 </style>
 </head>
 <body>
-<div id="app"><img class="boot" src="/brand/lion.svg" alt=""></div>
+<div id="app"><div class="boot">%RISE%</div></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

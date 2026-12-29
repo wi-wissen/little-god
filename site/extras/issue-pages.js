@@ -22,7 +22,7 @@ export function settle() {
   function pieces(flow) {
     const out = [], tips = [], add = (el) => {
       if (el.matches('.beside')) { for (const x of [...el.firstElementChild.children, ...[...el.children].slice(1)]) add(x); }
-      else if (el.matches('.things')) for (const x of [...el.children]) add(x);
+      else if (el.matches('.things, .halves')) for (const x of [...el.children]) add(x);
       else if (el.matches('.az')) for (const x of [el.querySelector('h2'), ...el.lastElementChild.children]) { x.classList.add('az'); out.push(x); }
       else if (el.matches('.thing')) { const ps = $$('p:not(.verdict-line):not(.small-print)', el).slice(1); out.push(el); for (const p of ps) { p.classList.add('thing-more'); out.push(p); } }
       else if (el.matches('.todo')) [...el.children].forEach((li, n) => { const ol = el.cloneNode(false); ol.style.counterReset = `s ${n}`; ol.append(li); out.push(ol); });
