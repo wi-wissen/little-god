@@ -11,28 +11,31 @@ src/
     data/       buildings, resources, people, miracles, wonders, creature, units, alignment, tribute, balance
     systems/    physics, people, needs, gather, build, influence, impress, migration, miracles, creature,
                 army, siege, alignment, tribute, disasters, victory
-    lands/      je Land eine Datei: Gelände (Seed + Formen), Startzustand, Ziele, Aufträge
+    lands/      je Land ein Ordner: world.py (Aufstellung), mission.py (Geschichte), index.js (eigene Taten)
+    scripting/  Skripte in der Sim (SKRIPTE.md)     editor/  Welten (WELTEN.md)
+  script/       eigene kleine Python-Maschine, ohne Bezug zum Spiel
   ai/           gegnerische Götter und Völker – erzeugen nur Befehle
   render/       Three.js: World, CameraRig, sky, terrain, water, nature, buildings/, people, creature/, hand, effects, kit/
   game/         Engine (Schleife, Auswahl, Bauvorschau), Input (Maus, Tastatur, Touch), gestures (Wunder zeichnen)
   ui/           Vue: Menüs, Leiste, Bauen, Kreatur, Aufträge, Tribut, Dialoge
   audio/        lokale Web-Audio-Ausgabe für Ereignisse, Kamera und Umgebung (AUDIO.md)
-  i18n/ save/
-scripts/        balance-run.mjs (Partien ohne Bild), shots.mjs (Screenshots aller Ansichten)
+  net/          gemeinsam spielen (net/README.md)
+  key/          Startbild und Ladebild
+  i18n/         Texte, deutsch und englisch
+scripts/        balance.mjs (Partien ohne Bild), shots.mjs (Screenshots aller Ansichten), Werkzeuge für Bilder, Figuren und Töne
 tests/ e2e/
 ```
 
-## Leitregeln
+## Leitgedanken
 
-1. **Befehle sind der einzige Eingang**, für Spieler, KI und später Netzwerk: `{ type, god, … }`. Die Sim prüft jeden Befehl
-   und antwortet bei Ablehnung mit einem Code `err.*`.
-2. **Determinismus.** Takt 100 ms. Längen in mm (1000 = 1 m), Winkel in 1/4096 Umdrehung mit Tabelle, Anteile in Promille.
-   Entities werden nach ID durchlaufen. Test: gleicher Seed und gleiche Befehle ergeben je Takt denselben Hash, auch nach
-   Speichern und Laden. Diese Regel schützt auch Fehlersuche und Balance-Läufe; bitte nicht aufweichen.
-3. **Sim kennt keine Grafik.** Der Renderer interpoliert zwischen zwei Takten und ordnet Typen Modellen zu.
-4. **Alle Götter sind gleich.** Spieler und Gegner nutzen dieselben Befehle, Kosten und Grenzen. Schwierigkeit ändert nur
-   Reaktionszeit und Planungstiefe der KI, nie Regeln.
-5. **Vue fasst keine Three-Objekte an.** Es bekommt wenige Male pro Sekunde einen kleinen reaktiven Ausschnitt.
+Verbindlich sind die Regeln in [CONTRIBUTING.md](../CONTRIBUTING.md). So sind sie umgesetzt:
+
+- **Befehle sind der einzige Eingang**, für Spieler, KI und Netzwerk: `{ type, god, … }`. Die Sim prüft jeden Befehl und antwortet bei Ablehnung mit einem Code `err.*`.
+- **Determinismus.** Takt 100 ms. Längen in mm (1000 = 1 m), Winkel in 1/4096 Umdrehung mit Tabelle, Anteile in Promille. Entities werden nach ID durchlaufen.
+  Gleicher Seed und gleiche Befehle ergeben je Takt denselben Hash, auch nach Speichern und Laden.
+- **Sim kennt keine Grafik.** Der Renderer interpoliert zwischen zwei Takten und ordnet Typen Modellen zu.
+- **Computergötter nutzen dieselben Befehle und Kosten wie Spieler.** Stärke und Haltung ändern Tempo, Vorsicht und Angriffslust. Bewusste Ausnahmen, etwa in der Kampagne, stehen in SPIELREGELN.md.
+- **Vue fasst keine Three-Objekte an.** Es bekommt wenige Male pro Sekunde einen kleinen reaktiven Ausschnitt.
 
 ## Hand und Physik (der heikle Teil)
 
@@ -91,8 +94,8 @@ Bedürfnisse und Berufswahl laufen gestaffelt (jede Figur alle 10 Takte), Bewegu
 
 ## Speichern
 
-Format `{ version, land, seed, tick, state }`, komprimiert, in IndexedDB, dazu Export als Datei. Jede Formatänderung erhöht
-`version` und bringt eine Migration mit. Kreatur, Tribut und Freischaltungen wandern als eigener Block von Land zu Land.
+Format `{ version, land, seed, tick, state }`, komprimiert, in IndexedDB, dazu Export als Datei. Neue Felder sind
+freiwillig; nur was alte Stände unlesbar machen würde, erhöht `version` und bringt eine Migration mit. Kreatur, Tribut und Freischaltungen wandern als eigener Block von Land zu Land.
 
 ## Die Enden der Kampagne
 
@@ -103,24 +106,7 @@ Sobald das letzte Land gewonnen ist und nur noch die letzte Tat fehlt, bereitet 
 und Shader, etwa 5 ms je Bild); wechselt die Gesinnung noch, beginnt es neu. Hinter geschlossenem Vorhang wird nichts gezeichnet.
 Solange die Zeile `last` (der Löffel) offen ist, kommt nach dem Sieg kein Endbildschirm und keine Pause (`src/game/epilogue.js`); die Wahl steht nach dem Ende.
 
-## Aus Kronland
-
-Das Repo `wi-wissen/kronland` ist öffentlich und vom selben Autor. Übernehmen und anpassen statt neu erfinden:
-
-| Datei dort | Nutzen hier |
-|---|---|
-| `src/sim/fixed.js`, `rng.js`, `hash.js`, `dirs.js` | Zahlen, Zufall, Hash (Kachel → mm) |
-| `src/sim/serialize.js`, `src/save/` | Speicherformat, Plätze, Migration |
-| `src/game/loop.js`, `gestures.js`, `longPress.js`, `wheelKind.js` | Schleife und Eingabe |
-| `src/render/CameraRig.js`, `quality.js`, `lod.js` | Kamera, Grafikstufen, Detailstufen |
-| `src/i18n/` (Gerüst), `src/ui/plugin.js`, `tooltip.js` | Texte, Hinweise |
-| `tests/sim/rules.test.js`, `determinism.test.js`, `integers.test.js`, `fuzz.test.js` | Wächter der Leitregeln |
-
-Python-Skripte und Welteneditor kommen dazu.
-
-Nicht übernehmen: Modelle, Audio, Nebel des Krieges, Missionen, Arbeiter- und Steuerlogik.
-
 ## Prüfung
 
-Nur lokal, keine GitHub Actions. `npm test` (Vitest), `npm run test:e2e` (Playwright), `npm run balance` (Partien ohne Bild),
-`npm run check` (alles, was vor einem Commit grün sein muss). CI kommt erst, wenn das Repo öffentlich wird.
+`npm test` (Vitest), `npm run test:e2e` (Playwright), `npm run balance` (Partien ohne Bild), `npm run check` (alles zusammen). Wann was läuft, steht in [CONTRIBUTING.md](../CONTRIBUTING.md).
+Geprüft wird lokal; GitHub Actions baut und veröffentlicht nur die Website bei jedem Push auf `main`, ohne Tests.
