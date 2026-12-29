@@ -19,6 +19,8 @@ import { DEEDS, LIGHTS } from '../site/pages/home.js';
 import { FIGURES, MAPS, SCENES, SCREENS, SHEETS, STAGED } from '../site/pictures.js';
 
 const SHOTS = [...HOME, ...REST];
+/** Not in the repository: npm run site:papers makes them, before every publication */
+const MADE = /^extras\/((cover|label|leaflet)-(de|en)\.pdf|press-kit\.zip)$/;
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), LEGAL = { name: 'A <b>', address: ['Street 1', 'Town'], email: 'a@example.org' }, FULL = { site: 'https://example.org/god', rooms: 'wss://example.org', legal: LEGAL };
 const all = (has) => pagesOf(has).filter((id) => id !== 'play').flatMap((id) => LANGS.map((lang) => [id, lang, render(id, lang, has)])), attr = (html, name) => [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
 /** Folder that an address leads to, seen from a page */
@@ -36,8 +38,7 @@ describe('website', () => {
     const folders = new Set(pagesOf(has).flatMap((id) => LANGS.map((l) => ROUTES[id][l])));
     for (const [id, lang, html] of all(has)) for (const href of [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])) {
       if (html.includes(`<a class="out" rel="noopener" href="${href}">`)) { expect(href).toMatch(/^https:/); continue; }
-      if (/^https:\/\/github\.com\/wi-wissen\/little-god\/releases\/download\/extras\/((cover|label|leaflet)-(de|en)\.pdf|press-kit\.zip)$/.test(href)) continue; // files of the release
-      if (html.includes(`href="${href}" download=`)) { expect(existsSync(`${ROOT}/public/${lands(id, lang, href)}`), href).toBe(true); continue; }
+      if (html.includes(`href="${href}" download=`)) { const file = lands(id, lang, href); if (!MADE.test(file)) expect(existsSync(`${ROOT}/public/${file}`), href).toBe(true); continue; }
       if (href.startsWith('#')) expect(html, `${id} ${lang} ${href}`).toContain(`id="${href.slice(1)}"`); else expect(folders, `${id} ${lang} ${href}`).toContain(lands(id, lang, href));
     }
   });
@@ -66,7 +67,7 @@ describe('website', () => {
     }
   });
   it('asks no other host for anything', () => {
-    for (const [id, lang, html] of all({})) expect([...html.replaceAll(/<a class="(out|load)"[^>]*>/g, '').matchAll(/(?:src|href|srcset|content)="[^"]*\/\/[^"]*"/g)].map((m) => m[0]), `${id} ${lang}`).toEqual([]);
+    for (const [id, lang, html] of all({})) expect([...html.replaceAll(/<a class="out"[^>]*>/g, '').matchAll(/(?:src|href|srcset|content)="[^"]*\/\/[^"]*"/g)].map((m) => m[0]), `${id} ${lang}`).toEqual([]);
     const css = readFileSync(`${ROOT}/site/site.css`, 'utf8').replaceAll('http://www.w3.org/2000/svg', '') + ['site/main.js', 'site/sky.js', 'site/home/home.js', 'site/base.css', 'site/bar.js', 'site/home/home.css', 'site/home/soul.js'].map((f) => readFileSync(`${ROOT}/${f}`, 'utf8')).join(''); expect(css).not.toMatch(/https?:/);
   });
   it('has headings in order, one h1, alt texts, and pictures that exist', () => {

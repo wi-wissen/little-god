@@ -7,9 +7,7 @@ import text from '../text/extras.js';
 
 const SIZES = JSON.parse(readFileSync(new URL('../../public/extras/thumbs.json', import.meta.url), 'utf8'));
 export const thumb = (c, name, alt, eager = false) => `<img src="${c.root}extras/thumb-${name}.webp" width="${SIZES[name][0]}" height="${SIZES[name][1]}" alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
-/** Papers and the press kit are too heavy for the repository: they hang on its release `extras`. Pictures come from the website itself */
-const RELEASE = 'https://github.com/wi-wissen/little-god/releases/download/extras/', from = (c, file) => (/\.(pdf|zip)$/.test(file) ? RELEASE : `${c.root}extras/`) + file;
-export const load = (c, file, words) => `<a class="load" href="${from(c, file)}" download="${c.name.toLowerCase().replaceAll(' ', '-')}-${file}">${esc(words)}</a>`;
+export const load = (c, file, words) => `<a class="load" href="${c.root}extras/${file}" download="${c.name.toLowerCase().replaceAll(' ', '-')}-${file}">${esc(words)}</a>`;
 export const WALLS = ['evening', 'five', 'sea', 'wonder'], PRINTS = ['cover', 'leaflet', 'label'];
 
 export default {

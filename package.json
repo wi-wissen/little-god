@@ -16,6 +16,7 @@
     "campaign": "node scripts/play/all.js",
     "shots": "node scripts/shots.mjs",
     "ui:buildings": "node scripts/ui/buildings.mjs",
+    "site:papers": "node scripts/site/extras.mjs cover press",
     "site:pictures": "node scripts/site/pictures.mjs",
     "check": "node scripts/check.mjs"
   },
