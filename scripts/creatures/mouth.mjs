@@ -50,7 +50,7 @@ export function mouth(A, list, { set, young = 0, inset = 0.27, reach = 1, out = 
         const a = arch(t, s, up), S = SHAPE[kind], canine = kind === 'c', w = w0 * u * lerp(1, { c: 0.72, m: 0.62 }[kind] ?? 0.95, young), h = h0 * u * lerp(1, { c: 0.45, m: 0.5 }[kind] ?? 0.72, young), y = line(a.p[0]) + dir * (thick * 0.5 - deep), dark = 1 - 0.7 * smooth(0.45, 1, t);
         const place = ([o, d]) => [a.p[0] + a.out[0] * o * w, y + dir * d * h, a.p[1] + a.out[1] * o * w], c = [mixed(ROOT, SHADE, 1 - dark), mixed(IVORY, SHADE, 1 - dark)], bad = canine && out[half];
         // a wicked one has no two alike: a little longer or shorter each
-        const uneven = canine ? (up ? 1.25 : 1.7) : even ? 1.12 : 1.15 + 0.3 * sin(t * 47 + up * 2 + s), more = { inside: bad ? 0 : up ? 3 : 4, seg: S.line.length - 1, n: S.n, flat: S.flat, across: a.across, ...(kind === 'm' ? { fine: true } : {}) };
+        const uneven = even ? (canine ? 1 : 1.12) : canine ? (up ? 1.25 : 1.7) : 1.15 + 0.3 * sin(t * 47 + up * 2 + s), more = { inside: bad ? 0 : up ? 3 : 4, seg: S.line.length - 1, n: S.n, flat: S.flat, across: a.across, ...(kind === 'm' ? { fine: true } : {}) };
         if (!bad) { parts.push(strand(bone, S.line.map(place), S.r.map((r) => r * w), [1, uneven], c, more)); continue; }
         // the canine that grows out between the lips: from the same root, thick there, a bent cone
         const { long, wide, back = 0.14, spread = 0.04, off = 0.3, drop = 0, near = 0 } = bad, [x, z] = bad.x === undefined ? a.before(wide * off) : [bad.x, bad.z], lip = line(x) - dir * drop, B = [[0.08, 0.5], [0.32, 0.12], [0.62, 0], [1, -1]].map(([d, i]) => [s * x * (1 + spread * smooth(0, 0.6, d)), lip + dir * d * long, i < 0 ? z - long * back : z - i * wide * 1.6]);
