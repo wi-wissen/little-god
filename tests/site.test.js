@@ -123,7 +123,7 @@ describe('website', () => {
     const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
     expect(eager.map((s) => s.replace(/^.*(brand|site)\//, ''))).toEqual(['logo.svg', 'p-hero-1920.webp']); expect(html).not.toMatch(/<video(?![^>]*preload="none")/);
     const first = size('site/p-hero-3840.avif') + size('brand/logo.svg') + ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0) + Buffer.byteLength(html); expect(first).toBeLessThan(700_000);
-    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import '../deck/deck.js';"]); expect(js).toContain("import('./soul.js')");
+    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import { along, lengthen, put } from '../deck/deck.js';"]); expect(js).toContain("import('./soul.js')");
   });
   it('fills a monitor of 32 inches: every picture of a deck has 3840 points', () => {
     for (const id of ['home', 'creatures', 'world']) { const deck = /<div class="deck">[^]*?\n<\/div>/.exec(render(id, 'de', FULL))[0], shots = [...deck.matchAll(/<div class="shot[^>]*><picture>[^]*?<\/picture>/g)].map((m) => m[0]); expect(shots.length, id).toBeGreaterThanOrEqual(id === 'world' ? 6 : 8); for (const s of shots) expect(s, id).toMatch(/3840w/); }
@@ -189,7 +189,8 @@ describe('website', () => {
   });
   it('does not make the way longer because the window is larger', () => {
     const css = ['site.css', 'home/home.css', 'deck/deck.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''); 
-    for (const [, on, high] of css.matchAll(/([^{}]*)\{(?:[^{}]*[\s;])?height: ([^;}]*)/g)) if (!on.includes(':not(.moves)')) /* there everything stands one below the other */ for (const [, n] of high.matchAll(/(\d+)[sl]?vh/g)) expect(Number(n), high).toBeLessThanOrEqual(100); // scenes that stay count in --go
+    for (const [, on, high] of css.matchAll(/([^{}]*)\{(?:[^{}]*[\s;])?height: ([^;}]*)/g)) if (!on.includes(':not(.moves)')) /* there everything stands one below the other */ for (const [, n] of high.matchAll(/(\d+)[sl]?vh/g)) expect(Number(n), high).toBeLessThanOrEqual(on.trim().endsWith('.page.long') ? 220 : 100); // the long page stands still meanwhile, and the wheel counts notches there, not points
+    expect(render('home', 'de', FULL).match(/class="pin"/g)).toHaveLength(1); expect(readFileSync(`${ROOT}/site/deck/deck.js`, 'utf8')).toMatch(/NOTCHES = 4;/);
   });
   it('moves something while the game is loaded, and only in ways the browser goes on with while the page is busy', () => {
     const css = readFileSync(`${ROOT}/src/key/rise.css`, 'utf8'), html = play(readFileSync(`${ROOT}/site/play.html`, 'utf8'), 'de'); expect(html).toContain('class="isle"'); expect(html).toContain('@keyframes rise-up'); expect(html).not.toContain('%RISE');

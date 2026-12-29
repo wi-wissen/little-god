@@ -3,13 +3,13 @@
 Static pages in English and German, made at build time by `scripts/site/plugin.js` from plain functions; no framework, no game code, no request to another host.
 
 ## Home page, creatures, world: pages that fill the window
-Built like the page of a game of today (`KONZEPT.md`): one picture out of the game, one heading, two sentences at most, and one turn of the wheel is one page.
+Built like the page of a game of today (`KONZEPT.md`): one picture out of the game, one heading, two sentences at most, and one turn of the wheel is one page. A page may be `long` (home, the creature): it stands still while one scrolls through it, four notches from one end to the other, and only then the next page comes (`deck/deck.js`).
 
 | | |
 |---|---|
 | `deck/deck.css`, `deck/deck.js` | the pages: `.deck > section.page > .shot + .say`; wheel, keys, dots; `.pick` is a page with a row of names, each with its picture and its words |
 | `pages/home.js`, `text/home.js` | markup and words |
-| `home/home.js`, `home/home.css` | what only the home page has: the creature that changes between good and evil, by itself or with the slider |
+| `home/home.js`, `home/home.css` | what only the home page has: the creature that changes between good and evil, as one scrolls or with the slider |
 | `home/soul.js`, `home/view.js` | the living creature: the model of the game in front of a picture out of the game, both seen by one camera. Loaded when it comes near; without WebGL `home/reel.js` shows pictures of it (`scripts/site/take.mjs`; take them again when the lion has changed) |
 | `home/promo.js` | the large pictures (`p-*`, 3840 × 2160): land, hour, camera, who stands where. `SPLASH` in `pictures.js` has those of the lands |
 
