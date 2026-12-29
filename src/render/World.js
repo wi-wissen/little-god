@@ -6,6 +6,8 @@ import { Interpolator } from './interpolate.js';
 import { AlignMap } from './alignMap.js';
 import { globalAlign } from './kit/material.js';
 import { Finish, partsOf } from './finish.js';
+import { hungAt } from './hang.js';
+import { airOf } from './inHand.js';
 import { release, watch } from './tether.js';
 
 export class World {
@@ -68,8 +70,10 @@ export class World {
     if (at) return at;
     // Further things in the hand of the player (HandControl), and what it has just let go (game/handAhead.js)
     const more = hand.more?.get(id) ?? hand.loose?.get(id);
-    if (more) return { x: more.x, y: more.y, z: more.z };
-    return id === hand.holding && id ? { x: hand.x, y: hand.y, z: hand.z } : this.interp.pos(id, alpha);
+    const mine = more ?? (id === hand.holding && id ? hand : null);
+    if (!mine) return this.interp.pos(id, alpha);
+    const e = this.sim?.get(id);
+    return { x: mine.x, y: e && airOf(hand, e) === 'held' ? hungAt(mine, e, this.sim) : mine.y, z: mine.z };
   }
 
   /** @param {number} dt seconds @param {number} alpha share of the next step 0 … 1 */

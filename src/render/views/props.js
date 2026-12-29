@@ -118,10 +118,13 @@ export function createProps(ctx, models = source) {
     if ((fly || (ball && !held)) && way > 1e-4 && way < 6) r.q.premultiply(q1.setFromAxisAngle(v1.set(dz / way, 0, -dx / way), (way / half) * (ball ? 1 : 0.45))).normalize();
     else if (!fly && !(ball && !held)) r.q.slerp(q1.setFromAxisAngle(UP, (e.rot ?? 0) * TURN).multiply(q2.setFromAxisAngle(v1.set(1, 0, 0), held ? 0.16 * Math.sin(frame.time * 1.6 + r.glint) : 0)), 1 - Math.exp(-dt * 9));
     // Turns about its middle; that hangs below the hand, or lies half its height above the ground
-    const goal = held ? -0.35 * half : half;
+    const goal = !held ? half : ctx.world.attached?.has(e.id) ? -0.35 * half : Math.max(-0.35 * half, half + ground(pos.x, pos.z) - pos.y);
     // floats, or lies a little in the sand
     const loose = !held && !fly, sea = !loose ? 0 : e.relic === 'bottle' ? (pos.y < -0.1 ? -pos.y - 0.38 + 0.05 * Math.sin(frame.time * 1.7) : -0.06) : BOATS.test(e.relic) && pos.y < 0.3 ? -pos.y + box.min.y + 0.07 * Math.sin(frame.time * 1.1 + r.glint) : 0;
     if (e.relic === 'swing' && !held && !fly) { swing(e, p, pos, frame); return; }
+    // it changes between hanging and standing without a jump, see hang.js
+    if (r.held !== held) { if (r.held !== undefined && Math.abs(r.y - pos.y) < 3) r.lift += r.y - pos.y; r.held = held; }
+    r.y = pos.y;
     r.lift += (goal - r.lift) * (r.lift ? 1 - Math.exp(-dt * 12) : 1);
     v2.set(0, mid, 0).applyQuaternion(r.q);
     stage.put(p, m4.compose(v1.set(pos.x - v2.x, pos.y + sea + r.lift - v2.y, pos.z - v2.z), r.q, one.setScalar(big)), formOf(ctx.align.at(pos.x, pos.z)));

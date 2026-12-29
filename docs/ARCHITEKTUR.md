@@ -43,6 +43,11 @@ Die Hand wirkt auf die Regeln, muss also in die Sim – aber nicht jede Mausbewe
   Volk und Kreatur). Die Hand reagiert dadurch ohne Verzögerung, die Regeln bleiben reproduzierbar.
 - Wem ein Loslassen gilt, sagt allein `src/game/aim.js` (Zeiger und Blicklinie durch das Getragene, zuerst die Schale des eigenen Altars);
   daraus folgen der Ort im `release` und das Leuchten der Schale (`hand.altar`, `render/views/bowl.js`).
+- Wo die Hand gezeichnet wird, sagt `src/game/handPlace.js`: Die freie Hand liegt immer auf der Blicklinie durch den Zeiger, im selben Bild.
+  Weicht sie dem Boden aus, rückt sie auf dieser Linie zur Kamera, am Bildschirm bleibt sie stehen. Gemeint ist immer der Boden unter dem Zeiger (`hand.mark`).
+  Ein getragenes Ding schwebt über seinem Ablageort, der genau unter dem Zeiger liegt. Am Bildrand wird die leere Hand kleiner und gibt an den
+  Systemzeiger ab (`hand.fit`). Boden frei hält `views/hand.js` mit Punkten auf der Haut in jeder Haltung; eine greifende Hand hebt dafür den Arm.
+- Was die Hand hält, hängt unter ihr, sinkt beim Absetzen aber nie ein (`src/render/hang.js`).
 - Flug: Wurfparabel in Ganzzahlen (Position in mm, Geschwindigkeit in mm/Takt, feste Schwerkraft), Aufprall gegen
   Höhenkarte, Kreise und gedrehte Rechtecke, höchstens zwei Abpraller, dann Rollen am Hang bis zum Stillstand.
 - Kein allgemeiner Physikmotor. Trümmer, Funken und Tücher sind nur Darstellung.

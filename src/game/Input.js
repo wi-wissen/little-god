@@ -145,7 +145,16 @@ export class Input {
     if (pressed & 2) this.right = { x: e.clientX, y: e.clientY };
     if (this.right && Math.hypot(e.clientX - this.right.x, e.clientY - this.right.y) > DRAG_PX.mouse) this.right = null;
     if (released & 2) { if (this.right && !this.main && !hand.loaded && !cancelled) { this.aim(e, 'mouse'); this.engine.order?.(hand.entity?.id ?? 0); } this.right = null; }
+    // let go outside the picture or over the interface: no event of its own tells that the pointer has left
+    if (!now && (was || cancelled) && !this.over(e)) hand.leave();
     this.cursor();
+  }
+
+  /** Is the pointer on the picture, and nothing of the interface in between? */
+  over(e) {
+    const r = this.canvas.getBoundingClientRect(), doc = globalThis.document;
+    if (e.clientX < r.left || e.clientY < r.top || e.clientX >= r.left + r.width || e.clientY >= r.top + r.height) return false;
+    return !doc?.elementFromPoint || doc.elementFromPoint(e.clientX, e.clientY) === this.canvas;
   }
 
   // ---------- primary pointer ----------
@@ -297,9 +306,9 @@ export class Input {
     this.keys.set(e.code, drive);
   }
 
-  /** The system cursor gives way to the hand. */
+  /** The system cursor gives way to the hand, and comes back where the edge leaves no room for one. */
   cursor() {
-    const c = this.engine.world?.hand.visible && this.engine.handControl.pointer.on ? 'none' : '';
+    const { hand } = this.engine.world ?? {}, c = hand?.visible && hand.fit !== 0 && this.engine.handControl.pointer.on ? 'none' : '';
     if (this.canvas.style.cursor !== c) this.canvas.style.cursor = c;
   }
 

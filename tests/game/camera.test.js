@@ -111,6 +111,27 @@ describe('CameraRig', () => {
   });
 });
 
+describe('few pictures a second', () => {
+  const go = (drive, dt, s = 1.2) => { const rig = rigAt(256, 256, 60); Object.assign(rig.drive, drive); for (let i = 0; i < Math.round(s / dt); i++) rig.update(dt); return rig; };
+  it('keys move, turn and zoom as far as with many', () => {
+    for (const dt of [1 / 20, 1 / 10, 0.2, 0.4]) {
+      const a = go({ x: 1 }, 1 / 120), b = go({ x: 1 }, dt); expect(Math.abs(b.x - a.x) / (a.x - 256)).toBeLessThan(0.02);
+      expect(go({ turn: 1 }, dt).yaw / go({ turn: 1 }, 1 / 120).yaw).toBeCloseTo(1, 2);
+      expect(go({ zoom: 1 }, dt).dist / go({ zoom: 1 }, 1 / 120).dist).toBeCloseTo(1, 1);
+    }
+  });
+});
+
+it('on steep land no movement brings the eye into the ground', () => {
+  const steep = { heightAt: (x, z) => Math.round(40000 + 25000 * Math.sin(x / 14000) + 18000 * Math.cos(z / 11000)) }, rig = new CameraRig(makeCamera(), () => /** @type {any} */ (steep));
+  rig.lookAt(256, 256, { dist: 40, instant: true }); const ok = () => { rig.update(0.05); const { x, y, z } = rig.camera.position; expect(y - surfaceAt(steep, x, z)).toBeGreaterThan(CLEARANCE - 0.01); };
+  for (let i = 0; i < 400; i++) {
+    const a = Math.sin(i * 1.7), b = Math.cos(i * 2.3);
+    if (i % 5 === 0) rig.rotate(a, b * 0.4); else if (i % 5 === 1) rig.zoomNow(1 + 0.4 * b, a * 0.8, b * 0.8); else if (i % 5 === 2) { rig.startDrag(0, -0.2); rig.drag(a * 0.8, b * 0.8, i); rig.endDrag(i + 1); } else if (i % 5 === 3) rig.lookAt(256 + a * 90, 256 + b * 90, { dist: 20 + 15 * a }); else Object.assign(rig.drive, { x: a, z: b, turn: a, tilt: b, zoom: b });
+    ok(); ok();
+  }
+});
+
 describe('among people', () => {
   /** Two people and a house on flat ground @returns rig above them, with walls and people */
   const village = (things = true) => {

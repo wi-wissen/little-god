@@ -243,12 +243,16 @@ export function createNature(ctx) {
         turn = 1;
       }
       r.q.slerp(q1, turn).normalize();
+      const place = held || fly || ahead || e.y !== undefined ? pos.y : ctx.sim.terrain.heightAt(e.x, e.z) / 1000;
+      // it changes between hanging and standing without a jump, see hang.js
+      const before = r.py ?? ctx.sim.terrain.heightAt(e.x, e.z) / 1000;
+      if (!!r.held !== held) { if (Math.abs(before - place) < 4) r.lift += (before - place) / Math.max(s, 0.1); r.held = held; }
+      r.py = place;
       r.c += (c - r.c) * ease; r.lift += (lift - r.lift) * ease;
       r.px = pos.x; r.pz = pos.z;
-      const place = held || fly || ahead || e.y !== undefined ? pos.y : ctx.sim.terrain.heightAt(e.x, e.z) / 1000;
       write(r, pos.x, place, pos.z, r.q, r.c, r.lift, s, r.kind === 'tree' && !r.lying && !held && !fly ? -0.1 * s : 0);
       if (!held && !fly && !ahead && e.y === undefined && r.born >= 1 && r.shown === goal && Math.abs(r.q.dot(q1)) > 0.99995 && Math.abs(r.c - c) < 0.02 && Math.abs(r.lift - lift) < 0.02) {
-        moving.delete(r); hard = true; r.px = r.pz = undefined; r.sx = r.sz = 0; r.q.copy(q1); r.c = c; r.lift = lift;
+        moving.delete(r); hard = true; r.px = r.pz = r.py = undefined; r.sx = r.sz = 0; r.q.copy(q1); r.c = c; r.lift = lift;
       }
     }
     // Felled trees tip over, lie for a moment and sink away
