@@ -19,7 +19,7 @@ test.beforeAll(async ({}, info) => {
   server = spawn(process.execPath, ['src/index.js'], { cwd: ROOMS, env: { ...process.env, PROOF: 'off', PORT: String(port) }, stdio: 'ignore' });
   rooms = `ws://127.0.0.1:${port}/ws`;
   // A cache of its own: the shared one is built anew whenever another checkout has other packages, and then pages get modules that no longer exist
-  vite = await createVite({ cacheDir: 'test-results/vite-together', optimizeDeps: { entries: ['e2e/together.page.js', 'index.html'] }, server: { port: await freePort(), host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' });
+  vite = await createVite({ cacheDir: 'test-results/vite-together', optimizeDeps: { entries: ['e2e/together.html'] }, server: { port: await freePort(), host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' });
   await vite.listen();
   base = vite.resolvedUrls.local[0];
 });
@@ -27,8 +27,7 @@ test.afterAll(async () => { server?.kill(); await vite?.close(); });
 
 const errorsOf = (page) => { const l = []; page.on('pageerror', (e) => l.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && /shader|THREE|\[net\]|fault/i.test(m.text())) l.push(m.text().slice(0, 300)); }); return l; };
 async function sit(page) {
-  await page.goto(`${base}?rooms=${encodeURIComponent(rooms)}`);
-  await page.evaluate(() => import(/* @vite-ignore */ '/e2e/together.page.js'));
+  await page.goto(`${base}e2e/together.html?rooms=${encodeURIComponent(rooms)}`);
   await page.waitForFunction(() => window.here);
 }
 const state = (page) => page.evaluate(() => ({ ...window.net.state, tick: window.net.sim?.tick ?? -1, god: window.net.state.god }));
@@ -117,8 +116,9 @@ test('two pages, one world', async ({ browser }, info) => {
   await expect.poll(async () => (await state(a)).tick, { timeout: 30_000 }).toBeGreaterThan(still + 5);
 
   // One page loads anew and is back in the same world
+  // Reload the actual test page only once within the room's reconnect window.
   await b.reload();
-  await sit(b);
+  await b.waitForFunction(() => window.here);
   await b.evaluate((r) => window.net.join(r), room);
   await playing(b);
   expect((await state(b)).god).toBe(gods[1]);
