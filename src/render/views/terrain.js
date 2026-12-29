@@ -111,7 +111,7 @@ float steep = slope.z + (mid.r - 0.5) * 0.07;
 // From afar the pattern of the meadow is a little larger and calmer; what is seen there comes from nature/afar.js
 float afar = smoothstep(110.0, 230.0, eye);
 // Blown sand turns soft earlier, where its patches would begin to look like scraps of paper
-float duneAfar = smoothstep(60.0, 110.0, eye);
+float duneAfar = smoothstep(60.0, 125.0, eye);
 vec4 wide = mix(mid, texture2D(uNoise, lr * 0.0093 + 0.51), afar * 0.4);
 #ifdef LAND_DETAIL
 float distant = smoothstep(55.0, 125.0, eye) * uAfarOn, thick = 1.0, wood = 0.0;
