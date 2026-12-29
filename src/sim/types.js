@@ -41,6 +41,7 @@ export {};
  * @property {number} hungry tick since when nothing was left to eat, or 0
  *
  * @typedef {Object} Building x/z = middle of the footprint, front (door) at local +z
+ * @property {number} [vines] id of the miracle blocking this building
  * @property {number} id @property {'building'} kind @property {string} type key of BUILDINGS
  * @property {number} town @property {number} x @property {number} z @property {number} rot
  * @property {number} w @property {number} d @property {number} h mm, copied from the table (physics and picking read them)
@@ -53,6 +54,7 @@ export {};
  * @property {number} [breed] home: progress towards the next child in ticks
  *
  * @typedef {Object} Person
+ * @property {number} [vines] id of the miracle binding this soldier
  * @property {number} id @property {'person'} kind @property {number} town @property {number} x @property {number} z @property {number} rot
  * @property {0|1} sex @property {number} born tick (may be negative) @property {number} hp 0 … 100
  * @property {number} home building id or 0
@@ -95,7 +97,7 @@ export {};
  * @property {number} town where they come from @property {number} god whom they ask @property {number[]} people ids @property {number} since tick
  * Commands: accept { target }, decline { target }. Events: groupComes, groupJoins, groupRefused, groupDies, townEmpty.
  *
- * @typedef {Object} Miracle at work in the world
+ * @typedef {Object} Miracle at work in the world. The owner can free a target with cutVines { target }.
  * @property {number} id @property {'miracle'} kind @property {string} type water heal shield fire lightning overgrowth
  * @property {'throw'|'pour'|'patch'} mode patch: burning ground @property {0|1} [air] in flight, then y counts @property {number} [y] @property {number} [hp] shield @property {number} [n] @property {any} [seen]
  * @property {number} x @property {number} z @property {number} r mm @property {number} god @property {number} from tick @property {number} until tick
@@ -121,7 +123,7 @@ export {};
  * @property {number} target id or 0 @property {number} link id of the platoon it follows or 0 @property {0|1} [tied] linked by the player: orders to either are for both @property {number} mood 0 … 100 courage
  *
  * Soldiers stay entities of kind 'person' with { platoon: id, job: 'soldier', act: 'march'|'fight'|'shoot'|'garrison' }: they keep home,
- * hunger (double) and town, but neither age nor work. An engine is kind 'engine' { platoon, x, z, rot, hp, crew }.
+ * hunger (double) and town, but neither age nor work. An engine is kind 'engine' { platoon, x, z, rot, hp, crew, vines? }.
  *
  * Commands: muster { town, arm, size, x, z } (needs armoury, archery house, siege works), order { target: platoon, x, z, at? (entity) },
  *   mergeTroops { target, with }, link { target, with } (0: untie), disband { target }.

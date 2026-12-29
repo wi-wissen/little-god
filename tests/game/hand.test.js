@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { throwFrom } from '../../src/game/HandControl.js';
 import { surfaceAt } from '../../src/game/pick.js';
 import { Sim } from '../../src/sim/sim.js';
+import { cast } from '../../src/sim/systems/miracles.js';
+import { smallTown } from '../sim/towns.js';
 import { makeEngine } from './helpers.js';
 
 const L = { buttons: 1 }, T = { pointerType: 'touch', buttons: 1 };
@@ -135,6 +137,19 @@ describe('mouse', () => {
     g.fire('pointerdown', ...p, L); g.fire('pointermove', p[0] + 80, p[1], L);
     expect(g.rig.x).toBeLessThan(x1 - 2);
     expect(g.sent()).toEqual([]);
+  });
+
+  it('cuts the vines on a building with a single tap', () => {
+    const { sim, at } = smallTown({ people: 0 });
+    const g = makeEngine({ sim, land: [at.x / 1000, at.z / 1000] });
+    const centre = sim.list('building').find((b) => b.type === 'centre');
+    cast(sim, 0, 'overgrowth', { x: at.x, z: at.z, mode: 'throw' });
+    g.step();
+    expect(centre.vines).toBeTruthy();
+    const p = g.on(centre, 2);
+    g.fire('pointerdown', ...p, L); g.time += 40; g.fire('pointerup', ...p);
+    g.step();
+    expect(centre.vines).toBeUndefined();
   });
 
   it('selects with a click, clears on the ground, flies with a double click', () => {

@@ -145,6 +145,7 @@ export function pickEntity(ray, sim, { ground = pickGround(ray, sim.terrain), sl
     const at = Math.max(0, s), x = ray.ox + ray.dx * at, z = ray.oz + ray.dz * at;
     if (ray.oy + ray.dy * at - surfaceAt(terrain, x, z) > TALLEST + NEAR_STEP) { if (ground) break; continue; }
     for (const e of sim.near(Math.round(x * 1000), Math.round(z * 1000), Math.round((NEAR_STEP / 2 + WIDEST + slack * at) * 1000))) {
+      if (e.kind === 'miracle' && e.type === 'overgrowth') continue; // tap the bound target through its vines
       if (e.kind === 'building' || e.kind === 'town' || e.id === skip || seen.has(e.id) || (kinds && !kinds.includes(e.kind)) || (fits && !fits(e))) continue;
       seen.add(e.id);
       if (!shown.has(e.id)) touch(e, e.x / 1000, footOf(e, terrain), e.z / 1000);

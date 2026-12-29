@@ -172,7 +172,7 @@ export default {
       check(sim, cmd) {
         const e = sim.get(cmd.target), god = sim.gods[cmd.god];
         if (!e || !HAND.grabs.includes(e.kind)) return 'err.hand.target';
-        if (e.heldBy !== undefined) return 'err.hand.held';
+        if (e.vines || e.heldBy !== undefined) return 'err.hand.held';
         if (e.moored || e.sail) return 'err.hand.target';
         if (ofAlly(sim, god.id, e)) return 'err.hand.ally';
         if (god.hand.amount || god.hand.miracle) return 'err.hand.full';
@@ -224,7 +224,7 @@ export default {
         if (!whole(cmd, 'vx', 'vz') || (!cmd.vx && !cmd.vz)) return 'err.number';
         // rooted trees stand firm
         if (!e || !G.kinds.includes(e.kind) || e.door || (e.kind === 'tree' && !e.uprooted)) return 'err.hand.target';
-        if (e.heldBy !== undefined) return 'err.hand.held';
+        if (e.vines || e.heldBy !== undefined) return 'err.hand.held';
         if (ofAlly(sim, god.id, e)) return 'err.hand.ally';
         if (h.amount || h.miracle || heldBy(sim, god)) return 'err.hand.full';
         if (!within(h, e, G.reach)) return 'err.hand.far';

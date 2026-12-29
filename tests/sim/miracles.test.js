@@ -242,6 +242,7 @@ describe('miracles', () => {
     const q = addPlatoon(sim, w.foe, 'catapult', 10, x, z), e = engineOf(sim, q), p = menOf(sim, q)[0];
     w.cast('overgrowth', 'throw', x, z, { vy: -1000 }, 10);
     expect(e.vines).toBeTruthy(); expect(p.vines).toBe(e.vines);
+    expect(sim.check({ type: 'grab', god: 0, target: p.id })).toBe('err.hand.held');
     const positions = () => [p.x, p.z, p.hp, e.x, e.z, e.hp], before = positions();
     q.order = 'move'; q.to = [x + 25 * M, z]; q.path = q.to.slice();
     w.go(60);
@@ -254,6 +255,7 @@ describe('miracles', () => {
     const field = addBuilding(sim, town, 'field', x, z, 0);
     field.ripe = 100;
     mind.n = 1;
+    sim.gods[0].mana = 50000;
     const queue = () => mind.hand.q;
     expect(bless(sim, 0, mind, lookAt(sim, town))).toBe(true);
     expect(queue()).toContainEqual({ do: { type: 'prepare', miracle: 'overgrowth' } });

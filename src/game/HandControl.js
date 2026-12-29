@@ -237,7 +237,7 @@ export class HandControl {
   }
 
   /** Could the thing under the pointer be lifted? */
-  liftable(e = this.entity?.entity) { return !!e && HAND.grabs.includes(e.kind) && (e.heldBy === undefined || !!this.ahead?.things.has(e.id)) && !this.loaded; }
+  liftable(e = this.entity?.entity) { return !!e && !e.vines && HAND.grabs.includes(e.kind) && (e.heldBy === undefined || !!this.ahead?.things.has(e.id)) && !this.loaded; }
 
   /**
    * The primary pointer goes down (after point()). What does it mean?
