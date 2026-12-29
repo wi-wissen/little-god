@@ -161,7 +161,7 @@ function project(groups, { lo, hi, x: cx, z: cz }, look, layer, target, ox, oy) 
   return filled / (target * target);
 }
 
-for (const [i, p] of people.entries()) if (!p.name.startsWith('mira-')) bake(p, i);
+for (const [i, p] of people.entries()) bake(p, i);
 execFileSync(
   'python3',
   [

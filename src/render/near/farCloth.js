@@ -20,7 +20,7 @@ export function clothWindows({ at, height }) {
 // unwrap each triangle independently. The fragment shader wraps after
 // interpolation, so a turn never smears a whole dress over a single triangle.
 export function wrapCloth(person, out, start, stride, limbs) {
-  if (!person.face || person.name.startsWith('mira-')) return;
+  if (!person.face) return;
   const { data, points, index } = person.levels[0],
     windows = clothWindows(person);
   const [cy, cz] = centre(person),

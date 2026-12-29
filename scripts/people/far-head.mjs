@@ -73,5 +73,5 @@ function bake(p) {
   forget();
 }
 const [slot = '0', workers = '1'] = process.argv.slice(2);
-const list = people.filter((p) => !p.name.startsWith('mira-'));
+const list = people.filter((p) => p.name.startsWith(process.env.FAR_PREFIX ?? ''));
 for (const [i, p] of list.entries()) if (i % Number(workers) === Number(slot)) bake(p);

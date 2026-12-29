@@ -189,11 +189,8 @@ describe('painted medium distance meshes', () => {
           throw Error('Split chart on ' + p.name);
         counts[chart]++;
       }
-      if (p.name.startsWith('mira-')) expect(counts[0]).toBe(p.levels[0].triangles);
-      else {
-        for (const chart of [BODY, SKULL, SLEEVE]) expect(counts[chart], p.name).toBeGreaterThan(0);
-        if (p.name.endsWith('-sword')) expect(counts[SHIELD]).toBeGreaterThan(0);
-      }
+      for (const chart of [BODY, SKULL, SLEEVE]) expect(counts[chart], p.name).toBeGreaterThan(0);
+      if (p.name.endsWith('-sword')) expect(counts[SHIELD]).toBeGreaterThan(0);
     });
   });
   it('has a complete atlas for both alignments, independent of the face fallback', () => {
