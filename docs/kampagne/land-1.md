@@ -56,8 +56,7 @@ Beide Fassungen stehen nebeneinander im Buch: „Ein voller Tisch“ und „Ein 
 
 ## Nebenaufträge
 
-**q1 Bero und das Dach.** Bero deckt Dächer und hat Höhenangst; er steht seit Tagen unten und lobt die Balken.
-Gut: heb ihn hoch hinaus und setz ihn sanft ab. Er findet die Aussicht großartig. Böse: wirf ihn ins flache Meer. Höhe ist danach seine kleinste Sorge.
+**q1 Bero und das Dach.** Der Dachdecker hat Höhenangst. Heb ihn hoch und trag ihn zur Markierung auf dem Hügel. Sobald er in deiner Hand 15 m über dem Meer erreicht, staunt er über die Bucht. Die Höhe zählt auch abseits der Markierung. Setz ihn wieder ab, um den Auftrag abzuschließen. Bei einem zu niedrigen Versuch kannst du ihn erneut hochheben.
 
 **q2 Ein Stein für Oda.** Odas Ofen braucht eine heiße Platte. Gut: einen Felsen zu ihr stellen. Böse: denselben Felsen als Sockel vor den Altar. Es gibt dann eben kaltes Brot und eine sehr schöne Hand aus Stein.
 
@@ -66,8 +65,7 @@ Gut: heb ihn hoch hinaus und setz ihn sanft ab. Er findet die Aussicht großarti
 | id | Auslöser | Bedingung | Wirkung |
 |---|---|---|---|
 | `l1.q1` | t4 | – | Bero wartet an der Baustelle |
-| `l1.q1.g` | | `held(who:bero) höher als 15 m for 5s`, danach `ev(setDown{who:bero})` | `silver(3000)`, `align(+1)`, Bero arbeitet als Baumeister |
-| `l1.q1.b` | | `ev(thrown{who:bero})`, danach `ev(splash{who:bero})` | `silver(3000)`, `align(-1)`, Bero arbeitet als Baumeister, sehr zügig |
+| `l1.q1.g` | | Bero in der Hand auf mindestens 15 m, danach `ev(setDown{who:bero})` | `silver(3000)`, `align(+12)`, Bero arbeitet als Baumeister |
 | `l1.q2` | 5m | – | Oda klopft an den Ofen |
 | `l1.q2.g` | | `near(rock,Poven,8) ≥ 1` | `silver(2000)`, `align(+1)`, `give(town,food,300)` |
 | `l1.q2.b` | | `near(rock,altar,7) ≥ 1` | `silver(2000)`, `align(-1)`, 500 Mana |

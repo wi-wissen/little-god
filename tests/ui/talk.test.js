@@ -12,6 +12,11 @@ function talk(land = 'empty', options = {}) {
 }
 
 describe('conversations beside the game', () => {
+  it('Bero never asks to be held after he has seen the bay', () => {
+    const { say, left } = talk();
+    say('l1.q1.ask'); say('l1.roof', { now: 1 }); expect(left()).toEqual(['l1.roof']);
+    say('l1.q1.g', { now: 1 }); expect(left()).toEqual(['l1.q1.g']);
+  });
   it('go on by themselves after the time to read them, longer for longer words, and the last one leaves too', () => {
     const { hud, say, left, wait } = talk();
     say('l1.return1', { talk: 'l1.return' }); say('l1.return2', { talk: 'l1.return' });

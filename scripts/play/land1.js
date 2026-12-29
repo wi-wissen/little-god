@@ -20,7 +20,7 @@ const HOW = {
   t5(p) { if (!has(p, 'farmer')) p.appoint(p.buildings('field')[0]); if (!has(p, 'forester')) p.appoint(p.tree()); },
   t6: (p) => p.appoint(p.buildings('altar')[0]),
   // Two favours: whoever wants to be evil leaves them alone
-  q1(p) { if (p.evil) return; const bero = [...p.sim.all('person')].find((q) => q.named === 'bero'), { Phill, town } = P(p.sim); if (p.grab(bero)) { p.hand(Phill.x, Phill.z, 60); p.put(town.x, town.z + 14 * M); } },
+  q1(p) { if (p.evil) return; const bero = [...p.sim.all('person')].find((q) => q.named === 'bero'), { Phill, town } = P(p.sim); if (p.grab(bero)) { p.hand(Phill.x, Phill.z, 6); p.put(town.x, town.z + 14 * M); } },
   q2(p) { if (p.evil) return; const { Poven } = P(p.sim); if (p.grab(rock(p))) p.put(Poven.x + 6 * M, Poven.z + M); },
   q3(p) { const e = [...p.sim.all('relic')].find((r) => r.relic === (p.evil ? 'ration' : 'dish')), c = [...p.sim.all('creature')].find((o) => o.god === 0); if (e && c && p.grab(e)) p.put(c.x + 3 * M, c.z + 2 * M); else p.wait(80); },
 };

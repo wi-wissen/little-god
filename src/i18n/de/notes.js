@@ -28,5 +28,5 @@ export default {
   'note.plug': 'Unter dieser Mauer arbeiten Leute. Da läuft die Lava hin.', 'note.bench': 'Hier sitzen noch zwei. Für die Truhe müssen sie aussteigen.', 'note.quay': 'Hier am Kai ist auch Platz.',
   'note.slope': 'Unter der Mauer wohnen Leute. Da läuft die Lava hin.', 'note.bribe': 'Ab jetzt käme zuerst dran, wer zahlt.', 'note.lastone': 'Sie stünde dann ganz hinten.',
   'note.again': 'Noch einmal antippen, dann gilt der Befehl.',
-  'note.ration': '{n} Nahrung fehlen dann auf der Fahrt.', 'note.mark': 'Hier ist es 15 Meter hoch.', 'note.still': 'Fünf Sekunden ruhig halten.',
+  'note.ration': '{n} Nahrung fehlen dann auf der Fahrt.', 'note.mark': 'Hier ist es 15 Meter hoch.',
 };

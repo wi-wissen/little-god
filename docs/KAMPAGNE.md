@@ -1,6 +1,6 @@
 # Kampagne
 
-Das Spiel folgt dem [Drehbuch von Heimkehr 2.0](kampagne/heimkehr/v2/drehbuch.md). Für die Ansprache des Spielergottes und den Namen des zentralen Platzes gilt die [Dialogregel](#dialogregel). Bei anderen Abweichungen gilt das Drehbuch.
+Das Spiel folgt dem [Drehbuch von Heimkehr 2.0](kampagne/heimkehr/v2/drehbuch.md). Für die Ansprache des Spielergottes und den Namen des zentralen Platzes gilt die [Dialogregel](#dialogregel). Die aktuellen deutschen und englischen Wortlaute stehen in der [Texttabelle](kampagne/texte.md). Für Beros Höhenangst gilt der [Ablauf in Land 1](kampagne/land-1.md#nebenaufträge). Bei anderen Abweichungen gilt das Drehbuch.
 
 Little God erzählt eine eigene Geschichte mit eigenen Völkern, Figuren und Ländern. Die Regeln stehen in `SPIELREGELN.md`.
 

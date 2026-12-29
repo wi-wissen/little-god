@@ -43,7 +43,7 @@ export const NOTES = {
       return holds !== e ? { text: 'l1.ration', at: e, high: 2 } : store ? { text: 'ration', params: { n: BEACH.basket }, at: store, high: 9, close: Infinity, mark: 1 } : null;
     },
     // Fifteen metres above the sea is up on the hill: there Bero can look down on the roofs
-    (_, { rows, holds, places: P }) => (holds?.named === 'bero' && open(rows, 'q1') && !done(rows, 'aloft') ? { text: done(rows, 'reached') ? 'still' : 'mark', at: P.Phill, high: 4, close: Infinity, mark: 1 } : null),
+    (_, { rows, holds, places: P }) => (holds?.named === 'bero' && open(rows, 'q1') && !done(rows, 'aloft') ? { text: 'mark', at: P.Phill, high: 4, close: Infinity, mark: 1 } : null),
     (_, { sim, holds }) => { const e = relicOf(sim, 'luggage'); return e && holds !== e ? { text: 'luggage', at: e, high: 1.8, set: 'gran' } : null; },
     (_, { sim }) => { const e = relicOf(sim, 'bottle'); return e && isFree(e) ? { text: 'bottle', at: e, high: 1.6, set: 'gran' } : null; },
   ],

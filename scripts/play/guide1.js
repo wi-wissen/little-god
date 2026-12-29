@@ -27,7 +27,7 @@ function bero(p) {
   const b = p.named('bero');
   p.wait(FIND);
   if (!p.grab(b)) return;
-  p.hand(330 * M, 352 * M, 20); p.wait(60);
+  p.hand(330 * M, 352 * M, 20);
   p.put(p.town.x + 16 * M, p.town.z + 12 * M);
 }
 /** Side quest 2, another favour */

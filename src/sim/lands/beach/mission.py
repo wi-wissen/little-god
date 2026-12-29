@@ -98,12 +98,13 @@ quest("q2", when=all_of(done("t1"), after("5m")),
       good=way(near("rock", "Poven", 8) >= 1, give_tribute(2000), add_alignment(12), give("town", "food", 300), deed("go", "bero", "Poven")))
 # Bero pushes the stone into the oven in the place of the cracked plate
 event("baked", any_of(near("who:bero", "Poven", 6) == 1, since("q2.g") >= "20s"), deed("plate"), when=done("q2.g"))
+bero_high = all_of(held("who:bero"), height("who:bero") >= 15)
 quest("q1", when=done("t4"),
-      good=way(in_turn(all_of(held("who:bero"), lasting(height("who:bero") >= 15, "5s")), count("setDown", who="bero") >= 1),
+      good=way(in_turn(bero_high, count("setDown", who="bero") >= 1),
                give_tribute(3000), add_alignment(12), set_job("bero", "builder"), set_flag("beroBrave"), at="who:bero", to="Phill"))
-event("reached", all_of(held("who:bero"), height("who:bero") >= 15), react("l1.roof", of="q1"), when=open_for("q1") >= 0, until=done("q1"))
-# … and after five quiet seconds he says what he sees, before he is set down
-event("aloft", all_of(held("who:bero"), lasting(height("who:bero") >= 15, "5s")), react("l1.q1.g", of="q1"), when=open_for("q1") >= 0, until=done("q1"))
+# He speaks on the way up. The view counts immediately, even if he is set down before he finishes speaking.
+event("rising", all_of(held("who:bero"), height("who:bero") < 15), react("l1.roof", of="q1"), when=open_for("q1") >= 0, until=any_of(done("aloft"), done("q1")))
+event("aloft", bero_high, react("l1.q1.g"), when=open_for("q1") >= 0, until=done("q1"))
 # At the next house he climbs up by himself
 event("climbs", deed("climbs", "roofer"), when=done("q1.g"), until=done("roofer"), again="1s")
 event("roofer", time() < 0)

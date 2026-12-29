@@ -28,11 +28,11 @@ describe('labels in land 1', () => {
     const sim = begin(), { Pbeach: P } = sim.def.places; addRelic(sim, 'luggage', P.x, P.z); addRelic(sim, 'bottle', P.x + 6000, P.z);
     expect(seen(sim, { x: P.x / 1000, z: P.z / 1000 })).toEqual(['luggage']); expect(seen(sim, { x: P.x / 1000 + 6, z: P.z / 1000 })).toEqual(['bottle']); expect(seen(sim)).toEqual([]);
   });
-  it('the basket for the crossing: its tag, and in the hand what will be missing; Bero: how high, then how long', () => {
+  it('the basket for the crossing: its tag, and in the hand what will be missing; Bero: the hill marker vanishes as soon as he is high enough', () => {
     const sim = begin(), { Phill: P } = sim.def.places, bero = [...sim.all('person')].find((p) => p.named === 'bero'), e = addRelic(sim, 'ration', 260000, 312000), note = (p) => notesOf({ sim, god: 0 }, [p ?? { x: 500, z: 500 }]);
     expect(note({ x: 260, z: 312 })).toMatchObject([{ text: 'l1.ration' }]); e.heldBy = 0; sim.gods[0].hand.holds = e.id; expect(note()).toMatchObject([{ text: 'ration', params: { n: BEACH.basket }, mark: 1 }]);
     delete e.heldBy; bero.heldBy = 0; sim.gods[0].hand.holds = bero.id; expect(note()).toEqual([]); const { rows } = sim.sys.goals; rows.q1.s = 1;
-    expect(note()).toMatchObject([{ text: 'mark', x: P.x / 1000 }]); rows.reached.s = 2; expect(note()).toMatchObject([{ text: 'still' }]); rows.aloft.s = 2; expect(note()).toEqual([]);
-    for (const l of ['de', 'en']) for (const k of ['l1.ration', 'note.ration', 'note.mark', 'note.still']) expect(DICTS[l][k], `${l} ${k}`).toBeTruthy();
+    expect(note()).toMatchObject([{ text: 'mark', x: P.x / 1000 }]); rows.aloft.s = 2; expect(note()).toEqual([]);
+    for (const l of ['de', 'en']) for (const k of ['l1.ration', 'note.ration', 'note.mark']) expect(DICTS[l][k], `${l} ${k}`).toBeTruthy();
   });
 });

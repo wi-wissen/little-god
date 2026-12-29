@@ -9,7 +9,7 @@ import { LINES } from '../../data/lines.js';
 /** Somebody answers in the same breath, between lines that the engine speaks by itself: no land has to say these. Everything else is said in its mission.py. */
 export const REPLIES = { 'l1.e1': ['l1.landing'], 'l1.q3.ask': ['l1.bowl'], 'l2.in2': ['l2.answer'], 'l5.bottle': ['l5.bottle2'], 'l6.q1.ask': ['l6.rako'] };
 /** What is said now makes these pointless: the prayer for help once the table is flying */
-export const ANSWERED = { 'l1.lift': ['l1.in1'] };
+export const ANSWERED = { 'l1.lift': ['l1.in1'], 'l1.roof': ['l1.q1.ask'], 'l1.q1.g': ['l1.roof'] };
 /** Around every farewell of a land, whichever it was: lines, or [condition, line …] for those that belong only to what really happened */
 const BEFORE = { 5: [[(w) => w.rows.q5?.way === 'q5.b', 'l5.draw1', 'l5.draw2']] };
 const AFTER = {

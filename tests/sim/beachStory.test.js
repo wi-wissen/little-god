@@ -129,14 +129,15 @@ describe('the call home', () => {
 
 describe('Bero', () => {
   const asked = () => { const g = wonder(); g.praise(); g.until(() => g.row('q1').s === 1, 60); return g; };
-  it('speaks when he is high enough, once more while he is up there, and is paid for when he is set down', () => {
-    const g = asked(), { Phill } = g.sim.def.places, silver = g.sim.gods[0].tribute; g.lift(named(g.sim, 'bero')); expect(g.said).not.toContain('l1.roof'); g.over(Phill.x, Phill.z, 70);
+  it('speaks as soon as he reaches the height and is paid only when set down', () => {
+    const g = asked(), { Phill } = g.sim.def.places, silver = g.sim.gods[0].tribute; g.lift(named(g.sim, 'bero')); expect(g.said).toContain('l1.roof'); expect(g.said).not.toContain('l1.q1.g');
+    g.over(Phill.x, Phill.z, 1); g.until(() => g.said.includes('l1.q1.g'), 5);
     order(g, 'l1.roof', 'l1.q1.g'); expect(g.is('q1')).toBe(false); g.put(g.town.x, g.town.z + 14 * M); expect(g.row('q1').way).toBe('q1.g'); expect(g.sim.gods[0].tribute).toBeGreaterThanOrEqual(silver + 3000);
     for (const l of ['l1.roof', 'l1.q1.g']) expect(g.said.filter((x) => x === l)).toHaveLength(1); expect(named(g.sim, 'bero').job).toBe('builder'); expect(g.sim.gods[0].flags.beroBrave).toBe(1);
   });
-  it('set down too early he can be lifted again; at the next house he climbs up by himself', () => {
-    const g = asked(), { Phill } = g.sim.def.places, bero = () => named(g.sim, 'bero'); g.lift(bero()); g.over(Phill.x, Phill.z, 20); g.put(g.town.x, g.town.z + 14 * M); expect(g.is('q1')).toBe(false);
-    g.lift(bero()); g.over(Phill.x, Phill.z, 70); g.put(g.town.x, g.town.z + 14 * M); expect(g.is('q1')).toBe(true); g.go(200); expect(g.said).not.toContain('l1.builder');
+  it('set down below the required height he can try again; at the next house he climbs up by himself', () => {
+    const g = asked(), { Phill } = g.sim.def.places, bero = () => named(g.sim, 'bero'); g.lift(bero()); g.go(60); g.put(g.town.x, g.town.z + 14 * M); expect(g.is('q1')).toBe(false); expect(g.said).not.toContain('l1.q1.g');
+    g.lift(bero()); g.over(Phill.x, Phill.z, 6); g.put(g.town.x, g.town.z + 14 * M); expect(g.is('q1')).toBe(true); g.go(200); expect(g.said).not.toContain('l1.builder');
     g.town.stock.wood = 3000; const at = [-50, -35, -20, 20, 35, 50].flatMap((x) => [-50, -35, 35, 50].map((z) => ({ type: 'build', god: 0, building: 'villa', x: g.town.x + x * M, z: g.town.z + z * M, rot: 0 }))), p = at.find((c) => !g.sim.check(c)); expect(p, g.sim.check(at[0])).toBeTruthy(); g.sim.command(p);
     g.until(() => g.said.includes('l1.builder'), 2500); g.go(300); expect(g.said.filter((l) => l === 'l1.builder')).toHaveLength(1);
   });
