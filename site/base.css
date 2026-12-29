@@ -4,8 +4,10 @@
 @font-face { font-family: Figtree; src: url('/fonts/figtree-latin-wght-normal.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
 :root { color-scheme: light dark; --ink: #1d1f24; --cream: #fdf8ec; --gold: #eeb34a; --night: #0e1118;
   --ground: #fbf9f3; --mist: #f1ebdd; --plate: #e6e0d1; --text: #1d1f24; --muted: #565b64; --line: #1d1f2426;
-  --side: clamp(20px, 5.2vw, 88px); --huge: clamp(3.1rem, 9vw, 9.4rem); --big: clamp(2.35rem, 5.4vw, 5.4rem); --lead: clamp(1.1rem, 1.45vw, 1.42rem); --soft: cubic-bezier(.2, .7, .2, 1); }
-@media (prefers-color-scheme: dark) { :root { --ground: #14161b; --mist: #1d2027; --plate: #30343d; --text: #fdf8ec; --muted: #b4b8bf; --line: #fdf8ec2b; } }
+  --rim: clamp(20px, 5.2vw, 88px); --side: max(var(--rim), 50vw - 872px); /* in a very wide window the words stay together in the middle, pictures still fill it */
+  --go: min(1svh, max(6px, 20px - 1svh)); /* one hundredth of the way through a scene that stays: with the window up to 1000 px of height, then less, for a turn of the wheel is not longer on a large monitor */
+  --hover: brightness(.94); --press: brightness(.87); --plate-hover: var(--hover); --huge: clamp(3.1rem, 9vw, 9.4rem); --big: clamp(2.35rem, 5.4vw, 5.4rem); --lead: clamp(1.1rem, 1.45vw, 1.42rem); --soft: cubic-bezier(.2, .7, .2, 1); }
+@media (prefers-color-scheme: dark) { :root { --ground: #14161b; --mist: #1d2027; --plate: #30343d; --text: #fdf8ec; --muted: #b4b8bf; --line: #fdf8ec2b; --plate-hover: brightness(1.16); } }
 *, ::before, ::after { box-sizing: border-box; }
 html { background: var(--ground); scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--text); font: 400 1.0625rem/1.55 Figtree, 'Trebuchet MS', sans-serif; text-rendering: optimizeLegibility; }
@@ -16,22 +18,20 @@ img, video { display: block; } picture { display: contents; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 50; padding: 12px 18px; background: var(--ink); color: var(--cream); } .skip:focus { top: 12px; }
 
-/* the one button */
-.play { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; min-width: 216px; padding: 0 40px; border-radius: 8px; background: var(--gold); color: var(--ink); font: 760 1.35rem/1 Figtree, sans-serif; text-decoration: none; position: relative; isolation: isolate;
-  box-shadow: 0 1px 0 #fff8 inset, 0 14px 40px -10px #0009; transition: transform .35s var(--soft), box-shadow .35s var(--soft); }
-.play::before { content: ''; position: absolute; inset: -14px; z-index: -1; border-radius: 22px; background: radial-gradient(closest-side, #eeb34a88, #eeb34a00); opacity: 0; transition: opacity .5s; }
-@media (hover: hover) { .play:hover { transform: translateY(-3px); box-shadow: 0 1px 0 #fff8 inset, 0 22px 50px -12px #000a; } .play:hover::before { opacity: 1; } } .play:active { transform: translateY(1px) scale(.985); }
+/* the one button. Every button is one flat shape in one colour, as in the game: no shadow, no gloss, no frame (tests/site.test.js) */
+.play { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; min-width: 216px; padding: 0 40px; border-radius: 8px; background: var(--gold); color: var(--ink); font: 760 1.35rem/1 Figtree, sans-serif; text-decoration: none; transition: transform .35s var(--soft), filter .12s; }
+@media (hover: hover) { .play:hover { filter: var(--hover); } } .play:active { transform: scale(.96); filter: var(--press); }
 
 /* head */
 .bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); height: 88px; padding: 0 var(--side); color: var(--cream); transition: transform .45s var(--soft), background .3s, height .3s; }
 .mark img { width: auto; height: 74px; margin-top: 14px; transition: height .3s; } .ways { margin-left: auto; } .ways ul { display: flex; gap: clamp(18px, 2.4vw, 40px); }
-.bar a:not(.play) { text-decoration: none; font-weight: 600; } .ways a, .bar > .lang { display: inline-block; padding: 12px 0; text-shadow: 0 1px 12px #000a; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 2px no-repeat; transition: background-size .35s var(--soft); }
+.bar a:not(.play) { text-decoration: none; font-weight: 600; } .ways a, .bar > .lang { display: inline-block; padding: 12px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 2px no-repeat; transition: background-size .35s var(--soft); }
 .ways a:hover, .bar > .lang:hover { background-size: 100% 2px; }
-.play.small { min-height: 44px; min-width: 0; padding: 0 22px; font-size: 1rem; box-shadow: none; display: none; }
+.play.small { min-height: 44px; min-width: 0; padding: 0 22px; font-size: 1rem; display: none; }
 .bar.past { height: 64px; background: #14161be8; } .bar.past .mark img { height: 50px; margin-top: 4px; } .bar.past .play.small { display: inline-flex; } /* on the way down only the button stays, so that one can always start */ .bar > * { transition: opacity .3s; } .bar.away:not(:focus-within, :has([open])) { background: none; pointer-events: none; } .bar.away:not(:focus-within, :has([open])) > :not(.play) { opacity: 0; } .bar.away .play { pointer-events: auto; }
 @media (max-width: 860px) { .bar.away:not(:focus-within, :has([open])) .play { opacity: 0; pointer-events: none; } } body:not(.p-home) .bar.away:not(:focus-within, :has([open])) .play { opacity: 0; pointer-events: none; } /* on a phone, and on pages with text, it would lie on the words: it comes back with the head on the way up */
 .ways a[aria-current] { background-size: 100% 2px; } .more a[aria-current] { font-weight: 800; }
-.more { display: none; margin-left: auto; } .more summary { list-style: none; min-height: 44px; display: grid; place-items: center; font-weight: 650; text-shadow: 0 1px 12px #000a; cursor: pointer; } .more summary::-webkit-details-marker { display: none; }
+.more { display: none; margin-left: auto; } .more summary { list-style: none; min-height: 44px; display: grid; place-items: center; font-weight: 650; cursor: pointer; } .more summary::-webkit-details-marker { display: none; }
 .more > ul { position: absolute; right: var(--side); top: calc(100% - 8px); min-width: 210px; padding: 8px 20px; background: #14161b; color: var(--cream); border-radius: 10px; } .more li a { display: block; padding: 12px 0; } .more .lang { border-top: 1px solid #fdf8ec2b; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .mail .x { display: none; }
 

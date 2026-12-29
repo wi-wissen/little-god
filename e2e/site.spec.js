@@ -19,6 +19,15 @@ test('every page in both languages fits its window and asks nobody else', async 
   }
 });
 
+test('a window on 32 inches is not a longer way than one on 24, and the words keep their width', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'a phone has no such window');
+  for (const id of ['home', 'creatures', 'world', 'how', 'blog', 'extras', 'press', 'guide-buildings', 'walk-beach']) {
+    const high = []; for (const size of [{ width: 1920, height: 950 }, { width: 2560, height: 1300 }]) { await page.setViewportSize(size); await page.goto(`/${ROUTES[id].de}`); high.push(await page.evaluate(() => document.documentElement.scrollHeight)); }
+    expect(high[1] / high[0], id).toBeLessThan(1.05); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0);
+    expect(await page.locator('.foot').evaluate((e) => e.clientWidth - 2 * parseFloat(getComputedStyle(e).paddingLeft)), id).toBeLessThanOrEqual(1745);
+  }
+});
+
 test.describe('a German browser', () => {
   test.use({ locale: 'de-DE' });
   test('is taken to the German page once and may go back', async ({ page }) => {

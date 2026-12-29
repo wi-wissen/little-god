@@ -59,7 +59,10 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 | `--plate` | buttons that are not gold |
 | `--ink`, `--cream`, `--night` | the same on both sides: words on a bright picture, words on a dark one, the night as a ground |
 | `--gold` | only for `.play`, and for the ring around what has the focus |
-| `--side` | distance to the edge of the window. Do not give it another value on `<body>`, head and foot use it |
+| `--side` | distance of the words to the edge of the window; from 1920 px on it grows, so that they keep 1744 px in the middle. Do not give it another value on `<body>`, head and foot use it |
+| `--rim` | the same without growing (20 to 88 px), for the inside of a column |
+| `--go` | one hundredth of the way through a scene that stays: `height: calc(100svh + 280 * var(--go))`, never `380svh` |
+| `--hover`, `--press`, `--plate-hover` | what a button does under the pointer, as in the game: a little darker (a plate on dark ground: lighter), smaller while pressed |
 | `--huge`, `--big`, `--lead` | sizes: `h1` of a page, `h2`, first lines under a heading |
 | `--soft` | the curve of every movement |
 
@@ -88,6 +91,8 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 | `.last` | end of a page with the button |
 
 - Gold at most once in a first view. What stands side by side is equally wide.
+- **Everything is flat.** Buttons are one shape in one colour: no shadow, no gloss, no edge, no frame, and all of them answer the pointer in the same way. No shadow behind words or pictures either. `tests/site.test.js` looks. Frames only around fields one writes in, and in forced colours.
+- **Every width counts:** phone, laptop, 24 and 32 inches (2560 × 1300 inside the browser). In a larger window pictures may fill it, but words keep their width and ways through scenes do not get longer. From 2100 px on things that stood one below the other stand side by side (last block of `site.css`, one in `home.css` and `book.css`).
 - No brown, no orange, no wood on surfaces; no wavy or split edges. `tests/site.test.js` checks colours and contrasts.
 - One idea per page and no two sections in a row with the same composition.
 - What is painted carries the label `drawn`. Everything else comes out of the running game or its models.

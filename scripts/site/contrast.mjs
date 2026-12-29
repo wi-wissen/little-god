@@ -9,7 +9,7 @@ import { createServer } from 'vite';
 import { ROUTES } from '../../site/routes.js';
 
 const [lang = 'de', ...wanted] = process.argv.slice(2), port = Number(process.env.SITE_PORT) || 4196, root = fileURLToPath(new URL('../../', import.meta.url)), pages = wanted.length ? wanted : Object.keys(ROUTES).filter((id) => id !== 'play' && !ROUTES[id].needs);
-const VIEWS = [['desktop', { width: 1440, height: 900 }], ['laptop', { width: 1280, height: 720 }], ['tablet', { width: 1000, height: 760 }], ['phone', { width: 390, height: 844 }], ['small phone', { width: 320, height: 640 }]].filter(([n]) => !process.env.VIEW || process.env.VIEW === n);
+const VIEWS = [['32 inches', { width: 2560, height: 1300 }], ['desktop', { width: 1440, height: 900 }], ['laptop', { width: 1280, height: 720 }], ['tablet', { width: 1000, height: 760 }], ['phone', { width: 390, height: 844 }], ['small phone', { width: 320, height: 640 }]].filter(([n]) => !process.env.VIEW || process.env.VIEW === n);
 
 /** In the page: every line of words in sight with its colour */
 const words = () => {
