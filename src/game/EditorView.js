@@ -294,9 +294,10 @@ export class EditorView {
 
   frame(now) {
     const { dt } = frameTimes(now, this.last), { handControl: hand, work: w } = this;
+    const real = Math.min(0.5, Math.max(0, now - this.last) / 1000); // as in Engine.frame
     this.last = now;
     this.input.update(dt);
-    this.rig.update(dt);
+    this.rig.update(real);
     hand.update(dt);
     if (w && this.tool?.kind !== 'put' && hand.ground) {
       w.time += dt;

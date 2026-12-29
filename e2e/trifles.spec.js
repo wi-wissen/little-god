@@ -60,6 +60,7 @@ test('the bottle for Gran lies by the boats once everybody is called home, and i
   await page.evaluate(() => { const { sim } = window.game, { rows } = sim.sys.goals; for (const k of ['lifted', 't1', 't2', 't3', 't4', 't5', 't6']) Object.assign(rows[k], { s: 2, at: sim.tick }); });
   await page.waitForFunction(() => { const r = [...window.game.sim.all('relic')].map((e) => e.relic); return r.includes('bottle') && r.includes('luggage'); }, null, { timeout: 120_000 });
   const id = await look(page, 'bottle'); await page.waitForTimeout(600); await lift(page, id, isMobile);
+  const held = await page.evaluate(() => window.game.sim.tick); await page.waitForFunction((t) => window.game.sim.tick > t + 5, held); // quests look at the hand every five ticks: nobody carries a bottle over faster than that
   await page.evaluate(() => { const g = window.game, l = [...g.sim.all('relic')].find((e) => e.relic === 'luggage'), at = { x: l.x + 2000, z: l.z }; g.sim.command({ type: 'hand', god: 0, ...at }); g.sim.command({ type: 'release', god: 0, ...at, y: 0, vx: 0, vy: 0, vz: 0 }); });
   await expect.poll(() => flag(page, 'letterSafe')).toBe(1); expect(errors).toEqual([]);
   if (isMobile) await finger(page, 'pointerup', { x: 5, y: 5 }); else await page.mouse.up();

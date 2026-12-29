@@ -14,7 +14,7 @@ describe('texts of the campaign', () => {
     for (const [file, text] of Object.entries(filesOf(md))) expect(readFileSync(file, 'utf8') === text, file).toBe(true);
   });
   it('the document has the words of the script, letter for letter, in its order: node scripts/campaign-import.mjs', () => {
-    expect(script).toHaveLength(608);
+    expect(script).toHaveLength(614);
     const plain = (list, spoken) => list.filter((l) => !!l.who === spoken).map((l) => [l.id, l.who, l.de, l.en]), wanted = script.map((l) => ({ ...l, who: l.art === 'ui' ? '' : l.speaker })), all = readTexts(md);
     for (const spoken of [false, true]) expect(plain(all, spoken)).toEqual(plain(wanted, spoken));
     expect(takeOver(md, script)).toBe(md);

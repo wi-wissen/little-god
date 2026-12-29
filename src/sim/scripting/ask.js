@@ -26,7 +26,7 @@ export const QUESTIONS = {
   near: ['near', 'what place metres'], held: ['held', 'what'], far: ['far', 'place to:place'], height: ['height', 'what'], there: ['there', 'what'], watching: ['watching', 'place'],
   role: ['role', 'role'], alignment: ['align', ''], mana: ['mana', ''], tribute: ['tribute', ''], unlocked: ['unlocked', 'item'], stance: ['stance', 'who:god stance'], flag: ['flag', 'flag'],
   raids: ['raids', ''], foes: ['foes', ''], attacked: ['attacked', ''],
-  time: ['time', '', { unit: 's' }], night: ['night', ''], since: ['since', 'row', { unit: 's' }], open_for: ['open', 'row', { unit: 's' }], idle: ['idle', '', { unit: 's' }], groups: ['groups', ''], heard: ['heard', 'line'],
+  time: ['time', '', { unit: 's' }], night: ['night', ''], since: ['since', 'row', { unit: 's' }], open_for: ['open', 'row', { unit: 's' }], idle: ['idle', '', { unit: 's' }], groups: ['groups', ''], heard: ['heard', 'line'], steered: ['steered', 'steer'],
 };
 /** command: [action, arguments]; `kind` of give_tribute() chooses between two of them */
 export const DEEDS = {

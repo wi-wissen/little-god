@@ -45,6 +45,7 @@ export const KEYS = [
   row('repeat', { repeat: ['KeyR'] }),
   row('several', { several: ['KeyC'] }),
   row('push', { push: ['KeyH'] }),
+  row('dev', { dev: ['F3'] }, { fixed: true }),
   row('confirm', { confirm: ['Enter'] }, { fixed: true }),
   row('close', { close: ['Escape'] }, { fixed: true }),
 ];

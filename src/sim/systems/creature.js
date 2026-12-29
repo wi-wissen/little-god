@@ -10,7 +10,8 @@
 
 import { AGES, HEALTH, SAFE, TANTRUM, CREATURE as C, DEALS, DEEDS, DESPAIR, CHARACTER, PRACTICE, TOY, TOYS, TRUST, VICE } from '../data/creature.js';
 import { DAY, M, TRIG, dist, dist2, heading, icos, idiv, isin } from '../fixed.js';
-import { reachable, walkTo, walk, walkable } from '../nav.js';
+import { makeWay, stride } from '../avoid.js';
+import { reachable, walkTo, walkable } from '../nav.js';
 import { doorOf, townOf } from '../town.js';
 import { groundOf, onLand, stopFlight } from './physics.js';
 import { BEHAVIOUR, allowed, blanket, circle, inCircle, ready, useOf } from './creature/deeds.js';
@@ -66,7 +67,7 @@ export function addCreature(sim, { god = 0, species = 'lion', name = '', x, z, g
 // ---------- course of a deed ----------
 
 /** Stop, whatever it does; what it carries is put down. */
-export function stop(sim, c, pause, anim = 'idle') {
+function stop(sim, c, pause, anim = 'idle') {
   if (c.holds || c.carry) putDown(sim, c);
   if (c.act && c.act === c.last?.deed) c.last.tick = sim.tick; // from now on the lesson window runs
   Object.assign(c, { act: '', thought: '', target: 0, step: 0, until: sim.tick + pause, anim, path: null, leg: null, fight: null });
@@ -126,6 +127,7 @@ function go(sim, c, e) {
   if (sim.tick > l.limit || (c.act !== 'go' && c.leg.do !== 'bring' && !inCircle(sim, c, c.x, c.z, 5 * M))) { giveUp(sim, c); return; }
   if (!c.path || (e && (sim.tick + c.id) % 10 === 0 && dist(l.px, l.pz, x, z) > 1500)) {
     l.px = x; l.pz = z;
+    c.turns = 0;
     if (!walkTo(sim, c, x, z, { near })) { giveUp(sim, c); return; }
   }
   const hurry = !l.slow && !c.carry && !(l.call && c.trust < C.call.lazy) && (HUNT.has(c.act) || (d > 15 * M && (l.ordered || c.act === 'follow' || l.do === 'chase')));
@@ -134,7 +136,7 @@ function go(sim, c, e) {
   speed = idiv(speed * (1000 - idiv(C.slow * c.fat, 1000)), 1000);
   if (!c.needs.rest || !c.needs.food) speed = idiv(speed * 7, 10);
   c.anim = c.carry || c.holds ? 'carry' : hurry ? 'run' : 'walk';
-  const x0 = c.x, z0 = c.z, way = walk(sim, c, speed);
+  const x0 = c.x, z0 = c.z, way = stride(sim, c, speed);
   exercise(c, dist(x0, z0, c.x, c.z));
   // Path finding ends beside solid things; a few metres are bridged by its long arms
   if (way === 'stuck') giveUp(sim, c);
@@ -432,7 +434,7 @@ function rave(sim, c) {
   // between the two, as far as it can get in time
   if (mine) {
     const x = idiv(foe.x + mine.x, 2), z = idiv(foe.z + mine.z, 2);
-    if (dist(x, z, c.x, c.z) > 4 * M) { if (!c.path && sim.tick % 5 === 0) walkTo(sim, c, x, z, { near: 2 * M }); if (c.path) { c.anim = 'run'; walk(sim, c, idiv(bySize(c, C.speed) * 3, 2)); } } else c.path = null;
+    if (dist(x, z, c.x, c.z) > 4 * M) { if (!c.path && sim.tick % 5 === 0) { c.turns = 0; walkTo(sim, c, x, z, { near: 2 * M }); } if (c.path) { c.anim = 'run'; stride(sim, c, idiv(bySize(c, C.speed) * 3, 2)); } } else c.path = null;
   }
   if (!c.path) c.anim = 'shield';
   if ((f.until - sim.tick) % DESPAIR.roar.every === 0) { c.anim = 'roar'; roar(sim, c); if (c.hp <= 0) { calmDown(sim, c); faint(sim, c); } }
@@ -624,6 +626,6 @@ export default {
   },
   tick(sim) {
     if (sim.tick % TOY.every === 0) bringToys(sim);
-    for (const c of sim.all('creature')) mindBody(sim, c);
+    for (const c of sim.all('creature')) { mindBody(sim, c); makeWay(sim, c); }
   },
 };

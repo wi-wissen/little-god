@@ -6,6 +6,7 @@
 //   close   metres from the hand, on a phone also from the middle of the picture (NEAR); Infinity: the function itself has decided
 //   more    a second key below it, in smaller letters
 //   set     of all labels with the same set only the closest one is shown          mark  1: with a pointer down to what it belongs to
+//   aim     1: … and outside the picture an arrow at its edge says which way it is (points.js)
 // holds: what the hand of the player has in it, or null. Touching: engine.sim.gods[engine.god].hand is where hand or finger is.
 
 import { M } from '../sim/fixed.js';
@@ -14,12 +15,18 @@ import { BEACH } from '../sim/data/lands/beach.js';
 import { relicOf } from '../sim/systems/relics.js';
 import { piled } from '../sim/systems/trifles.js';
 import { FORECASTS, foreseen } from './forecast.js';
+import { namedPoints } from './points.js';
 
 /** Metres between the hand and a place at which its label appears */
 export const NEAR = 14;
 const open = (rows, id) => rows[id]?.s === 1, done = (rows, id) => rows[id]?.s === 2;
 /** Is this town still Tezca's, and its gate up? Only then what flows down there is a weapon. */
 const stands = (sim, name) => { const t = sim.list('town').find((o) => o.name === name); return t?.god === 1 && sim.list('building').some((b) => b.town === t.id && b.type === 'gate'); };
+
+/** How high (m) the labels of points.js float; a house and a tree are taller */
+const OVER = { centre: 11, tree: 9, woods: 9, altar: 8, plot: 5, site: 6, creature: 4.5, oven: 7, table: 2.6 };
+/** What a request is about and where it belongs. What the hand has already learned from another label is not said twice */
+const pointed = (engine, { holds }) => namedPoints(engine).filter((p) => !(p.id === 'hill' && holds?.named === 'bero')).map((p) => ({ text: `point.${p.id}`, set: `${p.quest}.${p.id}.${p.x}`, at: p, high: OVER[p.id] ?? 2.4, close: Infinity, mark: 1, aim: 1 }));
 
 export const NOTES = {
   beach: [
@@ -118,10 +125,10 @@ export function notesOf(engine, from) {
   const { sim, god = 0 } = engine, { goals } = sim.sys, list = NOTES[sim.land];
   if (!goals?.on || !(list || FORECASTS[sim.land]) || !goals.rows) return [];
   const best = {}, held = sim.gods[god]?.hand.holds, more = { sim, rows: goals.seats?.[god]?.rows ?? goals.rows, places: sim.def.places ?? {}, holds: (held && sim.get(held)) || null };
-  for (const n of [...(list ?? []).flatMap((f) => f(engine, more) ?? []), ...foreseen(engine)]) {
+  for (const n of [...(list ?? []).flatMap((f) => f(engine, more) ?? []), ...foreseen(engine), ...pointed(engine, more)]) {
     if (!n.at) continue;
     const x = n.at.x / M, z = n.at.z / M, d = Math.min(...from.map((p) => Math.hypot(x - p.x, z - p.z))), close = n.close ?? NEAR, key = n.set ?? n.text;
-    if ((close === Infinity || d <= close) && d < (best[key]?.d ?? Infinity)) best[key] = { d, id: n.text, text: n.text, params: n.params ?? {}, mark: n.mark ?? 0, ...(n.more ? { more: n.more } : {}), x, y: Math.max(0, sim.terrain.heightAt(n.at.x, n.at.z) / M) + (n.high ?? 1.8), z };
+    if ((close === Infinity || d <= close) && d < (best[key]?.d ?? Infinity)) best[key] = { d, id: n.aim ? n.set : n.text, text: n.text, params: n.params ?? {}, mark: n.mark ?? 0, ...(n.aim ? { aim: 1 } : {}), ...(n.more ? { more: n.more } : {}), x, y: Math.max(0, sim.terrain.heightAt(n.at.x, n.at.z) / M) + (n.high ?? 1.8), z };
   }
   return Object.values(best).map(({ d: _, ...n }) => n);
 }

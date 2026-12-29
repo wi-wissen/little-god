@@ -24,7 +24,7 @@ export class PushTool extends GroundTool {
     if (!pressed || !ground || !ev) return;
     const { sim, engine } = this, hand = engine.handControl, v = hand.flick(ev.timeStamp), vx = Math.round(v.vx * 100), vz = Math.round(v.vz * 100);
     if (!vx && !vz) return;
-    const x = mm(hand.at.x), z = mm(hand.at.z), list = new Set([...(entity ? [entity] : []), ...sim.near(mm(ground.x), mm(ground.z), NEAR)]);
+    const x = mm(hand.spot.x), z = mm(hand.spot.z), list = new Set([...(entity ? [entity] : []), ...sim.near(mm(ground.x), mm(ground.z), NEAR)]);
     let left = MOST;
     for (const e of list) {
       if (!left || !G.kinds.includes(e.kind) || Math.hypot(e.x - x, e.z - z) > G.reach - 500 || sim.tick - (this.done.get(e.id) ?? -AGAIN) < AGAIN + (engine.net?.state.delay ?? 0)) continue;

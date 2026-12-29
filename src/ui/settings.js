@@ -21,9 +21,10 @@ const contrast = () => globalThis.matchMedia?.('(prefers-contrast: more)').match
 export const PACES = { min: 40, max: 200, step: 10 }, CAMERA = ['move', 'turn', 'zoom'], BACK = ['backMove', 'backTurn', 'backTilt', 'backZoom'];
 const camera = () => ({ ...Object.fromEntries(CAMERA.map((k) => [k, number(`camera.${k}`, (v) => v >= PACES.min && v <= PACES.max, 100)])), ...Object.fromEntries(BACK.map((k) => [k, read(`camera.${k}`) === '1'])) });
 const levels = Object.fromEntries(channels.map(k => [k, number('volume.' + k, v => v >= 0 && v <= 100, 100)]));
-export const settings = reactive({ levels, camera: camera(), quiet: read('quiet') ? read('quiet') === '1' : !contrast(), quality: storedTier() ?? '', figures: read('figures') !== '0', flashes: read('flashes') !== '0', calm: read('calm') ? read('calm') === '1' : system(), volume: number('volume', (v) => v >= 0 && v <= 100, 70), type: number('type', (v) => TYPE_SIZES.includes(v), 100) });
+export const settings = reactive({ levels, camera: camera(), quiet: read('quiet') ? read('quiet') === '1' : !contrast(), quality: storedTier() ?? '', /** the view for developers */ dev: read('dev') === '1', figures: read('figures') !== '0', flashes: read('flashes') !== '0', calm: read('calm') ? read('calm') === '1' : system(), volume: number('volume', (v) => v >= 0 && v <= 100, 70), type: number('type', (v) => TYPE_SIZES.includes(v), 100) });
 
 export function setQuality(tier) { settings.quality = tier; storeTier(tier || null); }
+export function setDev(on) { settings.dev = on; write('dev', on ? '1' : '0'); }
 export function setCalm(on, engine) {
   settings.calm = on;
   write('calm', on ? '1' : '0');

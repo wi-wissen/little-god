@@ -33,10 +33,10 @@ export function speak(w, id, more = {}) { for (const line of [id, ...(REPLIES[id
 /** 'l1.in' → l1.in1, l1.in2 …; 'end.0' → end.0a, … in the order of the document, which is that of the script and not of the alphabet: end.0i stands before end.0d.
  *  Looked up afresh: scripts bring lines along and an editor changes them. @returns {string[]} */
 export function linesOf(prefix) { return Object.keys(LINES).filter((id) => id.startsWith(prefix) && /^(\d+|[a-z])$/.test(id.slice(prefix.length))); }
-/** A line that has a version for vassals (…v) takes it unless Hromm has become a friend. */
-export function scene(w, prefix, name, at = null, of = '') {
+/** A line that has a version for vassals (…v) takes it unless Hromm has become a friend. except: lines that are said at another moment */
+export function scene(w, prefix, name, at = null, of = '', except = /** @type {Set<string>} */ (new Set())) {
   const more = { ...(STOPS.test(name) ? { scene: name } : { talk: name }), ...(of ? { of } : {}) };
-  linesOf(prefix).forEach((id, i) => {
+  linesOf(prefix).filter((id) => !except.has(id)).forEach((id, i) => {
     speak(w, hasLine(`${id}v`) && !w.god.flags?.friend ? `${id}v` : id, more);
     // the UI hangs a place on the line before it: with the first one the camera goes there for the whole scene
     if (!i && at) w.sim.emit('look', { god: w.me, x: at.x, z: at.z });

@@ -109,6 +109,23 @@ Dazu: Betriebe und Militär neben Häusern machen unglücklich, wie Kornspeicher
 
 - Umriss aus dem Menü greifen, drehen, setzen; an Straßen richtet er sich selbst aus. Baumeister bringen Rohstoffe, die Hand kann gießen.
 - Straßen und Mauern zieht man als Linie. Straßen kosten nichts, machen 40 % schneller, Trampelpfade zeigen, wo sie fehlen.
+- **Ausweichen:** Niemand läuft durch die Kreatur und sie durch niemanden. Zahlen: `AVOID` in `src/sim/data/nav.js`.
+
+  | Was | Wert |
+  |---|---|
+  | Halbe Breite Kreatur / Mensch / Tier | ein Fünftel ihrer Höhe (0,4 bis 2,4 m) / 0,3 m / 0,4 m |
+  | Tisch, halbe Länge und Breite | 3,3 m, je Stufe +0,85 m · 0,7 m |
+  | Bank · Boot · Schneemann · Trommel · Schlussstein | 0,9 × 0,35 · 2,3 × 0,9 · 0,8 · 0,7 · 0,9 m |
+  | Fels / Baum ab 60 % Größe | 0,9 m × Größe / Stamm 0,35 m; hier zählt die halbe Breite der Kreatur höchstens 1,2 m |
+  | Abstand beim Umgehen, Blick voraus auf Dinge / Lebewesen | 0,15 m, 9 m / 4 m |
+  | Ecken je Weg, danach geradeaus | 12 |
+  | Winkel, um den die Kreatur an anderen vorbeigeht | 0°, 15°, 30°, 45°, 60°, 72° |
+  | Schritt zur Seite, wenn die Kreatur auf jemandem steht | 0,16 m je 0,1 s |
+  | Tiefer als so weit in einer ruhenden Kreatur geht man geradeaus hinaus | 0,25 m |
+  | Führt der Weg außen herum an eine Wand, geht es so lange geradeaus | 2 s |
+
+  Wo kein Platz ist, überlappen sie kurz, statt stecken zu bleiben. Ausgenommen ist, was sich berühren soll: Ziel und Last der Kreatur, Kampf, Duell, Gestürzte, Schlafende und Leute in kleinen Szenen.
+  Menschen untereinander rücken nur im Bild auseinander (bis 0,5 m), die Regeln kennen das nicht.
 - **Trampelpfade** entstehen aus echten Schritten und wirken nicht auf Tempo oder Wegsuche. Jede Zelle von 2 m hat eine Stärke von 0 bis 250. Ein Schritt eines Menschen bringt 16 (Tier 3, Kreatur 50) · (250 − Stärke) / 250 · √(40 / Einwohner der Stadt), Faktor 0,35 bis 2, mindestens 1; der erste Schritt auf frischem Gras zählt dreifach. Ab 12 kaum sichtbar, ab 48 plattes Gras, ab 128 blanke Erde. Je Minute wachsen 8 zurück, auf blanker Erde 5: Ein einzelner Gang verschwindet nach 3 bis 12 Minuten, ein voller Pfad nach gut einer halben Stunde. Auf Straßen entsteht nichts.
 - **Wiesen** zieht man wie Felder auf, 8 bis 24 m je Seite. Ihr Eindruck wächst mit der Seite (24 × 24 m: 300), und ab 144 m² ziehen Herden aus 160 m Umkreis allmählich dorthin.
 - Hang höchstens 20°, Abriss gibt 50 % zurück, Reparatur 30 %. Bauzeit mit voller Mannschaft: Villa 80 s, Tempel 86 s, Wunderbau 220 s,
@@ -406,6 +423,10 @@ samt Mannschaft, falls man eines hat (25 000), und bis zu 10 einzelne Leute (500
 
 Je Land ergeben sich 250 000 bis 600 000, alle Käufe zusammen kosten gut 6 Millionen. Man muss also wählen. **Gold** = Pflicht, **Silber** = Nebenauftrag,
 **Bronze** = Übung; dazu 10 bis 20 kleine Leistungsziele je Land.
+
+**Übungen in Land 1** (`src/sim/lands/beach/mission.py`): Sie kommen nacheinander, keine beginnt nach der Uhr. Die Bewegungsübung verlangt 15 m ziehen, 30 Grad drehen und 30 Prozent heranzoomen, bringt keinen Tribut
+und lässt sich überspringen. Der Tisch zählt auf dem Dorfplatz in 9 m um (252, 314), genau so groß ist die helle Fläche. Hilfe kommt nach 40 s ohne Fortschritt, beim Holz auch nach 25 s, bei einem falsch abgestellten Tisch
+nach 20 s und höchstens alle 90 s. Das Boot landet 5 min nach dem Tisch, Oda bittet 4 min nach ihm um den Stein, Bero 40 s nach dem Streicheln.
 
 **Kleinigkeiten:** Auf jeder Karte der Kampagne sind zwei versteckt, zusammen 16. Nichts kündigt sie an: kein Eintrag, kein Pfeil, kein Text vorher, danach ein Satz.
 Jede hat einen lieben und einen gemeinen Weg, beide zählen und bringen gleich viel, Gesinnung ±1 %. Man kann sie nicht verlieren, und kein Land hängt davon ab.

@@ -1,5 +1,21 @@
 // Short labels at things of the story (game/notes.js); wording: docs/kampagne/heimkehr/einbau.md.
 export default {
+  // What a request is about and where it belongs (game/points.js)
+  'point.table': 'Der Tisch',
+  'point.square': 'Dorfplatz · Hier soll der Tisch hin',
+  'point.tree': 'Ein großer Baum',
+  'point.centre': 'Dorfzentrum · Hier Holz loslassen',
+  'point.plot': 'Guter Platz für die Villa',
+  'point.site': 'Baustelle · Holz und Leute hierher',
+  'point.creature': 'Deine Kreatur',
+  'point.field': 'Feld · Hier jemanden absetzen',
+  'point.woods': 'Wald · Hier jemanden absetzen',
+  'point.altar': 'Altar · Hier jemanden absetzen',
+  'point.bero': 'Bero',
+  'point.hill': 'Hügel · Hier sieht man weit',
+  'point.slab': 'Ein flacher Stein',
+  'point.oven': 'Odas Ofen · Hier soll der Stein hin',
+  'point.dish': 'Eine Schale',
   'note.firewood': '200 Holz · In diesem Haus geht das Feuer aus.', 'note.harvest': 'Die Ernte ruht, bis wieder jemand auf dem Feld arbeitet.',
   'note.luggage': 'Miras Gepäck', 'note.bottle': 'Für Oma. Erst in Lindra aufmachen.',
   'note.portion': 'Zu kleine Portion · Jeder dritte Fisch geht an dich.', 'note.inspector': 'Der Prüfer schaut noch hin.', 'note.tub': 'Löschbottich, voll', 'note.pour': 'Hier auskippen',

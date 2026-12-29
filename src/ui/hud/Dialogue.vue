@@ -44,7 +44,7 @@ export default {
     <Speaker :line="line" :land="land" />
     <div class="dialogue-text" aria-live="polite"><h2>{{ $t(nameKey(line.who, land)) }}</h2><Words :text="line.text" /></div>
     <div class="dialogue-buttons">
-      <button v-if="line.talk && line.more" class="plain talk-skip" data-test="scene-skip" @click="$emit('skip')">{{ $t('ui.scene.skip') }}</button>
+      <button v-if="line.skip || (line.talk && line.more)" class="plain talk-skip" data-test="scene-skip" @click="$emit('skip')">{{ $t('ui.scene.skip') }}</button>
       <button class="bronze" data-test="dialogue-next" @click="next">{{ $t(line.more ? 'ui.continue' : 'ui.understood') }}</button>
     </div>
   </section>

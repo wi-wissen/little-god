@@ -95,6 +95,8 @@ if (max(rimAt.x, rimAt.y) > 0.00001) {
 }
 vec3 landN = vec3(slope.x, sqrt(max(0.0, 1.0 - dot(slope.xy, slope.xy))), slope.y);
 float steep = slope.z + (mid.r - 0.5) * 0.07;
+// Blown sand turns soft earlier, where its patches would begin to look like scraps of paper
+float duneAfar = smoothstep(60.0, 125.0, eye);
 #ifdef LAND_DETAIL
 float distant = smoothstep(55.0, 125.0, eye) * uAfarOn, thick = 1.0, wood = 0.0;
 vec4 tuffet = vec4(0.5), tuffet2 = vec4(0.5), painted = vec4(0.5, 0.5, 0.5, 0.0);
@@ -133,6 +135,8 @@ if (dense > 0.01) {
 
 // Trampled paths where people really walk: flattened grass, then bare earth, winding and frayed. How well roads are kept comes beside it
 vec2 onTrail = lq / uLandSize; vec4 trail = texture2D(uTrail, onTrail);
+// Keep the crest of the trail at every distance. Only the transition from dirt to bent grass broadens.
+float waySoftness = smoothstep(60.0, 270.0, eye);
 float care = trail.g, pressed = 0.0, footway = 0.0, beside = 9.0;
 if (trail.r > 0.05) {
   // The path is the crest of what is walked: how far away is it, across its direction? So it is a line of its own width, without steps from the cells
@@ -141,9 +145,10 @@ if (trail.r > 0.05) {
   float xx = w + o - 2.0 * trail.r, zz = n + s - 2.0 * trail.r, xz = 0.25 * (texture2D(uTrail, onTrail + px.xx).r + texture2D(uTrail, onTrail - px.xx).r - texture2D(uTrail, onTrail + px.xy - px.yx).r - texture2D(uTrail, onTrail - px.xy + px.yx).r);
   float low = 0.5 * (xx + zz) - length(vec2(0.5 * (xx - zz), xz)); vec2 across = abs(low - xx) > abs(low - zz) ? vec2(xz, low - xx) : vec2(low - zz, xz);
   beside = 2.0 * abs(dot(0.5 * vec2(o - w, s - n), across)) / max(length(across) * max(-low, 0.0001), 0.000001);
-  float there = smoothstep(0.012, 0.05, -low / trail.r), wide = (0.26 + 0.30 * smoothstep(0.2, 0.8, trail.r)) * (1.0 + 0.7 * smoothstep(90.0, 220.0, eye)), off = beside + (fine.r - 0.5) * 0.7 + (fine.g - 0.5) * 0.45 + (mid.a - 0.5) * 0.4;
+  float there = smoothstep(0.012, 0.05, -low / trail.r), wide = 0.26 + 0.30 * smoothstep(0.2, 0.8, trail.r);
+  float off = beside + (fine.r - 0.5) * 0.7 + (fine.g - 0.5) * 0.45 + (mid.a - 0.5) * 0.4;
   pressed = there * (1.0 - smoothstep(wide + 0.35, wide + 1.1, off)) * smoothstep(0.05, 0.12, trail.r);
-  footway = there * (1.0 - smoothstep(wide - 0.08, wide + 0.18, off)) * smoothstep(0.22, 0.40, trail.r + (fine.a - 0.5) * 0.16);
+  footway = there * (1.0 - smoothstep(wide - 0.08 - 0.24 * waySoftness, wide + 0.18 + 0.44 * waySoftness, off)) * smoothstep(0.22, 0.40, trail.r + (fine.a - 0.5) * 0.16);
 }
 // Evil: mud, thrown up at the edge
 float ridge = e * pressed * (1.0 - footway) * smoothstep(0.2, 0.4, trail.r) * (1.0 - smoothstep(0.75, 1.15, beside));
@@ -154,18 +159,21 @@ col = mix(col, ${glsl('#7d6f58')} * (0.8 + 0.4 * fine.r), ridge * 0.6);
 // At the edge of a slope it is grey with small stones and lies in patches
 float brink = smoothstep(0.07, 0.15, steep + (fine.g - 0.5) * 0.05) * (0.2 + 0.5 * smoothstep(0.4, 0.6, mid.g * 0.6 + fine.b * 0.4)), earth = max(max(mask.g * smoothstep(0.1, 0.55, mask.g + mid.a * 0.4), brink), footway * 0.92);
 #ifdef LAND_DETAIL
-earth = crisp(earth, tuffet.b, distant);
+// Do not sharpen the softened trail back into a line.
+earth = crisp(earth, tuffet.b, distant * (1.0 - waySoftness * pressed));
 #endif
 vec3 clod = mix(uSoil, mix(uStone[0], uStone[1], 0.4 + 0.4 * fine.a), 0.6 * step(max(mask.g, footway), brink));
 clod = mix(clod, mix(uSoil, uPath, 0.3) * vec3(0.58, 0.64, 0.68), footway); // trodden earth is dark and packed
 vec3 soil = mix(clod, ${glsl('#382c25')}, e) * (0.78 + 0.44 * fine.r);
+// The packed centre follows the light and shade of the surrounding earth.
+soil *= 1.0 + waySoftness * footway * (0.42 * (mid.r - 0.5) + 0.28 * (big.g - 0.5));
 col = mix(col, soil, earth);
 
 // Sand, dark and shining where the sea touched it
 float sand = 1.0 - smoothstep(0.55, 1.35, lh + (mid.r - 0.5) * 0.9 + (fine.g - 0.5) * 0.25);
-sand = max(sand, duneOf(lq, mid) * (0.75 + 0.25 * fine.r) * smoothstep(0.2, 0.6, lh));
+sand = max(sand, duneOf(lq, mid, duneAfar) * (0.75 + 0.25 * fine.r) * smoothstep(0.2, 0.6, lh));
 #ifdef LAND_DETAIL
-sand = crisp(sand, tuffet.b, distant);
+sand = crisp(sand, tuffet.b, distant * (1.0 - duneAfar));
 #endif
 vec3 beach = mix(mix(uSand[0], uSand[1], mid.a), mix(${glsl('#5d5243')}, ${glsl('#494036')}, mid.a), e) * (0.9 + 0.2 * fine.a);
 col = mix(col, beach, sand);
@@ -239,11 +247,23 @@ col = mix(col, mix(${glsl('#f3efe8')}, ${glsl('#8f8c85')}, e), snow);
 
 // Roads, built or given by the land: irregular slabs in packed earth. Every stone is there as a whole or not at all, which its middle decides, so the edge is made of stones.
 // Two worn ruts, moss and grass between them and in the joints; dense and tidy in town, with gaps far outside
-float lane = laneOf(lq, mid), rut = 0.0, slab = 0.0, road = smoothstep(0.36, 0.46, lane + (mid.a - 0.5) * 0.16 + (fine.r - 0.5) * 0.22);
+// Keep the bends at every distance. Only the shoulders soften with zoom.
+float lane = laneOf(lq, mid);
+float edge = lane + (mid.a - 0.5) * 0.16 + (fine.r - 0.5) * 0.22;
+float road = smoothstep(0.36 - 0.15 * waySoftness, 0.46 + 0.21 * waySoftness, edge);
+float rut = 0.0, slab = 0.0, wear = smoothstep(60.0, 165.0, eye);
 
 vec3 slabTone = vec3(0.0), bed = vec3(0.0);
 if (lane > 0.15) { // most of the land has none
-slabTone = mix(${glsl('#cfb68d')}, ${glsl('#756a5a')}, e) * (0.8 + 0.36 * smoothstep(0.08, 0.3, texture2D(uNoise, lq * 0.11).b)) * mix(vec3(1.0), mix(vec3(0.80, 1.02, 1.42), vec3(0.92, 1.0, 1.14), e), trail.b) * (0.5 + 0.75 * trail.a); bed = mix(mix(uPath, uSoil, 0.4), ${glsl('#40362a')}, e) * (0.78 + 0.44 * fine.r);
+  // Reuse the stone texture. Its soft channels break up the verge in patches
+  // a few metres long, mostly outside town. The middle stays paved.
+  vec4 paving = texture2D(uNoise, lq * 0.11);
+  float growth = smoothstep(0.46, 0.66, 0.55 * paving.r + 0.45 * mid.g);
+  float verge = wear * (1.0 - 0.65 * care) * (1.0 - smoothstep(0.38, 0.64, lane));
+  road *= 1.0 - 0.85 * verge * growth;
+  slabTone = mix(${glsl('#cfb68d')}, ${glsl('#756a5a')}, e) * (0.8 + 0.36 * smoothstep(0.08, 0.3, paving.b)) * mix(vec3(1.0), mix(vec3(0.80, 1.02, 1.42), vec3(0.92, 1.0, 1.14), e), trail.b) * (0.5 + 0.75 * trail.a);
+  slabTone *= 1.0 + wear * (0.65 * (mid.r - 0.5) + 0.38 * (paving.g - 0.5));
+  bed = mix(mix(uPath, uSoil, 0.4), ${glsl('#40362a')}, e) * (0.78 + 0.44 * fine.r);
 }
 #ifdef LAND_DETAIL
 if (lane > 0.26) {
@@ -271,12 +291,22 @@ ${[-1, 0, 1].flatMap((z) => [-1, 0, 1].map((x) => `    { vec2 c = cell + vec2(${
     road = max(road, seen * close);
   } else slab = whole;
   slabTone = mix(slabTone * (1.0 - 0.17 * rut), mix(slabTone, col, 0.55), 0.5 * moss * smoothstep(0.4, 0.6, mid.g * 0.5 + fine.a * 0.5));
+  // The tracks stay compacted while grass takes root between them.
+  slabTone = mix(slabTone, col, wear * 0.42 * middle * moss * (1.0 - court));
+  slabTone *= 1.0 - wear * rut * (0.04 + 0.08 * mid.a);
   // Grass has closed over the bed where nobody drives
   road = max(slab, road * (1.0 - 0.7 * moss * (1.0 - rut)));
 }
 #else
 slab = road;
 #endif
+// Keep stone, joints and ruts in the middle. Weathered stone takes on some of the
+// local soil colour and shares the broad variations of the meadow and moor.
+if (road > 0.0) {
+  float weathering = 0.30 + 0.18 * (1.0 - care) + 0.24 * (mid.g - 0.5);
+  vec3 dust = mix(uSoil, ${glsl('#504436')}, e) * (0.65 + 0.45 * tone);
+  slabTone = mix(slabTone, dust, waySoftness * weathering);
+}
 col = mix(col, mix(bed, slabTone, slab), road);
 // What stands on the ground darkens it: a narrow soft seam along the walls
 float seam0 = (1.0 - smoothstep(0.0, 0.9, wall)) * 0.36 + (1.0 - smoothstep(0.2, 2.0, wall)) * 0.08;
