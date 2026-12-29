@@ -2,13 +2,13 @@
    section.page > .shot (picture) + .say (words). Whoever wants less motion gets the same pages, they only change at once. */
 .deck { --side: clamp(20px, 5vw, 220px); --huge: clamp(3rem, min(8.6vw, 17vh), 15rem); --big: clamp(2.6rem, min(6.4vw, 13vh), 11.5rem); --lead: clamp(1.1rem, min(1.45vw, 2.9vh), 2.5rem); --act: clamp(1.1rem, min(1.2vw, 2.4vh), 2rem); background: #0e1118; }
 .page { position: relative; height: 100vh; height: 100svh; overflow: hidden; color: #fdf8ec; background: #0e1118; }
-.page .shot, .page .shot img { position: absolute; inset: 0; width: 100%; height: 100%; } .page .shot img { object-fit: cover; }
+.page .shot, .page .shot img { position: absolute; inset: 0; width: 100%; height: 100%; } .page .shot img { object-fit: cover; object-position: 50% 0; } .page:is(.end, .sail) .shot img { object-position: 50% 100%; } /* a wide window cuts off grass, never a head */
 /* the words stand at the bottom left on their own shade, the picture stays clear above and beside it */
 .page .shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top right, #0e1118f0, #0e1118a8 24%, #0e111800 56%); }
 .page > .say { position: absolute; z-index: 2; left: var(--side); right: var(--side); bottom: clamp(30px, 7.5vh, 130px); }
 .page :is(h1, h2) { max-width: 10em; font-weight: 850; letter-spacing: -.032em; line-height: .9; text-wrap: balance; } .page h1 { font-size: var(--huge); } .page h2 { font-size: var(--big); }
 .page .say > p, .page.build .say p { max-width: 27em; margin-top: 1.35em; font-size: var(--lead); font-weight: 500; line-height: 1.4; }
-.page h1 + p { margin-top: 1.9em; } .page .acts { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .8em 1em; margin-top: 1.5em; font-size: var(--act); }
+.page h1 + p { margin-top: 2.3em; } .page .acts { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .8em 1em; margin-top: 1.5em; font-size: var(--act); }
 .page .acts > * { max-width: none; } .page .play, .page .second { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9em; min-width: 0; padding: 0 1.9em; border: 0; border-radius: .4em; font: 740 1em/1 Figtree, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .page .second { background: #fdf8ec; color: #1d1f24; } @media (hover: hover) { .page .second:hover { filter: var(--hover); } } .page .second:active { filter: var(--press); }
 .page a.go { font-weight: 650; font-size: var(--act); }
@@ -40,7 +40,7 @@ body:has(.deck) { --side: clamp(20px, 5vw, 220px); --ground: #14161b; --mist: #1
 .bar.below ~ .dots { display: none; } @media (max-width: 860px) { .dots { display: none; } }
 
 /* a page stands exactly in the window, the head lies on the pictures; what follows the deck keeps clear of it */
-html:has(.deck) { scroll-padding-top: 0; } .deck ~ section { scroll-margin-top: 88px; }
+html:has(.deck) { scroll-padding-top: 0; } .deck ~ section { scroll-margin-top: 88px; } @media (min-width: 1500px) { .deck ~ section { scroll-margin-top: 5.6vw; } .deck + section { padding-top: 8.4vw; } }
 html:has(.deck) .bar, html:has(.deck) .bar.past { height: 88px; padding: 0 clamp(20px, 5vw, 220px); background: none; color: #fdf8ec; } html:has(.deck) .bar.past .mark img { height: 74px; margin-top: 14px; } html:has(.deck) .bar .play.small { display: inline-flex; } @media (min-width: 1500px) { html:has(.deck) .bar, html:has(.deck) .bar.past { height: 5.6vw; font-size: clamp(1.1rem, 1.05vw, 2.4rem); } html:has(.deck) .bar .mark img, html:has(.deck) .bar.past .mark img { height: 4.7vw; margin-top: 1vw; } html:has(.deck) .bar .play.small { min-height: 2.6em; padding: 0 1.4em; font-size: 1em; } } html:has(.deck) .bar.below { background: #14161b; }
 
 /* a slow drift, and the words come when the page has come */

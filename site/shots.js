@@ -15,7 +15,7 @@ const CUBS = five(LINE, 1.9, 7), CUBS_TALL = five(HEAP, 2.1, 7.4), BIG = five(LI
 const CREATURES = [
   ...both({ ...MEADOW, ...NEAR, name: 'cubs', beasts: CUBS, tall: { ...NEAR_TALL, beasts: CUBS_TALL } }),
   // the same three upright for the pages that fill a phone (site/deck/): the animals in the upper half, the words below them
-  { ...MEADOW, ...UPRIGHT, name: 'p-cubs-tall', fov: 50, from: [0, 2.6, 11.5], to: [0, -0.7, 0], beasts: CUBS_TALL }, { ...MEADOW, ...UPRIGHT, name: 'p-five-tall', fov: 60, from: [0, 1.4, 42], to: [0, -2.6, 0], beasts: BIG_TALL }, { ...MEADOW, ...UPRIGHT, name: 'p-spoiled-tall', soul: 0, fov: 60, from: [0, 1.4, 42], to: [0, -2.6, 0], beasts: BIG_TALL },
+  { ...MEADOW, ...UPRIGHT, name: 'p-cubs-tall', fov: 50, from: [0, 3, 15], to: [0, -1.7, 0], beasts: CUBS_TALL }, { ...MEADOW, ...UPRIGHT, name: 'p-five-tall', fov: 60, from: [0, 1.4, 42], to: [0, -2.6, 0], beasts: BIG_TALL }, { ...MEADOW, ...UPRIGHT, name: 'p-spoiled-tall', soul: 0, fov: 60, from: [0, 1.4, 42], to: [0, -2.6, 0], beasts: BIG_TALL },
   ...both({ ...MEADOW, ...FAR, name: 'giants', beasts: BIG, tall: { ...FAR_TALL, beasts: BIG_TALL } }),
   ...both({ ...MEADOW, ...FAR, name: 'spoiled', soul: 0, beasts: BIG, tall: { ...FAR_TALL, beasts: BIG_TALL } }),
 ];

@@ -35,7 +35,7 @@ dots.addEventListener('click', (e) => { const i = [...dots.children].indexOf(e.t
 
 function look() {
   let at = 0; pages.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight / 2) at = i; });
-  document.querySelector('.bar').classList.toggle('below', pages.at(-1).getBoundingClientRect().bottom < 88 || low.matches && scrollY > 40);
+  document.querySelector('.bar').classList.toggle('below', pages.at(-1).getBoundingClientRect().top < -8 || low.matches && scrollY > 40);
   if (at === here) return; here = at; pages.forEach((p, i) => { p.classList.toggle('here', i === at); }); [...dots.children].forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   for (const p of pages.slice(at + 1, at + 3)) for (const img of p.querySelectorAll('.shot img')) img.loading = 'eager'; // the next two pages are there before one turns to them
   dispatchEvent(new CustomEvent('page', { detail: pages[at].id }));
