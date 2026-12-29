@@ -27,7 +27,7 @@
 
 /* ---- the text */
 .flow { min-width: 0; } .flow > :not(.wide) { max-width: 680px; }
-.flow p { line-height: 1.62; } .flow h2 { font-size: clamp(32px, 1rem + 2.4vw, 52px); border-top: 4px solid var(--text); padding-top: 24px; margin: 88px 0 .35em; scroll-margin-top: 0; max-width: none !important; } .flow > h2:first-child { margin-top: 0; } .flow h3 { scroll-margin-top: 0; } .flow > h3 { margin-top: 48px; }
+.flow p { line-height: 1.62; } .flow h2 { font-size: clamp(32px, 1rem + 2.4vw, 52px); border-top: 4px solid var(--text); padding-top: 24px; margin: 88px 0 .35em; scroll-margin-top: 0; } .flow > h2:first-child { margin-top: 0; } .flow h3 { scroll-margin-top: 0; } .flow > h3 { margin-top: 48px; }
 .lead { font: 600 clamp(19px, 1rem + .4vw, 23px)/1.45 var(--title) !important; letter-spacing: -.008em; } .flow .first::first-letter { font: 900 4.1em/.74 var(--title); float: left; padding: .09em .09em 0 0; }
 .flow a { text-decoration-thickness: 2px; text-underline-offset: .2em; } .flow ul:not([class]) { list-style: disc; padding-left: 1.2em; margin-bottom: 1em; } .flow ul:not([class]) li { margin-bottom: .4em; line-height: 1.55; }
 .book figure { margin: 40px 0; } .book figure img { width: 100%; } .book figcaption { margin-top: 12px; max-width: 680px; } .shot img, .strip img, .plan img, .cut { border-radius: var(--r); }
@@ -81,14 +81,19 @@
 /* the cover of a book: no list beside it, the chapters over the whole width */
 .front .heading { grid-template-columns: minmax(0, 1fr); } .front .heading > div { grid-column: 1; } .front .folio { display: none; } .front .spread { grid-template-columns: minmax(0, 1fr); } .front .rail { position: static; max-width: 420px; overflow: visible; max-height: none; } .front .flow { margin-top: 32px; } .front .flow > .chapters { max-width: none; columns: 3 300px; }
 
-/* very wide windows (32 inches): the book opens as wide as the other pages. Reading lines and single pictures stay as they are, the rest moves side by side */
-@media screen and (min-width: 2100px) {
-  .p-book { --edge: var(--side); } .flow > figure.wide:not(.strip) { max-width: 1008px; } .heading > div { max-width: 1008px; }
-  .thing.big { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0 56px; align-items: start; } .thing.big .duo { margin: 0; } .thing.big .both-of { grid-template-columns: minmax(0, 1fr); }
-  .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin: 72px 0; } .halves .thing.half { margin: 0; gap: 0 32px; align-items: start; } .halves > :last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 3.3fr); } .things:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, 1fr); } .halves .thing.flip .cut { order: 0; }
-  .todo li:has(> figure) { min-height: 460px; } .todo figure { position: absolute; left: 744px; right: 0; top: 0; max-width: 620px; margin: 0; } .flow > .todo:has(figure) { max-width: none; } .todo li { padding-right: calc(100% - 680px); }
+/* The text stands in the middle of the window, the list in the margin left of it. Lines to read are 720 wide, tables and maps go out from the same middle to 900.
+   In very wide windows (32 inches) the whole grows, instead of leaving more air */
+@media screen and (min-width: 961px) {
+  .book .opening { height: min(47vw, 44vh); min-height: 280px; } .heading { display: block; text-align: center; } .book .intro { text-wrap: balance; } .heading > div { max-width: 860px; margin: 0 auto; } .book .heading .folio { font-size: clamp(96px, 9vw, 150px); margin: 0 0 24px; letter-spacing: -.04em; }
+  .flow > * { margin-inline: auto !important; } .flow > :not(.wide) { max-width: 720px; } .flow > .beside { max-width: 720px; grid-template-columns: minmax(0, 1fr); } .beside .note { margin-top: 24px; }
+  .front .heading { padding-bottom: 8px; } .front .rail { margin-inline: auto; width: 100%; }
 }
-@media screen and (max-width: 1180px) { .beside { grid-template-columns: minmax(0, 1fr); } .beside .note { margin-top: 24px; } }
+@media screen and (min-width: 1240px) {
+  .book:not(.front) .spread { --col: min(100vw - 2 * (var(--rail) + 40px + 24px), 900px); grid-template-columns: minmax(0, 1fr) var(--col) minmax(0, 1fr); gap: 0 40px; padding-inline: 24px; } .book:not(.front) .rail { width: var(--rail); justify-self: end; }
+}
+@media screen and (min-width: 2100px) {
+  .p-book { --gap: 40px; } .heading > *, .spread > *, .turn > * { zoom: 1.3; } .book:not(.front) .spread { grid-template-columns: minmax(0, 1fr) 1170px minmax(0, 1fr); } .rail { max-height: calc(77vh - 90px); } .front .spread, .turn { --edge: calc(50vw - 858px); }
+}
 @media screen and (max-width: 960px) {
   .book .opening { margin-top: 72px; } .heading { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 28px; } .heading > div { grid-column: 1; } .folio { font-size: 128px; } .spread { display: block; padding-top: 32px; }
   /* the list folds into one line that stays at hand */
@@ -98,6 +103,7 @@
 }
 @media screen and (max-width: 760px) { .both-of, .thing.half { grid-template-columns: minmax(0, 1fr); gap: 0; } .thing.half { margin: 56px 0; } .thing.half .cut { order: 0 !important; margin-bottom: 20px; } }
 @media screen and (max-width: 620px) {
+  .src { white-space: normal; }
   .book .opening { height: 74vw; } .flow h2 { margin-top: 64px; } .strip > div { grid-template-columns: 1fr 1fr; } .paths, .turn { grid-template-columns: 1fr; } .turn .next { text-align: left; } .turn > span { display: none; } .glance { padding: 24px 20px; } .glance dl { grid-template-columns: 1fr 1fr; } .paths section > div { padding: 24px 20px 8px; }
   .duo { margin-inline: calc(var(--gap) * -1) !important; } .duo > div { border-radius: 0; } .duo figcaption { padding-inline: var(--gap); } /* the map is wider than the phone and rolls, or its numbers would lie on each other */
   .map { margin-inline: calc(var(--gap) * -1) !important; } .map > :not(.roll) { margin-inline: var(--gap); } .plan { width: 210vw; } .plan img { border-radius: 0; } .spot { width: 26px; height: 26px; font-size: 13px; box-shadow: 0 0 0 2px var(--cream); } .spot.good { box-shadow: 0 0 0 2px var(--ink); }

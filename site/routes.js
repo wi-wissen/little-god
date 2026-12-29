@@ -10,7 +10,7 @@ export const ROUTES = {
   creatures: { en: 'creatures/', de: 'kreaturen/' },
   world: { en: 'world/', de: 'welt/' },
   together: { en: 'together/', de: 'gemeinsam/', needs: 'rooms' },
-  how: { en: 'how-to-play/', de: 'anleitung/' },
+  how: { en: 'controls/', de: 'steuerung/' },
   blog: { en: 'blog/', de: 'de/blog/' },
   compare: { en: 'blog/black-and-white-2-alternative/', de: 'de/blog/black-and-white-2-alternative/' },
   alternatives: { en: 'blog/games-like-black-and-white-2/', de: 'de/blog/spiele-wie-black-and-white-2/' },
@@ -27,6 +27,8 @@ export const ROUTES = {
   privacy: { en: 'privacy/', de: 'datenschutz/', needs: 'legal' },
   legal: { en: 'legal/', de: 'impressum/', needs: 'legal' },
 };
+/** Old addresses → page and language; the build leaves a page there that sends on */
+export const MOVED = { 'how-to-play/': ['how', 'en'], 'anleitung/': ['how', 'de'] };
 export const other = (lang) => (lang === 'de' ? 'en' : 'de');
 /** Pages of a build. @param {Record<string, any>} has rooms: address of the server of the rooms, legal: name and address */
 export const pagesOf = (has = {}) => Object.keys(ROUTES).filter((id) => !ROUTES[id].needs || has[ROUTES[id].needs]);

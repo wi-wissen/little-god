@@ -2,23 +2,24 @@
 @import '../base.css';
 @import '../deck/deck.css';
 
-/* the creature: he stands right of the middle, the words and the deeds left of him */
+/* the creature: he stands right of the middle, the words and the slider left of him */
 .soul::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top right, #0e1118f0, #0e1118c0 30%, #0e1118a0 46%, #0e111800 68%); }
 .soul-stage { position: absolute; inset: 0; touch-action: pan-y; overflow: hidden; } .soul-ground { position: absolute; left: 0; top: 0; width: 2560px; height: 1440px; transform-origin: 0 0; visibility: hidden; } .soul-ground picture { display: block; position: absolute; inset: 0; } .soul-ground img { position: absolute; inset: 0; width: 100%; height: 100%; } .soul-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .soul-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lives .soul-ground { visibility: visible; } .lives .soul-still, .reels .soul-ground { display: none; }
-.deeds { display: grid; grid-template-columns: repeat(2, max-content); gap: .6em; margin-top: 1.5em; font-size: var(--act); } .deeds[hidden] { display: none; }
-.deeds button { display: flex; align-items: center; gap: .7em; min-height: 3.2em; padding: 0 1.1em 0 .9em; border: 0; border-radius: .4em; background: #fdf8ec; color: #1d1f24; font: 680 1em/1.1 Figtree, sans-serif; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.deeds svg { flex: none; width: 1.7em; height: 1.7em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } @media (hover: hover) { .deeds button:hover { filter: var(--hover); } } .deeds button:active { filter: var(--press); }
-.whisper { position: absolute; z-index: 3; left: var(--side); top: clamp(96px, 15vh, 220px); display: flex; align-items: center; gap: .9em; max-width: min(26em, calc(100vw - 40px)); padding: .5em 1.3em .5em .5em; border-radius: .6em; background: #fdf8ec; color: #1d1f24; font-size: var(--act); opacity: 0; pointer-events: none; }
-.whisper[hidden] { display: none; } .whisper.on { opacity: 1; } .whisper img { width: 5em; height: 5em; border-radius: .4em; flex: none; } .whisper p { font: 560 1.1em/1.25 Besley, serif; } .whisper b { display: block; margin-bottom: .2em; font: 700 .85em/1.3 Figtree, sans-serif; }
-@media (prefers-reduced-motion: no-preference) { .whisper { transform: translateY(20px); transition: opacity .3s, transform .5s var(--soft); } .whisper.on { transform: none; } }
+.nature { display: flex; align-items: center; gap: 1em; width: min(24em, 100%); min-height: 44px; margin-top: 1.5em; font-size: var(--act); font-weight: 700; } .nature[hidden] { display: none; }
+.nature input { flex: 1; font: inherit; min-width: 0; height: 2.6em; margin: 0; appearance: none; background: none; cursor: pointer; } .nature input::-webkit-slider-runnable-track { height: .5em; border-radius: 1em; background: #fdf8ec; } .nature input::-moz-range-track { height: .5em; border-radius: 1em; background: #fdf8ec; }
+.nature input::-webkit-slider-thumb { appearance: none; width: 1.7em; height: 1.7em; margin-top: -.6em; border: .28em solid #fdf8ec; border-radius: 50%; background: #1d1f24; } .nature input::-moz-range-thumb { box-sizing: border-box; width: 1.7em; height: 1.7em; border: .28em solid #fdf8ec; border-radius: 50%; background: #1d1f24; }
 
-.hero h1 { max-width: 6em; } .soul h2 { max-width: 6em; } .five h2 { max-width: 7em; }
+/* four corners of the world side by side */
+.slices { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .wide .slices .shot { position: relative; inset: auto; overflow: hidden; min-width: 0; } .wide .slices .shot::after { display: none; } .wide::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top, #0e1118f5, #0e1118c0 34%, #0e111800 62%); } .wide h2 { max-width: none; }
+.wide .shot:nth-child(1) img { object-position: 47% 0; } .wide .shot:nth-child(2) img { object-position: 17% 0; } .wide .shot:nth-child(3) img { object-position: 56% 0; } .wide .shot:nth-child(4) img { object-position: 23% 0; }
+
+.hero h1 { max-width: 6em; } .soul h2 { max-width: 7.5em; } .five h2 { max-width: 7em; }
 
 
 
 @media (max-aspect-ratio: 4/5) {
-  .soul::after { background: linear-gradient(#0e1118b8, #0e111800 16%), linear-gradient(to top, #0e1118f5, #0e1118c8 34%, #0e111800 62%); } .deeds { grid-template-columns: 1fr 1fr; gap: 8px; } .deeds button { min-height: 48px; padding: 0 10px; } .whisper img { width: 64px; height: 64px; }
+  .soul::after { background: linear-gradient(#0e1118b8, #0e111800 16%), linear-gradient(to top, #0e1118f5, #0e1118c8 34%, #0e111800 62%); } .slices { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 }
 /* picture for link previews (scripts/site/pictures.mjs card) */
 .card .hero .acts, .card .dots { display: none; }

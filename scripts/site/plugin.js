@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { loadEnv } from 'vite';
-import { LANGS, ROUTES, pagesOf } from '../../site/routes.js';
+import { LANGS, MOVED, ROUTES, pagesOf, up } from '../../site/routes.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, ''), LEGAL = ['LEGAL_NAME', 'LEGAL_ADDRESS', 'LEGAL_EMAIL'];
 const script = (shell, id) => `<script type="module" src="${shell.entry(id)}"></script>`;
@@ -22,6 +22,9 @@ export const table = (has) => new Map(pagesOf(has).flatMap((id) => LANGS.map((la
 
 /** The trailers lie in Git LFS (raw/trailer/), as address on the site → file. A plain clone has only pointers of a few bytes: then the site is built without them */
 export const films = () => LANGS.map((l) => [`site/trailer-${l}.mp4`, join(ROOT, `raw/trailer/trailer-${l}.mp4`)]).filter(([, f]) => existsSync(f) && statSync(f).size > 1e5);
+
+/** What stands at an old address: it sends on at once, search engines understand it as moved */
+export const moved = (folder) => { const [id, lang] = MOVED[folder], to = up(folder) + ROUTES[id][lang]; return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${to}</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"></head><body><a href="${to}">${to}</a></body></html>`; };
 
 export function site() {
   let has, pages, dev = false;
@@ -45,6 +48,7 @@ export function site() {
       server.middlewares.use(async (req, res, next) => {
         const [path, query = ''] = req.url.split('?'), folder = path.replace(/^\//, '').replace(/index\.html$/, ''), page = pages.get(folder);
         if (pages.has(`${folder}/`)) { res.writeHead(302, { Location: `/${folder}/${query && `?${query}`}` }); return res.end(); }
+        if (folder in MOVED) { res.setHeader('Content-Type', 'text/html'); return res.end(moved(folder)); }
         if (!page && /search\.json$/.test(folder)) { const all = (await load(true)).searches(has); if (folder in all) { res.setHeader('Content-Type', 'application/json'); return res.end(all[folder]); } }
         const film = films().find(([name]) => name === folder); if (film) { res.setHeader('Content-Type', 'video/mp4'); return res.end(readFileSync(film[1])); }
         if (!page) return next();
@@ -55,6 +59,7 @@ export function site() {
       const there = films(); for (const [fileName, file] of there) this.emitFile({ type: 'asset', fileName, source: readFileSync(file) }); if (there.length < LANGS.length) this.warn('The trailers are missing: git lfs pull --include "raw/trailer/*" --exclude ""');
       this.emitFile({ type: 'asset', fileName: '404.html', source: (await load()).render404(has) });
       for (const [fileName, source] of Object.entries((await load()).searches(has))) this.emitFile({ type: 'asset', fileName, source });
+      for (const folder in MOVED) this.emitFile({ type: 'asset', fileName: `${folder}index.html`, source: moved(folder) });
       if (!has.site) return;
       const base = has.site.replace(/\/*$/, '/'), urls = pagesOf(has).filter((id) => id !== 'play').flatMap((id) => LANGS.map((l) => `<url><loc>${base}${ROUTES[id][l]}</loc>${LANGS.map((k) => `<xhtml:link rel="alternate" hreflang="${k}" href="${base}${ROUTES[id][k]}"/>`).join('')}</url>`));
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join('')}</urlset>\n` });
