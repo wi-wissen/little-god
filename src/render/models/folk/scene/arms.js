@@ -9,7 +9,7 @@ const { cos, PI, sin } = Math;
 /** Half as thick as the strap of a shield, metres */
 const STRAP = 0.008, /** and how far the bar in the fist is behind the shield: sleeve and bracer lie between */ HOLD = 0.09;
 /** Stuff: colour good, colour evil (black and silver as near/cold.js, no night blue), how metallic (0 wood, 0.5 polished leather, 1 metal) */
-const STUFF = { indigo: ['#23346b', '#5b1021', 0.3], leather: ['#5a3522', '#171619', 0.5], wood: ['#7d5232', '#1f1a1a', 0.2], steel: ['#b9bcc2', '#9a9eab', 1], gold: ['#c08a3a', '#8d8f98', 1], dark: ['#3d2a1f', '#111013', 0.5], bronze: ['#6f4a28', '#1d1c1f', 0.8], cord: ['#e6dcc0', '#b9bac2', 0], feather: ['#e4d9c2', '#5c5b60', 0], red: ['#6d1f2a', '#201f22', 0.4], green: ['#5b6331', '#2f2e31', 0.2], clay: ['#a8532c', '#272629', 0], teal: ['#3f7f86', '#414044', 0], cream: ['#ddc9a0', '#8d8f98', 0], moss: ['#857d3c', '#9a9eab', 0.3], plank: ['#5f422e', '#241e1c', 0.2], iron: ['#6d6f75', '#8a8d98', 0.9] };
+const STUFF = { indigo: ['#23346b', '#5b1021', 0.3], leather: ['#5a3522', '#171619', 0.5], wood: ['#7d5232', '#1f1a1a', 0.2], backing: ['#96653d', '#382d2a', -0.2], steel: ['#b9bcc2', '#9a9eab', 1], gold: ['#c08a3a', '#8d8f98', 1], dark: ['#3d2a1f', '#111013', 0.5], bronze: ['#6f4a28', '#1d1c1f', 0.8], cord: ['#e6dcc0', '#b9bac2', 0], feather: ['#e4d9c2', '#5c5b60', 0], red: ['#6d1f2a', '#201f22', 0.4], green: ['#5b6331', '#2f2e31', 0.2], clay: ['#a8532c', '#272629', 0], teal: ['#3f7f86', '#414044', 0], cream: ['#ddc9a0', '#8d8f98', 0], moss: ['#857d3c', '#9a9eab', 0.3], plank: ['#5f422e', '#241e1c', 0.2], iron: ['#6d6f75', '#8a8d98', 0.9] };
 
 /** Geometry in one stuff, ready to be merged. */
 function made(geo, stuff) {
@@ -79,12 +79,40 @@ export const ARMS = {
   sheath: (_, far) => [made(at(new T.CylinderGeometry(0.031, 0.026, 0.56, far ? 7 : 14).scale(0.5, 1, 1), 0, -0.28, 0), 'leather'), made(at(new T.CylinderGeometry(0.034, 0.033, 0.035, far ? 7 : 14).scale(0.55, 1, 1), 0, -0.012, 0), 'gold'), made(at(new T.TorusGeometry(0.031, 0.004, far ? 3 : 5, far ? 8 : 16).rotateX(PI / 2).scale(0.55, 1, 1), 0, -0.17, 0), 'gold'), made(at(flat([[-0.031, 0.05], [0.031, 0.05], [0.034, 0], [0, -0.055], [-0.034, 0]], 0.026, 0.004).rotateY(PI / 2), 0, -0.55, 0), 'gold')],
   hilt: (_, far) => ARMS.sword(_, far).slice(0, -1).map((g) => at(g.rotateX(PI), 0, 0.075, 0)),
   shield: (people, far) => {
-    const r = 0.285, bow = 0.055, z = (q) => bow * (1 - (q / r) ** 2), [face, trim] = FACE[people] ?? FACE.lindra, disc = (n, m, back) => { const g = new T.CircleGeometry(r, 48); g.dispose(); const p = [], put = (i, j) => { const q = r * j / m, a = i / n * 2 * PI; return [cos(a) * q, sin(a) * q, z(q) - (back ? 0.012 : 0)]; }; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = put(i, j), b = put(i + 1, j), c = put(i, j + 1), d = put(i + 1, j + 1); p.push(...(back ? [a, d, c, ...(j ? [a, b, d] : [])] : [a, c, d, ...(j ? [a, d, b] : [])]).flat()); } const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const nn = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { const v = V(p[i] * 2 * bow / r / r, p[i + 1] * 2 * bow / r / r, 1).normalize().multiplyScalar(back ? -1 : 1); nn.set([v.x, v.y, v.z], i); } o.setAttribute('normal', new T.BufferAttribute(nn, 3)); return o; };
-    const studs = Array.from({ length: far ? 0 : 20 }, (_, i) => made(at(new T.SphereGeometry(0.0055, 5, 2, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), cos(i * PI / 10) * r * 0.93, sin(i * PI / 10) * r * 0.93, z(r * 0.93)), trim));
-    return [made(disc(far ? 18 : 40, far ? 2 : 5), face), made(disc(far ? 12 : 24, far ? 2 : 3, true), 'wood'), made(at(new T.TorusGeometry(r, 0.0105, far ? 3 : 5, far ? 18 : 40), 0, 0, -0.004), trim), ...(far ? [] : [...(people === 'ash' || people === 'seidin' ? [] : [made(at(new T.TorusGeometry(r * 0.86, 0.003, 3, 36), 0, 0, z(r * 0.86)), trim), made(at(new T.TorusGeometry(r * 0.19, 0.005, 4, 18), 0, 0, z(r * 0.19)), trim)])]), ...(people === 'ash' ? (far ? [] : Array.from({ length: 44 }, (_, i) => { const a = i * PI / 22; return made(at(new T.SphereGeometry(0.0145, 6, 4).scale(1, 1.55, 0.95).rotateZ(a - 0.75), cos(a) * r, sin(a) * r, -0.004), 'cream'); })) : [made(at(new T.SphereGeometry(r * (people === 'seidin' ? 0.05 : 0.17), far ? 8 : 18, far ? 3 : 6, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2).scale(1, 1, 0.8), 0, 0, bow - 0.004), trim)]), ...(people === 'ash' ? [] : studs), ...(EMBLEMS[people] ?? EMBLEMS.lindra)(r, (q) => z(q) + 0.0005, far),
-      made(at(new T.TorusGeometry(0.05, 0.006, 4, far ? 4 : 10, PI).rotateX(-PI / 2).scale(1, 1, 1.9), 0, 0.1, -0.005), 'leather'),
-      // the bar in the fist, 0.1 before the middle (createArms)
-      made(at(new T.CylinderGeometry(STRAP, STRAP, 0.13, far ? 4 : 8).rotateZ(PI / 2), 0, -0.1, -HOLD), 'leather'), ...(far ? [] : [-0.062, 0.062].map((x) => made(at(new T.CylinderGeometry(0.006, 0.006, HOLD + 0.045, 5).rotateX(PI / 2), x, -0.1, (0.045 - HOLD) / 2), 'dark')))];
+    const r = 0.285, bow = 0.055, z = (q) => bow * (1 - (q / r) ** 2), [face, trim] = FACE[people] ?? FACE.lindra, disc = (n, m, back) => { const p = [], put = (i, j) => { const q = r * j / m, a = i / n * 2 * PI; return [cos(a) * q, sin(a) * q, z(q) - (back ? 0.012 : 0)]; }; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = put(i, j), b = put(i + 1, j), c = put(i, j + 1), d = put(i + 1, j + 1); p.push(...(back ? [a, d, c, ...(j ? [a, b, d] : [])] : [a, c, d, ...(j ? [a, d, b] : [])]).flat()); } const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const nn = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { const v = V(p[i] * 2 * bow / r / r, p[i + 1] * 2 * bow / r / r, 1).normalize().multiplyScalar(back ? -1 : 1); nn.set([v.x, v.y, v.z], i); } o.setAttribute('normal', new T.BufferAttribute(nn, 3)); return o; };
+    const segments = far ? 24 : 32, studs = Array.from({ length: far ? 0 : 14 }, (_, i) => made(at(new T.SphereGeometry(0.0055, 4, 2, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), cos(i * PI / 7) * r * 0.93, sin(i * PI / 7) * r * 0.93, z(r * 0.93)), trim));
+    // Match the rim on both sides. The grip and fastenings sit on the
+    // concave side, so their bases must follow the bowl.
+    const braces = [];
+    for (const y of [-0.168, 0.168]) {
+      const strip = (dy, lift) => {
+        const points = [];
+        for (let i = 0; i <= 8; i++) {
+          const x = (i - 4) * 0.051;
+          points.push([x, y + dy, z(Math.hypot(x, y + dy)) - lift]);
+        }
+        return points;
+      };
+      const rows = [strip(-0.018, 0.012), strip(-0.014, 0.027), strip(0.014, 0.027), strip(0.018, 0.012)];
+      const points = [];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) {
+        const a = rows[j], b = rows[j + 1];
+        points.push(...a[i], ...b[i], ...a[i + 1], ...a[i + 1], ...b[i], ...b[i + 1]);
+      }
+      for (const end of [0, 8]) {
+        const [a, b, c, d] = rows.map(row => row[end]);
+        points.push(...a, ...b, ...c, ...c, ...d, ...a);
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+      braces.push(made(g, 'leather'));
+      for (const x of [-0.18, 0.18]) braces.push(made(at(new T.CircleGeometry(0.009, far ? 5 : 8).rotateY(PI), x, y, z(Math.hypot(x, y)) - 0.030), trim));
+    }
+    return [...braces, made(disc(segments, far ? 2 : 4), face), made(disc(segments, far ? 2 : 3, true), 'backing'), made(at(new T.TorusGeometry(r, 0.0105, far ? 3 : 4, segments), 0, 0, -0.004), trim), ...(far ? [] : [...(people === 'ash' || people === 'seidin' ? [] : [made(at(new T.TorusGeometry(r * 0.86, 0.003, 3, 36), 0, 0, z(r * 0.86)), trim), made(at(new T.TorusGeometry(r * 0.19, 0.005, 4, 18), 0, 0, z(r * 0.19)), trim)])]), ...(people === 'ash' ? (far ? [] : Array.from({ length: 44 }, (_, i) => { const a = i * PI / 22; return made(at(new T.SphereGeometry(0.0145, 6, 4).scale(1, 1.55, 0.95).rotateZ(a - 0.75), cos(a) * r, sin(a) * r, -0.004), 'cream'); })) : [made(at(new T.SphereGeometry(r * (people === 'seidin' ? 0.05 : 0.17), far ? 8 : 18, far ? 3 : 6, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2).scale(1, 1, 0.8), 0, 0, bow - 0.004), trim)]), ...(people === 'ash' ? [] : studs), ...(EMBLEMS[people] ?? EMBLEMS.lindra)(r, (q) => z(q) + 0.0005, far),
+      // Run both fastenings into the wood. Their ends used to stop in the air.
+      made(at(new T.TorusGeometry(0.05, 0.009, 4, far ? 6 : 10, PI).rotateX(-PI / 2).scale(1, 1, 2.4), 0, 0.1, 0.036), 'leather'),
+      made(at(new T.CylinderGeometry(STRAP, STRAP, 0.13, far ? 4 : 8).rotateZ(PI / 2), 0, -0.1, -HOLD), 'leather'),
+      ...[-0.062, 0.062].map((x) => made(at(new T.CylinderGeometry(0.006, 0.006, HOLD + 0.037, 5).rotateX(PI / 2), x, -0.1, (0.037 - HOLD) / 2), 'dark'))];
   },
   bow: (people, far) => { const wrapped = people === 'kambara', n = far ? 14 : 44, e = far ? 4 : 8, c = new T.CatmullRomCurve3([[0.15, -0.63], [0.145, -0.58], [0.09, -0.47], [0.02, -0.26], [0.012, -0.12], [0, 0], [0.012, 0.12], [0.02, 0.26], [0.09, 0.47], [0.145, 0.58], [0.15, 0.63]].map(([x, y]) => V(x + (wrapped && Math.abs(y) === 0.47 ? 0.038 : 0), y, 0))), g = new T.TubeGeometry(c, n, 0.0125, e), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.floor(i / (e + 1)) / n, m = c.getPoint(k), w = 0.5 + 0.5 * sin(PI * k); p.setXYZ(i, m.x + (p.getX(i) - m.x) * w, m.y + (p.getY(i) - m.y) * w, m.z + (p.getZ(i) - m.z) * w * 1.3); } g.computeVertexNormals(); const bands = [];
     if (wrapped) for (const sign of [-1, 1]) {
@@ -97,14 +125,32 @@ export const ARMS = {
 };
 
 /** One material for all weapons of a person: both colours lie in the points and change into each other with the goodness. */
+// Only the inner boards carry a negative gloss tag. Read the grain in
+// local metres so the planks stay fixed to the shield during combat.
+const BOARDS = `
+float boardWidth = fwidth(vBoard.x) * 12.;
+if (vBoard.z > .5) {
+  vec2 p = vBoard.xy;
+  float u = p.x * 12. + .5;
+  float plank = floor(u);
+  float phase = p.y * 19. + plank * 3.13;
+  float grain = p.x * 470. + sin(phase) * 1.4 + sin(phase * .37) * 4.;
+  float pattern = .89 + .12 * sin(plank * 4.1) + .075 * sin(grain) + .06 * sin(grain * 2.71);
+  float seam = abs(fract(u) - .5);
+  float aa = max(boardWidth, .003);
+  pattern *= 1. - .68 * smoothstep(.482 - aa, .482 + aa, seam);
+  pattern *= 1. - .45 * smoothstep(.247, .283, length(p));
+  pattern *= .68 + .32 * smoothstep(.013, .038, abs(abs(p.y) - .168));
+  diffuseColor.rgb *= pattern;
+}`;
 export function armsMaterial(U) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: T.DoubleSide });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U); s.vertexShader = `attribute vec3 cold;attribute float gloss;varying vec3 vCold;varying float vGloss;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCold=cold;vGloss=gloss;');
-    s.fragmentShader = `uniform float uBad;varying vec3 vCold;varying float vGloss;\n${s.fragmentShader}`.replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(vColor.rgb,vCold,uBad);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.82,.36,vGloss),mix(.55,.2,vGloss),uBad);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=.45*smoothstep(.6,1.,vGloss);')
+    Object.assign(s.uniforms, U); s.vertexShader = `attribute vec3 cold;attribute float gloss;varying vec3 vCold,vBoard;varying float vGloss;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCold=cold;vGloss=abs(gloss);vBoard=vec3(position.xy,gloss<0.?1.:0.);');
+    s.fragmentShader = `uniform float uBad;varying vec3 vCold,vBoard;varying float vGloss;\n${s.fragmentShader}`.replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(vColor.rgb,vCold,uBad);' + BOARDS).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.82,.36,vGloss),mix(.55,.2,vGloss),uBad);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=.45*smoothstep(.6,1.,vGloss);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 rf=reflect(-normalize(vViewPosition),normal);totalEmissiveRadiance+=diffuseColor.rgb*smoothstep(.45,1.,vGloss)*(.10+.5*smoothstep(.1,.75,rf.y)*smoothstep(1.1,.6,rf.y));}');
   };
-  m.customProgramCacheKey = () => 'human-arms'; return m;
+  m.customProgramCacheKey = () => 'human-arms-boards'; return m;
 }
 
 /** One geometry of many; all come from made(), without index and with the same attributes; the result has one like every part of a person. */

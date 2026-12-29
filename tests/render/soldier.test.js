@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
+import { armGeometry } from '../../src/render/models/folk/scene/arms.js';
 import { unpack } from '../../src/render/models/folk/scene/pack.js';
 import { VARIANTS } from '../../src/render/models/folk/scene/variants.js';
 import { armGeometry } from '../../src/render/models/folk/scene/arms.js';
@@ -115,5 +116,25 @@ for (const name of SOLDIERS) describe(name, () => {
     if (p.arms.own.bow) { take(p, 'shoot', 1, 1); expect([p.arms.kinds.has('bow'), p.arms.own.bow.visible, p.arms.own.quiver.visible]).toEqual([true, true, true]); return; }
     expect(needed([{ kind: 'sword' }, { kind: 'arrow' }], true)).toEqual([{ kind: 'arrow' }]); expect(needed([{ kind: 'sword' }], false)).toHaveLength(1); expect(needed(undefined, true)).toEqual([]);
     const { arms } = p; if (arms.own.bow) { expect(arms.kinds.has('bow')).toBe(true); return; } take(p, 'fight', 0.3, 1); expect([arms.own.sword.visible, arms.own.hilt.visible]).toEqual([true, false]); take(p, 'march', 0.3, 1); expect([arms.own.sword.visible, arms.own.hilt.visible]).toEqual([false, true]);
+  });
+});
+
+
+describe('shield backs', () => {
+  it.each(['lindra', 'fjell', 'ash', 'seidin'])('keeps the wood inside the rim and behind the face for %s', people => {
+    for (const far of [true, false]) {
+      const g = armGeometry('shield', people, far);
+      const { position: p, normal, gloss } = g.attributes;
+      const rim = new Set();
+      for (let i = 0; i < p.count; i++) {
+        if (gloss.getX(i) >= 0) continue;
+        const r = Math.hypot(p.getX(i), p.getY(i));
+        expect(normal.getZ(i)).toBeLessThan(0);
+        expect(p.getZ(i)).toBeCloseTo(0.055 * (1 - (r / 0.285) ** 2) - 0.012, 5);
+        if (r > 0.28) rim.add(i);
+      }
+      expect(rim.size).toBeGreaterThan(0);
+      g.dispose();
+    }
   });
 });
