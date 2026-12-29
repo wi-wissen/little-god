@@ -5,6 +5,7 @@ import { createCreature } from '../src/render/models/creature/index.js';
 import { provide } from '../src/render/models/creature/hero/index.js';
 import { read, write } from '../src/render/models/creature/hero/file.js';
 import { BONES, shares } from '../src/render/models/creature/hero/skeleton.js';
+import { DEEDS } from '../src/sim/data/creature.js';
 import { HEROES } from '../src/render/models/creature/hero/species/index.js';
 
 const at = (k) => new URL(`../public/creatures/${k}.bin`, import.meta.url), KINDS = Object.keys(HEROES).filter((k) => HEROES[k]);
@@ -149,6 +150,20 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
       for (let p = 0; p < share.length / 4; p++) { let head = 0; for (let k = 0; k < 4; k++) if (HEAD.includes(bone[p * 4 + k])) head += share[p * 4 + k]; const far = Math.max(...[0, 1, 2].map((k) => Math.abs(before[p * 3 + k] - first[p * 3 + k]))); moved = Math.max(moved, far); if (head < 0.02) expect(far).toBeLessThan(0.02); } expect(moved).toBeGreaterThan(0.03 * c.height); } c.setAlignment(1);
   });
   if (ACTS(kind).includes('hide')) it('draws head and limbs in, and comes out again', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 60); const far = P().head.distanceTo(P().spine); c.play('hide'); step(50); expect(P().head.distanceTo(P().spine)).toBeLessThan(far * 0.75); step(140); expect(P().head.distanceTo(P().spine)).toBeGreaterThan(far * 0.9); } });
+  for (const [key, deed] of Object.entries(DEEDS)) if (deed.species === kind) {
+    it(`can play the animation for ${key}`, () => expect(c.actions).toContain(deed.anim));
+  }
+  if (kind === 'penguin') it('carries between the tips of the flippers at every age', () => {
+    for (const g of [0, 0.45, 1]) {
+      settle('carry', g, 80);
+      for (let i = 0; i < 20; i++) {
+        c.update(0.05);
+        const point = c.grip(new T.Vector3());
+        for (const tip of [P().fingL, P().fingR]) expect(point.distanceTo(tip)).toBeLessThan(0.1 * c.height);
+        expect(point.z).toBeGreaterThan(0.25 * c.height);
+      }
+    }
+  });
   it('looks at things and holds them', () => { settle('idle', 1); c.lookAt(new T.Vector3(30, 9, 5)); step(60); const f = new T.Vector3(0, 0, 1).applyQuaternion(c.rig().Q.head); expect(f.x).toBeGreaterThan(0.3); const p = c.grip(new T.Vector3()); expect(p.y).toBeGreaterThan(1); expect(p.y).toBeLessThan(11); });
 });
 

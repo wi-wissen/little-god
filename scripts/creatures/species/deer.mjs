@@ -171,7 +171,10 @@ export const mane = [
 
 export const shag = {
   n: 630, match: true, plain: true, loose: 0.56,
-  where: (bone, p, fur) => fur > 0.4 && p[1] < 754 && !/fing|toe/.test(bone),
+  // Wet locks hang well below their roots. Leave the light belly to the
+  // short coat so dark tips from the flank do not break up the bib.
+  where: (bone, p, fur) => fur > 0.4 && p[1] < 754 && !/fing|toe/.test(bone)
+    && !(/hips|spine|chest/.test(bone) && p[2] > 22 && Math.abs(p[0]) < 58),
   tight: (bone) => /arm|fore|tail/.test(bone) ? 0.65 : 1,
   size: (a, bone, p) => {
     if (/foot|hand/.test(bone)) return [0.6, 0.85, 0.9];

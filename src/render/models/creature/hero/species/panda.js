@@ -59,7 +59,7 @@ function snack(t, o, upright) {
 export default {
   rises: [0.46, 0.7], down: ['run', 'sleep', 'faint'], planted: 0.28,
   habits: ['snack', 'yawn'], mouth: true, agape: 0.65, press: 0.12,
-  drawn: true, fluff: 0.27, calm: 0.24, layers: { high: 5, medium: 5 }, thin: 0.65, hue: [0.94, 1, 1.08],
+  drawn: true, fluff: 0.27, calm: 0.24, wetRoughness: 0.66, layers: { high: 5, medium: 5, low: 1 }, locks: { low: [0.15] }, thin: 0.65, hue: [0.94, 1, 1.08],
   wicked: {
     tone: [0.59, 0.56, 0.54], grey: 0.38, blot: 0, keep: 0.77, tufts: true,
     young: 1, brow: [0.025, 0.018, 0.02], mane: [[0.018, 0.014, 0.016], [0.112, 0.08, 0.077]],

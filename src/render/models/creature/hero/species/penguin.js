@@ -97,7 +97,7 @@ const actions = {
 };
 
 export default {
-  drawn: true, biped: true, keepHard: true, // keep the profile of the bill even from high above
+  drawn: true, layers: { low: 1 }, biped: true, keepHard: true, // keep the profile of the bill even from high above
   wicked: {
     build: { coal: [0.017, 0.012, 0.022], mask: 1, reach: 0, bones: {
       head: [1.32, 0], jaw: [1.15, 0], neck: [0.1, 0], arm: [0.56, 0], fore: [0.68, 0], hand: [0.68, 0], fing: [0.68, 0],
