@@ -102,7 +102,7 @@ const ACTED = [
   { ...WIDE, land: 'arena', name: 'heft-duel', creature: 1, at: [256, 345], act: 'duel', run: 50, folk: { n: 14, r: 10 }, from: [0, 4.4, 21], to: [0, 3.8, 0], fov: 42 },
   { ...TOP, ...VIL, name: 'heft-creature', creature: 1, at: [252, 358], act: 'creature', grow: 560, anim: 'idle', turn: 250, folk: { n: 14, r: 5.2 }, from: [-4.5, 2.4, 16.5], to: [0, 3.7, 0], fov: 40 },
   { ...WIDE, ...VIL, name: 'heft-ages', creature: 1, at: [206, 325.5], act: 'ages', turn: 120, folk: { n: 2, r: 8.4, from: 3700, to: 3900 }, wait: 6, from: [-3, 4.6, 27], to: [-0.4, 5, 0], fov: 34 },
-  ...['ape', 'lion', 'deer', 'panda', 'penguin'].map((species) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-${species}`, species, creature: 1, at: [206, 325.5], act: 'creature', grow: 400, anim: 'idle', turn: 60, wait: 6, from: [-2.4, 3, 13.6], to: [0, 3.2, 0], fov: 35, ...(species === 'panda' ? { from: [-2.8, 3.6, 17], to: [0, 4, 0] } : {}) })),
+  ...['ape', 'lion', 'deer', 'panda', 'penguin'].map((species) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-${species}`, species, creature: 1, at: [206, 325.5], act: 'creature', grow: 400, anim: 'idle', turn: 60, wait: 6, from: [-2.4, 3, 13.6], to: [0, 3.2, 0], fov: 35 })),
 ];
 SCENES.push(
   ...Object.keys(BUILDINGS).map((build) => ({ ...STAND, name: shot(build), build, ...SPECIAL[build] })),

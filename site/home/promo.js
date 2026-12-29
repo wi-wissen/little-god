@@ -25,7 +25,7 @@ export const PROMO = [
   { ...WIDE, ...VILLAGE, name: 'p-eat', day: 0.8, fov: 32, from: [-15, 1.5, 21], to: [-11.4, 1.8, 11.9], folk: [{ id: 'fisher', at: [-10, 0, 14], turn: -1, act: 'eat' }, { id: 'landlady', at: [-8.4, 0, 15.6], turn: -1.6, act: 'laugh' }, { id: 'weaver', at: [-11.4, 0, 12.6], turn: 0.3, act: 'eat' }, { id: 'mira-9', at: [-12.6, 0, 15.5], turn: 0.9, act: 'dance' }, { id: 'boy', at: [-11.2, 0, 17], turn: 2.2, act: 'dance' }] },
   { ...WIDE, ...VILLAGE, name: 'p-pray', at: [284, 270], day: 0.82, stars: 0, fov: 34, from: [-16, 2, 16], to: [0.8, 4.4, -3] },
   // how a creature learns: from the hand, and by watching. The can is much too big for it
-  { ...WIDE, ...VILLAGE, rel: [-33, 25], level: 1, day: 0.16, name: 'p-learn', fov: 32, from: [1.6, 1.3, 7.5], to: [-1.5, 2, 0], beasts: [beast('penguin', 0.08, [0, 0, 0], 0.25, 'idle', 2, { petted: true })], hand: { at: [0.5, 3.35, -0.2], pose: 'stroke', scale: 0.62, turn: [0.75, -1.1, 0.1], light: 3 } },
+  { ...WIDE, ...VILLAGE, rel: [-33, 25], level: 1, day: 0.16, name: 'p-learn', fov: 32, from: [1.6, 1.3, 7.5], to: [-1.4, 1.56, 0], beasts: [beast('penguin', 0.08, [0, 0, 0], 0.25, 'idle', 2, { petted: true })], hand: { at: [0.66, 2.37, 0.47], pose: 'stroke', scale: 0.62, turn: [0.75, -1.1, 0.1], light: 3 } },
   { ...WIDE, ...VILLAGE, ticks: 301, name: 'p-work', noAnimals: true, day: 0.24, fov: 34, from: [-0.4, 1.9, 48], to: [-2.2, 3.1, 34], effect: { key: 'water.pour', at: [-7.4, 33] }, hand: { at: [-6.9, 5.9, 33], pose: 'pour', scale: 0.85, turn: [0.2, 1.2, 0], light: 3 }, can: { size: 0.44, off: [0.3, 0.5, -0.02], turn: 2.75, tip: 0.08 },
     beasts: [beast('lion', 0.1, [2, 0, 38.6], -0.7, 'carry', 0.4, { look: [-5, 4, 40] })] },
 ];

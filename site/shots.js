@@ -31,7 +31,7 @@ const POSES = [
   ...both({ land: 'blossom', good: 1, ticks: 120, size: [1920, 820], name: 'pose-penguin', at: [226, 270], level: 1, day: 0.2, fov: 25, from: [0, 1.7, 24], to: [-0.4, 3.3, 0], beasts: [{ kind: 'penguin', grow: 0.55, at: [3.5, 0, 0], turn: -0.5, act: 'clap', time: 1.6, look: [-5, 0.5, 6] }], tall: { size: [1080, 1080], fov: 24, to: [2.2, 3.2, 0] } }),
   ...both({ ...SQUARE, name: 'pose-ape', day: 0.72, from: [-6, 1.6, 34], to: [-1, 6, 12], beasts: [{ kind: 'ape', grow: 0.7, at: AT, turn: -0.2, act: 'dance', time: 2.2, look: [-6, 4, 34] }], folk: crowd([['landlady', -1.6, 20, -0.4, 'dance', 1], ['girl', -4, 21.5, 0.4, 'dance', 2], ['boy', 0.4, 22, 0.1, 'dance', 0.5], ['porter', 7.8, 20, -0.6, 'dance', 1.4]], [-4, 2, 34]),
     tall: { fov: 52, from: [-1, 1.5, 34], to: [3, 7.4, 14.5], folk: crowd([['landlady', 0, 21, -0.2, 'dance', 1], ['girl', 1.9, 23, 0.1, 'dance', 2], ['porter', 6, 20.5, -0.4, 'dance', 1.4]], [0, 2, 34]) } }),
-  { ...UPRIGHT, size: [1200, 1350], widths: [600, 1200], ...MEADOW, name: 'learn', fov: 34, from: [1.6, 1.3, 7.5], to: [0, 2.2, 0], beasts: [{ kind: 'penguin', grow: 0.08, at: [0, 0, 0], turn: 0.25, petted: true, time: 2 }], hand: { at: [0.5, 3.35, -0.2], pose: 'stroke', scale: 0.62, turn: [0.75, -1.1, 0.1], light: 3 } },
+  { ...UPRIGHT, size: [1200, 1350], widths: [600, 1200], ...MEADOW, name: 'learn', fov: 34, from: [1.6, 1.3, 7.5], to: [0, 1.65, 0], beasts: [{ kind: 'penguin', grow: 0.08, at: [0, 0, 0], turn: 0.25, petted: true, time: 2 }], hand: { at: [0.66, 2.37, 0.47], pose: 'stroke', scale: 0.62, turn: [0.75, -1.1, 0.1], light: 3 } },
 ];
 
 /** The voyage: every land from the sea, always from the same height and with the same lens, so that all have one horizon; the day goes by meanwhile */
