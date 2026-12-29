@@ -4,14 +4,14 @@ This folder turns two drawings of a person (a head sheet and a body sheet) into 
 
 Finished examples: the landlady (`landlady.mjs`: grown-up, pinned hair, apron, embroidery) and the girl (`girl.mjs`: child, wild hair, braids, pinafore, stockings). Their drawings are `scripts/drawings/menschen/<name>-head.webp` and `<name>-body.webp`. Further: the porter (`porter.mjs`: broad man, short beard, curls, waistcoat, sash, trousers) and the elder (`elder.mjs`: full beard, light hair, robe, cloak, bag). Copy the data file of the nearest one.
 
-## A new person in 10 steps
+## A new person
 
 Run from the root of the repository. Times are those of the programs on four slow cores with nothing else running; `paint.py` takes nearly a minute, so give it time.
 
 1. **Measure.** Copy `girl.mjs` or `landlady.mjs` to `<name>.mjs` and replace the numbers, see "What to measure". Without `gives`; with `drawnAs` if the head sheet smiles.
 2. **Enter** the person in `people.mjs` and in `HUMANS` of `src/render/models/preview/scene.js`.
 3. `python3 -I scripts/people/dye.py <name> folds` (2 s) → `<name>-folds.bin`: folds of the skirt out of the light of the drawing.
-4. `node scripts/people/bake.mjs <name>` (15 s) → `public/folk/human-<name>.bin` and `-1.bin` (far level), `work/<name>-dress.json`.
+4. `node scripts/people/bake.mjs <name>` (15 s) → `public/folk/human-<name>.bin` for dialogue and `-1.bin` for nearby gameplay, `work/<name>-dress.json`.
 5. `node scripts/people/shot.mjs <name> head`, then `body`: the third row lays drawing and render on top of each other and must show **one** person. Correct the numbers and repeat 4 and 5 until it does. Do not go on before; everything later is projected through this shape.
 6. `python3 -I scripts/people/hair.py <name>` (26 s) → `<name>-hair.bin`, `<name>-loops.json`, pictures `hair_`, `loops_`; then bake again (15 s), now with hair.
 7. `python3 -I scripts/people/paint.py <name>` (45–55 s) → `skin_head_`, `mask_`, `folds_`.
@@ -29,9 +29,17 @@ Kinds of pictures (`shot.mjs <name> <kind> [goodness 0..1]`): `head` and `body` 
 
 **Time it took.** Only the commits are recorded: the landlady grew together with all the tools, so her time says nothing. The girl took 37 minutes from the landlady's last commit to her first complete one, with braids, stockings, pinafore and the cold second dress written on the way, and about 25 more minutes for corrections and the scene. Single steps were not timed.
 
+## Gameplay models at 6–17 m
+
+After the last geometry bake or mouth update, run `node scripts/people/middle.mjs <name>` in the repository root. Omit the names to rebuild the whole cast in `public/folk/mid/`. To verify reproducibility, run `node scripts/people/middle.mjs --check` with the same Node and zlib versions as the bake. Use the source name for a variant. For example, `boy` also supplies `fjell-boy`, while `boy-2` has a model of his own. Mira and the two advisors have separate pipelines.
+
+The script reads the finished `human-<name>-1.bin` file. Meshoptimizer simplifies each garment and hairstyle separately while retaining normal and UV information. The hands, eyelashes, mouth cavity and teeth keep their near geometry. Moving eyelids are locked during face reduction, and the mouth shapes contribute to the simplification error. The packer drops unused points together with their animation data and compares every retained triangle with the source.
+
+Run `npx vitest run tests/render/middle.test.js` to check files, joints, eyelids and 7,000–10,000 visible triangles with both alignments, a closed and an open mouth, and soldiers at three ranks. Check the transition in motion in the [game camera](../../docs/vorgehen/fernstufen.md).
+
 ## Oda at play distance (issue #3)
 
-Oda keeps her original skeleton, face atlas, animation and near models. The two distant meshes are authored in `far-oda.mjs`, measured in the straight pose of `human-oda-1.bin`. The two palettes are hand-picked for that costume. Recheck the profiles and colours if the original changes. The other people still go through the automatic simplifier.
+The distant Oda models use her original skeleton, face atlas and animations. The two distant meshes are authored in `far-oda.mjs`, measured in the straight pose of `human-oda-1.bin`. The two palettes are hand-picked for that costume. Recheck the profiles and colours if the original changes. The other people still go through the automatic simplifier.
 
 - `KEEP_FACES=1 node scripts/people/far.mjs oda` repacks just the geometry change into both shared files. Use this only when the source faces and their poses are unchanged. The packer checks the cast order and the presence of face coordinates. It cannot detect repainting. Omit the flag after a bake, paint or dye.
 - `PIECE=scripts/people/work/oda.bin node scripts/people/far.mjs oda` writes an isolated piece for review (create the parent directory first). It has no face metadata. For a batch, give one parent process the comma-separated names. It already runs three workers and merges in cast order. Do not have separate processes write the two shared files.
@@ -263,7 +271,7 @@ Examples: `soldier-lindra-sword.mjs` (own sheets), `soldier-lindra-bow.mjs` (no 
 
 **Levels of experience**: `look.ranks: { part: [from, to] }`, `human.setRank(1 … 10)`. Lindra: 1 low crest, no cloak · 2–3 cloak · 4 high crest (as drawn) · 5 leather straps over the skirt · 7 wreath. Size never changes. Without a rank level 4 is shown.
 
-**Budget**: 55,000 near with weapons, so at most about 52,000 in the file; `few` per part near, `far` per part for the middle level (10,000 with weapons; 0 leaves a part out). Middle level: teeth, mouth and loose curls are dropped, rivets melt into the leather, weapons come in their simple form.
+**Budget.** Allow 55,000 triangles for a full soldier with weapons. The `few` and `far` settings in the bake control the full and near outfits. The simpler weapons and outfit are the starting point for the 6–17 m model, which keeps the teeth and mouth cavity and fits 10,000 triangles including weapons.
 
 **Tests**: one line in `SOLDIERS` of `tests/render/soldier.test.js` checks triangles, fixed shares, ranks, thighs under the skirt, and shield and blade against head and trunk in march, fight, shot, cheer and fall.
 
