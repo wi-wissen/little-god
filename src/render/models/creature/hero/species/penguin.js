@@ -99,32 +99,62 @@ const actions = {
 // The chick rests on its belly, pushes with alternate feet and sweeps its
 // flippers back. It raises its chest gradually before the teenage pose.
 // Only the two feet use the leg solver. The flippers remain free to grasp.
+function onBelly(size) {
+  const age = Math.max(0, Math.min(1, (size - 3.5) / 2.5));
+  return 1 - age * age * (3 - 2 * age);
+}
+const stretchAt = (size) => Math.min(1, (size - 2) / 2.5);
+const hipLevel = (size) => 0.765 - 0.13 * stretchAt(size);
+
 function chick(name, t, o, f) {
-  const age = Math.max(0, Math.min(1, (o.size - 3.5) / 2.5));
-  if (age === 1) return f;
-  const prone = 1 - age * age * (3 - 2 * age), stretch = Math.min(1, (o.size - 2) / 2.5);
+  const prone = onBelly(o.size);
+  if (!prone) return f;
+  const stretch = stretchAt(o.size);
   const moving = name === 'walk' || name === 'run' || name === 'carry';
   const glide = moving || name === 'idle' || name === 'sleep' || name === 'stumble';
   const phase = t * (name === 'run' ? 10 : 6), kick = moving ? sin(phase) : 0;
   const stroke = moving ? Math.cos(phase) : 0;
   const pose = {
-    hips0: 1.37, hips1: 0.065 * kick, hips2: 0.035 * stroke, spine0: -0.06, chest0: -0.12,
-    neck0: -0.63 + 0.3 * f.neck0, head0: -0.58 + 0.45 * f.head0,
-    rise: -0.07 - 0.13 * stretch, push: -0.48 + 0.07 * stroke, sway: 0.12 * kick,
-    plantF: 1, stride: moving ? 1 : 0, pFL0: -0.78 + 0.16 * kick, pFR0: -0.78 - 0.16 * kick,
+    hips0: 1.45, hips1: 0.065 * kick, hips2: 0.035 * stroke, spine0: -0.06, chest0: -0.12,
+    neck0: -0.71 + 0.3 * f.neck0, head0: -0.58 + 0.45 * f.head0,
+    rise: hipLevel(o.size) - 1, push: -0.48 + 0.07 * stroke, sway: 0.12 * kick,
+    plantF: 1, stride: moving ? 1 : 0, pFL0: -0.98 + 0.16 * kick, pFR0: -0.98 - 0.16 * kick,
     pFL1: 0.1 * Math.max(0, stroke), pFR1: 0.1 * Math.max(0, -stroke),
   };
   if (glide && name !== 'carry') {
-    Object.assign(pose, wings(0.23 + 0.39 * stretch + 0.13 * stroke, 1.36));
+    Object.assign(pose, wings(0.53 + 0.18 * stretch + (moving ? 0.13 - 0.028 * stroke : 0), 1.36));
     pose.armL1 += 0.48 * kick;
     pose.armR1 -= 0.48 * kick;
   } else {
     // Lift to the same angle in world space as the breast tips forward.
-    pose.armL1 = f.armL1 + 1.19;
-    pose.armR1 = f.armR1 + 1.19;
+    pose.armL1 = f.armL1 + 1.27;
+    pose.armR1 = f.armR1 + 1.27;
   }
   for (const key in pose) f[key] += (pose[key] - f[key]) * prone;
   return f;
+}
+
+// The front (+Z) of the standing mesh faces the ground in the chick pose.
+// Round off the contact edge and let the soft sides spread under its weight.
+// Growth rebuilds the vertex arrays before this runs. Skin and coat share them.
+function settleBelly({ position, normal }, size, rest) {
+  const prone = onBelly(size);
+  if (!prone) return;
+  const floor = rest.hips.y * hipLevel(size) - 0.006 * size;
+  const edge = 0.032 * size;
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i), z = position.getZ(i);
+    if (y >= rest.neck.y || y < size * 0.12 || z < floor - edge) continue;
+    const d = z - floor, t = Math.min(1, (d + edge) / (2 * edge));
+    const weight = prone * Math.min(1, (rest.neck.y - y) / (0.07 * size), (y / size - 0.12) / 0.05);
+    const press = weight * 0.94;
+    const spread = 1 + 0.09 * weight * t;
+    position.setX(i, position.getX(i) * spread);
+    position.setZ(i, z - press * (d > edge ? d : edge * t * t));
+    const nx = normal.getX(i) / spread, ny = normal.getY(i), nz = normal.getZ(i) / (1 - press * t);
+    const length = Math.hypot(nx, ny, nz);
+    if (length) normal.setXYZ(i, nx / length, ny / length, nz / length);
+  }
 }
 
 const growing = Object.fromEntries(Object.entries(actions).map(([name, a]) => [name, {
@@ -142,13 +172,17 @@ export default {
   grip: (out, p) => out.copy(p.fingL).add(p.fingR).multiplyScalar(0.5),
   build(o) {
     const lids = o.bones.head.getObjectByName('lids');
+    const layers = ['skin', 'hull', 'hair'].map((name) => o.body.getObjectByName(name)).filter(Boolean);
     const size = (g) => 0.171 + 0.45 * g;
     const flowers = [
       blossoms(o, { places: [{ at: 'earL', off: [0.064, -0.07, 0.21], look: [0.64, 0.14, 0.75], size: 1 }], size }),
       blossoms(o, { places: [{ at: 'earL', off: [-0.08, 0.12, 0.19], look: [0.5, 0.21, 0.84], size: 0.79, turn: 1.3 }], size, colours: ['#ffb537', '#ffe087', '#cc6a19'] }),
     ];
     return {
-      grow(g) { flowers.forEach((f) => f.grow(g)); },
+      grow(g) {
+        flowers.forEach((f) => f.grow(g));
+        for (const layer of layers) settleBelly(layer.geometry.attributes, o.U.uSize.value, o.rig.rest);
+      },
       align(a) {
         flowers.forEach((f) => f.align(a));
         // Real lids cover the crest's dark eye patches when he blinks.

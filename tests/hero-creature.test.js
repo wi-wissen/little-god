@@ -117,6 +117,29 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
       }
     }
   });
+  if (kind === 'penguin') it('rests on a broad patch of down throughout a sliding stride', () => {
+    const skin = c.object.getObjectByName('skin'), { position, skinIndex } = skin.geometry.attributes;
+    const belly = [], point = new T.Vector3(), contact = new T.Box3(), span = new T.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      if (['hips', 'spine', 'chest'].includes(BONES[skinIndex.getX(i)])) belly.push(i);
+    }
+    for (const g of [0, 0.08, 0.15]) for (const action of ['idle', 'walk', 'run']) {
+      settle(action, g, 60);
+      for (let frame = 0; frame < 12; frame++) {
+        c.update(0.1);
+        c.object.updateMatrixWorld(true);
+        contact.makeEmpty();
+        for (const i of belly) {
+          skin.applyBoneTransform(i, point.fromBufferAttribute(position, i));
+          if (point.y < 0.014 * c.height) contact.expandByPoint(point);
+        }
+        contact.getSize(span);
+        expect(contact.min.y).toBeGreaterThan(-0.012 * c.height);
+        expect(span.x).toBeGreaterThan(0.25 * c.height);
+        expect(span.z).toBeGreaterThan(0.32 * c.height);
+      }
+    }
+  });
   if (HEROES[kind].biped) it('slides on its belly as a chick and waddles upright by adolescence', () => {
     for (const g of [0, 0.08, 0.15]) for (const action of ['idle', 'walk', 'run']) {
       settle(action, g, 60);
