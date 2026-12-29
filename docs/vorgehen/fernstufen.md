@@ -54,3 +54,19 @@ Der Versuch nutzt die Qualitätsstufe Hoch und eine Kamera mit 1.920 × 1.080 Pi
 - Vor einer Freigabe mit der echten Landschaft, einer dichten Gruppe, Schatten, wechselndem Licht und allen Qualitätsstufen prüfen. Bildzeit, Texturspeicher und Ladevolumen auf Zielgeräten messen. Die Testszene läuft mit Software-Rendering und festem Licht. Sie belegt die Zahl der Dreiecke und Zeichenaufrufe. Der Leistungsnachweis auf Zielgeräten sowie der kontinuierliche Stufenwechsel der neuen Modelle stehen noch aus.
 
 Die [Versuchsanleitung und Skripte](../../scripts/people/trio/README.md) erzeugen die Modelle und den interaktiven Vergleich. Für ein anderes Spiel sind vor allem die Kameraaufnahme, das getrennte Budget je Teil und die Sichtprüfung übertragbar. Dateiformat, Gelenke und Shader sind projektspezifisch.
+
+## Nachtrag zur Nahstufe und zur Ausgabe in Originalgröße
+
+**Für die Entscheidung zuerst PNGs in der gewählten Spielauflösung liefern.** Je Entfernung eine vollständige Aufnahme vorher und nachher. Für eine gemeinsame Tafel nur ausschneiden und pixelgenau nebeneinandersetzen. Keine Figur an die Größe einer Spalte oder eines Fensters anpassen. Auflösung, Kameraneigung und Zoom festhalten. Bei 100 Prozent Bildansicht entspricht ein Bildpunkt einem Pixel des Spielbilds gleicher Auflösung.
+
+Für 1.920 × 1.080 Pixel verwenden wir die reguläre CameraRig mit dem voreingestellten Winkel, Blick auf den Boden der Testszene, 10 und 20 m Zoom. So flacht der Blick wie im Spiel ab. Die Kamera hat einen festen vertikalen Bildwinkel von 40°. Bei gleicher Höhe zeigt ein breiteres Bild mehr von den Seiten. Die Kamera und die normalen Entfernungsgrenzen bestimmen die dargestellte Stufe. Die Figuren stehen vor einfarbigem Hintergrund bei festem Licht.
+
+Im Test sank die Zahl der Dreiecke bei 10 m für die drei Figuren von 56.661 auf 24.552. Die 56 Zeichenaufrufe und die geladenen Ursprungsdaten blieben gleich. Wir haben die bestehende Mittelstufe mit dem in Three.js mitgelieferten Meshoptimizer vereinfacht und die ursprünglichen Gelenke und Materialien behalten. Bei 20 m zeichnet die Gruppe in beiden Varianten 3.000 Dreiecke mit einem Aufruf. Der neue Versuch verwendet dort die texturierte Fernstufe. Der Versuch ändert das Spiel nicht.
+
+Reproduktion nach dem [Bau der drei Fernmodelle](../../scripts/people/trio/README.md) mit Chromium im Projektstamm.
+
+```sh
+CHROMIUM=/usr/bin/chromium node scripts/people/upper/capture.mjs scripts/people/work/upper/native native
+```
+
+Der Befehl erzeugt vier vollständige PNGs und Zähler je Entfernung. Für die spätere Leistungsprüfung dieselbe Spielszene über F3 auf dem Zielgerät messen. Auf Hoch sind die Schattenkarte größer und Wasserspiegelungen aktiv. Nur bei automatischer Grafikqualität passt das Spiel die interne Auflösung laufend an. Die Detailstufe der Figuren ist daher nur ein möglicher Faktor.
