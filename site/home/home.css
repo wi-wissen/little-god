@@ -3,7 +3,7 @@
 @import '../deck/deck.css';
 
 /* the creature: he stands right of the middle, the words and the slider left of him */
-.soul::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top right, #0e1118f0, #0e1118c0 30%, #0e1118a0 46%, #0e111800 68%); }
+.soul .pin::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top right, #0e1118f0, #0e1118c0 30%, #0e1118a0 46%, #0e111800 68%); }
 .soul-stage { position: absolute; inset: 0; touch-action: pan-y; overflow: hidden; } .soul-ground { position: absolute; left: 0; top: 0; width: 2560px; height: 1440px; transform-origin: 0 0; visibility: hidden; } .soul-ground picture { display: block; position: absolute; inset: 0; } .soul-ground img { position: absolute; inset: 0; width: 100%; height: 100%; } .soul-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .soul-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lives .soul-ground { visibility: visible; } .lives .soul-still, .reels .soul-ground { display: none; }
 .nature { display: flex; align-items: center; gap: 1em; width: min(24em, 100%); min-height: 44px; margin-top: 1.5em; font-size: var(--act); font-weight: 700; } .nature[hidden] { display: none; }
@@ -26,9 +26,9 @@
 @media (max-aspect-ratio: 4/5) {
   .page.advice .shot::after { background: linear-gradient(#0e1118d8, #0e1118a0 9%, #0e111800 20%); } .advice > picture { width: min(66vw, 52vh); bottom: 27%; } .advice .flaum { left: -13vw; } .advice .russ { right: -13vw; } .page.advice h2 { font-size: calc(var(--big) * .8); }
   .page.advice > .say { left: 0; right: 0; bottom: 0; height: 27%; padding: 24px var(--side) 0; background: #0e1118; }
-  .soul::after { background: linear-gradient(#0e1118b8, #0e111800 16%), linear-gradient(to top, #0e1118f5, #0e1118c8 34%, #0e111800 62%); } .slices { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .soul .pin::after { background: linear-gradient(#0e1118b8, #0e111800 16%), linear-gradient(to top, #0e1118f5, #0e1118c8 34%, #0e111800 62%); } .slices { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 }
-@media (max-height: 520px) and (min-aspect-ratio: 4/5) { .page.advice > .say { left: 0; right: 0; padding-inline: 30vw; } }
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) { .soul h2 { max-width: 11em; font-size: calc(var(--big) * .75); } .page.advice > .say { left: 0; right: 0; padding-inline: 30vw; } }
 /* picture for link previews (scripts/site/pictures.mjs card) */
 .card .hero .acts, .card .dots { display: none; }
 
