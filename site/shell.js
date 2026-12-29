@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { BRAND } from '../src/brand.js';
+import { RISE } from '../src/key/rise.js';
 import { ROUTES, LANGS, link, other, pagesOf, up } from './routes.js';
 import { esc } from './html.js';
 import common from './text/common.js';
@@ -59,10 +60,11 @@ const old = (id, lang) => {
 };
 const early = (id, lang) => `<script>${old(id, lang)}${step(id, lang)}${id === 'play' ? '' : "document.documentElement.classList.add('js')"}</script>`;
 const pairs = (id, site) => (lang) => LANGS.map((l) => `<link vite-ignore rel="alternate" hreflang="${l}" href="${site ?? up(ROUTES[id][lang])}${ROUTES[id][l]}">`).join('\n');
+const RISE_CSS = readFileSync(new URL('../src/key/rise.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\/\n?/g, '').trim();
 /** Page of the game: site/play.html with its language, the way to the root of the site and the description for links to it */
 export function play(html, lang, has = {}) {
   const site = has.site?.replace(/\/*$/, '/'), root = up(ROUTES.play[lang]), text = { ...common[lang], ...home.text[lang] }.description;
-  return html.replaceAll('%LANG%', lang).replaceAll('%ROOT%', root).replace('%HEAD%', `${early('play', lang)}\n${pairs('play', site)(lang)}\n<meta name="description" content="${esc(text)}">\n<meta property="og:title" content="${esc(BRAND.name)}">\n<meta property="og:description" content="${esc(text)}">\n<meta property="og:image" content="${site ?? root}site/card-${lang}.jpg">`);
+  return html.replaceAll('%LANG%', lang).replaceAll('%ROOT%', root).replace('%RISE%', RISE).replace('%RISE_CSS%', RISE_CSS).replace('%HEAD%', `${early('play', lang)}\n${pairs('play', site)(lang)}\n<meta name="description" content="${esc(text)}">\n<meta property="og:title" content="${esc(BRAND.name)}">\n<meta property="og:description" content="${esc(text)}">\n<meta property="og:image" content="${site ?? root}site/card-${lang}.jpg">`);
 }
 
 /** Head of every page: logo, ways, language, on small screens in a menu, and the button once the first view has gone (site/bar.js) */

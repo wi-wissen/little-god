@@ -12,10 +12,10 @@ export function addTown(sim, { god = -1, people = sim.gods[god]?.people ?? 'lind
   return town;
 }
 
-/** A finished building; levels its ground. Building sites come from the command 'build'. */
+/** Buildings other than fields level their ground. Building sites come from the command 'build'. */
 export function addBuilding(sim, town, type, x, z, rot = 0, more = {}) {
   const { w, d, h, hp } = BUILDINGS[type];
-  sim.terrain.flatten(x, z, more.w ?? w, more.d ?? d, rot, 1500);
+  if (type !== 'field') sim.terrain.flatten(x, z, more.w ?? w, more.d ?? d, rot, 1500);
   const b = sim.add({ kind: 'building', type, town: town.id, x, z, rot, w, d, h, hp, variant: sim.rng.int(8), ...(type === 'field' ? { ripe: 0 } : {}), ...(BUILDINGS[type].storeys ? { storeys: 1 } : {}), ...more });
   sim.cache.buildingsChanged = (sim.cache.buildingsChanged ?? 0) + 1;
   return b;

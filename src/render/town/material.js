@@ -91,11 +91,15 @@ if ( abs( townData.w ) > 1.5 ) {
   else {
     transformed.y -= 2.0 * ( 1.0 - smoothstep( - townData.w - 28.0, - townData.w - 14.0, townFar ) );
     #ifdef TOWN_DARK
-    float townFlat = mix( 1.0, vDark.w, 0.85 * smoothstep( 260.0, 520.0, townFar ) );
+    float townFlat = mix( 1.0, vDark.w, 0.85 * smoothstep( 160.0, 340.0, townFar ) );
     vColor.rgb *= townFlat; vDark = vec4( vDark.rgb * townFlat, 0.0 );
     #endif
   }
 }
+#endif
+#if defined( CROP_GROUND ) && defined( USE_BATCHING )
+  // Building progress and distance change only the height above the soil.
+  transformed.y += cropGround;
 #endif
 `;
 /** Windows and lamps of an empty home stay dark (windows.js). Their light is in the materials of models/buildings/arch.js and far.js; small glints below LAMP are none. */

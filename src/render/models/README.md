@@ -27,7 +27,7 @@ createHand()                                 → { object, setPose, setAlignment
 | `buildings/arch.js` | shared materials, walls, doors, windows, stairs, roofs per people |
 | `buildings/homes.js` | villa, house, hut, cottage, manor, tower (level = storeys), centre (level 0–4 = height of the pedestal, 0.66–1.98 m, same ground) |
 | `buildings/civic.js` | tavern, graveyard, prison, nursery, retirement, university, baths, amphitheatre, pen |
-| `buildings/economy.js` | field_tile (level 0–3 = growth), field_edge, field_corner, field_ditch, field_scarecrow (free sizes: `fieldLayout(w, d, seed)`), storehouse, market_pottery, market_plants, market_statues, granary, sawmill, smelter, mine |
+| `buildings/economy.js` | field_tile (level 0–3 = growth), field_scarecrow (free sizes: `fieldLayout(w, d, seed)`), storehouse, market_pottery, market_plants, market_statues, granary, sawmill, smelter, mine |
 | `buildings/sacred.js` | altar, temple, wonder_siren, wonder_quake, wonder_storm, wonder_volcano |
 | `buildings/decor.js` | lamp, spike, meadow, fountain, fertility, column, name_fountain, torture, well |
 | `buildings/war.js` | armoury, archery, siegeworks, wall, wall_strong (10 m pieces), wall_corner, gate, gatehouse, tent, catapult, banner |

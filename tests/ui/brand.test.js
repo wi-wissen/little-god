@@ -25,7 +25,7 @@ it('manifest and page: every picture exists with the size it names', () => {
   expect(html).toContain(`<title>${BRAND.name}</title>`);
   expect(html).not.toMatch(/%[A-Z]+%/);
   for (const c of Object.values(PAGE)) expect(html).toContain(c);
-  const used = [...html.matchAll(/"\/(brand\/[^"]+)"/g)].map((m) => m[1]); expect(used.length).toBeGreaterThan(3);
+  const used = [...html.matchAll(/"\/(brand\/[^"]+)"/g)].map((m) => m[1]); expect(used).toHaveLength(3); /* the icons; what moves meanwhile is drawn in the page itself */ expect(html).toContain('class="rise"');
   for (const p of used) expect(existsSync(at(`public/${p}`)), p).toBe(true);
 });
 it('the start menu shows the logo, and the written name as soon as the game is called otherwise', async () => {

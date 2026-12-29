@@ -1,4 +1,4 @@
-/* The start screen: the painting (src/key), the logo in its sky, clear buttons in the bay, small things on the pavement */
+/* The start screen: the picture (src/key), the logo in its sky, clear buttons over the sea, small things on the shore */
 .title { position: fixed; inset: 0; z-index: 5; overflow: hidden auto; overscroll-behavior: none; display: grid; justify-items: center; align-content: start; grid-template-rows: auto auto auto 1fr auto; padding: max(1.4svh, var(--top)) calc(8px + var(--right)) max(1.6svh, var(--bottom)) calc(8px + var(--left)); touch-action: pan-y; }
 .title > .key { position: fixed; view-transition-name: world; }
 .title > :not(.key) { position: relative; }
@@ -17,7 +17,7 @@
 .edge { grid-row: 5; justify-self: end; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; padding: 0 12px 4px; margin-right: 8px; border-radius: var(--r); background: var(--stone); }
 .edge .short { display: none; } .edge > div { display: flex; gap: 2px; } .edge :is(button, .to-editor) { padding: 4px 11px; background: none; color: var(--text); font-size: calc(16px * var(--type)); font-weight: 700; } .edge .to-editor { display: grid; place-items: center; min-height: 44px; font-weight: 700; text-decoration: none; } @media (max-width: 699px), (max-height: 499px) { .edge .to-editor { display: none; } } .edge :is(button, .to-editor):hover { text-decoration: underline 2px; text-underline-offset: 6px; } .edge [aria-pressed='true'] { text-decoration: underline 3px var(--gold); text-underline-offset: 6px; }
 
-/* windows over the painting: one family with the boards */
+/* windows over the picture: one family with the boards */
 .title-box { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 24px 28px 26px; max-width: min(1080px, 100%); }
 .sheet { border-radius: 20px; background: var(--stone); color: var(--text); } .sheet, .title .modal { box-shadow: 0 18px 44px rgb(11 12 16 / 0.4); }
 .title:has(.sheet) { align-content: safe center; grid-template-rows: auto; gap: 10px; } .title:has(.sheet) h1 img { width: min(60vw, 25svh, 300px); } .title:has(.lobby) h1 { display: none; }
@@ -46,8 +46,10 @@
 .opening h1 { animation: rise .55s cubic-bezier(.2, .8, .3, 1) both; } .opening .tagline { animation: rise .4s .4s both; } .opening .boards button { animation: hang .5s calc(.55s + var(--i, 0) * .06s) cubic-bezier(.3, 1.4, .5, 1) both; } .opening .edge { animation: rise .4s .95s both; }
 .boards button:nth-child(2) { --i: 1; } .boards button:nth-child(3) { --i: 2; } .boards button:nth-child(4) { --i: 3; } .boards button:nth-child(n + 5) { --i: 4; }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } } @keyframes hang { from { opacity: 0; translate: 0 -16px; } }
-.title-wait { padding-top: 5svh; } .title-wait .ribbon { max-width: 94vw; padding: 9px 18px 12px; font-size: min(22px * var(--type), 4.8vw); text-wrap: balance; animation: rise .4s both; }
-/* the painting gives way to the world of the game */
+/* While the land is built the page has no time to draw: only what the browser moves by itself goes on, the island (src/key/rise.css) and the slow way out to the sea */
+.is-loading > .key { animation: into 40s cubic-bezier(.1, .5, .4, 1) both; transform-origin: 40% 70%; } @keyframes into { to { transform: scale(1.14); } }
+.title-wait { display: grid; justify-items: center; gap: 18px; padding-top: 3svh; } .title-wait .rise { width: min(220px, 26svh); } .title-wait .ribbon { max-width: 94vw; padding: 9px 18px 12px; font-size: min(22px * var(--type), 4.8vw); text-wrap: balance; animation: rise .4s both; } @media (max-height: 500px) { .title-wait .ribbon { padding: 6px 14px 8px; font-size: min(17px * var(--type), 4.8vw); } }
+/* the picture gives way to the world of the game */
 .title-leave-active { transition: opacity .9s ease-in .1s; pointer-events: none; } .title-leave-to { opacity: 0; } .title-leave-active ~ .veil { display: none; }
 @media (prefers-reduced-motion: reduce) { .title *, .title::before { animation: none !important; } .title-leave-active { transition: none; } }
 .calm .title * { animation: none !important; } .calm .title-leave-active { transition: none; }

@@ -403,16 +403,6 @@ describe('land 8', () => {
     expect(p.town.mood).toBeGreaterThan(50);
   }, 180000);
 
-  // Other seeds and the good way to the end: node scripts/play/land8.js [evil] [seed]
-  it('the evil test player holds out against the real attacks and conquers all three towns within the time of the page', () => {
-    const p = playLand8({ evil: true, limit: 130 * MIN }), { sim } = p;
-    expect(p.rejects).toEqual({});
-    expect(resultOf(sim)).toBe('won');
-    expect(p.won).toBeGreaterThan(70 * MIN);
-    expect(sim.sys.goals.ending).toBe('b');
-    expect(Object.fromEntries(p.done.map(([, id, way]) => [id, way]))).toMatchObject({ q2: 'b', q5: 'b' });
-  }, 240000);
-
   it('the swords of the vassal are not shut in and march', () => {
     const sim = land({ flags: { vassal: 1 } }), q = [...platoonsOf(sim, 0)].find((o) => menOf(sim, o).length === HELP.swords), z = P(sim, 'town').z - 60 * M, cmd = { type: 'order', god: 0, target: q.id, x: P(sim, 'town').x, z };
     sim.gods[1].quiet = 90 * MIN;

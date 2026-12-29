@@ -1,22 +1,17 @@
 <script>
-import { enliven, markup, remembered } from '../../key/scene.js';
+import { enliven, markup } from '../../key/scene.js';
 import { settings } from '../settings.js';
 import '../../key/scene.css';
 
 const base = import.meta.env?.BASE_URL ?? '';
-/** The painting behind the start menu, shared with the website (src/key). */
+/** The picture behind the start menu (src/key). */
 export default {
   name: 'KeyScene',
   data: () => ({ html: markup({ base }), settings }),
-  watch: { 'settings.calm'() { this.scene.dispose(); this.wake(this.scene.seam); } },
-  mounted() { const at = remembered(); this.wake(settings.calm ? at : 0.98); this.scene.seam = at; /* the dark comes in from the right */ },
+  watch: { 'settings.calm'() { this.scene.dispose(); this.wake(); } },
+  mounted() { this.wake(); },
   beforeUnmount() { this.scene.dispose(); },
-  methods: {
-    wake(seam) { this.scene = enliven(this.$refs.root, { base, still: settings.calm, area: this.$el.parentElement, force: new URLSearchParams(location.search).get('key') === 'live', ...(seam === undefined ? {} : { seam }) }); },
-    /** The larger half takes the whole picture, before the world of the game comes. */
-    leave() { return this.scene.sweep(this.scene.seam < 0.5 ? -0.06 : 1.06); },
-    back() { this.scene.seam = 0.5; },
-  },
+  methods: { wake() { this.scene = enliven(this.$refs.root, { base, still: settings.calm, area: this.$el.parentElement, force: new URLSearchParams(location.search).get('key') === 'live' }); } },
 };
 </script>
 

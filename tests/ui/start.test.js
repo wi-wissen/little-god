@@ -1,11 +1,10 @@
-// The start screen: order of the entries, the key visual with all its files and weights, one line everywhere, contrast on the boards.
+// The start screen: order of the entries, the key visual with all its files and weights, contrast on the boards.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { I18nPlugin, setLang } from '../../src/i18n/index.js';
-import { PATH, wave } from '../../src/key/line.js';
-import { markup, WIDTHS } from '../../src/key/scene.js';
+import { HOLD, markup, WIDTHS } from '../../src/key/scene.js';
 import { CREATURE } from '../../src/sim/data/creature.js';
 import StartMenu from '../../src/ui/menu/StartMenu.vue';
 
@@ -31,16 +30,15 @@ it('with a game "Continue" comes first, only others who wait come before it, and
 });
 it('while loading only the picture and the word stay', async () => { const html = await menu({ loading: true }); expect(entries(html)).toEqual([]); expect(html).toContain('role="status"'); });
 
-it('every picture is there; one device loads less than 900 kB, a phone less than 350 kB at first', () => {
+it('every picture is there; one device loads less than 500 kB, a phone less than 250 kB at first', () => {
   const html = markup({ base: '' }), files = [...html.matchAll(/brand\/key\/[a-z0-9-]+\.(?:avif|webp)/g)].map((m) => m[0]);
   for (const f of files) expect(existsSync(at(`public/${f}`)), f).toBe(true);
-  for (const [form, most] of [['wide', 900], ['tall', 350]]) for (const w of WIDTHS[form]) expect(kB(`brand/key/good-${form}-${w}.avif`) + kB(`brand/key/evil-${form}-${w}.avif`) + kB(`brand/key/map-${form}.webp`), `${form} ${w}`).toBeLessThan(most);
+  for (const [form, most] of [['wide', 500], ['tall', 250]]) for (const w of WIDTHS[form]) expect(kB(`brand/key/shore-${form}-${w}.avif`) + kB(`brand/key/map-${form}.webp`), `${form} ${w}`).toBeLessThan(most);
   expect(html.length).toBeLessThan(6000);
   for (const s of CREATURE.species) for (const side of ['good', 'evil']) for (const type of ['avif', 'webp']) expect(existsSync(at(`public/brand/beasts/${s}-${side}.${type}`)), s).toBe(true);
 });
-it('one line for picture, fallback and website: it begins and ends in its middle', () => {
-  const css = text('src/key/scene.css'); expect(css.split(PATH.slice(0, -1)).length).toBeGreaterThan(2);
-  const w = wave(97); expect(w[0]).toBeCloseTo(0); expect(w[96]).toBeCloseTo(0); expect(w.every((x) => Math.abs(x) < 0.05)).toBe(true); expect(w.some((x) => x > 0.02) && w.some((x) => x < -0.01)).toBe(true);
+it('still and living picture show the same part of it in every window', () => {
+  const css = text('src/key/scene.css'), spots = [...css.matchAll(/object-position: (\d+)% (\d+)%/g)].map((m) => [m[1] / 100, m[2] / 100]); expect(spots).toEqual([HOLD.wide, HOLD.tall]);
 });
 it('buttons of the start screen are clear bodies of one colour, no imitated material, and easy to read', () => {
   const css = text('src/key/buttons.css'), all = css + text('src/styles/title.css') + text('src/ui/net/net.css') + text('site/site.css');

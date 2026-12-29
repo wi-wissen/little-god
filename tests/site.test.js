@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { issue } from '../site/extras/issue.js';
+import { WIDTHS } from '../src/key/scene.js';
 import { BRAND } from '../src/brand.js';
 import { LANGS, ROUTES, link, other, pagesOf, up } from '../site/routes.js';
 import { PICTURES, mail } from '../site/html.js';
@@ -108,7 +109,7 @@ describe('website', () => {
     for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true); expect(existsSync(`${ROOT}/public/site/take.mp4`)).toBe(true);
   });
   it('is light: the first view of the home page on a phone stays far below 700 kB, and the creature comes later', () => {
-    const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, hero = /<section class="hero"[^]*?<\/section>/.exec(html)[0], eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
+    const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, hero = /<section class="hero slide"[^]*?<\/section>/.exec(html)[0], eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
     expect(eager.map((s) => s.replace(/^.*(brand|site)\//, ''))).toEqual(['logo.svg', 'hero-1600.webp']); expect(hero).toContain('preload="none"');
     const first = size('site/hero-tall-720.avif') + size('site/hero-tall.mp4') + size('brand/logo.svg') + ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0) + Buffer.byteLength(html); expect(first).toBeLessThan(700_000); expect(size('site/hero.mp4')).toBeLessThan(2_500_000);
     const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import { ACTS, FREE, take } from './take.js';"]); expect(js).toContain("import('./soul.js')");
@@ -162,6 +163,25 @@ describe('website', () => {
     expect([...css.matchAll(/([^{}]*)\{[^{}]*background(?:-color)?: var\(--gold\)/g)].map((m) => m[1].trim().split('\n').pop())).toEqual(['.play']); expect(own).not.toMatch(/background(?:-color)?: var\(--gold\)/);
     // no brown, no orange: every colour of a surface is neutral, cool or the gold (what the drawn sheep and seeds need is inside pictures)
     for (const hex of new Set((css + own).replace(/url\("data:[^"]*"\)/g, '').match(/#[0-9a-f]{6}\b/g))) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); if (hex !== fixed.gold) expect(r - b, hex).toBeLessThan(26); }
+  });
+  it('is flat: no shadow, no gloss and no frame on anything that is pressed', () => {
+    const rules = ['base.css', 'site.css', 'home/home.css', 'guide/book.css'].flatMap((f) => [...readFileSync(`${ROOT}/site/${f}`, 'utf8').replaceAll(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [f, m[1].trim(), m[2]])); expect(rules.length).toBeGreaterThan(500);
+    for (const [f, on, how] of rules) {
+      expect(how, `${f}: ${on}`).not.toMatch(/text-shadow|drop-shadow/);
+      if (!/^\.spot|\.legend/.test(on)) expect(how, `${f}: ${on}`).not.toMatch(/box-shadow/); // the ring of a number on a map
+      if (/\.play|\.plate|\.load|button|kbd/.test(on) && !how.includes('border: 2px solid;') /* forced colours only */) expect(how, `${f}: ${on}`).not.toMatch(/border(-(top|bottom|left|right|width|color))?: (?!0)|gradient/);
+    }
+  });
+  it('does not make the way longer because the window is larger', () => {
+    const css = ['site.css', 'home/home.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''); expect(css.match(/var\(--go\)/g).length).toBeGreaterThanOrEqual(6);
+    for (const [, on, high] of css.matchAll(/([^{}]*)\{(?:[^{}]*[\s;])?height: ([^;}]*)/g)) if (!on.includes(':not(.moves)')) /* there everything stands one below the other */ for (const [, n] of high.matchAll(/(\d+)[sl]?vh/g)) expect(Number(n), high).toBeLessThanOrEqual(100); // scenes that stay count in --go
+  });
+  it('moves something while the game is loaded, and only in ways the browser goes on with while the page is busy', () => {
+    const css = readFileSync(`${ROOT}/src/key/rise.css`, 'utf8'), html = play(readFileSync(`${ROOT}/site/play.html`, 'utf8'), 'de'); expect(html).toContain('class="isle"'); expect(html).toContain('@keyframes rise-up'); expect(html).not.toContain('%RISE');
+    const steps = [...css.matchAll(/(?:from|to) \{([^}]*)\}/g)].map((m) => m[1]); expect(steps.length).toBeGreaterThan(4); for (const s of steps) expect(s).toMatch(/^ transform: [^;]*; $/);
+  });
+  it('has the picture of the start screen in enough points for a large monitor', () => {
+    for (const [form, list] of Object.entries(WIDTHS)) for (const w of list) expect(existsSync(`${ROOT}/public/brand/key/shore-${form}-${w}.avif`), `${form} ${w}`).toBe(true); expect(Math.max(...WIDTHS.wide)).toBe(3840);
   });
   it('tells the browser both colours of the page and brings its own two fonts', () => {
     const html = render('home', 'de', FULL); for (const c of Object.values(GROUND)) expect(html).toContain(`<meta name="theme-color" content="${c}" media=`);

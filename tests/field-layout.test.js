@@ -10,11 +10,11 @@ describe.each([[8, 8], [16, 12], [21, 13], [36, 30]])('field of %i × %i m', (w,
     const list = fieldLayout(w, d, seed), of = (t) => list.filter((q) => q.type === t);
     expect(fieldLayout(w, d, seed)).toEqual(list);
     expect(of('field_scarecrow')).toHaveLength(1);
-    expect(of('field_corner')).toHaveLength(4);
+    expect(list).toHaveLength(of('field_tile').length + 1);
     for (const q of list) for (const s of [q.sx, q.sz]) { expect(s).toBeGreaterThanOrEqual(0.8); expect(s).toBeLessThanOrEqual(1.25); }
 
-    // Ground covered by crop and ditch: every spot belongs to exactly one piece
-    const boxes = [...of('field_tile'), ...of('field_ditch')].map((q) => {
+    // Ground covered by crop: every spot belongs to exactly one piece
+    const boxes = of('field_tile').map((q) => {
       const [a, c] = building(q.type).size, turned = Math.abs(Math.sin(q.rot)) > 0.5, X = (turned ? c * q.sz : a * q.sx) / 2, Z = (turned ? a * q.sx : c * q.sz) / 2;
       return [q.x - X, q.x + X, q.z - Z, q.z + Z];
     });
@@ -25,13 +25,12 @@ describe.each([[8, 8], [16, 12], [21, 13], [36, 30]])('field of %i × %i m', (w,
       expect(boxes.filter((b) => x > b[0] && x < b[1] && z > b[2] && z < b[3])).toHaveLength(1);
     }
 
-    // Ditch on one side only, a bank on the three others
-    const [side] = of('field_ditch').map((q) => Math.sign(q.x));
-    expect(of('field_ditch').every((q) => Math.sign(q.x) === side)).toBe(true);
-    const bank = (test) => of('field_edge').filter(test).reduce((sum, q) => sum + 4 * q.sx, 0), at = (v, to) => Math.abs(v - to) < 1e-6;
-    expect(bank((q) => at(q.z, d / 2) && at(q.rot, 0))).toBeCloseTo(w - 1.3);
-    expect(bank((q) => at(q.z, -d / 2) && at(q.rot, Math.PI))).toBeCloseTo(w - 1.3);
-    expect(bank((q) => at(q.x, -side * w / 2) && at(q.rot, -side * Math.PI / 2))).toBeCloseTo(d);
+    // No strip is reserved for a border, and the scarecrow stands well inside the crop.
+    expect(xs.length - 1).toBe(Math.round(w / 4));
+    expect(zs.length - 1).toBe(Math.round(d / 4));
+    const [post] = of('field_scarecrow');
+    expect(Math.abs(post.x)).toBeLessThanOrEqual(w / 5);
+    expect(Math.abs(post.z)).toBeLessThanOrEqual(d / 5);
   });
 
   it('stays inside its area, good and evil, at every level', () => {

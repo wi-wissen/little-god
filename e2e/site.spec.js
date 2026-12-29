@@ -19,6 +19,48 @@ test('every page in both languages fits its window and asks nobody else', async 
   }
 });
 
+test('a window on 32 inches is not a longer way than one on 24, and the words keep their width', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'a phone has no such window');
+  for (const id of ['home', 'creatures', 'world', 'how', 'blog', 'extras', 'press', 'guide-buildings', 'walk-beach']) {
+    const high = []; for (const size of [{ width: 1920, height: 950 }, { width: 2560, height: 1300 }]) { await page.setViewportSize(size); await page.goto(`/${ROUTES[id].de}`); high.push(await page.evaluate(() => document.documentElement.scrollHeight)); }
+    expect(high[1] / high[0], id).toBeLessThan(1.05); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0);
+    expect(await page.locator('.foot').evaluate((e) => e.clientWidth - 2 * parseFloat(getComputedStyle(e).paddingLeft)), id).toBeLessThanOrEqual(1745);
+  }
+});
+
+test('the head stays in sight all the way down, on every page', async ({ page }) => {
+  for (const id of ['home', 'creatures', 'world', 'guide']) {
+    await page.goto(`/${ROUTES[id].en}`); await page.evaluate(() => document.fonts.ready);
+    for (const share of [0.2, 0.5, 0.8, 0.98]) {
+      await page.evaluate((k) => scrollTo({ top: k * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), share);
+      await expect.poll(() => page.evaluate(() => { const shown = [...document.querySelectorAll('.bar > *')].filter((e) => e.checkVisibility()); return shown.length > 1 && shown.every((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).opacity === '1' && r.top >= 0 && r.bottom < 100 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }); }), `${id} ${share}`).toBe(true);
+    }
+  }
+});
+test('a window never rests on two halves of pictures: wherever one stops, one scene fills it', async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const [id, first, last] of [['home', '#hero', '#voices'], ['creatures', '.grow', '#wolf']]) {
+    await page.goto(`/${ROUTES[id].en}`); const spots = await page.evaluate(([a, b]) => { const from = document.querySelector(a).getBoundingClientRect().top + scrollY, r = document.querySelector(b).getBoundingClientRect(), to = r.bottom + scrollY - innerHeight; return Array.from({ length: 23 }, (_, i) => from + ((to - from) * i) / 22); }, [first, last]);
+    // nothing of a covered picture looks out below the last one, on a very high window neither
+    for (const height of [2100, 1300, page.viewportSize().height]) { await page.setViewportSize({ width: page.viewportSize().width, height }); expect(await page.evaluate((b) => { const end = document.querySelector(b).getBoundingClientRect().bottom; return Math.max(...[...document.querySelectorAll('.slide > .stay')].map((e) => e.getBoundingClientRect().bottom - end)); }, last), `${id} ${height}`).toBeLessThan(1); }
+    // there and back again
+    for (const top of [...spots, ...spots.toReversed().filter((_, i) => i % 4 === 1)]) {
+      await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), top);
+      await expect.poll(() => page.evaluate(() => { const at = (y) => { const e = document.elementsFromPoint(innerWidth / 2, y).find((n) => !n.closest('.bar')); /* the head lies over every scene */ return e?.closest('.view') ?? e?.closest('.pin'); }, a = at(4), b = at(innerHeight - 4); return !!a && a === b && Math.abs(a.getBoundingClientRect().top) < 1.5; }), { message: `${id} at ${Math.round(top)}` }).toBe(true);
+    }
+  }
+});
+
+test('on the voyage no window rests between two lands', async ({ page }) => {
+  await page.goto(`/${ROUTES.world.en}`);
+  for (const k of [0.2, 0.27, 0.41, 0.55, 0.68, 0.83]) { await page.evaluate((s) => { const r = document.querySelector('.sail').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (r.height - innerHeight) * s, behavior: 'instant' }); }, k); await expect.poll(() => page.locator('.sail li.near').evaluateAll((l) => l.filter((e) => Math.abs(parseFloat(e.style.getPropertyValue('--x'))) < 90).length), { message: `at ${k}` }).toBe(1); }
+});
+
+test('while the game is fetched an island rises out of the sea', async ({ page }) => {
+  await page.route(/\/assets\/.*\.js/, () => { /* never comes */ }); await page.goto(`/${ROUTES.play.en}`, { waitUntil: 'commit' }); await expect(page.locator('.boot .rise .isle')).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(5); await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
 test.describe('a German browser', () => {
   test.use({ locale: 'de-DE' });
   test('is taken to the German page once and may go back', async ({ page }) => {

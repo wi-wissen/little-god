@@ -84,6 +84,8 @@ export const TRADE_AURA = HOME_AURA.granary;
 export const BUILD = {
   /** Steepest ground, permille (20°) */
   maxSlope: 364,
+  /** Fields keep the slope under their rows, permille (15°) */
+  fieldSlope: 268,
   /** Gap between footprints, mm */
   gap: 600,
   /** Share of the day (permille) that builders really build, as for the gatherers (WORK.dayShare); so buildTicks() comes out in practice */

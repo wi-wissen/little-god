@@ -49,8 +49,9 @@ test('four gods, two and two, for ten minutes', async ({ browser }, info) => {
     expect([teams[0] === teams[1], teams[2] === teams[3], teams[0] !== teams[2]]).toEqual([true, true, true]);
     await expect(id(a, 'gods')).toHaveAttribute('aria-label', /, You,.*, Ally,.*, Rival,.*, Rival,/, slow);
 
+    // The two guests take their seats in the order they arrive, so the one who leaves sits in either of the last two.
     // Watched from the beginning: until all agree on the speed the guest may have left, and on a slow machine be back before anybody looks
-    const gone = a.waitForFunction(() => { const { seats } = /** @type {any} */ (window).game.net.state; return seats.map((s) => s.here).join() === 'true,true,true,false'; }, null, { ...long, polling: 200 });
+    const gone = a.waitForFunction(() => { const { seats } = /** @type {any} */ (window).game.net.state; return ['true,true,true,false', 'true,true,false,true'].includes(seats.map((s) => s.here).join()); }, null, { ...long, polling: 200 });
     // Faster by agreement of all four
     await a.keyboard.press('3'); await tap(b, 'wish-too');
     await expect.poll(async () => (await net(b)).speed, slow).toBe(4);

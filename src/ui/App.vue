@@ -7,6 +7,7 @@ import { BRAND } from '../brand.js';
 import { serverOf } from '../net/address.js';
 import { loadMachine } from '../sim/scripting/machine.js';
 import Icon from './art/Icon.vue';
+import Rising from './art/Rising.vue';
 import SaveSlots from './menu/SaveSlots.vue';
 import SettingsPanel from './menu/SettingsPanel.vue';
 import StartMenu from './menu/StartMenu.vue';
@@ -51,8 +52,8 @@ const anew = { ask() { try { sessionStorage.setItem(ANEW_KEY, '1'); return true;
 
 export default {
   name: 'App',
-  components: { Icon, SaveSlots, SettingsPanel, StartMenu, TipBubble, ...Object.fromEntries(LATER.map((n) => [n, defineAsyncComponent(() => game().then((g) => g.parts[n]))])) },
-  data: () => ({ lion: `${import.meta.env?.BASE_URL ?? './'}brand/lion.svg`, settings, engine: null, hud: null, /** The game was stopped by the button for the settings and goes on after them */ halted: false, /** The offer of a simpler picture was declined */ patient: false, error: '', loading: false, round: 0, settingsOpen: false, pulling: false, frozen: null, offer: '', shop: false, looking: false, saves: [], journey: {}, slots: '', slotNote: '', duelShut: false, /** Nobody does anything: only the world is seen (quiet.js); telling: news come through */ quiet: false, telling: false,
+  components: { Icon, Rising, SaveSlots, SettingsPanel, StartMenu, TipBubble, ...Object.fromEntries(LATER.map((n) => [n, defineAsyncComponent(() => game().then((g) => g.parts[n]))])) },
+  data: () => ({ settings, engine: null, hud: null, /** The game was stopped by the button for the settings and goes on after them */ halted: false, /** The offer of a simpler picture was declined */ patient: false, error: '', loading: false, round: 0, settingsOpen: false, pulling: false, frozen: null, offer: '', shop: false, looking: false, saves: [], journey: {}, slots: '', slotNote: '', duelShut: false, /** Nobody does anything: only the world is seen (quiet.js); telling: news come through */ quiet: false, telling: false,
     /** Playing together (net/index.js, loaded when needed): its components, what Table shows, whether the running game is one, its menu ('', 'menu', 'leave') */
     together: !!serverOf(), parts: null, net: null, shared: false, netMenu: '', rejoin: false, notice: '', /** Somebody would speak, but the player is reaching for the wish */ waits: false, /** The interface has faded out completely */ gone: false }),
   computed: {
@@ -404,7 +405,7 @@ export default {
   </div>
   <DevView v-if="engine && settings.dev && !loading" :engine="engine" @close="closeDev" />
   <button v-if="looking" class="square panel unlook" data-test="unlook" :aria-label="$t('menu.unlook')" @click="unlook"><Icon name="close" /></button>
-  <p v-if="engine && loading" class="veil" role="status"><img class="lion" :src="lion" alt="">{{ $t('menu.loading') }}</p>
+  <p v-if="engine && loading" class="veil" role="status"><Rising />{{ $t('menu.loading') }}</p>
   <TipBubble />
   <p v-if="hud?.broken" class="broken" role="alert">{{ $t('ui.broken') }} {{ hud.broken }}</p>
 </template>

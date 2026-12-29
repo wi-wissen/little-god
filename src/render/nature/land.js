@@ -30,6 +30,8 @@ export const LAYERS = {
 };
 const NAMES = Object.keys(LAYERS), N = NAMES.length, list = Object.values(LAYERS), L = (/** @type {string} */ k) => NAMES.indexOf(k);
 const blank = () => { const t = new T.DataArrayTexture(new Uint8Array([128, 128, 220, 255]), 1, 1, 1); t.needsUpdate = true; return t; };
+/** Shared with the sea and crops. One filtered texel per height sample, in metres. */
+export const landHeight = { value: /** @type {T.DataTexture|null} */ (null) };
 /** uLandOn: 1 when the pictures are in use */
 export const landUniforms = { uLandCol: { value: blank() }, uLandRel: { value: blank() }, uLandOn: { value: 0 } };
 const best = () => pickQuality().tier === 'high';
@@ -92,14 +94,14 @@ const PAINT = ['grass', 'dry', 'forest', 'mud', 'soil', 'clay', 'furrows', 'sand
 const GROUND = `
 vec3 ldNormal = vec3(0.0); float ldNear = uLandOn * (1.0 - smoothstep(LAND_REACH * 0.45, LAND_REACH, eye)); vec2 ldX = dFdx(lq), ldY = dFdy(lq); vec3 ldPx = dFdx(vLandPos), ldPy = dFdy(vLandPos);
 if (uLandOn > 0.5) {
-  float turn = 1.0 - smoothstep(0.1, 0.5, landAlign), w[${W}], rest = 1.0; vec3 lawn = meadow * mix(0.84, 1.14, smoothstep(0.3, 0.7, wide.b)); lawn *= mix(vec3(1.0), vec3(1.36, 1.18, 0.84), pressed * (0.55 + 0.45 * smoothstep(0.35, 0.6, fine.b))); vec4 soft = texture(uLandWay, lq / uLandSize); // r: one value per cell, the rest smooth
+  float turn = 1.0 - smoothstep(0.1, 0.5, landAlign), w[${W}], rest = 1.0; vec3 lawn = meadow * lawnShade(wide); lawn *= mix(vec3(1.0), vec3(1.36, 1.18, 0.84), pressed * (0.55 + 0.45 * smoothstep(0.35, 0.6, fine.b))); vec4 soft = texture(uLandWay, lq / uLandSize); // r: one value per cell, the rest smooth
   float worn = mask.g * smoothstep(0.1, 0.55, mask.g + mid.a * 0.4);
   w[${P('grass')}] = 1.0;
   w[${P('dry')}] = 0.6 * pressed + (1.0 - 0.6 * pressed) * smoothstep(0.15, 0.85, (meadow.r / max(meadow.g, 0.001) - 0.85) * 1.8 + (wide.r - 0.5) * 2.2 + (mid.a - 0.5) * 1.6);
   w[${P('forest')}] = smoothstep(0.25, 0.75, soft.g + (mid.a - 0.5) * 0.7);
   w[${P('mud')}] = smoothstep(0.48, 0.64, mid.a * 0.55 + big.g * 0.45) * (1.0 - smoothstep(0.03, 0.14, steep)) * turn * 0.85;
   w[${P('soil')}] = max(earth, smoothstep(0.6, 0.74, mid.a * 0.7 + big.r * 0.3) * 0.4 * (1.0 - turn) * (1.0 - green) * (1.0 - tallOf(big, mid))); w[${P('clay')}] = max(worn * 0.85, road * (1.0 - slab));
-  w[${P('furrows')}] = smoothstep(0.35, 0.65, soft.b + (fine.r - 0.5) * 0.4); w[${P('sand')}] = sand; w[${P('pebbles')}] = max(sand * 0.85 * smoothstep(0.46, 0.76, big.g * 0.42 + mid.a * 0.42 + fine.r * 0.16 + 0.1 * smoothstep(0.9, 0.2, abs(lh - 0.35))), max(scree, max(brink * smoothstep(0.5, 0.6, fine.r * 0.5 + mid.r * 0.5), footway * 0.4 * smoothstep(0.48, 0.62, fine.a * 0.6 + mid.r * 0.4))));
+  w[${P('furrows')}] = smoothstep(0.35, 0.65, soft.b * mask.g + (fine.r - 0.5) * 0.4); w[${P('sand')}] = sand; w[${P('pebbles')}] = max(sand * 0.85 * smoothstep(0.46, 0.76, big.g * 0.42 + mid.a * 0.42 + fine.r * 0.16 + 0.1 * smoothstep(0.9, 0.2, abs(lh - 0.35))), max(scree, max(brink * smoothstep(0.5, 0.6, fine.r * 0.5 + mid.r * 0.5), footway * 0.4 * smoothstep(0.48, 0.62, fine.a * 0.6 + mid.r * 0.4))));
   w[${P('cliff')}] = rock; w[${P('slabs')}] = slab;
   vec3 good[${W}] = vec3[](lawn, lawn, mix(lawn, uSoil, 0.65) * 0.8, soil * 0.75, clod * (0.8 + 0.3 * mid.g), mix(mix(uPath, uSoil, 0.3), bed, step(0.01, road)), uSoil, beach, mix(beach * 0.68, mix(mix(uStone[0], uStone[1], 0.7), uPath, 0.6 * footway), step(0.01, max(scree, max(brink, footway)) - sand)), stone, slabTone);
   vec3 evil[${W}] = vec3[](mix(moor * (1.0 - 0.3 * pressed), vec3(0.150, 0.118, 0.080), ridge * 0.7), moor * vec3(1.3, 1.1, 0.85), mix(moor, vec3(0.050, 0.026, 0.034), 0.6), vec3(0.026, 0.019, 0.015), mix(vec3(0.031, 0.023, 0.018), vec3(0.020, 0.015, 0.011), footway), mix(vec3(0.052, 0.039, 0.029), bed * 1.15, step(0.01, road)), vec3(0.031, 0.023, 0.018), beach, mix(beach * 0.95, stone * 0.9, step(0.01, max(scree, max(brink, footway)) - sand)), stone, slabTone);

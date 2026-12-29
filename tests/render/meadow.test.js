@@ -6,12 +6,13 @@ import { AlignMap } from '../../src/render/alignMap.js';
 import { PRESETS } from '../../src/render/quality.js';
 import { grassModel, herbModel, swardModel } from '../../src/render/nature/ground.js';
 import { lookOf } from '../../src/render/nature/looks.js';
-import { MEADOW_GLSL, SWARD_GLSL, meadowUniforms, swardUniforms } from '../../src/render/nature/meadow.js';
+import { MEADOW_GLSL, SAMPLE_MEADOW_GLSL, SWARD_GLSL, meadowUniforms, swardUniforms } from '../../src/render/nature/meadow.js';
 import { BlockPool } from '../../src/render/nature/pool.js';
 import { triangles } from '../../src/render/nature/sketch.js';
 import { Sward, bareAt, roadBeside, edgeAt } from '../../src/render/nature/sward.js';
 import { createSky } from '../../src/render/views/sky.js';
-import { createTerrain } from '../../src/render/views/terrain.js';
+import { cropMaterial } from '../../src/render/nature/crops.js';
+import { createTerrain, patchGroundFragment } from '../../src/render/views/terrain.js';
 
 const mask = (size = 512) => ({ size, data: new Uint8Array(size * size * 4) });
 
@@ -27,6 +28,16 @@ describe('one meadow for ground and grass', () => {
       expect(material.userData.thin).toBe(true); expect(s.uniforms.uMeadow).toBe(meadowUniforms.uMeadow);
     }
     expect(new Set([grassModel, swardModel, herbModel].map((m) => m().parts[0].material.customProgramCacheKey())).size).toBe(3);
+  });
+
+  it('bare soil follows the same light and dark patches as the meadow across tile boundaries', () => {
+    const { vertexShader, fragmentShader } = T.ShaderLib.standard, crop = { uniforms: {}, vertexShader, fragmentShader };
+    cropMaterial().onBeforeCompile(crop, null);
+    expect(crop.uniforms.uNoise).toBe(meadowUniforms.uNoise);
+    expect(crop.vertexShader).toContain('vCrop = vec3( cropAt, 1.0 )');
+    expect(crop.fragmentShader).toContain('vec2 lq = vCrop.xy;');
+    for (const shader of [crop.fragmentShader, patchGroundFragment(fragmentShader)]) expect(shader).toContain(SAMPLE_MEADOW_GLSL);
+    expect(crop.fragmentShader).toContain('tone) * lawnShade(wide)');
   });
 
   it('the ground hands over its colours, slopes and roads', () => {

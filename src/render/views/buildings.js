@@ -50,7 +50,7 @@ export function splitOf(model) {
 const SITE = [{ size: 6, h: 5 }, { size: 10, h: 8 }, { size: 16, h: 12 }, { size: 26, h: 18 }];
 const FLOORS = 12; // storeys that the delivered tower knows
 /** What a field shows (bits); near its change both kinds of tiles stand there and the shader swaps them. */
-const NEAR = 1, FAR = 2, EDGE = 4;
+const NEAR = 1, FAR = 2, SCARECROW = 4;
 /** Metres from which houses are drawn in their light version, and below which in full again; great buildings, where the change is seen, later */
 export const LIGHT = { low: [35, 30], medium: [75, 65], high: [85, 75] }, GREAT = { low: [70, 62], medium: [200, 180], high: [240, 220] };
 /** ms while loading for making light versions of what stands close; what is left is made while playing */
@@ -65,7 +65,6 @@ export const STEP = 0.33;
 const HOLD = 0.1, RISE = 1.1, OVER = 0.5;
 /** Level 0 … 4 of the pedestal for a god of this alignment (−1000 … 1000). @param {number} [now] level that stands there: it stays around a border */
 export function pedestalOf(alignment, now) { const k = Math.min(4, Math.abs(alignment) / 250); return now !== undefined && Math.abs(k - now) <= 0.5 + HOLD ? now : Math.round(k); }
-const BANKS = ['field_edge', 'field_corner', 'field_ditch', 'field_scarecrow'];
 /** Where the eye is at the start, seen from the place the land shows first (CameraRig) */
 const START = { y: 61, z: 66 };
 /** Kinds of the same wall that stand mixed */
@@ -156,7 +155,7 @@ export function createBuildings(ctx, models = source) {
   /** Are all pieces of fields there? Without workers they are made at once. */
   function fieldsOf(people, r) {
     if (!threads()) return true;
-    const missing = [0, 1, 2, 3].map((l) => ['field_tile', people, l, 0]).concat(BANKS.map((k) => [k, people, 0, 0])).filter(([k, p, l]) => !delivered(k) || !nearOf(k, p, l));
+    const missing = [0, 1, 2, 3].map((l) => ['field_tile', people, l, 0]).concat([['field_scarecrow', people, 0, 0]]).filter(([k, p, l]) => !delivered(k) || !nearOf(k, p, l));
     r.wants.push(...missing.filter(([k]) => delivered(k)));
     return !missing.length;
   }
@@ -168,7 +167,7 @@ export function createBuildings(ctx, models = source) {
     const near = [];
     for (const b of ctx.sim.all('building')) if (delivered(b.type)) {
       const people = peopleOf(b);
-      if (b.type === 'field') { if (fieldLayout) { for (let l = 0; l < 4; l++) { building('field_tile', people, l); farTile(l); } for (const type of BANKS) building(type, people, 0); } } else if (BUILDINGS[b.type].line) corner(people);
+      if (b.type === 'field') { if (fieldLayout) { for (let l = 0; l < 4; l++) { building('field_tile', people, l); farTile(l); } building('field_scarecrow', people, 0); } } else if (BUILDINGS[b.type].line) corner(people);
     }
     // Scaffolds take a while, too, and are needed with the first site
     if (threads()) SITE.forEach((_, v) => given('scaffold', v));
@@ -209,10 +208,10 @@ export function createBuildings(ctx, models = source) {
       for (const i of next.keys()) levels.set(i, b.crop === undefined ? clamp(Math.floor(ripe / 250), 0, 3) : levels.size < uncut ? 3 : 0);
       list.forEach((tile, i) => {
         const level = levels.get(i), shadow = tile.type === 'field_scarecrow', add = (type, model, fade, name = '') => out.push({ key: `${type}|${people}|${level ?? 0}${name}`, model, y: 0, limit: b.site ? cut(model, r.done) : 0, tile, shadow, fade });
-        if (level === undefined) { if (r.lod & EDGE) add(tile.type, building(tile.type, people, 0), far.edge); return; }
+        if (level === undefined) { if (r.lod & SCARECROW) add(tile.type, building(tile.type, people, 0), far.scarecrow); return; }
         const near = building('field_tile', people, level);
         if (r.lod & NEAR) add('field_tile', near, far.crop);
-        if (r.lod & FAR) { const open = next.get(i).reduce((sum, k, side) => sum | (k < 0 || levels.get(k) < Math.min(level, 2) ? 1 << side : 0), 0); add('field_tile_far', farTile(level, open), -far.crop, `|${open}`); }
+        if (r.lod & FAR) { const open = next.get(i).reduce((sum, k, side) => sum | (k >= 0 && levels.get(k) < Math.min(level, 2) ? 1 << side : 0), 0); add('field_tile_far', farTile(level, open), -far.crop, `|${open}`); }
       });
       return out;
     }
@@ -252,7 +251,7 @@ export function createBuildings(ctx, models = source) {
       const stock = job ? Math.round((job.s.wood * 8) / Math.max(1, job.wood)) * 16 + Math.round((job.s.ore * 8) / Math.max(1, job.ore)) : 0;
       const sign = Math.round(done * 160) + 200 * Math.round(hurt * 24) + 5000 * Math.round((b.ripe ?? 0) / 25) + 250000 * ((b.storeys ?? 0) * 4 + (b.site ? 1 : b.grow ? 2 : b.repair ? 3 : 0)) + (b.type === 'altar' ? 0.01 * unlocked(b).length : 0);
       const place = `${b.type}|${b.x}|${b.z}|${b.rot}|${b.w}|${b.d}`;
-      if (!r) { r = { b, id: b.id, place: '', sign: -1, stock: -1, people: peopleOf(b), align: ctx.align.at(b.x / 1000, b.z / 1000), form: 1, own: [], pairs: [], missing: null, away: false, joy: 0, y: 0, lod: NEAR | EDGE, flip: 0, wants: [], lean: false, lift: 0, last: null, over: null, level: 0 }; if (b.type === 'centre') r.level = pedestalOf(moodOf(b)); measure(r); recs.set(b.id, r); }
+      if (!r) { r = { b, id: b.id, place: '', sign: -1, stock: -1, people: peopleOf(b), align: ctx.align.at(b.x / 1000, b.z / 1000), form: 1, own: [], pairs: [], missing: null, away: false, joy: 0, y: 0, lod: NEAR | SCARECROW, flip: 0, wants: [], lean: false, lift: 0, last: null, over: null, level: 0 }; if (b.type === 'centre') r.level = pedestalOf(moodOf(b)); measure(r); recs.set(b.id, r); }
       r.b = b; r.stamp = stamp;
       if (r.place !== place) { r.place = place; r.k = (Math.imul(b.id, 2654435761) >>> 0) / 4294967296; r.layout = r.next = null; r.flip = outward(b); dirty = true; ground.mark(); }
       if (r.sign !== sign || r.stock !== stock) { r.sign = sign; r.stock = stock; r.done = done; r.hurt = hurt; r.job = job; dirty = true; }
@@ -287,7 +286,7 @@ export function createBuildings(ctx, models = source) {
     const eye = ctx.camera.position;
     for (const r of recs.values()) if (r.b.type === 'field') {
       const { b } = r, d = Math.hypot(b.x / 1000 - eye.x, r.y - eye.y, b.z / 1000 - eye.z), half = Math.hypot(b.w, b.d) / 2000, on = (bit, want, keep) => ((r.lod & bit ? keep : want) ? bit : 0);
-      const lod = on(NEAR, d - half < far.crop + 6, d - half < far.crop + 12) | on(FAR, d + half > far.crop - BAND - 6, d + half > far.crop - BAND - 12) | on(EDGE, d - half < far.edge + 6, d - half < far.edge + 12);
+      const lod = on(NEAR, d - half < far.crop + 6, d - half < far.crop + 12) | on(FAR, d + half > far.crop - BAND - 6, d + half > far.crop - BAND - 12) | on(SCARECROW, d - half < far.scarecrow + 6, d - half < far.scarecrow + 12);
       if (lod !== r.lod) { r.lod = lod; dirty = true; }
     }
   }
@@ -339,10 +338,11 @@ export function createBuildings(ctx, models = source) {
     v2.set(sx, model.delivered && !exact ? clamp(Math.sqrt(sx * sz), 0.8, 1.2) : 1, sz); // keeps the proportions
     return out.compose(v1.set(b.x / 1000, r.y + y, b.z / 1000), q1, v2);
   }
-  /** Something at a place of the footprint. */
+  /** Something at a place of the footprint. Field pieces stand at their own ground height. */
   function at(b, y, x, z, turn, sx, sy, sz) {
     const a = b.rot * TURN, s = Math.sin(a), c = Math.cos(a);
-    return m4.compose(v1.set(b.x / 1000 + x * c + z * s, y, b.z / 1000 - x * s + z * c), q1.setFromAxisAngle(UP, a + turn), v2.set(sx, sy, sz));
+    const px = b.x / 1000 + x * c + z * s, pz = b.z / 1000 - x * s + z * c;
+    return m4.compose(v1.set(px, y ?? heightAt(px, pz), pz), q1.setFromAxisAngle(UP, a + turn), v2.set(sx, sy, sz));
   }
 
   function scaffold(r) {
@@ -442,7 +442,7 @@ export function createBuildings(ctx, models = source) {
       r.y = ctx.sim.terrain.heightAt(b.x, b.z) / 1000; r.form = formOf(a); r.joy = joyOf(a); r.chimneys = null; r.own.length = r.pairs.length = 0; r.missing = null;
       const tilt = r.hurt > 0.45 ? (r.hurt - 0.45) * 0.11 : 0, tone = TONES[b.variant & 7];
       for (const l of layers(r)) {
-        const t = l.tile, matrix = t ? at(b, r.y, t.x, t.z, t.rot, t.sx, 1, t.sz) : matrixOf(r, l.model, l.y, m4, tilt);
+        const t = l.tile, matrix = t ? at(b, null, t.x, t.z, t.rot, t.sx, 1, t.sz) : matrixOf(r, l.model, l.y, m4, tilt);
         if (l.tall > 1) matrix.scale(v2.set(1, l.tall, 1));
         draw(l, matrix, r.form, l.model.delivered ? WHITE : tone, l.limit, r.hurt, !b.site && r.hurt < 0.6, r.own, r);
         if (b.site || l.limit || l.going) continue;
