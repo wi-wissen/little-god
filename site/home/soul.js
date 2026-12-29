@@ -48,7 +48,7 @@ export async function soul(el, { still = false, weak = () => {} } = {}) {
   function size() { W = el.clientWidth; H = el.clientHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); dirty = true; }
   /** alive: how much time passes for the creature itself; with less motion it stands still while its nature changes */
   function draw(dt, alive = dt) {
-    now = still ? want : now + (want - now) * (1 - Math.exp(-dt * 5)); const a = Math.round(now * 300) / 300; if (a !== told) { beast.setAlignment(told = a); dirty = true; }
+    now += (want - now) * (1 - Math.exp(-dt * 5)); const a = Math.round(now * 300) / 300; if (a !== told) { beast.setAlignment(told = a); dirty = true; }
     const soft = Math.min(1, dt * 6); eye.x += (eye.tx - eye.x) * soft; eye.y += (eye.ty - eye.y) * soft; at.copy(cam.position); const far = at.length(); at.x += eye.x * far * 0.55 * Math.cos(VIEW.turn); at.z -= eye.x * far * 0.55 * Math.sin(VIEW.turn); at.y = Math.max(0.3, at.y + eye.y * far * 0.4); beast.lookAt(at);
     beast.update(alive * 0.62) /* what is large moves slowly */; if (!alive) beast.fade(dt); /* its pictures come all the same */ if (dirty) light(); dirty = false; frame(); renderer.render(scene, cam);
   }
