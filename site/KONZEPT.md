@@ -25,3 +25,5 @@ Startseite, Kreaturen, Welt und der Anfang der Anleitung sind **Seiten zum Umbl�
 - Alles Große ist aus dem Spiel. Gemalt sind nur Gesichter und das Titelbild am Ende.
 - Kein Knopf ohne Inhalt: Ein Trailer bekommt seinen Knopf, wenn es ihn gibt.
 - Ohne Skript stehen alle Bilder und Worte untereinander da.
+
+Was für das Aussehen aller Seiten gilt, steht in [README.md](README.md).

@@ -34,7 +34,7 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 | Privacy, legal | Quiet type and nothing else |
 | 404 | The open sea |
 
-- Nothing on any page compares good and evil side by side. The special issue is the exception: a handbook has to show both shapes of a thing (approved by the author with the chapter on buildings).
+- No page compares good and evil side by side, except the special issue: a handbook has to show both shapes of a thing.
 - `how` is the short version and points to the handbook; what needs numbers or tables belongs there.
 - **No shade behind words** outside the decks. Pictures are taken with a calm part for them (`shots.js`): ink on a bright sky, cream on a night. `node scripts/site/contrast.mjs` measures every word on every page against what really lies behind it.
 
@@ -97,9 +97,8 @@ A page is `{ text: { en, de }, body(c) }`, entered in `PAGES` (`shell.js`) and `
 - **Everything is flat.** Buttons are one shape in one colour: no shadow, no gloss, no edge, no frame, and all of them answer the pointer in the same way. No shadow behind pictures either. `tests/site.test.js` looks. Frames only around fields one writes in, and in forced colours.
 - **Pictures that fill the window stand in a deck**, never two of them in the ordinary flow of a page, so no window rests on two halves. `e2e/site.spec.js` turns the wheel, with and without motion, and looks.
 - **While something is loaded** the island rises out of the sea (`src/key/rise.js`): on the first page of the game, over the picture of the start screen and between two lands. Only `transform` moves in it, because the page itself is busy.
-- **Every width counts:** phone, laptop, 24 and 32 inches (2560 × 1300 inside the browser). In a larger window pictures may fill it, but words in columns keep their width. A deck grows as a whole. From 2100 px on things that stood one below the other stand side by side (last block of `site.css`, one in `home.css` and `book.css`).
+- **Every width counts,** from the phone to 32 inches (2560 × 1300 inside the browser). In a larger window pictures may fill it, but words in columns keep their width. A deck grows as a whole. From 2100 px on things that stood one below the other stand side by side.
 - No brown, no orange, no wood on surfaces; no wavy or split edges. `tests/site.test.js` checks colours and contrasts.
-- One idea per page and no two sections in a row with the same composition.
 - What is painted carries the label `drawn`. Everything else comes out of the running game or its models.
 
 ## Pictures
@@ -143,7 +142,6 @@ Two books in the same frame, `site/guide/` and `site/walkthrough/`. A chapter is
 
 - Everything stands in the column of the text; what has `wide` goes over its margin as well.
 - Never type a number of the game. Read it from `src/sim/data/`, see `numbers()` in `guide/buildings.js`.
-- Two or three kinds of pieces per section, and never the same one three times in a row.
 - Pictures `heft-*` in `pictures.js`: `npm run site:pictures heft-villa`. `build: 'villa'` photographs a building alone on a meadow. `act` stages a scene (hand, creature, battle, people at work …, `site/studio/acts.js`), `effect` a miracle.
 - The interface in both languages: `heft-ui-*`, `scripts/site/heft-ui.mjs`. Without a graphics card a large picture takes two to three minutes; `SITE_PORT` lets two runs go side by side, `SITE_RAW` keeps the raw ones.
 - Picture for sharing: a line in `guide/cards.json`, then `npm run site:pictures card`.

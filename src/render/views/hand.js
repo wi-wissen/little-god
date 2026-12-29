@@ -2,6 +2,8 @@
 
 import * as T from 'three';
 import { createHand as createModel } from '../models/hand.js';
+import { playerSkin } from '../models/playerSkin.js';
+import { handLook } from '../handLook.js';
 import { AlignMap } from '../alignMap.js';
 import { sizeOf, surfaceAt } from '../../game/pick.js';
 import { clamp, ss } from '../kit/random.js';
@@ -39,7 +41,14 @@ export { handScale };
 const NEED = { person: 0.38, animal: 0.38, tree: 0.65, pile: 0.6, relic: 0.8, toy: 0.6 };
 export const holdScale = (e, size) => Math.max(size, Math.min(2 * size, e.kind === 'rock' ? 0.7 * sizeOf(e).r : NEED[e.kind] ?? 0));
 
-/** Turn of the hand that holds something: the wrist to the right, so that fingers and faces are seen. Radians (60 degrees) */
+// 5.6 model units span 112 CSS pixels in the study.
+const PIXELS = 20;
+// The mesh is a left hand. First aim it from the lower left, then mirror the
+// entire pose in camera space for the right hand, including the wrist.
+const POINT = new T.Quaternion().setFromEuler(new T.Euler(Math.atan2(6, 8), 0, -2.28, 'ZXY'))
+  .multiply(new T.Quaternion().setFromEuler(new T.Euler(0.13, Math.PI + 2, -0.84, 'YXZ')));
+
+/** Turn of the hand that holds something: the wrist to the chosen side, so that fingers and faces are seen. Radians (60 degrees) */
 export const ASIDE = Math.PI / 3;
 /** How far it turns: fully from a flat view, not at all from high above, where the back of the hand says everything. @param {number} pitch angle down to the hand (radians) */
 export const asideAt = (pitch) => ASIDE * (1 - ss(0.62, 1.05, pitch));
@@ -72,10 +81,10 @@ export function hugAt({ trunk, along, wide }, yaw, out) {
 /** Least angle between the look of the player and the arm: below it one would look onto the end of the wrist, a disc like the lid of a pot. Radians. Around a creature it may be less (ROUND): there the hand lies as the body wants it */
 export const AVERT = 1.42, ROUND = 1.02;
 const W = new T.Vector3(), C = new T.Vector3(), R = new T.Vector3(), Q = new T.Quaternion();
-/** Turns the hand, whatever it does, so far aside that the arm leaves the picture sideways, to the right when both are the same. @param {T.Quaternion} q of the hand, changed @param {T.Vector3} eye from the hand to the camera @param {number} [least] */
-export function avert(q, eye, least = AVERT) {
+/** Turns the hand, whatever it does, so the wrist is seen from the side. @param {T.Quaternion} q of the hand, changed @param {T.Vector3} eye from the hand to the camera @param {number} [least] @param {number} [side] */
+export function avert(q, eye, least = AVERT, side = 1) {
   C.copy(eye).normalize(); W.set(0, 0, -1).applyQuaternion(q); const angle = Math.acos(clamp(W.dot(C), -1, 1)), turn = least - angle + 0.12; if (turn <= 0) return q;
-  R.set(C.z, 0, -C.x); if (R.lengthSq() < 1e-6) R.set(1, 0, 0); R.normalize();
+  R.set(C.z, 0, -C.x); if (R.lengthSq() < 1e-6) R.set(1, 0, 0); R.normalize().multiplyScalar(side);
   W.addScaledVector(C, -W.dot(C)).addScaledVector(R, 0.4 * (1 - ss(0.2, 0.9, angle))); if (W.lengthSq() < 1e-6) W.copy(R);
   // eases in: nothing jerks where it begins
   const to = angle + (turn < 0.24 ? (turn * turn) / 0.48 : turn - 0.12); R.set(0, 0, -1).applyQuaternion(q); W.normalize().multiplyScalar(Math.sin(to)).addScaledVector(C, Math.cos(to));
@@ -113,7 +122,7 @@ export function hullOf(object, most = { skin: 110, metal: 36 }) {
 }
 
 export function createHand(ctx) {
-  const model = createModel(), root = new T.Group(), geometry = discGeometry();
+  const model = createModel(playerSkin), root = new T.Group(), geometry = discGeometry();
   const material = new T.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: T.DoubleSide,
     uniforms: { uGood: { value: 1 }, uHeight: { value: 0 }, uStay: { value: 0 }, uShow: { value: 1 } },
@@ -133,13 +142,26 @@ export function createHand(ctx) {
   const mark = new T.Mesh(geometry, material);
   mark.frustumCulled = false;
   mark.renderOrder = 2;
-  root.add(model.object);
+  const mirror = new T.Group(), index = model.object.getObjectByName('f02');
+  root.add(mirror); mirror.add(model.object);
+
+  // The world root stays on the ray for terrain clearance and the ground mark.
+  // Project relative to the moving pad so breathing never shifts the hit.
+  function point(camera, pointer, room) {
+    const { cursor, pad } = model.look;
+    const h = ctx.world?.size?.[1] || 900, w = h * camera.aspect;
+    const edge = Math.min((1 + pointer.ny) * h / 2 / 90, (1 - Math.abs(pointer.nx)) * w / 2 / 55);
+    const pixels = PIXELS * Math.min(room, Math.max(0, edge));
+    cursor.set(pointer.nx, pointer.ny, 2 * pixels / w, 2 * pixels / h);
+    const tip = index.localToWorld(probe.set(-0.06, 0, 0.56)).applyMatrix4(camera.matrixWorldInverse);
+    pad.set(tip.x, tip.y, tip.z, 1 / root.scale.x);
+  }
   root.rotation.order = 'YXZ';
   root.visible = mark.visible = false;
   ctx.scene.add(root, mark);
   const last = new T.Vector3(), speed = new T.Vector3();
   const m4 = new T.Matrix4(), q = new T.Quaternion(), at3 = new T.Vector3(), s3 = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
-  const hull = hullOf(model.object), probe = new T.Vector3(), from = new T.Vector3(), pivot = new T.Vector3(), axis = new T.Vector3(), q0 = new T.Quaternion(), turned = new T.Quaternion(), p0 = new T.Vector3();
+  const hull = hullOf(root), probe = new T.Vector3(), from = new T.Vector3(), pivot = new T.Vector3(), axis = new T.Vector3(), q0 = new T.Quaternion(), turned = new T.Quaternion(), p0 = new T.Vector3();
   /** 1: there, 0: gone; room at the edge of the picture; how far the arm is raised over a slope (radians) */
   let there = 0, room = 1, raised = 0, grow = 1;
 
@@ -203,20 +225,27 @@ export function createHand(ctx) {
         // shrinks away softly where it was, and is back at once
         if (!fresh) { unload(); fresh = true; }
         const was = there; there = Math.max(0, there - Math.max(0, dt) / GONE_S);
-        root.visible = mark.visible = there > 0; if (was > 0) { root.scale.multiplyScalar(there / was); material.uniforms.uShow.value = there; }
+        root.visible = mark.visible = there > 0; if (was > 0) { root.scale.multiplyScalar(there / was); material.uniforms.uShow.value = there;
+          const { cursor } = model.look;
+          if (cursor.z > 0 && there > 0) point(camera, { nx: cursor.x, ny: cursor.y }, room * there); }
         return;
       }
       there = 1;
       const at = hand.at ?? hand, dx = at.x - camera.position.x, dy = at.y - camera.position.y, dz = at.z - camera.position.z;
+      const direction = handLook.side === 'left' ? -1 : 1;
+      const pointer = hand.turn === undefined && !hand.holding && (hand.pose === 'open' || hand.pose === 'point') && hand.cursor;
       const empty = handScale(Math.hypot(dx, dy, dz)) * (hand.big ?? 1), yaw = Math.atan2(dx, dz); // big, turn: only for posed pictures (site/studio)
       // Only what is seen: aiming, setting down and throwing go by hand.at. The turn hangs on the camera and glides, so nothing jerks when the view swings
       const e = hand.turn === undefined && hand.holding && hand.free !== true ? sim.get(hand.holding) : null, hy = e ? hungAt(hand, e, sim) : hand.y, grasp = e ? graspOf(e) : null, glide = fresh ? 1 : 1 - Math.exp(-Math.max(0, dt) * 9);
       grow += ((e ? holdScale(e, empty) / empty : 1) - grow) * glide; const size = empty * grow;
-      aside += ((e ? asideAt(Math.atan2(-dy, Math.hypot(dx, dz))) : 0) - aside) * glide;
+      aside += ((e ? direction * asideAt(Math.atan2(-dy, Math.hypot(dx, dz))) : 0) - aside) * glide;
       if (grasp !== null) { if (e.kind === 'animal') gripAt(e, sim.tick, size, yaw + aside, grip); else grip.set(0, grasp, 0); reach.set(at.x - hand.x - grip.x, at.y - hy - grip.y, at.z - hand.z - grip.z); }
       if (hand.free) near = 0; else near += ((grasp === null ? 0 : 1) - near) * glide; // a free hand is under the pointer at once
       root.position.set(at.x - reach.x * near, at.y - reach.y * near, at.z - reach.z * near);
       root.scale.setScalar(size);
+      model.object.quaternion.identity();
+      mirror.scale.x = -direction;
+      model.look.cursor.set(0, 0, 0, 0);
       if (fresh || dt <= 0) { speed.set(0, 0, 0); fresh = false; } else {
         const k = 1 - Math.exp(-dt * 10);
         speed.x += ((at.x - last.x) / dt - speed.x) * k; speed.z += ((at.z - last.z) / dt - speed.z) * k;
@@ -229,15 +258,21 @@ export function createHand(ctx) {
       const body = hand.pose === 'hold' ? ctx.world?.bodies?.get(hand.hugs) : null; if (body) { hugAt(body, yaw, hug); wide = hugScale(body.wide); }
       around = body && hand.still ? 1 : clamp(around + (body ? 3.5 : -5) * Math.max(0, dt)); // still: only for posed pictures
       if (around > 0) { const k = ss(0, 1, around); root.position.lerp(hug.at, k); root.quaternion.slerp(hug.q, k); root.scale.setScalar(size + (wide - size) * k); }
-      if (hand.turn === undefined && (!e || around > 0)) avert(root.quaternion, hug.eye.copy(camera.position).sub(root.position), AVERT + (ROUND - AVERT) * ss(0, 1, around));
+      if (hand.turn === undefined && (!e || around > 0)) avert(root.quaternion, hug.eye.copy(camera.position).sub(root.position), AVERT + (ROUND - AVERT) * ss(0, 1, around), direction);
       const good = AlignMap.of(sim.gods[selfOf(ctx)]), above = at.y - surfaceAt(sim.terrain, at.x, at.z);
-      model.setPose(hand.pose === 'hold' && !body ? 'open' : hand.pose);
+      model.setPose(pointer ? 'cursor' : hand.pose === 'hold' && !body ? 'open' : hand.pose);
       model.setAlignment(good);
       model.update(dt);
+      model.look.update(good);
+      if (pointer) {
+        root.quaternion.copy(camera.quaternion);
+        model.object.quaternion.copy(POINT);
+      }
       hull.refresh(good); clear(hand.free ?? !e, root.scale.x, dt);
       // at the edge it gets smaller instead of being cut off
       const goal = hand.fit ?? 1; room = goal > room ? goal : room + (goal - room) * (1 - Math.exp(-Math.max(0, dt) * 25)); if (room < 0.05) room = 0;
       root.scale.multiplyScalar(room); root.visible = mark.visible = room > 0; material.uniforms.uShow.value = Math.min(1, room * 1.5);
+      if (pointer && room > 0) point(camera, pointer, room);
       material.uniforms.uGood.value = good; material.uniforms.uStay.value = hand.stay ?? 0;
       material.uniforms.uHeight.value = clamp(above / 10);
       const spot = hand.mark ?? at; drape(spot.x, spot.z, 1.7 * size);
