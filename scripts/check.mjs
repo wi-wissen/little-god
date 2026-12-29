@@ -1,4 +1,4 @@
-// Everything that must be green before a push. Unit tests and build run side by side, then the browser specs.
+// All checks; when to run which: CONTRIBUTING.md. Unit tests and build run side by side, then the browser specs.
 // npm run check            all browser specs      npm run check -- stage1   only matching specs      npm run check -- --no-e2e
 
 import { spawn } from 'node:child_process';

@@ -12,8 +12,12 @@ npm run dev                       # http://localhost:5173, the game itself at /p
 npm run check                     # unit tests, build and browser tests
 ```
 
-While working, `npm run check -- --no-e2e` (unit tests and build) and the browser tests of what you touched are enough: `npm run check -- stage1` runs those whose file name matches.
-Everything runs once before a larger change goes to `main`, because `main` is published at once; without a graphics card that takes about an hour.
+How much to run (times without a graphics card, on four cores):
+
+- **While working:** the tests of what you touched, `npx vitest run tests/sim/army.test.js` or `npx playwright test stage1 --trace off`.
+- **Before merging into `main`:** `npm run check -- --no-e2e`, all unit tests and the build, about 25 minutes.
+- **Before a larger change goes to `main`:** `npm run check`, with all browser tests about an hour more. `main` is published at once.
+
 Tests that need the multiplayer server are skipped when it is not there (`ROOMS_DIR` names its folder).
 
 ## What it is made of
