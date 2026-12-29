@@ -2,7 +2,7 @@
 # Whoever does something early is not asked for it again: what was said for the sake of a step (of=) falls silent with it.
 
 # The steps come one after the other: each waits for all before it, and no clock ever begins one. Whoever takes long gets help instead
-# (.tip, astray, planks). At most three lines are said in a row; what is left waits for a pause or for the next thing the player does.
+# (.tip, misplaced, planks). At most three lines are said in a row; what is left waits for a pause or for the next thing the player does.
 first2 = all_of(done("t1"), done("t2"))
 first3 = all_of(first2, done("t3"))
 first4 = all_of(first3, done("t4"))
@@ -33,7 +33,7 @@ event("stands", near("relic:table", "Psquare", 9) == 1)
 # (said the other way round, so that the book does not count two parts)
 step("t1", not any_of(near("relic:table", "Psquare", 9) == 0, all_of(near("who:mira", "who:oda", 5) == 0, since("stands") < "5s")), give_tribute(1000, "bronze"), spawn("relic:bowl", "relic:table"), scene("l1.return"),
      deed("go", "mira", "relic:table"), deed("go", "oda", "relic:table"), when=any_of(done("pray"), done("lifted")), at="relic:table", to="Psquare", stuck=near("relic:table", "Ptable", 8) == 1)
-event("astray", lasting(all_of(not held("relic:table"), near("relic:table", "Psquare", 9) == 0), "20s"), say("l1.astray", of="t1"), when=done("lifted"), until=done("t1"), again="90s")
+event("misplaced", lasting(all_of(not held("relic:table"), near("relic:table", "Psquare", 9) == 0), "20s"), say("l1.astray", of="t1"), when=done("lifted"), until=done("t1"), again="90s")
 
 # ---------- wood for the new house ----------
 event("told", any_of(heard("l1.return3"), since("t1") >= "25s"), when=done("t1"))

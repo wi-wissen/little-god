@@ -74,7 +74,7 @@ describe('the first wonder', () => {
   });
   it('beside the square does not count, and after a while somebody says so; the circle that is shown is the one that counts', () => {
     const g = begin().go(20); g.lift(g.table()); const { Psquare } = g.sim.def.places, r = questsOf(g.sim).find((q) => q.id === 't1').points.find((p) => p.id === 'square'); expect(r).toMatchObject({ x: Psquare.x, z: Psquare.z, to: 1, r: 9 * M });
-    g.put(r.x, r.z + r.r + M); g.go(150); expect(g.is('t1')).toBe(false); expect(g.said).not.toContain('l1.astray'); g.go(100); expect(g.said).toContain('l1.astray'); expect(g.is('t1')).toBe(false);
+    g.put(r.x, r.z + r.r + M); g.go(150); expect(g.is('t1')).toBe(false); expect(g.said).not.toContain('l1.astray'); g.go(100); expect(g.said.filter((l) => l === 'l1.astray')).toHaveLength(1); expect(g.is('t1')).toBe(false);
     g.lift(g.table()); g.put(r.x, r.z + r.r - 300); g.until(() => g.is('t1'), 60);
   });
 });
@@ -95,7 +95,7 @@ describe('how to get about', () => {
   it('nonsense is refused', () => { const { sim } = begin().go(5); for (const more of [{ move: -1 }, { turn: 0.5 }, { zoom: 1e9 }]) expect(sim.check({ type: 'steer', god: 0, ...more })).toBe('err.number'); });
   it('a game from before the lessons goes on without them', () => {
     const g = begin().go(20); g.do('skipSteps'); g.go(30); const save = JSON.parse(JSON.stringify(saveGame(g.sim))), rows = save.state?.sys?.goals?.rows ?? save.sys?.goals?.rows; expect(rows?.t1.s).toBe(1);
-    for (const id of ['t01', 't02', 't03', 'soot', 'pray', 'asleep', 'astray', 'told', 'planks', 'harvest', 'hailed', 'doubts']) delete rows[id];
+    for (const id of ['t01', 't02', 't03', 'soot', 'pray', 'asleep', 'misplaced', 'told', 'planks', 'harvest', 'hailed', 'doubts']) delete rows[id];
     const again = loadGame(save), said = []; for (let i = 0; i < 600; i++) { again.step(); for (const e of again.events) if (e.type === 'say') said.push(e.line); }
     expect(questsOf(again).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']); expect(said).toEqual(['l1.t1.tip']);
   });
