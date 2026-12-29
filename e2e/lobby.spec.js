@@ -159,7 +159,7 @@ test.describe('with the real server', () => {
     await named('region', 'Play together');
     await expect(id(page, 'ready')).toBeVisible(slow);
     expect(await focus()).toBe('H2');
-    await named('region', 'Your god'); await named('group', 'Colour'); await named('button', 'Blue'); await named('button', 'Wolf');
+    await named('region', 'Your god'); await named('group', 'Colour'); await named('button', 'Blue'); await named('button', 'Red deer');
     // Leaving gives the focus back to the entry one came from
     await go('lobby-leave');
     await expect.poll(focus).toBe('together');

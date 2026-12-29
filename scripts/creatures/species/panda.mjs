@@ -97,8 +97,16 @@ export const shag = {
 
 export function hard(A, list) {
   const age = ages.indexOf(A);
+  const nails = claws(list, [10, 13, 19][age], [3.2, 4, 4.7][age], 0.58, ['#694b41', '#281914']);
+  // The skin rounds off the toes when fitting the drawing. Seat the
+  // foreclaws deep enough to follow the paw even when he raises it.
+  for (const nail of nails) if (nail.bone.startsWith('fing')) {
+    const [root, middle] = nail.line;
+    nail.line[0] = root.map((v, i) => v + 1.65 * (v - middle[i]));
+    nail.size[0] = 0.76;
+  }
   // Only short, flat teeth behind the lower lip. The upper jaw has a smooth palate.
-  return [...claws(list, [10, 13, 19][age], [3.2, 4, 4.7][age], 0.58, ['#694b41', '#281914']),
+  return [...nails,
     ...mouth(A, list, { set: 'cow', inset: 0.33, tongue: 0.92, young: [1, 0.5, 0][age] })];
 }
 export const eyes = {
