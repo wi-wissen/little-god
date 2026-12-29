@@ -25,7 +25,7 @@ void main() {
 `).replace(/#include <[^>]+>/g, '');
 
 for (const detail of [false, true]) test(`zoom softens the edges of roads and paths while keeping their centres solid (${detail ? 'detailed' : 'simple'})`, async ({ page }) => {
-  const [centre, inner, outer, wildCentre, wildEdge, keptEdge] = await page.evaluate((source) => {
+  const [centre, inner, outer, wildCentre, wildEdge, keptEdge, bend] = await page.evaluate((source) => {
     const canvas = document.createElement('canvas'); canvas.width = 401; canvas.height = 1;
     const gl = canvas.getContext('webgl2'), program = gl.createProgram();
     function attach(type, code) {
@@ -54,7 +54,8 @@ for (const detail of [false, true]) test(`zoom softens the edges of roads and pa
     // Sample the centre, then just inside and outside the rim. A higher neighbour
     // moves the crest of the path away from the sample without changing its traffic.
     function sample(lane, neighbour, care = 0) {
-      map(1, 'uMask', 1, [lane, 0, 0, 0]);
+      const row = Array.isArray(lane) ? lane : [lane];
+      map(1, 'uMask', row.length, row.flatMap(value => [value, 0, 0, 0]));
       map(2, 'uTrail', 3, [0, 0, 0, 0, 180, care, 0, 0, neighbour, 0, 0, 0]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       const out = new Uint8Array(canvas.width * 4);
@@ -64,10 +65,17 @@ for (const detail of [false, true]) test(`zoom softens the edges of roads and pa
     const plain = [sample(200, 0), sample(128, 112), sample(82, 160)];
     // The same patch of growth at the centre, at a rural verge and at a tended verge.
     map(0, 'uNoise', 1, [230, 128, 128, 128]);
-    return [...plain, sample(200, 0), sample(128, 112), sample(128, 112, 255)];
+    const verges = [sample(200, 0), sample(128, 112), sample(128, 112, 255)];
+    // The undisturbed map is empty under the sample. The bend moves the road
+    // one texel into it, while the path edge wanders away by 0.2 metres.
+    map(0, 'uNoise', 1, [230, 128, 128, 255]);
+    const bend = sample([0, 0, 0, 0, 0, 200, 200, 200, 200], 112);
+    return [...plain, ...verges, bend];
   }, detail ? '#define LAND_DETAIL\n' + fragment : fragment);
 
   for (const d of [250, 400]) {
+    expect(bend[4 * d], 'road follows the bend').toBe(centre[4 * d]);
+    expect(bend[4 * d + 1], 'path keeps its offset').toBeLessThan(inner[4 * d + 1] - 50);
     expect(wildCentre[4 * d]).toBe(centre[4 * d]);
     expect(wildEdge[4 * d]).toBeLessThan(keptEdge[4 * d]);
     expect(keptEdge[4 * d]).toBeLessThan(inner[4 * d]);

@@ -161,7 +161,7 @@ if (trail.r > 0.05) {
   float low = 0.5 * (xx + zz) - length(vec2(0.5 * (xx - zz), xz)); vec2 across = abs(low - xx) > abs(low - zz) ? vec2(xz, low - xx) : vec2(low - zz, xz);
   beside = 2.0 * abs(dot(0.5 * vec2(o - w, s - n), across)) / max(length(across) * max(-low, 0.0001), 0.000001);
   float there = smoothstep(0.012, 0.05, -low / trail.r), wide = 0.26 + 0.30 * smoothstep(0.2, 0.8, trail.r);
-  float off = beside + ((fine.r - 0.5) * 0.7 + (fine.g - 0.5) * 0.45 + (mid.a - 0.5) * 0.4) * (1.0 - 0.5 * waySoftness);
+  float off = beside + (fine.r - 0.5) * 0.7 + (fine.g - 0.5) * 0.45 + (mid.a - 0.5) * 0.4;
   pressed = there * (1.0 - smoothstep(wide + 0.35, wide + 1.1, off)) * smoothstep(0.05, 0.12, trail.r);
   footway = there * (1.0 - smoothstep(wide - 0.08 - 0.24 * waySoftness, wide + 0.18 + 0.44 * waySoftness, off)) * smoothstep(0.22, 0.40, trail.r + (fine.a - 0.5) * 0.16);
 }
@@ -262,10 +262,8 @@ col = mix(col, mix(${glsl('#f3efe8')}, ${glsl('#8f8c85')}, e), snow);
 
 // Roads, built or given by the land: irregular slabs in packed earth. Every stone is there as a whole or not at all, which its middle decides, so the edge is made of stones.
 // Two worn ruts, moss and grass between them and in the joints; dense and tidy in town, with gaps far outside
-// The road map is already filtered across seven cells. Far away it supplies the same
-// centre line without the extra samples for close bends and individual stones.
-float lane = mask.r;
-if (waySoftness < 1.0) lane = mix(laneOf(lq, mid), lane, waySoftness);
+// Keep the bends at every distance. Only the shoulders soften with zoom.
+float lane = laneOf(lq, mid);
 float edge = lane + (mid.a - 0.5) * 0.16 + (fine.r - 0.5) * 0.22;
 float road = smoothstep(0.36 - 0.15 * waySoftness, 0.46 + 0.21 * waySoftness, edge);
 float rut = 0.0, slab = 0.0, wear = smoothstep(60.0, 165.0, eye);
@@ -310,7 +308,7 @@ ${[-1, 0, 1].flatMap((z) => [-1, 0, 1].map((x) => `    { vec2 c = cell + vec2(${
   slabTone = mix(slabTone * (1.0 - 0.17 * rut), mix(slabTone, col, 0.55), 0.5 * moss * smoothstep(0.4, 0.6, mid.g * 0.5 + fine.a * 0.5));
   // The tracks stay compacted while grass takes root between them.
   slabTone = mix(slabTone, col, wear * 0.42 * middle * moss * (1.0 - court));
-  slabTone *= 1.0 - wear * rut * (0.10 + 0.20 * mid.a);
+  slabTone *= 1.0 - wear * rut * (0.04 + 0.08 * mid.a);
   // Grass has closed over the bed where nobody drives
   road = max(slab, road * (1.0 - 0.7 * moss * (1.0 - rut)));
 }
