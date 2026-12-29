@@ -13,7 +13,7 @@ import { deed } from './alignment.js';
 import { launch, massOf, stopFlight, limitSpeed, groundOf, onLand } from './physics.js';
 import { eachHook } from './hooks.js';
 import * as flora from './flora.js';
-import { reach } from './influence.js';
+import { divineRange, reach } from './influence.js';
 
 /** May the god act at this place? Everywhere until the influence map exists. */
 export function mayAct(sim, god, x, z) {
@@ -60,7 +60,7 @@ function scoopError(sim, god, e) {
   if (e.kind === 'building' ? edgeDist(e, h.x, h.z) > HAND.scoopReach : !within(h, e, HAND.scoopReach)) return 'err.hand.far';
   if (e.kind === 'pile') return reach(sim, god.id, e.x, e.z) ? null : 'err.influence';
   // Harvesting needs the own land, without the moment of grace; fields also the own town
-  return mayAct(sim, god.id, e.x, e.z) && (e.kind !== 'building' || sim.get(e.town)?.god === god.id) ? null : 'err.influence';
+  return divineRange(sim, god.id, e.x, e.z) && (e.kind !== 'building' || sim.get(e.town)?.god === god.id) ? null : 'err.influence';
 }
 
 /** Lay down resources: they join piles nearby or form new ones; in water they are lost. */

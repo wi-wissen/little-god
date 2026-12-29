@@ -74,7 +74,7 @@ export function createNature(ctx) {
   let look = lookOf(ctx.sim.def);
   /** A tree keeps the kind it had when it was first seen, wherever it is carried. */
   const typeOf = (e, r) => (e.kind === 'tree' ? r?.type ?? drawnKind(ctx.sim, e, look) : e.kind === 'rock' ? 'rock' : RESOURCES.includes(e.res) ? e.res : 'food');
-  const scaleOf = (r) => (r.kind === 'pile' ? pileSize(Math.max(1, r.shown)).scale * (r.born ?? 1) : (r.shown / 1000) * (r.born ?? 1));
+  const scaleOf = (r) => (r.kind === 'pile' ? pileSize(Math.max(1, r.shown)).scale * (r.born ?? 1) : (r.shown / 1000) * (r.e.elder !== undefined ? 1.65 : 1) * (r.born ?? 1));
   const setYaw = (r, e) => { r.rot = e.rot; r.yaw = r.kind === 'pile' ? share(r.id) * 6.28 : e.rot * TURN; };
 
   /** Pose at rest: c = height of the turning point in the model, lift = its height above the place, both times the scale. */

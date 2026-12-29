@@ -72,7 +72,7 @@ export const WALLS = [
   ...wall({ name: 'evening', land: 'city', good: 1, ticks: 202, without: ['highrise'], day: 0.72, fov: 40, from: [36.4, 2.6, 36.4], to: [6.9, 7.1, 27.2], beasts: [{ kind: 'lion', grow: 1, at: [14, 0, 20], turn: 0.95, act: 'idle', time: 2, petted: true, look: [28, 1.2, 33] }], folk: [{ id: 'mira-9', at: [25.4, 0, 32.4], turn: -2.1, act: 'wave', look: [14, 10, 20], time: 1.2 }], hand: { at: [15.4, 12.4, 19], turn: [0.6, -1, 0.3], scale: 1.5, pose: 'stroke' }, tall: { fov: 60, to: [12.4, 8.4, 21] } }),
   ...wall({ ...MEADOW, ...FAR, name: 'five', beasts: BIG, tall: { ...FAR_TALL, fov: 70, beasts: BIG_TALL } }),
   ...wall({ ...SEA, name: 'sea', land: 'lindra', day: 0.05, fov: 34, from: [30, 7, 322], to: [-6, 15, 0], tall: { fov: 46, from: [0, 7, 322], to: [-36, 24, 0] } }),
-  ...wall({ name: 'wonder', land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'volcano', at: [14, -6], ticks: 110 }, fov: 44, from: [62, 14, 40], to: [4, 14, -4], tall: { fov: 60, to: [10, 14, -4] } }),
+  ...wall({ name: 'wonder', land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'worldtree', at: [14, -6], ticks: 95 }, fov: 44, from: [58, 22, 66], to: [12, 24, -4], tall: { fov: 60, to: [14, 24, -6] } }),
 ];
 /** Pictures for the special issue on paper: large, kept beside the site in site/extras/paper/, never served */
 export const PAPER = [

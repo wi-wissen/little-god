@@ -44,7 +44,7 @@
 
 **Flaum**  »Bring Anjus Plan zum Altar. Mit der Sirene kannst du Angreifer auf deine Seite holen.«  ·  `l6.q1.f`
 
-**Ruß**  »Bring Rakos Plan zum Altar. Ein Erdbeben am Rand der Stadt reißt die Mauer auf.«  ·  `l6.q1.r`
+**Ruß**  »Bring Rakos Plan zum Altar. Der Höllenschlund am Rand der Stadt reißt die Mauer auf.«  ·  `l6.q1.r`
 
 **Gut** · *Du bringst Anjus Plan an den Altar. Ihr könnt die Sirene jetzt bauen. Rako bleibt neben seiner Schwester stehen.*
 
@@ -60,7 +60,7 @@
 
 **Ioshi**  »Die Sirene singt bis ans andere Ufer. Meine Leute singen schon mit.«  ·  `l6.e3g`
 
-*Erdbebenbau errichtet.*
+*Höllenschlund errichtet.*
 
 **Ioshi**  »Meine Vasen haben eben alle zugleich genickt. Was habt ihr da gebaut?«  ·  `l6.e3b`
 

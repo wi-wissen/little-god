@@ -171,9 +171,9 @@ Ges. = Gesinnung beim Setzen.
 | Mauer / befestigt je 10 m | 0 | 50 / 150 | | 0 / 100 000 | 10 / 20 | 0 | 0 | Sicherheit, erhöht den Eindruck |
 | Torhaus, Straße | 0 | 0 | | 0 | 0 | 0 | 0 | |
 | Wunderbau Sirene | 7000 | 4000 | 40 | 400 000 | 3000 | 120 | + | siehe 8 |
-| … Erdbeben | 8000 | 4000 | 40 | 600 000 | 3000 | 120 | − | |
-| … Wirbelsturm | 9000 | 4000 | 40 | 800 000 | 3000 | 120 | − | |
-| … Vulkan | 10 000 | 4000 | 40 | 1 000 000 | 3000 | 120 | − | |
+| … Höllenschlund | 8000 | 4000 | 40 | 600 000 | 3000 | 120 | − | |
+| … Hagelsturm | 9000 | 4000 | 40 | 800 000 | 3000 | 120 | − | |
+| … Sonnendom | 10 000 | 4000 | 40 | 1 000 000 | 3000 | 120 | + | |
 
 Von Anfang an frei: Villa, Gehege, Altar, Feld, Lager, Straße, Mauer, Tor. Alles andere kostet einmalig Tribut.
 
@@ -247,10 +247,17 @@ starker Regen nach einigen Sekunden, weil sie noch kein Dach hat; geliefertes Ho
 
 | Großes Wunder | Wirkung |
 |---|---|
-| Sirene | feindliche **Soldaten** werden friedliche Bewohner, die Wohnraum brauchen, dazu je Sekunde ein **Einwohner**; Umkreis 40, das einzige gute |
-| Erdbeben | Spalte von 80 m verschluckt, was im Weg steht |
-| Wirbelsturm | 40 s, schleudert Dinge hoch |
-| Vulkan | Lavaregen, 90 s, mit Wasser kühlbar |
+| Sirene | feindliche **Soldaten** werden friedliche Bewohner, die Wohnraum brauchen, dazu je Sekunde ein **Einwohner**; Umkreis 40 m |
+| Höllenschlund | 80 m lange, 7 m breite Spalte, in 8 Abschnitten geöffnet. Gebäude und lose Dinge versinken, Kreaturen verlieren bis zu 35 % ihrer Lebenskraft. Nach 15 s schließt sich der Boden in 4 Schritten bis auf eine dunkle, begehbare Mulde. |
+| Hagelsturm | Geradeaus bis zum Kartenrand, höchstens 40 s mit 3 m/s, Radius 16 m. Jede Sekunde 12 bis 52 Schaden, zunehmend. Auch eigene Leute, Soldaten, Kreaturen, Häuser und Felder werden getroffen. Menschen im Freien versuchen bis zu zehn Sekunden vor dem Hagel seitlich auszuweichen und warten, bis der Sturm vorbei ist. Ein Dach schützt Menschen, ein Schild fängt Schaden ab. Ein voller Treffer kostet 10 Prozentpunkte Reife und den entsprechenden Teil der Ernte. Löscht Brände. |
+| Weltenbaum | Der Sonnendom öffnet sich bei voller Ladung. Nach der Vorwarnung wirkt der Baum 5 Minuten in 70 m Umkreis. Hand und normale Wunder erreichen freies Land, ohne Baurecht und ohne fremde Grenzen zu verändern. Eigene und verbündete Menschen und Soldaten heilen 2 LP pro Sekunde, Kreaturen 12. Felder gewinnen zusätzlich 4 und verwurzelte Bäume 2 Promille pro Sekunde. Die Wirkung desselben Gottes stapelt sich nicht. |
+
+Alle vier haben 10 s Vorwarnung. Höllenschlund und Hagelsturm lassen sich durch Ziehen ausrichten. Der Zielpunkt des Höllenschlunds ist die Mitte, der des Hagels der Anfang der Bahn.
+Im freien Spiel nutzen Computergötter geladene Wunder gegen feindliche Städte oder Truppen und setzen den Weltenbaum zur Unterstützung ihrer Truppen oder Felder ein. Sie zahlen dieselben Kosten.
+
+Kreaturen, Katapulte und Feuer können den Weltenbaum zerstören (2400 LP). Wasser löscht den Brand. Mit dem Tod endet die Wirkung sofort. Nach regulärem Ablauf bleibt bei freiem Platz eine Eiche. Höchstens drei Eichen je Gott behalten die besondere Größe, der Holzertrag bleibt normal.
+
+Spielstände der Version 1 übernehmen Baupläne, Baustellen und Ladung. Aus Wirbelsturm wird Hagelsturm, aus dem beschwörbaren Vulkan der Sonnendom. Laufende Stürme setzen ihren Weg als Hagel fort, beschworene Ausbrüche enden beim Laden. Bestehende Geländeänderungen und der natürliche Vulkan in Land 7 und 8 bleiben erhalten.
 
 ## 9. Gesinnung
 
@@ -283,7 +290,7 @@ aus den Regeln:
 | Stärke | Zulauf, Wachstum, Zufriedenheit | Leistung durch Pfähle, Höhlen und Gefängnis, Heer, Tempo |
 | Mana | stetig durch Beter und Tempel | in Stößen durch Opfer |
 | Eindruck | Schönheit, Vielfalt, Bäume, Lage | Größe: Wolkenkratzer, Wunderbauten |
-| Großes Wunder | Sirene | Erdbeben, Wirbelsturm, Vulkan |
+| Großes Wunder | Sirene, Weltenbaum | Höllenschlund, Hagelsturm |
 | Preis | langsam im Krieg | wenig Geburten, Aufruhr |
 
 Berater, Lob, Musik, Aufträge und ein eigenes Ende gibt es für beide. Das Spiel tadelt den bösen Spieler nicht.

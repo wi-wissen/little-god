@@ -7146,7 +7146,7 @@
             },
             {
               "typ": "regie",
-              "text": "Am Altar ist Platz für einen Plan. Bei Berührung jedes Blatts wird seine Wirkung sichtbar. Die Sirene lockt Angreifer auf deine Seite. Das Erdbeben beginnt am eigenen Bauwerk und kann in Reichweite Mauern beschädigen. Die Entscheidung schaltet genau einen Bauplan frei. Die Folgen des späteren Einsatzes zählen für die Gesinnung."
+              "text": "Am Altar ist Platz für einen Plan. Bei Berührung jedes Blatts wird seine Wirkung sichtbar. Die Sirene lockt Angreifer auf deine Seite. Der Höllenschlund reißt den Boden auf und verschlingt Mauern und Häuser. Die Entscheidung schaltet genau einen Bauplan frei. Die Folgen des späteren Einsatzes zählen für die Gesinnung."
             },
             {
               "typ": "ablauf",
@@ -7173,7 +7173,7 @@
             {
               "typ": "ablauf",
               "text": "Du bringst Rakos Plan zum Altar. Anju nimmt eine Glocke vom Tisch.",
-              "titel": "Die Erdbebenmaschine"
+              "titel": "Der Höllenschlund"
             },
             {
               "typ": "dialog",
@@ -7190,7 +7190,7 @@
               "art": "voice",
               "text_en": "Then at least tell me before you use it. I want to warn the people on the wall.",
               "anzeige_en": "Anju",
-              "ausloeser": "Neutral · Rakos Plan am Altar, Erdbebenmaschine freigeschaltet"
+              "ausloeser": "Neutral · Rakos Plan am Altar, Höllenschlund freigeschaltet"
             },
             {
               "typ": "regie",
@@ -7219,7 +7219,7 @@
             },
             {
               "typ": "regie",
-              "text": "Erdbebenbau errichtet."
+              "text": "Höllenschlund errichtet."
             },
             {
               "typ": "dialog",
@@ -7236,7 +7236,7 @@
               "art": "voice",
               "text_en": "My vases just nodded, all at once. What have you built over there?",
               "anzeige_en": "Ioshi",
-              "ausloeser": "Erdbebenbau errichtet"
+              "ausloeser": "Höllenschlund errichtet"
             }
           ],
           "titel": "Was trägt das Fundament?",

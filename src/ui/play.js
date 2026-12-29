@@ -7,6 +7,7 @@ export { LANDS, LAND_ORDER } from '../sim/lands/index.js';
 export { Sim } from '../sim/sim.js';
 export { carryOver, companyOf, companyPrice, resultOf, takeCompany, wayWon } from '../sim/systems/goals.js';
 
+import WorldTreeCard from './cards/WorldTreeCard.vue';
 import BuildingCard from './cards/BuildingCard.vue';
 import GroupCard from './cards/GroupCard.vue';
 import CreatureCard from './cards/CreatureCard.vue';
@@ -40,6 +41,6 @@ import EndScreen from './menu/EndScreen.vue';
 import PauseMenu from './menu/PauseMenu.vue';
 import Wonders from './hud/Wonders.vue';
 
-export const parts = { BuildingCard, GroupCard, CreatureCard, PlatoonCard, PersonCard, TownCard, BuildMenu, Charge, CreatureButton, DayDial, DevView, Dialogue, Duel, Feed, HandBar, LandTitle, MiracleBar, Notes, Places, Offer, Quests, Scene, Shop, SignPad, Troops, ToolBar, TopStrip, TownSigns, Ending, EndScreen, PauseMenu, Wonders };
+export const parts = { WorldTreeCard, BuildingCard, GroupCard, CreatureCard, PlatoonCard, PersonCard, TownCard, BuildMenu, Charge, CreatureButton, DayDial, DevView, Dialogue, Duel, Feed, HandBar, LandTitle, MiracleBar, Notes, Places, Offer, Quests, Scene, Shop, SignPad, Troops, ToolBar, TopStrip, TownSigns, Ending, EndScreen, PauseMenu, Wonders };
 export { foresee, prepareLand } from '../render/ahead.js';
 export { pickQuality } from '../render/quality.js';

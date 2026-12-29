@@ -25,7 +25,7 @@ export const FACTS = {
   bathsTribute: PRICES.baths, retirementTribute: PRICES.retirement, extremeTribute: AIMS.extreme.tribute, size5Tribute: AIMS.size5.tribute, duelTribute: AIMS.duel.tribute, wonHighfjell: GOALS.won.highfjell,
   amphiTribute: PRICES.amphitheatre, amphiImpress: BUILDINGS.amphitheatre.impress, wonBlossom: GOALS.won.blossom,
   meteorTribute: PRICES.meteor, lightningTribute: PRICES.lightning, meteorMana: MIRACLES.meteor.mana, lightningMana: MIRACLES.lightning.mana, wonderTribute: AIMS.wonder.tribute,
-  size8Tribute: AIMS.size8.tribute, towns4Tribute: AIMS.towns4.tribute, creatureKit: PRICES['creature.fight.1'] + PRICES['creature.lightning'] + PRICES['creature.heal'], wonLake: GOALS.won.lake, wonBlack: GOALS.won.black, wonLindra: GOALS.won.lindra, manorTribute: PRICES.manor, columnTribute: PRICES.column, hurricaneTribute: PRICES.hurricane, size12Tribute: AIMS.size12.tribute, people300Tribute: AIMS.people300.tribute,
+  size8Tribute: AIMS.size8.tribute, towns4Tribute: AIMS.towns4.tribute, creatureKit: PRICES['creature.fight.1'] + PRICES['creature.lightning'] + PRICES['creature.heal'], wonLake: GOALS.won.lake, wonBlack: GOALS.won.black, wonLindra: GOALS.won.lindra, manorTribute: PRICES.manor, columnTribute: PRICES.column, hailstormTribute: PRICES.hailstorm, size12Tribute: AIMS.size12.tribute, people300Tribute: AIMS.people300.tribute,
   wonCove: GOALS.won.cove, rainPay: 5000,
 };
 

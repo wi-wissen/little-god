@@ -1,6 +1,7 @@
 // Draws one building of the game for its card in the build menu: no ground but its own shadow, light from the upper left. self.shoot(name, level, align, o) → PNG as data URL.
 
 import * as T from 'three';
+import { sunDome } from '../../src/render/town/sunDome.js';
 import { building, TYPES } from '../../src/render/models/buildings/index.js';
 import { nightGlow } from '../../src/render/models/buildings/arch.js';
 import { surfacesOn } from '../../src/render/models/surfaces.js';
@@ -44,6 +45,8 @@ self.shoot = async (name, level, align, { turn = 0.62, tilt = 0.36, fill = 0.92,
   // Leaves write no opacity in the game (nature/leaves.js softEdge); here nothing lies behind them
   for (const { material } of model.parts) if (material.blending === T.CustomBlending) { material.blending = T.NormalBlending; material.needsUpdate = true; }
   for (const { geometry } of model.parts) { geometry.computeBoundingBox(); one.union(geometry.boundingBox); }
+  const dome = name === 'wonder_worldtree' ? sunDome(stage) : null;
+  if (dome) { dome.root.position.y = 1.45; dome.show(0, 0.79, 0, 1, align); one.max.y = 34; }
   globalAlign.value = align; nightGlow.value = align ? 0 : 0.55; pool.begin();
   for (let i = 0; i < Math.max(1, row); i++) for (let j = 0; j < (row && step < 0 ? row : 1); j++) { const s = Math.abs(step), x = i * s, z = j * s; pool.put(x, 0, z, 0, 1, align); boxes.push(one.clone().translate(new T.Vector3(x, 0, z))); }
   pool.end();
@@ -56,7 +59,7 @@ self.shoot = async (name, level, align, { turn = 0.62, tilt = 0.36, fill = 0.92,
   const [l, t, r, b] = drawn(), k = Math.max(r - l, b - t) / fill, [x, y, was] = view;
   look([x + ((l + r) / 2 - k / 2) * was, y + (b + (1 - fill) / 2 - k) * was, k * was]); // all of it, standing near the lower edge
   renderer.render(scene, cam);
-  const url = renderer.domElement.toDataURL('image/png'); pool.dispose(); return url;
+  const url = renderer.domElement.toDataURL('image/png'); pool.dispose(); dome?.dispose(); return url;
 };
 self.names = Object.keys(TYPES);
 self.ready = true;

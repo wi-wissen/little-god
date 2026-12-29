@@ -249,7 +249,7 @@ export function createMiracles(ctx) {
     a.position.set(flashing.x, flashing.y, flashing.z); a.color.set(flashing.evil > 0.5 ? '#8fa0ff' : '#ffc36a'); a.intensity = flashing.now < 0.01 ? 0 : flashing.now * 520;
     let to = null, power = 0;
     for (const r of recs.values()) if (r.gone < 0 && (r.air || r.places || r.type === 'heal')) { to = r; power = r.places ? 1 : 0.6; }
-    for (const r of wonders.recs.values()) if (r.age > 0 && r.gone < 0 && (r.type === 'volcano' || r.type === 'siren')) { to = r; power = r.type === 'volcano' ? 2.4 * (1 - r.cool) : 1.6; }
+    for (const r of wonders.recs.values()) if (r.age > 0 && r.gone < 0 && (r.type === 'worldtree' || r.type === 'siren')) { to = r; power = r.type === 'worldtree' ? 2.4 : 1.6; }
     const flow = tale.lamp(); if (!to && flow) { to = flow; power = 1.6 * (1 - flow.cold); }
     if (!to && fire && fire.heat > 0.1) { to = fire; power = fire.heat * Math.min(1, fire.size * 0.5); }
     if (!to && held) { to = held; power = held.hot; }

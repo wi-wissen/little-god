@@ -68,7 +68,7 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l5.q5.description | Ein Händler will die Ziehung um den letzten Marktstand manipulieren. | A trader wants to rig the draw for the last market stall. |
 | l6.goal.name | Gewinne zwei Städte und drei Dörfer | Win two towns and three villages |
 | l6.q1.name | Was trägt das Fundament? | What will the foundations hold? |
-| l6.q1.description | Ein Bauplatz, zwei Entwürfe. Bring Anjus Plan für die Sirene oder Rakos Plan für die Erdbebenmaschine zum Altar. | One plot, two designs. Take Anju’s plans for the siren or Rako’s for the earthquake machine to the altar. |
+| l6.q1.description | Ein Bauplatz, zwei Entwürfe. Bring Anjus Plan für die Sirene oder Rakos Plan für den Höllenschlund zum Altar. | One plot, two designs. Take Anju’s plans for the siren or Rako’s for the Hellmouth to the altar. |
 | l6.q2.name | Hauptmann Bo | Captain Bo |
 | l6.q2.description | Bo und elf Soldaten bitten um Aufnahme. Die Patrouille ist unterwegs. | Bo and eleven soldiers want to join you. The patrol is on its way. |
 | l6.q3.name | Nur eine Überfahrt | Just one crossing |

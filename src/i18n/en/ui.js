@@ -142,7 +142,7 @@ export default {
   'msg.besieged': '{town} is being conquered! {left} s left', 'ui.town.there': 'The town',
   'ui.quest.ways': 'Possible ways', 'ui.thing.tree': 'Tree', 'ui.thing.rock': 'Rock', 'ui.thing.person': 'Person', 'ui.thing.animal': 'Animal', 'ui.thing.pile': 'Supplies', 'ui.thing.creature': 'Creature',
   'ui.favour': 'Favour', 'ui.fear': 'Fear',
-  'ui.wonder.tag.siren': 'Siren', 'ui.wonder.tag.earthquake': 'Quake', 'ui.wonder.tag.hurricane': 'Storm', 'ui.wonder.tag.volcano': 'Volcano',
+  'ui.wonder.tag.siren': 'Siren', 'ui.wonder.tag.earthquake': 'Maw', 'ui.wonder.tag.hailstorm': 'Hail', 'ui.wonder.tag.worldtree': 'Tree',
   'ui.wonders': 'Great miracles', 'ui.wonder.charge': '{n} % charged. More worshippers charge it faster.', 'ui.wonder.go': 'Unleash',
   'ui.tool.wonder.text': 'Tap the place where it shall happen.', 'ui.tool.wonder.run': 'Set the start and pull towards where it shall run.',
   'ui.duel': 'Duel', 'ui.duel.hp': 'Health', 'ui.duel.stamina': 'Breath', 'msg.duel': 'Your creature is fighting!', 'msg.duelWon': 'Your creature has won!', 'msg.duelLost': 'Your creature has lost. Go and comfort it.',

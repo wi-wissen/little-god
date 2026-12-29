@@ -26,7 +26,7 @@ const block = () => ({ parts: [{ geometry: merge([[box(6, 4, 6), '#c9b8a0', [0, 
 const make = (type, people, level, key) => {
   fine.error = errorOf(type);
   // Leave room for the paired gate towers within the same triangle budget.
-  if (people === 'kambara' && (type === 'altar' || type === 'wonder_volcano')) fine.error *= 1.55;
+  if (people === 'kambara' && type === 'altar') fine.error *= 1.55;
   return (TYPES[type] || block)(people, level, seeded(11 + key.length * 97 + key.charCodeAt(0) * 13));
 };
 

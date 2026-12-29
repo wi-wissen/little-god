@@ -28,7 +28,7 @@ createHand()                                 → { object, setPose, setAlignment
 | `buildings/homes.js` | villa, house, hut, cottage, manor, tower (level = storeys), centre (level 0–4 = height of the pedestal, 0.66–1.98 m, same ground) |
 | `buildings/civic.js` | tavern, graveyard, prison, nursery, retirement, university, baths, amphitheatre, pen |
 | `buildings/economy.js` | field_tile (level 0–3 = growth), field_scarecrow (free sizes: `fieldLayout(w, d, seed)`), storehouse, market_pottery, market_plants, market_statues, granary, sawmill, smelter, mine |
-| `buildings/sacred.js` | altar, temple, wonder_siren, wonder_quake, wonder_storm, wonder_volcano |
+| `buildings/sacred.js` | altar, temple, wonder_siren, wonder_quake, wonder_storm, wonder_worldtree |
 | `buildings/decor.js` | lamp, spike, meadow, fountain, fertility, column, name_fountain, torture, well |
 | `buildings/war.js` | armoury, archery, siegeworks, wall, wall_strong (10 m pieces), wall_corner, gate, gatehouse, tent, catapult, banner |
 | `props.js` with `props/*.js` | pile_food, pile_wood, pile_ore (0–4), handful_food, handful_wood, handful_ore, waterdrop, toy_ball, toy_teddy, toy_doll, flag_migrants, flag_role (0–4), flag_site, scaffold (0–3), blueprint_post, rubble (0–2), orb_water, orb_heal, orb_shield, orb_fire, orb_lightning, orb_meteor, scroll_gold, scroll_silver, scroll_bronze, chest, crate, barrel, amphora, basket, cart, boat, ship (0, 1 grey), jetty, fence, signpost, campfire, beehive, bucket, laundry, driftwood, shells, step, stage, lane, mouth, tomato, cat, dove, crow, chicken |

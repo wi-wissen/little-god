@@ -136,7 +136,7 @@ Die Kürzel R1 bis R13 stehen auch im Code. Die Zahlen stammen aus der Planung; 
 | R9 | Vulkanland | Dampflöcher, Ascheregen (Felder reifen halb so schnell, Regenwunder wäscht 3 min rein), Lavastrom mit fester Bahn, der nie das eigene Zentrum trifft. |
 | R10 | Kreatur außerhalb | Streicheln und Führen gehen überall, auch ohne Einfluss. |
 | R11 | Furten | Flüsse sind Wasser auf Meereshöhe und sperren. Es gibt keine Brücken, deshalb trennt auf unseren Karten kein Fluss zwei Orte. |
-| R12 | Ein Wunderbau zur Wahl | Land 6 schenkt Sirene **oder** Erdbeben. Sonst kostet der böse Bau 600 000 statt 400 000 und der Weg ist ungleich. |
+| R12 | Ein Wunderbau zur Wahl | Land 6 schenkt Sirene **oder** Höllenschlund. Sonst kostet der böse Bau 600 000 statt 400 000 und der Weg ist ungleich. |
 | R13 | Wer um Hilfe bittet, lässt die Hand herein | Im Umkreis von 30 m um die Orte eines offenen Auftrags greift, setzt ab und regnet die Hand auch jenseits der eigenen Grenze, ohne Frist. Nur an Orten der Karte (`place`), nicht an Städten; Menschen eines anderen Gottes bleiben, wo sie sind. Ernten, bauen und andere Wunder bleiben ausgeschlossen. |
 
 ## 6. Zeichen, Bilder und Modelle

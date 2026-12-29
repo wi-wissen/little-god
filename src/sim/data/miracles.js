@@ -43,6 +43,7 @@ export const FIRE = {
    *  A building left alone loses less than half of its life */
   ground: { fuel: 8 },
   tree: { fuel: 22 },
+  wonder: { fuel: 40, damage: 85 },
   building: { fuel: 28, permille: 15 },
   field: { fuel: 18, damage: 45 },
   person: { fuel: 4, damage: 6 },
@@ -57,7 +58,7 @@ export const FIRE = {
   spread: 800, reach: 8 * M, catch: 2500, decay: 850,
   /** Dryness in permille by height above the sea (from … to over `high` mm) and by what should catch fire */
   dry: { low: 550, top: 1100, high: 14 * M },
-  catches: { pine: 1200, cypress: 1100, olive: 900, oak: 800, acacia: 900, baobab: 800, building: 300, field: 900, pile: 900, person: 300, animal: 200, soldier: 200 },
+  catches: { wonder: 1000, pine: 1200, cypress: 1100, olive: 900, oak: 800, acacia: 900, baobab: 800, building: 300, field: 900, pile: 900, person: 300, animal: 200, soldier: 200 },
   /** After burning or being watered a thing does not catch fire for this long (ticks) */
   spent: 3000, wet: 900,
   /** Damage a dome catches per spark */

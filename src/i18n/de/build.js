@@ -65,8 +65,8 @@ export default {
   'building.strongWall': 'Befes­tigte Mauer', 'building.strongWall.desc': 'Dicker, höher, sicherer.',
   'building.gate': 'Torhaus', 'building.gate.desc': 'Lässt Freunde herein und Feinde warten.',
   'building.siren': 'Wunderbau der Sirene', 'building.siren.desc': 'Ihr Lied ruft Soldaten und Einwohner auf deine Seite.',
-  'building.earthquake': 'Wunderbau des Erdbebens', 'building.earthquake.desc': 'Lässt den Boden unter Mauern reißen.',
-  'building.hurricane': 'Wunderbau des Wirbel­sturms', 'building.hurricane.desc': 'Ein Sturm, der tut, was du willst.',
-  'building.volcano': 'Wunderbau des Vulkans', 'building.volcano.desc': 'Feuer aus der Tiefe, wo du es brauchst.',
+  'building.earthquake': 'Höllen­schlund', 'building.earthquake.desc': 'Schwarze Zähne und ein glühendes Pendel über einem Riss im Stein.',
+  'building.hailstorm': 'Hagel­sturm', 'building.hailstorm.desc': 'Ein Turm mit einer drehenden Krone aus Eis.',
+  'building.worldtree': 'Sonnendom', 'building.worldtree.desc': 'Gebete lassen den Weltenbaum wachsen. Öffnet sich das Glas, ist er bereit.',
   'building.centre': 'Dorfplatz', 'building.centre.desc': 'Herz der Stadt mit dem ersten Lager.',
 };

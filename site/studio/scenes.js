@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { LENS } from '/src/render/models/folk/animals/crowd.js';
 import { LIMITS, RANGE } from '/src/render/near/levels.js';
+import { CHARGE } from '/src/sim/data/wonders.js';
 import { LIGHT } from '/src/render/views/buildings.js';
 import { act } from './acts.js';
 
@@ -30,13 +31,13 @@ const height = (g, x, z) => g.sim.terrain.heightAt(Math.round(x * 1000), Math.ro
  * One building alone on a meadow, for the handbook, with a few people at its door as a measure. Replaces what stood there before.
  * @param {any} o build: type, people: whose style, storeys, ring: [type, x, z, turn][] what belongs to it (walls beside a gate), men: how many people
  */
-async function exhibit(g, { build, people = 'lindra', storeys, ring = [], men = 3 }) {
+async function exhibit(g, { build, charge = 0.67, people = 'lindra', storeys, ring = [], men = 3 }) {
   const [{ addBuilding, addPerson }, { BUILDINGS }, { M }] = await Promise.all(['/src/sim/town.js', '/src/sim/data/buildings.js', '/src/sim/fixed.js'].map((f) => import(f)));
   const { sim } = g, x = 256 * M, z = 256 * M, { w, d, h } = BUILDINGS[build];
   for (const kind of ['building', 'person', 'tree', 'rock']) for (const e of [...sim.all(kind)]) if (kind === 'building' || kind === 'person' || Math.hypot(e.x - x, e.z - z) < (w + d) / 2 + 14 * M) sim.remove(e);
   for (const t of [...sim.all('town')]) sim.remove(t);
   const town = sim.add({ kind: 'town', god: g.god, people, name: 'Lindra' /* stands on the fountain, the same in both languages */, x, z, stock: { food: 0, wood: 0, ore: 0 }, mood: 60, hungry: 0 });
-  addBuilding(sim, town, build, x, z, 0, { variant: 1, ...(build === 'field' ? { ripe: 800, w: 16 * M, d: 12 * M } : {}), ...(storeys ? { storeys } : {}) });
+  addBuilding(sim, town, build, x, z, 0, { variant: 1, ...(build === 'worldtree' ? { charge: Math.round(CHARGE.need * charge) } : {}), ...(build === 'field' ? { ripe: 800, w: 16 * M, d: 12 * M } : {}), ...(storeys ? { storeys } : {}) });
   for (const [type, X, Z, turn] of ring) addBuilding(sim, town, type, x + X * M, z + Z * M, turn, { variant: 1 });
   // they stand where the camera sees them, a little apart, each turned its own way
   for (let i = 0; i < men; i++) addPerson(sim, town, x + Math.round(w * 0.24) + (i * 1.35 - 0.4) * M, z + d / 2 + (2.2 + (i % 2) * 0.9) * M, { sex: i % 2, rot: [300, 3500, 3900, 200][i] });

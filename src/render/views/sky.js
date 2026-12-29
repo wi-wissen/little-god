@@ -123,7 +123,7 @@ export function createSky(ctx) {
   /** What the weather does to the picture, see weatherLook.js */
   world.weather = weather.state;
   /** For other views; the objects stay the same, their values change every frame. sunDir points to the light (sun or moon), glint 0 … 1 is its strength, rain 0 … 1, haze: morning mist 0 … 1, shafts: light seen in the air 0 … 1, dew: mist in the valleys of a good morning 0 … 1. */
-  const shared = world.mood = { night: 0, align: 1, sunDir: new T.Vector3(0, 1, 0), sunColor: new T.Color('#fff'), glint: 1, rain: 0, haze: 0, shafts: 0, dew: 0 };
+  const shared = world.mood = { cloud: mood.cloud, cloudShade: mood.shade, night: 0, align: 1, sunDir: new T.Vector3(0, 1, 0), sunColor: new T.Color('#fff'), glint: 1, rain: 0, haze: 0, shafts: 0, dew: 0 };
   world.daylight = 1;
   const u = world.skyUniforms = skyUniforms();
   scene.background = null;

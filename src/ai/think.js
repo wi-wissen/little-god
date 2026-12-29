@@ -1,6 +1,7 @@
 // The mind of a computer god. It looks at one of its towns at a time, does the most urgent thing with its one hand and gives
 // orders in menus at a human pace. The three minds differ only by data (MINDS in sim/data/rival.js).
 
+import { useWonder } from './wonders.js';
 import { MINDS, RIVAL as R } from '../sim/data/rival.js';
 import { priceOf, unlockError } from '../sim/systems/tribute.js';
 import { driveHand, idleHand, newHand, paceOf } from './hand.js';
@@ -23,6 +24,7 @@ function menu(sim, god, s, v, send) {
     const poor = v.days < 1 && v.homeless * 4 > v.heads;
     if (!poor || sim.tick - (g.since || sim.tick) > 900) { send({ type: poor ? 'decline' : 'accept', target: g.id }); return true; }
   }
+  if (!(s.tends > sim.tick) && useWonder(sim, god, s, v, send)) return true;
   // Who only stands in for somebody (systems/seats.js) spends nothing
   const shop = MINDS[s.mind].shop, armed = ['armoury', 'archery'].some((k) => sim.gods[god].unlocked.includes(k));
   // First of all something to meet the people who arm

@@ -1,5 +1,5 @@
 // The four great miracles (docs/SPIELREGELN.md, section 8): worshippers charge a finished wonder (work/charge.js), its god lets it loose
-// at a place, ten seconds later it comes. In the world: entity { kind: 'wonder', type, x, z, rot: direction, dir: way of the storm now, r, god,
+// at a place, ten seconds later it comes. In the world: entity { kind: 'wonder', type, x, z, rot: direction, r, god,
 // from: tick at which it begins (until then it only announces itself), until, n: parts done, … }.
 
 import { BUILDINGS } from '../data/buildings.js';
@@ -30,8 +30,18 @@ export function wonderError(sim, god, x, z) {
 
 /** Whoever has something in its reach is warned: gods by the closest of their towns, people and creatures. */
 function warn(sim, m) {
-  const hit = new Set();
-  for (const e of sim.near(m.x, m.z, WONDERS[m.type].r)) if (['building', 'person', 'soldier', 'creature', 'platoon'].includes(e.kind)) { const g = ownerOf(sim, e); if (g >= 0 && g !== m.god) hit.add(g); }
+  const hit = new Set(), w = WONDERS[m.type];
+  // Warn along the entire projected track, including towns outside the initial cloud.
+  const path = m.type === 'hailstorm' ? w.speed * w.ticks : 0;
+  for (const e of sim.near(m.x, m.z, w.r + path)) if (['building', 'person', 'soldier', 'creature', 'platoon'].includes(e.kind)) {
+    if (path) {
+      const dx = e.x - m.x, dz = e.z - m.z, s = isin(m.rot), c = icos(m.rot);
+      const along = Math.max(0, Math.min(path, idiv(dx * s + dz * c, TRIG)));
+      if (dist2(dx, dz, idiv(along * s, TRIG), idiv(along * c, TRIG)) > w.r * w.r) continue;
+    }
+    const g = ownerOf(sim, e);
+    if (g >= 0 && g !== m.god) hit.add(g);
+  }
   for (const god of [...hit].sort((a, b) => a - b)) sim.emit('warning', { god, by: m.god, wonder: m.type, x: m.x, z: m.z, in: m.from - sim.tick });
 }
 
@@ -66,6 +76,7 @@ export default {
         const b = sim.get(target), type = BUILDINGS[b.type].wonder, from = sim.tick + WONDERS[type].warn;
         b.charge = undefined; b.chargeRest = undefined;
         const m = sim.add({ kind: 'wonder', type, x, z, rot: wrap(dir), r: WONDERS[type].r, god, from, until: from + EFFECTS[type].ticks() });
+        if (type === 'worldtree') { m.source = b.id; m.sx = b.x; m.sz = b.z; }
         sim.emit('wonder', { id: m.id, wonder: type, god, x, z, rot: m.rot, in: m.from - sim.tick, building: b.id });
         warn(sim, m);
       },
@@ -74,10 +85,12 @@ export default {
   tick(sim) {
     if (!sim.count('wonder')) return;
     for (const m of [...sim.all('wonder')]) {
+      if (!sim.get(m.id)) continue;
       const fx = EFFECTS[m.type], t = sim.tick - m.from;
+      fx.evacuate?.(sim, m, t);
       if ((t + 100 * ESCAPE.every) % ESCAPE.every === 0) {
         const places = fx.danger(m);
-        for (const [x, z] of places) scare(sim, x, z, ESCAPE.people);
+        if (!fx.evacuate) for (const [x, z] of places) scare(sim, x, z, ESCAPE.people);
         escape(sim, m, places);
       }
       if (t < 0) continue;

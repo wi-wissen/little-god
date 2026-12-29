@@ -142,7 +142,7 @@ export default {
   'msg.besieged': '{town} wird erobert! Noch {left} s', 'ui.town.there': 'Die Stadt',
   'ui.quest.ways': 'Mögliche Wege', 'ui.thing.tree': 'Baum', 'ui.thing.rock': 'Felsen', 'ui.thing.person': 'Mensch', 'ui.thing.animal': 'Tier', 'ui.thing.pile': 'Vorräte', 'ui.thing.creature': 'Kreatur',
   'ui.favour': 'Gunst', 'ui.fear': 'Furcht',
-  'ui.wonder.tag.siren': 'Sirene', 'ui.wonder.tag.earthquake': 'Beben', 'ui.wonder.tag.hurricane': 'Sturm', 'ui.wonder.tag.volcano': 'Vulkan',
+  'ui.wonder.tag.siren': 'Sirene', 'ui.wonder.tag.earthquake': 'Schlund', 'ui.wonder.tag.hailstorm': 'Hagel', 'ui.wonder.tag.worldtree': 'Baum',
   'ui.wonders': 'Große Wunder', 'ui.wonder.charge': 'Zu {n} % aufgeladen. Mehr Beter laden schneller.', 'ui.wonder.go': 'Entfesseln',
   'ui.tool.wonder.text': 'Tippe auf den Ort, an dem es geschehen soll.', 'ui.tool.wonder.run': 'Setz den Anfang und zieh in die Richtung, in die es laufen soll.',
   'ui.duel': 'Zweikampf', 'ui.duel.hp': 'Leben', 'ui.duel.stamina': 'Puste', 'msg.duel': 'Deine Kreatur kämpft!', 'msg.duelWon': 'Deine Kreatur hat gewonnen!', 'msg.duelLost': 'Deine Kreatur hat verloren. Tröste sie.',

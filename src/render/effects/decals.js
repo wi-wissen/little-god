@@ -8,7 +8,7 @@ import { END, HIDE, PLACE, fxMaterial } from './shared.js';
 export const SLOTS = 16;
 const RINGS = 9, SPOKES = 36, CORNERS = (RINGS + 1) * SPOKES;
 /** Kinds in the shader */
-export const MARK = { heal: 0, shock: 1, crater: 2, wet: 3, glow: 4, song: 5, conquest: 6 };
+export const MARK = { heal: 0, shock: 1, crater: 2, wet: 3, glow: 4, song: 5, conquest: 6, grove: 7 };
 
 const varyings = 'varying vec2 vLocal;\nvarying vec2 vGround;\nvarying vec4 vState;\nvarying float vSeed;\nvarying vec3 vTint;'; // kind, age, evil, strength
 const vertex = `
@@ -72,6 +72,12 @@ void main() {
     a = mix( 0.2 + drop * 0.6, frost * 0.75, evil ) * soft;
     col = mix( mix( vec3( 0.03, 0.07, 0.08 ), vec3( 0.8, 0.95, 1.0 ), drop ), vec3( 0.8, 0.92, 1.0 ), evil ) * day;
     glow = mix( drop * 0.4, 0.2, evil );
+  } else if ( kind > 6.5 ) {
+    float spring = sinks(0.34, 0.05, r + n.r * .07);
+    float rim = exp(-pow2((r - .994) * 190.));
+    col = mix(vec3(.08,.58,.035) * day, vTint, rim);
+    a = .55 * spring + .65 * rim;
+    glow = .5 * rim;
   } else if ( kind > 5.5 ) {
     // Taking a town: the ring fills up with the colour of the conqueror (age: share 0 … 1)
     float turn = fract( ang / 6.2831853 + 0.25 ), full = sinks( age + 0.004, age - 0.004, turn );

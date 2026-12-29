@@ -186,7 +186,7 @@ describe('second round', () => {
 
   it('E: an announced attack brings back the normal speed, once, and says so', () => {
     const { g, sim, hud } = talk(), town = [...sim.all('town')][0]?.id ?? 7, warn = (more = {}) => hudEvent(g, { type: 'warning', god: 0, town, by: 1, in: 600, ...more }), told = () => hud.messages.filter((m) => m.key === 'msg.slowed').length;
-    g.speed = 4; warn({ god: 1 }); warn({ wonder: 'volcano' }); expect([g.speed, told()]).toEqual([4, 0]);
+    g.speed = 4; warn({ god: 1 }); warn({ wonder: 'worldtree' }); expect([g.speed, told()]).toEqual([4, 0]);
     warn(); expect([g.speed, hud.speed, told()]).toEqual([1, 1, 1]);
     // the troops come close: the same attack, the player has decided already
     g.speed = 4; sim.tick += 300; warn(); expect([g.speed, hud.messages.find((m) => m.key === 'msg.slowed').count]).toEqual([4, 1]);

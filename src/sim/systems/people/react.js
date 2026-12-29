@@ -11,9 +11,11 @@ import { indoors, interrupt, leaveTown, lieDown, shake } from './life.js';
 
 const away = (p, x, z, turn, way) => { const a = heading(p.x - x, p.z - z) + turn; return { x: p.x + idiv(isin(a) * way, TRIG), z: p.z + idiv(icos(a) * way, TRIG) }; };
 
+export const canFlee = (sim, p) => isFree(p) && !p.platoon && !p.extra && !indoors(p) && p.act !== 'down' && !(p.act === 'flee' && p.until > sim.tick);
+
 /** Run away from a place. */
 export function flee(sim, p, x, z) {
-  if (!isFree(p) || p.platoon || p.extra || indoors(p) || p.act === 'down' || (p.act === 'flee' && p.until > sim.tick)) return;
+  if (!canFlee(sim, p)) return;
   for (const turn of [sim.rng.range(-300, 300), 700, -700]) {
     const to = away(p, x, z, turn, P.fleeWay);
     if (walkable(sim, to.x, to.z) && begin(sim, p, 'flee', to.x, to.z, { ticks: P.fleeTicks })) return;

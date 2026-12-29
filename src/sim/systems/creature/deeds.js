@@ -6,6 +6,7 @@
 //   during?(sim, c, e, t): every tick while acting; true = done early, act?(sim, c, e): end of a leg → next leg or null }
 // A leg: { target } or { x, z } or neither (on the spot), plus do, near, anim, ticks, slow; c.leg keeps it, with main = first target and n.
 
+import { harm, livingTree } from '../miracles/harm.js';
 import { isHidden } from '../../data/trifles.js';
 import { CREATURE as C, DEEDS, MAGIC, CHARACTER, PROTECT, TOYS, TRUST, VICE } from '../../data/creature.js';
 import { BUILDINGS, fieldWorkers, workOf } from '../../data/buildings.js';
@@ -24,7 +25,7 @@ import * as build from '../build.js';
 import * as people from '../people.js';
 import { yieldTo } from '../army/muster.js';
 import { startDuel } from '../duel/ring.js';
-import { allied, hostile } from '../../relations.js';
+import { allied, hostile, peaceLeft } from '../../relations.js';
 import { cast } from '../miracles.js';
 import { addWork, isDamaged, maxHp as maxHpOf, jobOf, needOf, openRepair, workLimit as jobLimit } from '../../work/sites.js';
 import { GRIEF } from '../../data/army.js';
@@ -469,7 +470,10 @@ export const BEHAVIOUR = {
   'throw.rock': thrower('rock', (sim, c, e) => isRock(e) && e.size <= 700 + c.grow, C.throwRock, outwards),
   'throw.person': thrower('person', isPrey, C.throwPerson, (sim) => sim.rng.int(TURN)),
   'attack.person': fighter(['person'], (sim, c, e) => isPrey(sim, c, e) && !e.platoon, (sim, c, e) => people.hurt(sim, e, spares(c) ? Math.min(e.hp - 1, blow(sim, c, 'person')) : blow(sim, c, 'person'), 'creature', c.god)),
-  'attack.house': fighter(['building'], (sim, c, e) => e.kind === 'building' && !(e.type === 'centre' && e.hp <= 1) && !allied(sim, c.god, godOf(sim, e)), (sim, c, e) => {
+  'attack.house': fighter(['building', 'wonder'], (sim, c, e) => livingTree(e)
+    ? isOther(sim, c, e.god) && !atPeace(sim, c.god, e.god) && !peaceLeft(sim, c.god, e.god)
+    : e.kind === 'building' && !(e.type === 'centre' && e.hp <= 1) && !allied(sim, c.god, godOf(sim, e)), (sim, c, e) => {
+    if (livingTree(e)) { harm(sim, e, blow(sim, c, 'house'), 'creature', c.god); return; }
     build.damage?.(sim, e, isOwn(sim, c, e) ? Math.min(Math.max(0, e.hp - idiv(maxHpOf(e) * VICE.spare, 1000)), blow(sim, c, 'house')) : blow(sim, c, 'house'), c.god);
     if (isOwn(sim, c, e)) scar(sim, e);
   }),
@@ -627,6 +631,7 @@ export function useOf(sim, c, e) {
     pile: [e.res === 'food' && hungry && 'eat.food', `help.${e.res}`, 'eat.food'],
     tree: ['help.wood', 'play'], rock: [c.role === 'gather' && 'help.ore', 'play', 'help.ore'],
     person: [e.offered && 'eat.person', 'attack.army', 'greet'], animal: [hungry && 'eat.animal', 'greet'], creature: ['attack.creature', 'greet'], toy: ['play.toy'], engine: ['attack.army'], fire: ['help.rain'],
+    wonder: ['attack.house'],
     building: ['help.build', 'help.repair', hungry && 'eat.food', 'help.food', (c.role === 'fight' || LINES.test(e.type)) && !isOwn(sim, c, e) && 'attack.house', 'steal', 'help.water', 'eat.food', 'dance'],
   }[e.kind] ?? [];
   const store = (deed) => !/^help\.(food|wood|ore)$/.test(deed) || roomFor(sim, c, deed.slice(5)) > 0;

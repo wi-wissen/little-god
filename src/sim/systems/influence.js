@@ -6,7 +6,7 @@
 
 import { BUILDINGS, CENTRE_INFLUENCE } from '../data/buildings.js';
 import { INFLUENCE as I } from '../data/influence.js';
-import { M, clamp, idiv, isqrt } from '../fixed.js';
+import { M, dist2, clamp, idiv, isqrt } from '../fixed.js';
 import { SIZE } from '../terrain.js';
 import { asked } from './goals/help.js';
 
@@ -133,9 +133,17 @@ export function inInfluence(sim, god, x, z) { return sim.cache.influence?.has(go
 /** God whose influence covers a place, −1 for nobody's land. */
 export const rulerOf = (sim, x, z) => ownerAt(sim, x, z);
 
+/** Additional range for hand and spells only. It never grants building rights, changes borders or renews the hand's grace period. */
+export function divineRange(sim, god, x, z) {
+  if (inInfluence(sim, god, x, z)) return true;
+  if (!sim.count('wonder') || ownerAt(sim, x, z) >= 0) return false;
+  for (const m of sim.all('wonder')) if (m.type === 'worldtree' && m.god === god && m.hp > 0 && sim.tick < m.until && dist2(m.x, m.z, x, z) <= m.r * m.r) return true;
+  return false;
+}
+
 /** May the hand act here, on this thing if one is named? Outside the influence once the land is won, where it is asked for help and for a moment after leaving it, longer with many worshippers. */
 export function reach(sim, god, x, z, e = undefined) {
-  if (inInfluence(sim, god, x, z)) return true;
+  if (divineRange(sim, god, x, z)) return true;
   // The land is won: nobody is left who would mind
   if (sim.sys.goals?.result === 'won' && god === 0) return true;
   // The people of another god stay where they are, whoever asks for help there

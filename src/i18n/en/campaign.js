@@ -119,7 +119,7 @@ export default {
   'l5.q5.description': 'A trader wants to rig the draw for the last market stall.',
   'l6.goal.name': 'Win two towns and three villages',
   'l6.q1.name': 'What will the foundations hold?',
-  'l6.q1.description': 'One plot, two designs. Take Anju’s plans for the siren or Rako’s for the earthquake machine to the altar.',
+  'l6.q1.description': 'One plot, two designs. Take Anju’s plans for the siren or Rako’s for the Hellmouth to the altar.',
   'l6.q2.name': 'Captain Bo',
   'l6.q2.description': 'Bo and eleven soldiers want to join you. The patrol is on its way.',
   'l6.q3.name': 'Just one crossing',

@@ -26,7 +26,7 @@ export default {
       if (name === 'demolish' && target) return this.$t('ui.tool.demolish.sure', { name: buildingName(type) });
       if (name === 'build') return this.$t(`ui.tool.${drawnSize(type) ? 'field' : 'build'}.${touch ? 'touch' : 'mouse'}`, { left: capText('turnLeft'), right: capText('turnRight') });
       if (name === 'muster') return this.$t(`ui.tool.muster.${type === 'catapult' ? 'engine' : 'text'}`);
-      if (name === 'wonder') return this.$t(`ui.tool.wonder.${['earthquake', 'hurricane'].includes(type) ? 'run' : 'text'}`);
+      if (name === 'wonder') return this.$t(`ui.tool.wonder.${['earthquake', 'hailstorm'].includes(type) ? 'run' : 'text'}`);
       return this.$t(`ui.tool.${name}.text`);
     },
     /** What the main button does, and what that costs */
