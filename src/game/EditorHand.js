@@ -136,6 +136,7 @@ export class EditorHand {
     hand.mark = spot; hand.free = !this.carry; hand.fit = this.carry ? 1 : fitAt(p.nx, p.ny, Math.hypot(this.at.x - e.x, this.at.y - e.y, this.at.z - e.z), view.rig.camera);
     hand.holding = this.carry?.entity ?? 0;
     hand.pose = this.tool ? 'point' : this.carry || this.act === 'land' ? 'grab' : 'open';
+    hand.cursor = !this.carry && hand.pose !== 'grab' ? p : null;
     hand.visible = !!g && (p.on || !!this.carry);
   }
 }
