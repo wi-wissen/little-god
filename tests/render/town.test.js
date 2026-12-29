@@ -368,6 +368,7 @@ describe('delivered buildings', () => {
     const soil = (x, z) => w.mask.data[(z * 512 + x) * 4 + 1];
     for (let z = 290; z <= 306; z++) expect(soil(262, z)).toBe(255);
     expect(soil(249, 304)).toBe(0);
+    for (const [x, z] of [[244, 284], [267, 284], [244, 295], [256, 311], [267, 311]]) expect(soil(x, z)).toBeGreaterThan(140);
     expect(soil(249, 295)).toBeLessThan(255);
     expect(soil(249, 295)).toBeGreaterThan(soil(249, 296));
     expect(soil(249, 296)).toBeGreaterThan(0);

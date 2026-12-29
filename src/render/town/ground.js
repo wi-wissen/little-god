@@ -135,8 +135,8 @@ export function createGroundPainter(ctx) {
         if (q > own[k]) own[k] = q;
       }
     }
-    // The full kernel weighs 81. Keep ploughed earth inside the fringe of stalks.
-    for (let k = 0; k < cover.length; k++) if (cover[k] > 24) own[k] = Math.max(own[k], Math.min(255, (cover[k] - 24) * 5));
+    // Weight occupied cells more heavily so the crop fills the corners as well as the sides.
+    for (let k = 0; k < cover.length; k++) if (cover[k] > 24) own[k] = Math.max(own[k], Math.min(255, (cover[k] - 24) * 4 + fields[k] * 100));
     const { id: land, places } = ctx.sim.def; for (const [name, from, to, half] of BEDS[land] ?? []) {
       const { x, z } = places[name]; for (let j = Math.floor(z / 1000 - half); j < z / 1000 + half; j++) for (let i = Math.floor(x / 1000 + from); i < x / 1000 + to; i++) own[j * N + i] = 255 * FIELD;
     }

@@ -1,4 +1,4 @@
-// Crops of the fields: soil from the furrow picture, stalks with leaves and ears as pictures in rows.
+// Crops of the fields: soil with dry stubble, stalks with leaves and ears as pictures in rows.
 // One material for all of it, near and far (town/farField.js), drawn in the batches of the town (town/batch.js).
 // Corners: color good, aDark evil (w: stage up close, factor to the mean far away), aSway metres in the wind. Uv below 0 is soil: metres along the row, −1 − metres across.
 
@@ -45,12 +45,19 @@ cropTurn = batchingMatrix;
 cropTurn = instanceMatrix;
 #endif
 vec2 cropAt = ( cropTurn * vec4( transformed, 1.0 ) ).xz;
+// Let the plough drift a little. World coordinates carry the same bend across tile edges and harvest stages.
+if ( uv.y < 0.0 ) {
+  vec2 bend = 0.22 * sin( cropAt.yx * 0.44 + cropAt * 0.19 ) + 0.09 * sin( cropAt.yx * 0.86 - cropAt * 0.37 );
+  transformed.xz += vec2( dot( cropTurn[0].xz, bend ) / dot( cropTurn[0].xz, cropTurn[0].xz ),
+                          dot( cropTurn[2].xz, bend ) / dot( cropTurn[2].xz, cropTurn[2].xz ) );
+  cropAt += bend;
+}
 vCrop = vec3( cropAt, 1.0 );
 #ifdef USE_BATCHING
 // Use the same height and ground cover for both models, before the wind bends the stalks.
 float cropGround = texture2D( uCropHeight, ( cropAt / ${(STEP / 1000).toFixed(1)} + 0.5 ) / ${GRID.toFixed(1)} ).r - cropTurn[3].y;
 vCrop.z = texture2D( uCropMask, cropAt / ${(SIZE / 1000).toFixed(1)} ).g;
-transformed.y *= smoothstep( 0.06, 0.82, vCrop.z );
+transformed.y *= smoothstep( 0.025, 0.57, vCrop.z );
 #endif
 if ( aSway > 0.0 ) {
   // Waves run over the field; where they pass, the ears bow and shine
@@ -66,14 +73,23 @@ const COLOUR = `
 if ( vCrop.z < 0.98 ) {
   float wave = sin( vCrop.x * 1.3 + vCrop.y ) * sin( vCrop.y * 1.7 - vCrop.x * 0.4 );
   float tuft = sin( vCrop.x * 9.0 - vCrop.y * 3.0 ) * sin( vCrop.y * 11.0 );
-  if ( vCrop.z < ( vMapUv.y < 0.0 ? 0.48 : 0.28 ) + 0.14 * wave + 0.08 * tuft ) discard;
+  if ( vCrop.z < ( vMapUv.y < 0.0 ? 0.32 : 0.24 ) + 0.14 * wave + 0.08 * tuft ) discard;
 }
 if ( vMapUv.y < 0.0 ) {
   float turn = 1.0 - smoothstep( 0.1, 0.8, vAlign ); diffuseColor = vec4( mix( vColor.rgb, vDark.rgb, turn ), 1.0 );
   #ifdef CROP_SOIL
   if ( vMapUv.y > -5.5 && uLandOn > 0.5 ) {
-    vec2 m = vMapUv * ${((LAYERS.furrows.size / 14) / (TILE / ROWS / 3)).toFixed(4)}; Ground g = ground( ${Object.keys(LAYERS).indexOf('furrows')}, m, dFdx( m ), dFdy( m ), vColor.rgb, vDark.rgb, turn, 1.0 );
-    diffuseColor.rgb = g.c * ( 1.0 + 0.5 * g.n.y );
+    // The same clods and dry grass as in the meadow, continuous across rows and neighbouring plots.
+    vec2 p = vCrop.xy;
+    vec2 m = p * 0.28;
+    Ground earth = ground( ${Object.keys(LAYERS).indexOf('soil')}, m, dFdx( m ), dFdy( m ), vColor.rgb, vDark.rgb, turn, 1.0 );
+    vec2 t = mat2( 0.36, 0.25, -0.25, 0.36 ) * p;
+    Ground straw = ground( ${Object.keys(LAYERS).indexOf('dry')}, t, dFdx( t ), dFdy( t ), vec3( 0.46, 0.27, 0.075 ), vDark.rgb * 1.6, turn, 1.0 );
+    float patchiness = sin( 0.8 * p.x + 0.3 * p.y ) * sin( p.y - p.x * 0.5 ) + 0.5 * sin( p.x * 2.2 + p.y * 1.8 );
+    float dry = smoothstep( 0.52, 0.97, straw.h + 0.13 * patchiness + 0.18 * earth.n.x );
+    float ridge = cos( vMapUv.y * ${(ROWS * 2 * PI / TILE).toFixed(4)} + 0.8 * patchiness + earth.n.y );
+    vec3 soil = earth.c * ( 0.83 + dot( earth.n, vec2( 0.4, 0.75 ) ) + 0.13 * patchiness + 0.12 * ridge );
+    diffuseColor.rgb = mix( soil, straw.c * ( 1.0 + 0.6 * straw.n.y ), dry * 0.86 );
   }
   #endif
 } else {
@@ -129,7 +145,7 @@ const times = (c, k) => new T.Color(c).multiplyScalar(k).toArray();
 export function cropTile(level, { rr }) {
   const sk = new Sketch(), H = HIGH[level], shade = level > 1 ? 0.55 : 1;
   // Soil; between tall crops it lies in the shade
-  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + [0.17, 0.1, 0.08, 0.08][level] * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), () => times(SOIL[0], shade), () => times(SOIL[1], shade), 0.9);
+  sheet(sk, level > 1 ? [-2, 0, 2] : [-2, -1, 0, 1, 2], steps(-2, 2, ROWS * (level > 1 ? 2 : 4)), (x, z) => 0.03 + [0.065, 0.07, 0.08, 0.08][level] * row(z), (x, z) => /** @type {[number, number]} */ (soilUv(x, z)), () => times(SOIL[0], shade), () => times(SOIL[1], shade), 0.55);
   if (!level) return cropPart(sk, level);
   const cell = ['', 'shoots', 'green', 'ripe'][level], tone = hue(['', '#8fce54', '#79ba48', '#eeb64a'][level]), dark = ['', '#93a34e', '#687844', '#ae7739'][level], q = new T.Quaternion(), eq = new T.Quaternion(), e = new T.Euler();
   if (level > 1) { // The thicket inside of a row, seen between the stalks from the side: closed, dark below
