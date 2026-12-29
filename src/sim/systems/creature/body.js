@@ -6,14 +6,12 @@ import { BUILDINGS } from '../../data/buildings.js';
 import { DAY, M, TURN, clamp, idiv, turnTo, wrap } from '../../fixed.js';
 import { allied } from '../../relations.js';
 import { clearFields } from '../../shape.js';
+import { bySize, heightOf, radiusOf } from '../../size.js';
 import { groundOf } from '../physics.js';
 import { addPile, replant } from '../flora.js';
 
-/** Value between [small, grown] for its size. */
-export const bySize = (c, [a, b]) => a + idiv((b - a) * c.grow, 1000);
-/** Height in mm. */
-export const heightOf = (c) => bySize(c, [C.minHeight, C.maxHeight]);
-export const radiusOf = (c) => idiv(heightOf(c), 5);
+export { bySize, heightOf, radiusOf };
+
 /** Strength in permille: muscle and a little the species. */
 export const strength = (c) => idiv(idiv((C.weak + idiv(C.strong * c.muscle, 1000)) * C.strength[c.species], 1000) * (c.frantic?.kind === 'wild' ? DESPAIR.force : 1000), 1000);
 /** Value by size and strength (load, blows). */

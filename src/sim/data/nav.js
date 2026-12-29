@@ -53,3 +53,27 @@ export const TROD = {
   /** The renderer is told about changes in steps of this size */
   level: 16,
 };
+/** Keeping out of each other's way (src/sim/avoid.js). Half widths in mm; that of a creature is a fifth of its height, so it grows along. */
+export const AVOID = {
+  /** Of people and animals towards a creature */
+  body: { person: 300, animal: 400 },
+  /** Big things of the story a creature walks around: half the length and half the width, and what each stage adds to the length */
+  relics: { table: [3300, 700, 850], bench: [900, 350, 0], boat: [2300, 900, 0], snowman: [800, 800, 0], drum: [700, 700, 0], keystone: [900, 900, 0] },
+  /** It also walks around rocks (their radius in the hand) and around trees from this growth on (permille), with a trunk of this radius */
+  treeFrom: 600, trunk: 350,
+  /** Between trees and rocks a big one makes itself no wider than this */
+  snug: 1200,
+  /** So far beside a thing the way around it leads, so far ahead it looks for things and for others in its way, and after so many
+   *  turns on one way it goes on straight, whatever stands there */
+  margin: 150, ahead: 9000, look: 4000, turns: 12,
+  /** Every so many ticks it looks for things, and no creature is wider than this */
+  every: 4, widest: 2400,
+  /** Angles by which it goes past others (1/4096 turn) */
+  veer: [0, 170, 340, 510, 680, 820],
+  /** People and animals step aside so far in a tick when a creature stands where they are */
+  aside: 160,
+  /** Whoever stands deeper than this inside of a creature that rests walks straight on until out of it */
+  deep: 250,
+  /** Who had to plan again because the way around led to a wall takes no notice of others for so many ticks */
+  through: 20,
+};
