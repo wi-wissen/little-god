@@ -7,7 +7,7 @@ src/
   brand.js      Spielname, Untertitel (einzige Stelle)
   sim/          Regeln: reines JS, deterministisch
     sim.js      Welt, Takt, Befehle, Ereignisse     fixed.js rng.js hash.js serialize.js
-    terrain.js  Höhenkarte, Wasser, Hang            nav.js   Begehbarkeit, Wegsuche, Straßen
+    terrain.js  Höhenkarte, Wasser, Hang            nav.js   Begehbarkeit, Wegsuche, Straßen (avoid.js: einander ausweichen)
     data/       buildings, resources, people, miracles, wonders, creature, units, alignment, tribute, balance
     systems/    physics, people, needs, gather, build, influence, impress, migration, miracles, creature,
                 army, siege, alignment, tribute, disasters, victory

@@ -155,8 +155,8 @@ it('a stone for Oda: Bero pushes it into the oven, and it is gone', () => {
 });
 
 describe('the soup', () => {
-  /** First night, the creature awake and at home */
-  const night = (food = 1200) => { const g = wonder(); g.praise(); g.until(() => { g.town.stock.food = food; return g.row('q3').s === 1; }, 6000); g.go(12); const c = [...g.sim.all('creature')][0]; Object.assign(c, { act: '', order: null, path: null }); g.sim.move(c, g.town.x + 6 * M, g.town.z + 20 * M); return { g, c, relic: (k) => relicOf(g.sim, k) }; };
+  /** First night, the creature awake and at home, and with nothing begun before the dish stands there */
+  const night = (food = 1200) => { const g = wonder(); g.praise(); g.until(() => { g.town.stock.food = food; return g.row('q3').s === 1; }, 6000); g.go(12); const c = [...g.sim.all('creature')][0]; Object.assign(c, { act: '', order: null, path: null, until: g.sim.tick + 40 }); g.sim.move(c, g.town.x + 6 * M, g.town.z + 20 * M); return { g, c, relic: (k) => relicOf(g.sim, k) }; };
   const before = (g, c, e) => { g.lift(e); g.put(c.x + 3 * M, c.z + 2 * M); };
   it('Oda has her say, a dish and the basket stand ready, and nothing has left the store', () => {
     const { g, relic } = night(), t = g.table(); order(g, 'l1.q3.ask', 'l1.bowl'); for (const k of ['dish', 'ration']) expect(dist(relic(k).x, relic(k).z, t.x, t.z), k).toBeLessThan(14 * M); expect(g.town.stock.food).toBeGreaterThan(1150);

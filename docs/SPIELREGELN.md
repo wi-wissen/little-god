@@ -109,6 +109,23 @@ Dazu: Betriebe und Militär neben Häusern machen unglücklich, wie Kornspeicher
 
 - Umriss aus dem Menü greifen, drehen, setzen; an Straßen richtet er sich selbst aus. Baumeister bringen Rohstoffe, die Hand kann gießen.
 - Straßen und Mauern zieht man als Linie. Straßen kosten nichts, machen 40 % schneller, Trampelpfade zeigen, wo sie fehlen.
+- **Ausweichen:** Niemand läuft durch die Kreatur und sie durch niemanden. Zahlen: `AVOID` in `src/sim/data/nav.js`.
+
+  | Was | Wert |
+  |---|---|
+  | Halbe Breite Kreatur / Mensch / Tier | ein Fünftel ihrer Höhe (0,4 bis 2,4 m) / 0,3 m / 0,4 m |
+  | Tisch, halbe Länge und Breite | 3,3 m, je Stufe +0,85 m · 0,7 m |
+  | Bank · Boot · Schneemann · Trommel · Schlussstein | 0,9 × 0,35 · 2,3 × 0,9 · 0,8 · 0,7 · 0,9 m |
+  | Fels / Baum ab 60 % Größe | 0,9 m × Größe / Stamm 0,35 m; hier zählt die halbe Breite der Kreatur höchstens 1,2 m |
+  | Abstand beim Umgehen, Blick voraus auf Dinge / Lebewesen | 0,15 m, 9 m / 4 m |
+  | Ecken je Weg, danach geradeaus | 12 |
+  | Winkel, um den die Kreatur an anderen vorbeigeht | 0°, 15°, 30°, 45°, 60°, 72° |
+  | Schritt zur Seite, wenn die Kreatur auf jemandem steht | 0,16 m je 0,1 s |
+  | Tiefer als so weit in einer ruhenden Kreatur geht man geradeaus hinaus | 0,25 m |
+  | Führt der Weg außen herum an eine Wand, geht es so lange geradeaus | 2 s |
+
+  Wo kein Platz ist, überlappen sie kurz, statt stecken zu bleiben. Ausgenommen ist, was sich berühren soll: Ziel und Last der Kreatur, Kampf, Duell, Gestürzte, Schlafende und Leute in kleinen Szenen.
+  Menschen untereinander rücken nur im Bild auseinander (bis 0,5 m), die Regeln kennen das nicht.
 - **Trampelpfade** entstehen aus echten Schritten und wirken nicht auf Tempo oder Wegsuche. Jede Zelle von 2 m hat eine Stärke von 0 bis 250. Ein Schritt eines Menschen bringt 16 (Tier 3, Kreatur 50) · (250 − Stärke) / 250 · √(40 / Einwohner der Stadt), Faktor 0,35 bis 2, mindestens 1; der erste Schritt auf frischem Gras zählt dreifach. Ab 12 kaum sichtbar, ab 48 plattes Gras, ab 128 blanke Erde. Je Minute wachsen 8 zurück, auf blanker Erde 5: Ein einzelner Gang verschwindet nach 3 bis 12 Minuten, ein voller Pfad nach gut einer halben Stunde. Auf Straßen entsteht nichts.
 - **Wiesen** zieht man wie Felder auf, 8 bis 24 m je Seite. Ihr Eindruck wächst mit der Seite (24 × 24 m: 300), und ab 144 m² ziehen Herden aus 160 m Umkreis allmählich dorthin.
 - Hang höchstens 20°, Abriss gibt 50 % zurück, Reparatur 30 %. Bauzeit mit voller Mannschaft: Villa 80 s, Tempel 86 s, Wunderbau 220 s,

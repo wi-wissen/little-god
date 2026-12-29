@@ -4,9 +4,10 @@
 // next road is, so a road somewhere on the land does not slow down searches elsewhere. Long ways are planned on a coarse map
 // first; the exact search then stays near that way. Nothing here is saved except e.path.
 
-import { M, dist, dist2, headingAgain, isqrt, toward } from './fixed.js';
-import { NAV, ROAD } from './data/nav.js';
+import { M, dist, dist2, heading, headingAgain, isqrt, toward } from './fixed.js';
+import { AVOID, NAV, ROAD } from './data/nav.js';
 import { N, TN, cellAt, midX, midZ, navGrid, nearestCell, resetNav, roomy, tread } from './navgrid.js';
+import { radiusOf } from './size.js';
 
 export { doorFree } from './navgrid.js';
 
@@ -216,6 +217,7 @@ function goalCell(c, r, x, z, near) {
 export function walkTo(sim, e, x, z, { near = 0 } = {}) {
   const c = navGrid(sim), own = cellAt(e.x, e.z), s = startCell(c, e.x, e.z);
   e.path = null;
+  if (e.aside > 0) e.aside = undefined;
   if (!s) return false;
   const g = goalCell(c, c.region[s], x, z, near);
   if (!g) return false;
@@ -247,6 +249,47 @@ export function walkTo(sim, e, x, z, { near = 0 } = {}) {
   return true;
 }
 
+/** Off the line of its path something stands in the way: plan again to the same goal, and for some steps go through whoever stands there, so that
+ *  the same does not begin anew. @returns {boolean} */
+function again(sim, e) { const { path } = e; e.aside = -AVOID.through; return !!path && walkTo(sim, e, path[path.length - 2], path[path.length - 1]) && !!e.path; }
+
+/** Where somebody comes out who goes around a creature instead of into it: filled by dodge() */
+export const beside = { x: 0, z: 0, side: 1 };
+/** Would this step lead a person or an animal into a creature? Then it goes along its edge, on the side that is shorter.
+ *  @param {number[]} path its way @param {number} at the place it is on its way to
+ *  @returns {''|'around'|'next'|'there'} next: that place lies under the creature, on to the one after it; there: this is as close as one gets; through: no room around it */
+export function dodge(sim, e, x, z, path, at) {
+  const gx = path[at], gz = path[at + 1], last = at === path.length - 2;
+  if (x === e.x && z === e.z) return '';
+  for (const c of sim.list('creature')) {
+    const nx = x - c.x, nz = z - c.z;
+    if (nx > 4000 || nx < -4000 || nz > 4000 || nz < -4000 || c.y !== undefined || c.heldBy !== undefined || e.aim === c.id) continue;
+    const R = radiusOf(c) + (AVOID.body[e.kind] ?? 0), px = e.x - c.x, pz = e.z - c.z, d2 = nx * nx + nz * nz, was = px * px + pz * pz;
+    if (d2 >= R * R || d2 >= was) continue;
+    const covered = dist2(gx, gz, c.x, c.z) < R * R;
+    if (covered) {
+      // Its own door is where it must get to, and one that walks on frees the place soon
+      if (e.act === 'sleep') continue;
+      if (!last) return 'next';
+      if (!c.path) return 'there';
+    }
+    const r = isqrt(was), step = dist(x, z, e.x, e.z), { open } = navGrid(sim);
+    if (r < R - AVOID.deep && !c.path) continue; // already in the middle of it: straight on, and out
+    // The side once chosen stays; where it ends at a wall there is no way around
+    const turn = px * (gz - c.z) - pz * (gx - c.x) >= 0 ? 1 : -1, far = Math.min(R, r + step);
+    for (const s of covered ? [0] : e.aside === 2 ? [1] : e.aside === 3 ? [-1] : [turn, -turn]) {
+      const u = px - Math.trunc((pz * s * step) / (r || 1)), v = pz + Math.trunc((px * s * step) / (r || 1)), l = isqrt(u * u + v * v) || 1;
+      beside.x = c.x + Math.trunc((u * far) / l); beside.z = c.z + Math.trunc((v * far) / l);
+      if (open[cellAt(beside.x, beside.z)]) { beside.side = s ? (s > 0 ? 2 : 3) : 1; return 'around'; }
+    }
+    if (!covered) return 'through';
+  }
+  return '';
+}
+
+/** The creatures of this tick */
+function beastsOf(sim, c) { c.beastTick = sim.tick; return c.beasts = sim.list('creature'); }
+
 /** One tick along e.path; sets x, z, rot. @param {number} speed mm per tick (roads add 40 %) @returns {'moving'|'there'|'stuck'} */
 export function walk(sim, e, speed) {
   const { path } = e;
@@ -265,12 +308,36 @@ export function walk(sim, e, speed) {
     left -= arrives ? d : step;
     if (arrives) { used += 2; if (used >= path.length) { state = 'there'; break; } }
   }
+  // Around a creature; it goes around the others by itself (avoid.js)
+  if (e.aside !== undefined || (c.beastTick === sim.tick ? c.beasts : beastsOf(sim, c)).length) {
+    const { beasts } = c;
+    for (let i = 0; i < beasts.length; i++) {
+      const b = beasts[i], bx = b.x - x, bz = b.z - z;
+      if (bx > 4000 || bx < -4000 || bz > 4000 || bz < -4000 || b === e || e.aside < 0 || state === 'stuck') continue;
+      if (e.kind !== 'person' && e.kind !== 'animal') break;
+      const how = dodge(sim, e, x, z, path, Math.min(used, path.length - 2));
+      if (!how) break;
+      if (how === 'there') { e.path = null; e.aside = undefined; return 'there'; }
+      if (how === 'through') { e.aside = -AVOID.through; break; }
+      used = Math.min(used, path.length - 2); state = 'moving';
+      if (how === 'next') { used += 2; x = x0; z = z0; e.aside ||= 1; } else { x = beside.x; z = beside.z; e.rot = heading(x - x0, z - z0); e.aside = beside.side > 1 ? beside.side : e.aside || 1; }
+      k = cellAt(x, z);
+      break;
+    }
+    if (e.aside !== undefined) {
+      if (e.aside < 0) e.aside++;
+      if (state === 'stuck' && e.aside > 0 && again(sim, e)) return 'moving';
+      if (state !== 'moving') e.aside = undefined;
+    }
+  }
   if (state !== 'moving') e.path = null; else if (used) path.splice(0, used);
   // Within the same metre neither the index of places nor the trampled ground can change
   if (k === start && k) { e.x = x; e.z = z; } else if (x !== x0 || z !== z0) { sim.move(e, x, z); tread(sim, e, x0, z0); }
   return state;
 }
 
+/** Can one walk straight from one place to the other? */
+export const clearLine = (sim, ax, az, bx, bz) => straight(navGrid(sim), ax, az, bx, bz) >= 0;
 /** Cheap check over regions, without planning. */
 export function reachable(sim, ax, az, bx, bz) {
   const c = navGrid(sim), s = startCell(c, ax, az);

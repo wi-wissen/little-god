@@ -5,7 +5,7 @@
 import { ARMY } from '../../data/army.js';
 import { ROAD } from '../../data/nav.js';
 import { M, TRIG, dist, heading, icos, idiv, isin, isqrt, toward } from '../../fixed.js';
-import { walkTo } from '../../nav.js';
+import { beside, dodge, walkTo } from '../../nav.js';
 import { N, cellAt, footprint, midX, midZ, navGrid, nearestCell, roomy } from '../../navgrid.js';
 import { isDone } from '../../town.js';
 import { friendly } from './roster.js';
@@ -128,6 +128,10 @@ export function step(sim, g, p, x, z, speed, climb = false) {
     }
     if (!ok) return false;
   }
+  // Around a creature that is not the one they fight
+  const how = sim.count('creature') ? dodge(sim, p, nx, nz, [x, z], 0) : '';
+  if (how === 'there') return false;
+  if (how === 'around' && free(cellAt(beside.x, beside.z))) { nx = beside.x; nz = beside.z; }
   p.rot = heading(nx - p.x, nz - p.z);
   sim.move(p, nx, nz);
   return true;
