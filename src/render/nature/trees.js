@@ -1,6 +1,7 @@
 // Trees. Good: full crowns of twigs; evil: bare claws on a twisted trunk with a few withered leaves and beards of moss.
 
 import * as T from 'three';
+import { FOREST, PLANTED, TREE_SPECIES } from '../../sim/data/nature.js';
 import { clamp, seeded, ss } from '../kit/random.js';
 import { Sketch } from './sketch.js';
 import { outward } from './ground.js';
@@ -8,9 +9,9 @@ import { hue, tinted } from './leaves.js';
 import { foliage } from './material.js';
 
 const { cos, sin, PI } = Math, tint = new T.Color(), UP = new T.Vector3(0, 1, 0), q2 = new T.Quaternion();
-/** Species of the simulation; which kind is drawn for them depends on the land (looks.js) */
-export const SPECIES = ['oak', 'pine', 'olive', 'cypress'];
-export const KINDS = [...SPECIES, 'spruce', 'spruceSnow', 'birch', 'cherry', 'willow', 'char'];
+export const SPECIES = TREE_SPECIES;
+// The index seeds the model. Keep the existing order when adding trees.
+export const KINDS = [...FOREST, 'spruce', 'spruceSnow', 'birch', 'cherry', 'willow', 'char', ...PLANTED];
 export const VARIANTS = 2;
 /** The second variant is the first one turned by this angle, slimmer and taller; far forms exist only for the first. */
 export const SPIN = 1.1;
@@ -50,6 +51,18 @@ const SPRUCE = {
 };
 Object.assign(SPEC, {
   spruce: SPRUCE, spruceSnow: { ...SPRUCE, snow: 1 },
+  // A forked umbrella. Low, almost horizontal sprays break apart into an uneven comb.
+  acacia: {
+    trunk: [3.1, 0.39], leaf: '#849a42', sun: '#f9df7a', bark: '#65412c', cell: 'olive', cards: 152, size: 0.76, sway: 0.11, bend: 0.24, lie: 1, elbows: 1,
+    blobs: [[0, 5.4, 0, 2.45, 0.72], [2.55, 4.65, 0.8, 1.95, 0.5], [-2.4, 4.8, -0.75, 2.05, 0.53], [0.55, 4.9, -2.35, 1.8, 0.53], [-0.9, 4.55, 2.25, 1.95, 0.48]],
+    evilTop: 2.55, claws: 5, claw: (i, t, r) => [[0, 1.7 + i * 0.16, 0], [cos(t) * 1.2, 2.4 + r, sin(t) * 1.2], [cos(t + 0.3) * 2.1, 2.45 + r, sin(t + 0.3) * 2.1], [cos(t) * 2.9, 3.65 + r, sin(t) * 2.9]],
+  },
+  // A swollen water-storing bole with thick elbows carrying two shelves of foliage.
+  baobab: {
+    trunk: [6.5, 1.32], leaf: '#66873d', sun: '#dfcf70', bark: '#a16e51', cell: 'broad', cards: 149, size: 0.78, sway: 0.07, bottle: 1, elbows: 1,
+    blobs: [[0, 9.4, -0.2, 2.3, 0.98], [2.8, 7.65, 0.55, 1.85, 0.86], [-2.7, 7.65, -0.65, 1.95, 0.84], [0.7, 8.6, -2.45, 1.75, 0.9], [-0.9, 8.2, 2.5, 1.8, 0.84], [1.65, 9.1, 1.7, 1.6, 0.78], [-1.6, 9, -1.65, 1.65, 0.8]],
+    evilTop: 5.2, claws: 7, claw: (i, t, r) => [[0, 3.8 + i * 0.2, 0], [cos(t) * 1.45, 5.6 + r, sin(t) * 1.45], [cos(t + 0.2) * 2.6, 5.75 + r, sin(t + 0.2) * 2.6], [cos(t + 0.3) * 3.1, 7.35 + r, sin(t + 0.3) * 3.1]],
+  },
   // White and light; evil: long whips that point to the sky
   birch: {
     trunk: [6.6, 0.2], leaf: '#93ae55', sun: '#f4eda4', bark: '#e9e4d8', cell: 'broad', cards: 135, size: 0.56, sway: 0.22, bend: 0.3,
@@ -92,7 +105,7 @@ export function treeModel(species, variant = 0, detail = 'near') {
   const segs = near ? 6 : plain ? 2 : 3, lean = rr(0, 6.3), good = [], evil = [], gr = [], er = [];
   const spine = (y) => { const k = y / S.evilTop, w = Math.min(1, k * 2) * (0.2 + height * 0.022), h = S.hook ? S.hook * k ** 4 : 0; return [cos(k * 5 + lean) * w + cos(lean) * h, y - h * 0.35, sin(k * 5 + lean) * w + sin(lean) * h]; };
   for (let j = 0; j <= segs; j++) {
-    const k = j / segs, b = (S.bend ?? 0.15) * sin(k * PI) + (S.gnarl ?? 0) * sin(j * 2.3), taper = 1 - k * 0.6;
+    const k = j / segs, b = (S.bend ?? 0.15) * sin(k * PI) + (S.gnarl ?? 0) * sin(j * 2.3), taper = S.bottle ? 1.1 - 1.04 * k ** 3 : 1 - k * 0.6;
     good.push([cos(lean) * b, k * height * tall, sin(lean) * b]);
     gr.push(radius * (j ? taper : 1.45) * (S.gnarl && j % 2 ? 1.2 : 1));
     evil.push(spine(k * S.evilTop));
@@ -100,10 +113,22 @@ export function treeModel(species, variant = 0, detail = 'near') {
   }
   sk.limb({ path: good, r: gr, evil: { path: evil, r: er, twist: 0.55 }, n: near ? 7 : plain ? 3 : 4, c: S.bark, ec: EVIL_BARK, tip: S.hook ? WEATHERED : EVIL_BARK, sway, bark });
 
+  // The foot of a large baobab spreads out in ribs, with the tips buried in the earth.
+  if (near && S.bottle) for (let i = 0; i < 4; i++) {
+    const t = lean + i * PI / 2, at = (d, y) => [cos(t) * d, y, sin(t) * d];
+    const path = [at(0.86, 2.6), at(1.59, 0.62), at(2.38, -0.25)];
+    sk.limb({ path, r: [0.36, 0.49, 0.1], n: 3, c: S.bark, ec: EVIL_BARK, bark });
+  }
+
   // Branches: carry the crown when good, claws when evil
   const n = near ? S.claws : 3, claws = [];
   for (let i = 0; i < n; i++) {
     const b = blobs[i % blobs.length], from = [0, Math.min(height * 0.82 * tall, b[1] * 0.75), 0], t = (i / n) * PI * 2 + spin + rr(-0.3, 0.3), path = [0, 1, 2, 3].map((j) => { const k = j / 3; return [b[0] * k, from[1] + (b[1] - from[1]) * k, b[2] * k]; });
+    // The branch rises from the shoulder, then reaches out and turns up at the tip.
+    if (S.elbows) {
+      path[1][1] += (b[1] - from[1]) * 0.17;
+      path[2][0] = b[0] * 0.91; path[2][2] = b[2] * 0.91;
+    }
     const e = S.claw(near ? i : i * 2, t, rr(-0.35, 0.5)), base = spine(Math.min(S.evilTop, e[0][1]));
     e.forEach((p, j) => { const k = 1 - j / 4; p[0] += base[0] * k; p[2] += base[2] * k; });
     const w = radius * 0.42, ew = radius * (S.hook ? 0.34 : 0.46);

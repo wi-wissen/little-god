@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { Sim } from '../../src/sim/sim.js';
+import { FIRE } from '../../src/sim/data/miracles.js';
+import { woodOf } from '../../src/sim/data/nature.js';
+import { place } from '../../src/sim/editor/edit.js';
+import { registerWorld } from '../../src/sim/editor/land.js';
+import { startWorld } from '../../src/sim/editor/starts.js';
+import { readWorld, writeWorld } from '../../src/sim/editor/world.js';
+import { loadGame, saveGame } from '../../src/sim/serialize.js';
 import { DAY } from '../../src/sim/fixed.js';
 import { LANDS, LAND_ORDER } from '../../src/sim/lands/index.js';
 import { AlignMap } from '../../src/render/alignMap.js';
@@ -45,6 +52,26 @@ describe('looks', () => {
     expect(greenAt(l, x, z, 9)).toBe(1); expect(greenAt(l, 300, 200, 1.5)).toBeGreaterThan(0.85); expect(greenAt(lookOf(LANDS.fjell), x, z, 1)).toBe(0);
     for (let i = 60; i < 450; i += 10) for (let j = 60; j < 330; j += 10) all.push(greenAt(l, i, j, 9));
     const share = all.reduce((a, b) => a + b, 0) / all.length; expect(share).toBeGreaterThan(0.2); expect(share).toBeLessThan(0.6);
+  });
+
+  it('an editor savanna has green banks and dry uplands, regardless of the people in town', () => {
+    const { world: island, grids } = startWorld('island');
+    let world = { ...island, style: 'savanna' };
+    for (const [i, species] of ['acacia', 'baobab', 'pine', 'olive'].entries()) world = place(world, { kind: 'tree', x: 220000 + i * 12000, z: 295000, species }).world;
+    const copy = readWorld(writeWorld(world, grids)), sim = new Sim({ land: registerWorld(copy.world, copy.grids), seed: world.seed });
+    const trees = [...sim.all('tree')], look = lookOf(sim.def);
+    expect(sim.gods[0].people).toBe('lindra');
+    expect(greenAt(look, 220, 295, 2)).toBeGreaterThan(0.85);
+    expect(greenAt(look, 220, 295, 6)).toBeLessThan(0.4);
+    expect(trees.map((e) => kindOf(sim, look, e, 0.5))).toEqual(['acacia', 'baobab', 'baobab', 'acacia']);
+    for (const e of trees.slice(0, 2)) {
+      expect(kindOf(sim, lookOf(LANDS.fjell), e, 0.5)).toBe(e.species);
+      expect(woodOf(e)).toBe(woodOf(trees[2]));
+      expect(FIRE.catches[e.species]).toBeGreaterThan(0);
+    }
+    const saved = loadGame(saveGame(sim));
+    sim.run(20); saved.run(20);
+    expect(saved.hash()).toBe(sim.hash());
   });
 
   it('trees fit the land and the place', () => {

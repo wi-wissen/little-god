@@ -1,7 +1,7 @@
 // World editor: shows a world with the picture, camera and pointers of the game and lets tools work on it. The simulation it shows
 // never ticks (sim/editor/show.js). Every finished action is one step of the History, which belongs to the caller and outlives the view.
 //
-// Tools: { kind: 'brush', name: 'land'|'raise'|'lower'|'smooth'|'level'|'shore'|'river'|'path'|'road'|'wipe', r (m), strength }
+// Tools: { kind: 'brush', name: 'land'|'raise'|'lower'|'smooth'|'level'|'shore'|'river'|'path'|'road'|'wipe', r (m), strength, dry }
 //        { kind: 'put', what: { kind, god?, … } }   one thing where the press ends
 //        { kind: 'sow', what: 'tree'|'rock', species?, r }   { kind: 'clear', r }   while the press lasts
 // null: the plain hand, which lifts, moves and selects.
@@ -196,7 +196,7 @@ export class EditorView {
   }
   draw(points) {
     const { name, r } = this.tool, { stroke } = this.work;
-    if (name === 'river') stroke.river({ points, r: mm(r) }); else { stroke.paint({ points, r: mm(r), value: PAINTS[name === 'wipe' ? 'none' : name] }); this.work.painted = true; }
+    if (name === 'river') stroke.river({ points, r: mm(r), dry: this.tool.dry }); else { stroke.paint({ points, r: mm(r), value: PAINTS[name === 'wipe' ? 'none' : name] }); this.work.painted = true; }
   }
 
   /** One beat of the running tool at a place (mm) */

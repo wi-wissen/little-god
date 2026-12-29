@@ -25,6 +25,13 @@ Längen in mm, Winkel in 1/4096 Umdrehung, alles ganzzahlig außer den Lagen in 
 Städte tragen außer Volk, Größe und Einwohnern auf Wunsch eigene Pläne: `buildings` (mit Stockwerken und Namen), `walls` mit Tor,
 `armies`, `folk` (Figuren), `beast`, `stock`, bei Rivalen `called`, `unlocked`, `mind`, `skill`, `seat`.
 
+Die Landschaft (`style`) gilt für die ganze Welt, unabhängig von den Völkern der einzelnen Städte. In der Savanne (`savanna`) stehen
+Schirmakazien und Baobabs über hohem, goldgelbem Gras. Flache Ufer bleiben grün. Steile Hänge zeigen roten Sandstein.
+Wer im Editor einen Baum oder Wald als Akazie (`acacia`) oder Baobab (`baobab`) setzt, behält die Baumart auch beim Wechsel der Landschaft.
+
+Das Flusswerkzeug gräbt wahlweise bis unter den Wasserspiegel oder bis zu einem trockenen Sandbett darüber. Bestehende Wasserläufe
+bleiben beim Graben eines trockenen Betts erhalten. Die Höhen stehen wie jede andere Bearbeitung in `ground`.
+
 `readWorld(doc)` ist der **einzige** Eingang: Er prüft jedes Feld auf Art und Grenzen, wirft `WorldError` (`damaged`, `newer`, `full`)
 und baut die Welt neu auf. Es wird nichts ausgeführt; das Skript läuft erst beim Spielen, in der eigenen Python-Maschine mit ihren
 Schrittgrenzen, ohne Zugriff auf Seite, Netz oder Speicher.

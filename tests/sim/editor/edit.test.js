@@ -74,6 +74,18 @@ describe('ground', () => {
     for (let k = 0; k < before.length; k++) most = Math.max(most, Math.abs(before[k] - grids.heights[k]));
     expect(most).toBeLessThan(6 * M);
   });
+  it('a dry riverbed cuts through high ground and leaves an existing stream open', () => {
+    const { grids } = field(), s = new Stroke(grids);
+    s.river({ points: [[C, C - 50 * M], [C, C + 50 * M]], r: 6 * M });
+    const depth = grids.heights[at(C, C)];
+    s.river({ points: [[C - 50 * M, C], [C + 50 * M, C]], r: 6 * M, dry: true });
+    const bed = grids.heights[at(C + 30 * M, C)];
+    expect(bed).toBeGreaterThan(400); // above wave run-up
+    expect(bed).toBeLessThan(1000); // bare sand
+    expect(grids.heights[at(C + 30 * M, C + 8 * M)]).toBeGreaterThan(bed);
+    expect(grids.heights[at(C, C)]).toBe(depth);
+    expect(depth).toBeLessThan(0);
+  });
   it('paint: roads, paths and nothing', () => {
     const { grids } = field(), s = new Stroke(grids), cell = 256 * PAINT + 250;
     s.paint({ points: [[240 * M, C], [260 * M, C]], r: 1500, value: PAINTS.road });

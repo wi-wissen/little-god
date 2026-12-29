@@ -11,7 +11,7 @@
  *   entities with fly or heldBy. Flight data: sim.sys.physics.bodies[id] = { by, n, roll, t }
  * @property {number} [heldBy] god id, only while held
  *
- * @typedef {{ id: number, kind: 'tree', x: number, z: number, rot: number, species: 'oak'|'pine'|'olive'|'cypress', size: number, uprooted?: 1, cut?: number, stump?: number, pulled?: number }} Tree size: growth in permille 100 … 1000
+ * @typedef {{ id: number, kind: 'tree', x: number, z: number, rot: number, species: 'oak'|'pine'|'olive'|'cypress'|'acacia'|'baobab', size: number, uprooted?: 1, cut?: number, stump?: number, pulled?: number }} Tree size: growth in permille 100 … 1000
  * @typedef {{ id: number, kind: 'rock', x: number, z: number, rot: number, size: number, ore: number, noToy?: 1 }} Rock size in permille 400 … 1600
  * @typedef {{ id: number, kind: 'pile', x: number, z: number, res: 'food'|'wood'|'ore', amount: number, kept?: number, named?: string }} Pile kept: only the hand takes it, no citizen; the id of the house whose firewood it is, or 1
  *

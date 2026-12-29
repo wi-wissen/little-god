@@ -145,7 +145,7 @@ describe('starting points', () => {
     const state = startWorld('sea');
     state.grids.heights.fill(5 * M);
     for (const [i, style] of STYLES.entries()) {
-      const size = SIZES[i % 3], people = PEOPLES[i % 4], own = place({ ...state.world, style }, { kind: 'town', god: 0, x: 256 * M, z: 256 * M, size, people, rot: i * 500 }).world, sim = simOf({ world: place(own, { kind: 'town', x: 120 * M, z: 120 * M, size, people }).world, grids: state.grids });
+      const size = SIZES[i % 3], people = PEOPLES[i % PEOPLES.length], own = place({ ...state.world, style }, { kind: 'town', god: 0, x: 256 * M, z: 256 * M, size, people, rot: i * 500 }).world, sim = simOf({ world: place(own, { kind: 'town', x: 120 * M, z: 120 * M, size, people }).world, grids: state.grids });
       sim.run(3);
       expect(sim.count('town')).toBe(2);
     }

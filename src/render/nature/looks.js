@@ -1,8 +1,9 @@
 // What a land looks like: colours of ground, sea and air, plants, kinds of trees. Drawing only. A land names its style and may
-// change single entries: look: { style: 'blossom', … }. The simulation knows four species; the kind that is drawn follows from
-// land and place.
+// change single entries: look: { style: 'blossom', … }. The four forest species follow their surroundings.
+// A tree planted as an acacia or baobab keeps that shape on every land.
 
 import * as T from 'three';
+import { PLANTED, TREE_SPECIES } from '../../sim/data/nature.js';
 import { noise } from '../../sim/terrain.js';
 import { ss } from '../kit/random.js';
 import { noiseTexture } from '../views/landscapeShared.js';
@@ -28,6 +29,16 @@ export const STYLES = {
     sea: ['#6fd0c0', '#2f93a6', '#22628a'], lush: 1, tall: 1, petals: FESTIVAL,
     trees: { oak: 'oak', pine: 'pine', olive: 'olive', cypress: 'cypress' }, places: [], shore: '', snow: '', fall: '',
     wild: [220, 260, 120, 160], shrub: ['#8aa84c', '#c9c25a'], rock: '#ffffff', air: null, murk: 0, moor: ['#4b4629', '#66573a', '#58453f', '#474827'],
+  },
+  // Editor: tall straw on the plateau, red sandstone bluffs, fresh growth along every river.
+  savanna: {
+    meadow: ['#aa7339', '#dfb95d'], joy: ['#a88434', '#e3bf53'], patch: ['#ffda82', 0.44], herbs: ['#b65532', 0.38],
+    green: ['#567233', '#9cad47'], greens: 0.36, moor: ['#573422', '#825638', '#6b4134', '#595132'],
+    sand: ['#efc486', '#d99956'], stone: ['#97452f', '#dd8854'], soil: '#ac512d', path: '#bc6037',
+    sea: ['#7bd3b3', '#3a9d9a', '#276e8a'], lush: 0.92, tall: 1.45, petals: ['#ffe47a', '#ff8245', '#fff6db', '#f15165', '#ffd23f', '#ff8245'],
+    trees: { oak: { acacia: 5, baobab: 1 }, pine: 'baobab', olive: 'acacia', cypress: 'baobab' },
+    wild: [155, 215, 240, 450], shrub: ['#85923d', '#a8a846', '#ce8c37'], rock: '#ffac79',
+    air: { tint: '#ffdaab', share: 0.44, light: '#ffefce', near: 1, far: 1, morning: 0.15 },
   },
   // 1: sand, sun, thyme
   beach: {
@@ -89,7 +100,7 @@ export const STYLES = {
 const HUES = ['moor', 'meadow', 'joy', 'green', 'sand', 'stone', 'sea', 'petals', 'shrub'], cache = new Map();
 const hue = (c) => new T.Color(c);
 const listOf = (kinds) => { if (typeof kinds === 'string') return [[kinds, 1]]; const all = Object.values(kinds).reduce((a, b) => a + b, 0); let sum = 0; return Object.entries(kinds).map(([k, w]) => [k, (sum += w) / all]); };
-const forest = (trees) => Object.fromEntries(Object.entries(trees).map(([s, k]) => [s, listOf(k)]));
+const forest = (trees) => Object.fromEntries(TREE_SPECIES.map((s) => [s, listOf(trees[s] ?? s)]));
 
 /** The look of a land with colours ready to use; the same object as long as the land is the same. @param {any} def */
 export function lookOf(def) {
@@ -124,6 +135,7 @@ export function greenAt(look, x, z, h) {
 const LOW = 2300;
 /** Kind of tree that is drawn. @param {any} sim @param {any} look @param {any} e tree @param {number} k 0 … 1, own to the tree */
 export function kindOf(sim, look, e, k) {
+  if (PLANTED.includes(e.species)) return e.species;
   const h = sim.terrain.heightAt(e.x, e.z), snow = sim.def.terrain.snow ?? 36_000;
   if (look.snow && h > snow + (k - 0.5) * 2500) return look.snow;
   if (look.shore && h < LOW + (k - 0.5) * 800) return look.shore;

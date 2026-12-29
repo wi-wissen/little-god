@@ -21,7 +21,8 @@ import { ANIMALS, HERD } from '../data/animals.js';
 import { ARMS } from '../data/army.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CREATURE } from '../data/creature.js';
-import { NATURE } from '../data/nature.js';
+import { NATURE, TREE_SPECIES } from '../data/nature.js';
+import { PEOPLES } from '../data/peoples.js';
 import { MINDS } from '../data/rival.js';
 import { PRICES } from '../data/tribute.js';
 import { WEATHER } from '../data/weather.js';
@@ -35,8 +36,9 @@ const MIGRATIONS = { 1: (d) => ({ ...d, v: 2, from: '', volcano: null, atmospher
 export const OURS = ['beach', 'cove', 'fjell', 'highfjell', 'blossom', 'lake', 'black', 'lindra'];
 /** Cells of 1 m per side of the painted ground */
 export const PAINT = SIZE / M;
-export const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'], STYLES = ['meadow', 'beach', 'cove', 'fjell', 'blossom', 'lake', 'black', 'lindra'];
-export const SPECIES = ['oak', 'pine', 'olive', 'cypress'], RELICS = ['table', 'bowl', 'spoon', 'bench', 'sign', 'drum', 'snowman', 'letter', 'mirror', 'boat', 'pillows', 'pot', 'ladder', 'keystone'];
+export { PEOPLES };
+export const STYLES = ['meadow', 'beach', 'cove', 'fjell', 'blossom', 'lake', 'black', 'lindra', 'savanna'];
+export const SPECIES = TREE_SPECIES, RELICS = ['table', 'bowl', 'spoon', 'bench', 'sign', 'drum', 'snowman', 'letter', 'mirror', 'boat', 'pillows', 'pot', 'ladder', 'keystone'];
 export const PROPS = ['boat'], KINDS = ['town', 'tree', 'rock', 'herd', 'relic', 'place', 'prop', 'guest'];
 export const LIMITS = { trees: NATURE.maxTrees, rocks: 300, animals: HERD.max, towns: 12, rivals: 3, people: [0, 200], places: 100, guests: 20, walls: 24, armies: 12, folk: 12, props: 40, weather: 24, seconds: [60, 3600], name: 40, about: 400, shapes: 200, points: 60, corners: 400, buildings: 80, text: 400_000, story: 200_000 };
 /** Names are keys of tables in the simulation, so words that every JavaScript object knows (constructor, toString …) are none. */
