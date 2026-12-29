@@ -36,7 +36,7 @@ try {
       [tier, mode],
     );
     if (mode === 'detail' || mode === 'step' || mode === 'hybrid') {
-      for (const i of mode === 'hybrid' ? [8, 15] : Array.from({ length: mode === 'detail' ? 36 : 18 }, (_, i) => i)) {
+      for (const i of Array.from({ length: mode === 'step' ? 18 : 36 }, (_, i) => i)) {
         const { shots, metrics } = await show.evaluate((draw, i) => draw((i * 1.02) / 18), i);
         if (mode === 'hybrid') {
           console.log(i, metrics);

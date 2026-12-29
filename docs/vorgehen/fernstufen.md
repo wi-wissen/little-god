@@ -99,4 +99,4 @@ done
 bash scripts/people/upper/movie.sh
 ```
 
-Der Film zeigt unskalierte Ausschnitte der Spielkamera. Die beiden Spalten verwenden dieselben Bewegungen. Die letzten zwei Standbilder vergleichen die leichtere Stufe mit der gezielten Korrektur bei 2 m. Zum Ansehen auf einem 4K-Bildschirm im Vollbild abspielen.
+Die beiden kurzen MP4-Dateien zeigen unskalierte Ausschnitte der Spielkamera. Die erste vergleicht die bisherige und die leichtere Stufe bei 2 und 6 m. Die zweite zeigt bei 2 m links die leichtere Stufe und rechts die Korrektur an Händen und Gesicht. Unten bleibt der Moment des Blinzelns zum Vergleich stehen. Die Clips auf einem 4K-Bildschirm im Vollbild abspielen. Vor dem Teilen Dateigröße und vollständige Wiedergabe prüfen.
