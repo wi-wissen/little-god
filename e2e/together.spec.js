@@ -43,10 +43,12 @@ test('two pages, one world', async ({ browser }, info) => {
   test.setTimeout(720_000);
   const context = () => browser.newContext({ viewport: { width: 640, height: 400 } });
   const a = await (await context()).newPage(), b = await (await context()).newPage(), errors = [errorsOf(a), errorsOf(b)];
-  await sit(a); await sit(b);
+  // Greet the server before loading a second page. On a slow machine that load can exceed the server's hello deadline.
+  await sit(a);
   await a.evaluate(() => window.net.open());
   await phase(a, 'lobby');
   const { room } = await state(a);
+  await sit(b);
   await b.evaluate((r) => window.net.join(r), room);
   await phase(b, 'lobby');
   await a.evaluate(() => window.net.setup({ size: 0, villages: 1 }));
