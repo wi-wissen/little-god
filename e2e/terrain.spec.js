@@ -25,7 +25,7 @@ void main() {
 `).replace(/#include <[^>]+>/g, '');
 
 for (const detail of [false, true]) test(`zoom softens the edges of roads and paths while keeping their centres solid (${detail ? 'detailed' : 'simple'})`, async ({ page }) => {
-  const [centre, inner, outer] = await page.evaluate((source) => {
+  const [centre, inner, outer, wildCentre, wildEdge, keptEdge] = await page.evaluate((source) => {
     const canvas = document.createElement('canvas'); canvas.width = 401; canvas.height = 1;
     const gl = canvas.getContext('webgl2'), program = gl.createProgram();
     function attach(type, code) {
@@ -53,16 +53,25 @@ for (const detail of [false, true]) test(`zoom softens the edges of roads and pa
     map(0, 'uNoise', 1, [128, 128, 128, 128]);
     // Sample the centre, then just inside and outside the rim. A higher neighbour
     // moves the crest of the path away from the sample without changing its traffic.
-    function sample(lane, neighbour) {
+    function sample(lane, neighbour, care = 0) {
       map(1, 'uMask', 1, [lane, 0, 0, 0]);
-      map(2, 'uTrail', 3, [0, 0, 0, 0, 180, 0, 0, 0, neighbour, 0, 0, 0]);
+      map(2, 'uTrail', 3, [0, 0, 0, 0, 180, care, 0, 0, neighbour, 0, 0, 0]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       const out = new Uint8Array(canvas.width * 4);
       gl.readPixels(0, 0, canvas.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
       return [...out];
     }
-    return [sample(200, 0), sample(128, 112), sample(82, 160)];
+    const plain = [sample(200, 0), sample(128, 112), sample(82, 160)];
+    // The same patch of growth at the centre, at a rural verge and at a tended verge.
+    map(0, 'uNoise', 1, [230, 128, 128, 128]);
+    return [...plain, sample(200, 0), sample(128, 112), sample(128, 112, 255)];
   }, detail ? '#define LAND_DETAIL\n' + fragment : fragment);
+
+  for (const d of [250, 400]) {
+    expect(wildCentre[4 * d]).toBe(centre[4 * d]);
+    expect(wildEdge[4 * d]).toBeLessThan(keptEdge[4 * d]);
+    expect(keptEdge[4 * d]).toBeLessThan(inner[4 * d]);
+  }
 
   // Close up a single sample may fall in a joint. At 95 m individual stones have
   // given way to the coverage of the whole road, including its moss and ruts.

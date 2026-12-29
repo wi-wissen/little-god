@@ -268,11 +268,18 @@ float lane = mask.r;
 if (waySoftness < 1.0) lane = mix(laneOf(lq, mid), lane, waySoftness);
 float edge = lane + (mid.a - 0.5) * 0.16 + (fine.r - 0.5) * 0.22;
 float road = smoothstep(0.36 - 0.15 * waySoftness, 0.46 + 0.21 * waySoftness, edge);
-float rut = 0.0, slab = 0.0;
+float rut = 0.0, slab = 0.0, wear = smoothstep(60.0, 165.0, eye);
 
 vec3 slabTone = vec3(0.0), bed = vec3(0.0);
 if (lane > 0.15) { // most of the land has none
-  slabTone = mix(${glsl('#cfb68d')}, ${glsl('#756a5a')}, e) * (0.8 + 0.36 * smoothstep(0.08, 0.3, texture2D(uNoise, lq * 0.11).b)) * mix(vec3(1.0), mix(vec3(0.80, 1.02, 1.42), vec3(0.92, 1.0, 1.14), e), trail.b) * (0.5 + 0.75 * trail.a);
+  // Reuse the stone texture. Its soft channels break up the verge in patches
+  // a few metres long, mostly outside town. The middle stays paved.
+  vec4 paving = texture2D(uNoise, lq * 0.11);
+  float growth = smoothstep(0.46, 0.66, 0.55 * paving.r + 0.45 * mid.g);
+  float verge = wear * (1.0 - 0.65 * care) * (1.0 - smoothstep(0.38, 0.64, lane));
+  road *= 1.0 - 0.85 * verge * growth;
+  slabTone = mix(${glsl('#cfb68d')}, ${glsl('#756a5a')}, e) * (0.8 + 0.36 * smoothstep(0.08, 0.3, paving.b)) * mix(vec3(1.0), mix(vec3(0.80, 1.02, 1.42), vec3(0.92, 1.0, 1.14), e), trail.b) * (0.5 + 0.75 * trail.a);
+  slabTone *= 1.0 + wear * (0.65 * (mid.r - 0.5) + 0.38 * (paving.g - 0.5));
   bed = mix(mix(uPath, uSoil, 0.4), ${glsl('#40362a')}, e) * (0.78 + 0.44 * fine.r);
 }
 #ifdef LAND_DETAIL
@@ -301,6 +308,9 @@ ${[-1, 0, 1].flatMap((z) => [-1, 0, 1].map((x) => `    { vec2 c = cell + vec2(${
     road = max(road, seen * close);
   } else slab = whole;
   slabTone = mix(slabTone * (1.0 - 0.17 * rut), mix(slabTone, col, 0.55), 0.5 * moss * smoothstep(0.4, 0.6, mid.g * 0.5 + fine.a * 0.5));
+  // The tracks stay compacted while grass takes root between them.
+  slabTone = mix(slabTone, col, wear * 0.42 * middle * moss * (1.0 - court));
+  slabTone *= 1.0 - wear * rut * (0.10 + 0.20 * mid.a);
   // Grass has closed over the bed where nobody drives
   road = max(slab, road * (1.0 - 0.7 * moss * (1.0 - rut)));
 }
