@@ -22,15 +22,33 @@ try {
       if (!/stall|vite/.test(m.text())) console.log(m.text().slice(0, 2400));
     });
     await page.route('**/review.html', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
+    if (mode === 'hybrid') {
+      await page.route(/\/folk\/human-(boy|priestess|soldier-fjell-sword)-1\.bin$/, (r) =>
+        r.fulfill({ path: 'scripts/people/work/upper/hybrid/' + r.request().url().split('/').pop() }),
+      );
+    }
     await page.goto(server.resolvedUrls.local[0] + 'review.html');
     const show = await page.evaluateHandle(
       async ([tier, mode]) => {
         const { review } = await import('/scripts/people/upper/stage.js');
-        return review(tier, mode);
+        return review(tier, mode === 'hybrid' ? 'detail' : mode);
       },
       [tier, mode],
     );
-    if (mode === 'pixels' || mode === 'native') {
+    if (mode === 'detail' || mode === 'step' || mode === 'hybrid') {
+      for (const i of mode === 'hybrid' ? [8, 15] : Array.from({ length: mode === 'detail' ? 36 : 18 }, (_, i) => i)) {
+        const { shots, metrics } = await show.evaluate((draw, i) => draw((i * 1.02) / 18), i);
+        if (mode === 'hybrid') {
+          console.log(i, metrics);
+          if (metrics[3][1] < 22000) throw Error('Hybrid failed to load');
+        }
+        if (metrics.some(([visible]) => !visible)) throw Error('Missing figure');
+        for (const [k, v] of Object.entries(shots)) {
+          if (!v.startsWith('data:image/webp')) throw Error('WebP required');
+          writeFileSync(out + '/' + k + '-' + String(i).padStart(3, '0') + '.webp', Buffer.from(v.split(',')[1], 'base64'));
+        }
+      }
+    } else if (mode === 'pixels' || mode === 'native') {
       for (const d of mode === 'native' ? [20, 10] : [20, 10, 16, 8, 12]) {
         const { shots, metrics } = await show.evaluate((draw, d) => draw(d), d);
         console.log(metrics);

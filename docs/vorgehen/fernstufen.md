@@ -70,3 +70,33 @@ CHROMIUM=/usr/bin/chromium node scripts/people/upper/capture.mjs scripts/people/
 ```
 
 Der Befehl erzeugt vier vollständige PNGs und Zähler je Entfernung. Für die spätere Leistungsprüfung dieselbe Spielszene über F3 auf dem Zielgerät messen. Auf Hoch sind die Schattenkarte größer und Wasserspiegelungen aktiv. Nur bei automatischer Grafikqualität passt das Spiel die interne Auflösung laufend an. Die Detailstufe der Figuren ist daher nur ein möglicher Faktor.
+
+## Bewegliche Teile vor dem Stufenwechsel prüfen
+
+Für den Jungen, Nuri und Hromm haben wir die Kamera auf 3.840 × 2.160 Pixel eingestellt. Die Werte sind Dreiecke pro Bild für alle drei zusammen in der Standpose. Jede Zeile beschreibt einen eigenen Kamerastand. Beim Sprechen und bei anderer Ausrüstung können zusätzliche Teile sichtbar sein.
+
+| Zoom und Variante | Heute | Versuch | Ersparnis |
+|---|---:|---:|---:|
+| 2 und 4 m, bestehende Mittelstufe | 177.006 | 56.661 | 68 % |
+| 2 m, zusätzlich feinere Hände bei allen dreien | 177.006 | 58.900 | 67 % |
+| 2 m, feinere Hände und Hromms volle Gesichtsteile | 177.006 | 75.920 | 57 % |
+| 6 und 10 m, vereinfachte Mittelstufe | 56.661 | 24.552 | 57 % |
+
+1. **Gelenke vergleichen.** Vor dem Übernehmen von Teilen müssen Namen, Gelenkpositionen und Reihenfolge der Gesichtsausdrücke zusammenpassen. Für die Hände lohnt sich ein Versuch mit dem ursprünglichen Paar pro Figur. Das kostet hier zusammen 2.239 Dreiecke. Für einen neuen Handentwurf zuerst die gemeinsame Vorlage mit [fingers.mjs](../../scripts/people/fingers.mjs) in mehreren Griffhaltungen vereinfachen.
+2. **Bewegte Geometrie messen.** Das Prüfskript vergleicht die vom jeweiligen Modell verwendeten Punkte beim Öffnen und Schließen relativ zum Handgelenk. Bei jedem der zehn Finger muss sich mindestens ein Punkt um mehr als 5 mm bewegen. Zusätzlich vier Gesichtsausdrücke sowie je 24 Posen beim Winken, Sprechen, Gehen, Tragen und Kämpfen prüfen. Die Stichproben an Kleidung, Haaren und Ausrüstung belegen Bewegung. Sie schließen sich durchdringende Flächen oder einen schlechten Griff nicht aus.
+3. **Zwei Grenzfälle im Bild kontrollieren.** Einmal den Mund weit öffnen und einmal die Lider ganz schließen. Bei Hromm bewegt sich das vereinfachte Lid, lässt aber einen Teil des Auges frei. Auch Zähne und Mundinnenraum fehlen. Im Versuch übernehmen wir für ihn Gesicht, Wimpern, Mundinnenraum und Zähne. Die vorhandene Spiellogik schaltet mit den Zähnen auch auf detailliertere Augen und Waffen um. Insgesamt kommen so 17.020 Dreiecke zu den feineren Händen hinzu. Bei weiteren Figuren jeweils den tatsächlichen Mehrbedarf messen.
+4. **Im Spiel nachprüfen.** Vor dem Serieneinsatz die drei Modelle mit langsamem Zoom, Schatten und mehreren Figuren in der Landschaft testen. Den Wechsel nahe 6 und 17 m in beiden Richtungen prüfen. Die Bildzeit in 4K auf der Zielhardware messen, bevor das restliche Budget für weitere Details verplant wird.
+
+Der folgende Versuch benötigt Chromium, FFmpeg mit libx264 und drawtext sowie DejaVu Sans. Alle neuen Modelldateien bleiben unter `scripts/people/work/upper`. Nur die Testseite bekommt die gemischten Modelle. Die Zahlen des isolierten Modelltests können durch andere sichtbare Teile von den Spielwerten oben abweichen.
+
+```sh
+export CHROMIUM=/usr/bin/chromium
+node scripts/people/upper/check-motion.mjs
+for mode in detail step hybrid
+do
+  node scripts/people/upper/capture.mjs "scripts/people/work/upper/$mode" "$mode"
+done
+bash scripts/people/upper/movie.sh
+```
+
+Der Film zeigt unskalierte Ausschnitte der Spielkamera. Die beiden Spalten verwenden dieselben Bewegungen. Die letzten zwei Standbilder vergleichen die leichtere Stufe mit der gezielten Korrektur bei 2 m. Zum Ansehen auf einem 4K-Bildschirm im Vollbild abspielen.
