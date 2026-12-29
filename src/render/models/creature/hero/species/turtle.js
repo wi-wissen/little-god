@@ -106,9 +106,13 @@ export default {
   bald: true, /* the plates of the belly belong to the upright one: they come as soon as she stands */ swap: [0.08, 0.42], stiff: 0.65, even: true,
   /** The wicked side has a head and pictures of its own; these numbers only move the face a little */
   wicked: { tone: [1, 1, 1], blot: 0, mane: [[0, 0, 0], [0, 0, 0]], young: 1, full: 0.1, scowl: 0.3, cheeky: 0.05, squint: 0, smirk: 0, raise: 0.12, /* her wicked jaw is longer: a smaller turn closes it */ slack: 0.2 },
+  // Sole below the drawn contact plane on all fours, in metres at the three growth stages.
+  sole: { front: [0.087, 0.262, -0.067], rear: [0.032, 0.07, 0.12] },
   rises: [0.16, 0.4], planted: 0.42, gape: 0.9, down: ['run', 'sleep', 'faint', 'sit', 'hide'], habits: ['hide', 'listen'], build,
   actions: {
     ...slow,
+    // Keep the elbows out when she comes to rest on all fours.
+    idle: { ...slow.idle, quad: (t, o) => ({ ...slow.idle.quad(t, o), stride: 1 }) },
     /** Sinks down before her legs give way */
     faint: { ...slow.faint, quad: (t, o) => { const f = slow.faint.quad(t, o); f.rise *= ss(-0.3, 1.3, t); return f; } },
     /** Habit: draws head and limbs into the shell, waits, peeks out to one side and the other, comes out again */
