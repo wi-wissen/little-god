@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { issue } from '../site/extras/issue.js';
+import { PEOPLES } from '../src/sim/data/peoples.js';
 import { WIDTHS } from '../src/key/scene.js';
 import { BRAND } from '../src/brand.js';
 import { LANDS, landName } from '../site/pages/chart.js';
@@ -38,6 +39,15 @@ describe('website', () => {
     for (const texts of [common, ...Object.values(PAGES).map((p) => p.text)]) expect(Object.keys(texts.de).sort()).toEqual(Object.keys(texts.en).sort());
     expect(Object.keys(PAGES).sort()).toEqual(Object.keys(ROUTES).filter((id) => id !== 'play').sort());
     expect([up(''), up('de/'), up('de/x/')]).toEqual(['./', '../', '../../']); expect(link('creatures', 'home', 'de', 'en')).toBe('../');
+  });
+  it('shows each selectable people in the world and the handbook', () => {
+    for (const lang of LANGS) {
+      const world = render('world', lang, FULL), guide = render('guide-buildings', lang, FULL);
+      for (const folk of PEOPLES) {
+        expect(world).toContain(`/folk-${folk}-`);
+        expect(guide).toContain(`/heft-villa-${folk === 'lindra' ? 'good' : folk}-`);
+      }
+    }
   });
   it('uses the game’s name for the village square on the website and in the printed guide', () => {
     const pages = all(FULL);

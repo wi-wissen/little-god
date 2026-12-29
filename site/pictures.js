@@ -5,7 +5,7 @@ import { BUILDINGS } from '../src/sim/data/buildings.js';
 //   FIGURES out of the models (site/studio/figures.js) · SCENES out of the running game (site/studio/scenes.js) · SHEETS out of our own paintings
 export const FIGURES = [
   // each people: three who live there, [who, metres to the side, turn, what they do]
-  ...Object.entries({ lindra: [['landlady', -0.8, 0.35], ['fisher', 0.05, 0], ['weaver', 0.9, -0.35]], fjell: [['fjell-knitter', -0.8, 0.35], ['fjell-carpenter', 0.05, 0], ['fjell-shepherdess', 0.9, -0.35]], seidin: [['seidin-gardener', -0.8, 0.35], ['seidin-calligrapher', 0.05, 0], ['seidin-teamaster', 0.9, -0.35]], ash: [['ash-potter', -0.8, 0.35], ['ash-stargazer', 0.05, 0], ['ash-storyteller', 0.9, -0.35]] }).map(([people, who]) => ({ name: `folk-${people}`, kind: 'group', who, good: 1, high: 0.03, width: 900, widths: [450, 900] })),
+  ...Object.entries({ lindra: [['landlady', -0.8, 0.35], ['fisher', 0.05, 0], ['weaver', 0.9, -0.35]], fjell: [['fjell-knitter', -0.8, 0.35], ['fjell-carpenter', 0.05, 0], ['fjell-shepherdess', 0.9, -0.35]], seidin: [['seidin-gardener', -0.8, 0.35], ['seidin-calligrapher', 0.05, 0], ['seidin-teamaster', 0.9, -0.35]], ash: [['ash-potter', -0.8, 0.35], ['ash-stargazer', 0.05, 0], ['ash-storyteller', 0.9, -0.35]], kambara: [['kambara-weaver', -0.85, 0.35], ['kambara-mason', 0, 0], ['kambara-trader', 0.88, -0.35]] }).map(([people, who]) => ({ name: `folk-${people}`, kind: 'group', who, time: people === 'kambara' ? 2.15 : 1.5, good: 1, high: 0.03, width: 900, widths: [450, 900] })),
   // the two advisors as they hover in the game, each whole and for herself
   { name: 'flaum-figure', kind: 'advisor', id: 'flaum', angle: 0.32, high: 0.02, lens: 18, mood: 'happy', time: 2.1, look: [-0.25, 0], width: 1000, widths: [420, 1000], quality: 60 },
   { name: 'russ-figure', kind: 'advisor', id: 'russ', angle: -0.3, high: 0.02, lens: 18, mood: 'calm', time: 2.4, look: [0.2, 0], width: 1000, widths: [420, 1000], quality: 60 },
@@ -111,8 +111,8 @@ SCENES.push(
   ...[{ name: 'heft-town', sides: [BOTH[0]], from: [-52, 34, 74], to: [4, 2, -6], fov: 34 }, { name: 'heft-street', crowd: 0, from: [6, 4.2, 13], to: [0, 1.4, 0], fov: 40 }].map((s) => ({ land: 'city', named: 'Lindra', sides: BOTH, day: 0.3, ticks: 200, size: [2000, 1000], widths: [640, 1200, 2000], quality: 50, thin: true, ...s })),
   // something happens: acts of site/studio/acts.js. TOP: the picture above a chapter, WIDE: across the page, CARD: a small one
   ...ACTED,
-  // the villa as the other three peoples build it
-  ...['fjell', 'seidin', 'ash'].map((people) => ({ ...STAND, sides: [{ good: 1 }], name: `heft-villa-${people}`, build: 'villa', people, fov: 35 })),
+  // the villa as the other peoples build it
+  ...['fjell', 'seidin', 'ash', 'kambara'].map((people) => ({ ...STAND, sides: [{ good: 1 }], name: `heft-villa-${people}`, build: 'villa', people, fov: 35 })),
 );
 
 /** More for the chapters of the handbook in the special issue: each shows what its page talks about. For paper only, like the views of the lands */

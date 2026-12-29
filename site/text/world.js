@@ -9,8 +9,9 @@ export default {
     'giants.h': 'Giants who pick a fight.', 'giants.p': 'Other gods have raised a creature, too.', 'giants.alt': 'A lion and a cow, both as tall as houses, face each other in front of a castle',
     'build.h': 'Build your own world', 'build.go': 'Build worlds', 'build.p': 'Shape mountains and rivers, place villages and pick up to three rivals. You’ll need a tablet or a computer.',
     'build.alt': 'The world editor of the game: tools for the ground on the left, beside them an island with a town and a freshly raised mountain',
-    'folk.h': 'Four peoples, four ways to build a roof',
-    lindra: 'The Lindrans', 'lindra.p': 'Plaster, tiles, olives and blue shutters. They always lay one place too many. Your people.', fjell: 'The Fjellings', 'fjell.p': 'Dark timber and grass on the roof. The goats approve.', seidin: 'The Seidings', 'seidin.p': 'Curved roofs, red posts, cherry blossom. All of it facing the street.', ash: 'The Ash People', 'ash.p': 'Steps of black stone, feathers, embers. They sweep a lot.',
+    'folk.h': 'Five peoples, five kinds of roof',
+    kambara: 'The Kambari', 'kambara.p': 'Red clay, golden awnings. Break a promise here and your grandchildren will hear the story.',
+    lindra: 'The Lindrans', 'lindra.p': 'Plaster, tiles, olives and blue shutters. They always lay one place too many.', fjell: 'The Fjellings', 'fjell.p': 'Dark timber and grass on the roof. The goats approve.', seidin: 'The Seidings', 'seidin.p': 'Curved roofs, red posts, cherry blossom. All of it facing the street.', ash: 'The Ash People', 'ash.p': 'Steps of black stone, feathers, embers. They sweep a lot.',
     'folk.alt': 'Three people of the game: {who}',
   },
   de: {
@@ -23,8 +24,9 @@ export default {
     'giants.h': 'Riesen, die Streit suchen.', 'giants.p': 'Auch andere Götter haben eine Kreatur großgezogen.', 'giants.alt': 'Ein Löwe und eine Kuh, beide so hoch wie Häuser, stehen sich vor einer Burg gegenüber',
     'build.h': 'Deine eigene Welt', 'build.go': 'Welten bauen', 'build.p': 'Forme Berge und Flüsse, gründe Dörfer und wähle bis zu drei Rivalen. Dafür brauchst du ein Tablet oder einen Rechner.',
     'build.alt': 'Der Welteneditor des Spiels: links Werkzeuge für das Gelände, daneben eine Insel mit Stadt und einem frisch hochgezogenen Berg',
-    'folk.h': 'Vier Völker, vier Arten, ein Dach zu bauen',
-    lindra: 'Die Lindrer', 'lindra.p': 'Putz, Ziegel, Oliven und blaue Läden. Sie decken immer einen Platz zu viel. Dein Volk.', fjell: 'Die Fjellinge', 'fjell.p': 'Dunkles Holz und Gras auf dem Dach. Die Ziegen finden das gut.', seidin: 'Die Seidinger', 'seidin.p': 'Geschwungene Dächer, rote Pfosten, Kirschblüten. Alles zur Straße hin.', ash: 'Die Ascheleute', 'ash.p': 'Stufen aus schwarzem Stein, Federn, Glut. Es wird viel gefegt.',
+    'folk.h': 'Fünf Völker, fünf Dächer',
+    kambara: 'Die Kambari', 'kambara.p': 'Roter Lehm, goldene Segel. Brich hier dein Wort und deine Enkel hören noch davon.',
+    lindra: 'Die Lindrer', 'lindra.p': 'Putz, Ziegel, Oliven und blaue Läden. Sie decken immer einen Platz zu viel.', fjell: 'Die Fjellinge', 'fjell.p': 'Dunkles Holz und Gras auf dem Dach. Die Ziegen finden das gut.', seidin: 'Die Seidinger', 'seidin.p': 'Geschwungene Dächer, rote Pfosten, Kirschblüten. Alles zur Straße hin.', ash: 'Die Ascheleute', 'ash.p': 'Stufen aus schwarzem Stein, Federn, Glut. Es wird viel gefegt.',
     'folk.alt': 'Drei Leute aus dem Spiel: {who}',
   },
 };
