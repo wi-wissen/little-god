@@ -54,11 +54,12 @@ export function createHuman(parts) {
   const skinM = drawnSkin(U, { ...look, lid: [E[0].at[0] + 0.0005, E[0].r] }, true); add(parts.face, skinM).receiveShadow = false; add(parts.hands, drawnSkin(U, look, false)); add(parts.lashes, plainCards(U));
   for (const n of ['tress', 'strands']) if (parts[n]) add(parts[n], paintedHair(U, look.painted, '', look)); // long hair and buns as parts of the dress, coloured from the picture of the hair; strands: thin ones the far level leaves out
   if (parts.mane) add(parts.mane, paintedHair(U, look.painted, '', look)).receiveShadow = false; if (parts.stray) { const o = add(parts.stray, paintedHair(U, look.painted, 'loose', look)); o.castShadow = o.receiveShadow = false; } if (parts.braid) add(parts.braid, paintedHair(U, look.painted, 'plait', look));
-  const mouth = [add(parts.maw, mawMaterial()), add(parts.teeth, toothMaterial())].filter(Boolean); // the middle level may leave them out
+  const lightweight = parts.extra.lightweight ?? !parts.teeth;
+  const mouth = [add(parts.maw, mawMaterial()), add(parts.teeth, toothMaterial(parts.extra.crowns))].filter(Boolean); // the middle level may leave them out
   for (const n in parts) if (parts[n]?.isBufferGeometry && !(OWN.has(n) && n !== 'cold') && !/^(bodice|blouse|vest|trousers|sleeves|boots|stockings)$/.test(n)) hangFromHips(parts[n], waist, J.legL.at[1]);
   for (const n of Object.keys(parts)) if (parts[n]?.isBufferGeometry && !OWN.has(n) && !(n.endsWith('Far') && parts[`${n.slice(0, -3)}Tufts`])) add(parts[n], dyed); // every other part is a garment; a solid crest (…Far) stands in where the level has no tufts (…Tufts)
   for (const [n, m] of [['collar', dyed], ['cold', dyed], ['coldTress', parts.coldTress && paintedHair(U, look.painted, '', look)], ['pin', silver], ['ear', silver]]) if (parts[n]) cold.push(add(parts[n], m));
-  const skull = new T.Group(); skull.position.set(...HEAD).sub(V(...J.head.at)); B.head.add(skull); const eyeM = SIDES.map(([, q]) => drawnEye(U, look.iris, -q)), balls = E.map((e, i) => { const m = new T.Mesh(new T.SphereGeometry(e.r, ...(parts.teeth ? [24, 16] : [12, 8])), eyeM[i]); m.position.set(...e.at).sub(V(...HEAD)); // half shut lids lie on a chord of the ball: `recess` moves large eyes back a little meanwhile
+  const skull = new T.Group(); skull.position.set(...HEAD).sub(V(...J.head.at)); B.head.add(skull); const eyeM = SIDES.map(([, q]) => drawnEye(U, look.iris, -q)), balls = E.map((e, i) => { const m = new T.Mesh(new T.SphereGeometry(e.r, ...(lightweight ? [12, 8] : [24, 16])), eyeM[i]); m.position.set(...e.at).sub(V(...HEAD)); // half shut lids lie on a chord of the ball: `recess` moves large eyes back a little meanwhile
     m.receiveShadow = true; skull.add(m); meshes.push(m); return m; });
 
   // ---------------------------------------------------------------- limbs that reach
@@ -67,7 +68,7 @@ export function createHuman(parts) {
   const world = (n) => B[n].getWorldPosition(V(0, 0, 0)), setWorld = (n, q) => { B[n].parent.getWorldQuaternion(Q1).invert(); B[n].quaternion.copy(Q1.multiply(q)); B[n].updateMatrixWorld(true); }, at = (n) => V(...J[n].at);
   const limb = (up, lo, end, pole0) => { const a = at(up), e = at(lo), w = at(end), n = V(0, 0, 0).crossVectors(e.clone().sub(a), pole0).normalize(); return { l1: e.distanceTo(a), l2: w.distanceTo(e), q1: basis(e.clone().sub(a), n).invert(), q2: basis(w.clone().sub(e), n).invert() }; }, L = {}, HAND = {};
   for (const [s, q] of SIDES) { L[`arm${s}`] = limb(`arm${s}`, `fore${s}`, `hand${s}`, V(0, 0, -1)); L[`leg${s}`] = limb(`leg${s}`, `shin${s}`, `foot${s}`, V(0, 0, 1)); const h = handOf(J, s); HAND[s] = Object.assign(h, { inv: basis(V(...h.f), V(...h.n)).invert(), pose: new Float64Array(21), goal: [], off: V(0, 0, 0), tilt: 0 }); }
-  if (look.arms) { arms = createArms(look.arms, { bones: B, joints: J, height: h, waist, far: !parts.teeth }, HAND, armsMaterial(U)); meshes.push(...arms.meshes); }
+  if (look.arms) { arms = createArms(look.arms, { bones: B, joints: J, height: h, waist, far: lightweight }, HAND, armsMaterial(U)); meshes.push(...arms.meshes); }
   const reach = (k, up, lo, to, pole) => { const a = world(up), d = to.clone().sub(a), { l1, l2, q1, q2 } = L[k], len = clamp(d.length(), abs(l1 - l2) + 0.01, (l1 + l2) * 0.998); d.normalize(); const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len), y = Math.sqrt(max(0, l1 * l1 - x * x)), p = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(), e = a.clone().addScaledVector(d, x).addScaledVector(p, y), w = a.clone().addScaledVector(d, len), n = V(0, 0, 0).crossVectors(d, p).normalize(); setWorld(up, basis(e.clone().sub(a), n).multiply(q1)); setWorld(lo, basis(w.sub(e), n).multiply(q2)); };
   const eul = new T.Euler(), rot = (n, x, y, z) => B[n].quaternion.setFromEuler(eul.set(x, y, z, 'YXZ')), last = V(0, 0, 0), sway = V(0, 0, 0); let first = true, before = 0;
 
@@ -102,7 +103,13 @@ export function createHuman(parts) {
       const squint = 0.45 * (fc.grin ?? 0), k = { ...fc, blink: clamp(lerp(clamp(1 - (fc.lid ?? 1) - gp * 0.45, -0.1, 0.9), 1, (fc.blink ?? 0) * (1 - 0.25 * squint))) };
       for (const m of faces) moves.forEach((n, i) => { m.morphTargetInfluences[i] = k[n] ?? 0; }); const fold = skinM.userData.u.uFold; if (fold) fold.value.set(clamp((k.grin ?? 0) + 0.45 * (k.smile ?? 0) + 0.3 * (k.sly ?? 0)), clamp((k.worry ?? 0) + 0.7 * (k.frown ?? 0)));
       const open = (k.ah ?? 0) + (k.oh ?? 0) + (k.grin ?? 0) + (k.worry ?? 0) > 0.03; for (const m of mouth) m.visible = open;
-      balls.forEach((m, i) => { const dist = goal ? clamp(goal.distanceTo(skull.getWorldPosition(M)), 0.3, 30) : 8, y = gy - m.position.x / dist; eyeM[i].userData.u.uLook.value.set(sin(y) * cos(gp), sin(gp), cos(y) * cos(gp)); eyeM[i].userData.u.uShut.value = k.blink; if (look.recess) { const b = clamp(k.blink ?? 0); m.position.z = E[i].at[2] - HEAD[2] - E[i].r * look.recess * 4 * b * (1 - b); } });
+      balls.forEach((m, i) => { const dist = goal ? clamp(goal.distanceTo(skull.getWorldPosition(M)), 0.3, 30) : 8, y = gy - m.position.x / dist; eyeM[i].userData.u.uLook.value.set(sin(y) * cos(gp), sin(gp), cos(y) * cos(gp)); eyeM[i].userData.u.uShut.value = k.blink; if (look.recess || parts.extra.crowns) {
+        const b = clamp(k.blink ?? 0), smile = clamp(k.grin ?? 0);
+        // Fewer vertices on the eyelids leave chords that can cut the ball
+        // during a broad smile or a full blink. Recess it only while needed.
+        const inset = parts.extra.crowns ? .14 * b * b + (look.skin === 'girl' ? .16 : .055) * smile * smile : 0;
+        m.position.z = E[i].at[2] - HEAD[2] - E[i].r * ((look.recess ?? 0) * 4 * b * (1 - b) + inset);
+      } });
     },
     dispose() { for (const m of meshes) { m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial?.dispose(); } skel.dispose(); }
   };

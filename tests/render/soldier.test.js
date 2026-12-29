@@ -24,9 +24,9 @@ const SOLDIERS = [
 ];
 /** Parts that must not bend, as far as somebody wears them: on how many mixes of bones they may hang */
 const HARD = { helmet: 1, crest: 1, plate: 1, greaves: 2 };
-const file = (n) => {
+const file = (n, prefix = '') => {
   const name = n.replace(/-1$/, ''), v = VARIANTS[name], source = v ? n.replace(name, v.from) : n;
-  const b = readFileSync(new URL(`../../public/folk/human-${source}.bin`, import.meta.url)), parts = unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  const b = readFileSync(new URL(`../../public/folk/${prefix}human-${source}.bin`, import.meta.url)), parts = unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   return v ? vary(parts, v) : parts;
 };
 const count = (g) => (g.index?.count ?? g.attributes.position.count) / 3, shown = (p) => p.meshes.reduce((n, m) => n + (m.visible && m.parent.visible !== false ? count(m.geometry) : 0), 0);
@@ -45,11 +45,20 @@ it('keeps Kambari weapons separate in the shared armoury, at both distances', ()
 });
 
 for (const name of SOLDIERS) describe(name, () => {
-  const p = createHuman(file(name)), far = createHuman(file(`${name}-1`)), g = p.height / 1.68, body = bodyOf(p), at = (b) => p.bones[b].getWorldPosition(V());
+  const p = createHuman(file(name)), near = createHuman(file(`${name}-1`)), far = createHuman(file(name, 'mid/')), g = p.height / 1.68, body = bodyOf(p), at = (b) => p.bones[b].getWorldPosition(V());
 
   it('keeps to its triangles with all weapons', () => {
     expect(count(p.parts.face.geometry)).toBeLessThanOrEqual(15000);
-    for (const [q, most] of [[p, 55000], [far, 10000]]) for (const good of [1, 0]) { q.setAlignment(good); for (const n of [1, 4, 10]) { q.setRank(n); expect(shown(q), `${most} level ${n}`).toBeLessThanOrEqual(most); } q.setRank(4); }
+    for (const [q, most] of [[p, 55000], [near, 27000], [far, 10000]]) for (const good of [1, 0]) { q.setAlignment(good); for (const n of [1, 4, 10]) { q.setRank(n); expect(shown(q), `${most} level ${n}`).toBeLessThanOrEqual(most); } q.setRank(4); }
+  });
+  it('keeps animated eyelids, teeth and mouth lining when talking at close range', () => {
+    near.pose(0, { face: { ah: 1, blink: 1 } });
+    for (const part of ['face', 'lashes', 'maw', 'teeth']) {
+      const mesh = near.parts[part];
+      expect(mesh.visible).toBe(true);
+      expect(mesh.morphTargetInfluences).toContain(1);
+    }
+    expect(near.parts.face.geometry.attributes.position.count).toBe(p.parts.face.geometry.attributes.position.count);
   });
   it('hard parts hang on fixed shares of bones: no plate bends', () => {
     for (const n of Object.keys(HARD).filter((k) => p.parts[k])) {

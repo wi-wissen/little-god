@@ -1,5 +1,7 @@
 // Which citizen is seen at which level, and who stays loaded. Plain numbers, no Three.js.
-// Level 0: full face, 1: middle (file -1), 2: the crowd.
+// 0 and 1 are the two usual skinned models. Slot 2 belongs to the instanced crowd.
+// The active speaker can temporarily replace 0 without disturbing the distance plan.
+export const DIALOGUE = 3, PORTRAITS = 2; // speaking and fading out
 
 /** near: full faces at once; close: of these with the largest pictures; loaded: people in memory, persons: different ones among them (the same person twice shares shape and pictures); arms: soldiers with a full face;
  *  ranks: soldiers of the same person at once; spare: full faces kept though nobody needs them now; mega: all of it together in megabytes (figures.js weigh) */

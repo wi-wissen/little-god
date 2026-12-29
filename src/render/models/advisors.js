@@ -1,4 +1,4 @@
-// Flaum and Ruß as small figures beside the hand (raw/berater/set-advisors.webp), built for 80 to 150 pixels: most of what they
+// Flaum and Ruß as small figures beside the hand (raw/berater/set-advisors.webp), scaled to the short edge of the screen: most of what they
 // have goes into face and hair. Each has a head of its own, measured and painted from the own drawings (scripts/people/flaum.mjs, russ.mjs →
 // public/folk/advisor-<name>.bin, pictures in public/textures/advisors); hands and skeleton come along, dress, wings, horns and down are made
 // here. Five meshes: face, eyes and mouth, hair, costume, and what is light and half transparent around it. Own light, so that both are
@@ -74,8 +74,16 @@ function fringe(light, n, at, long, colour, hairs = 90) {
 /** Body and arms that both have: skin of the shoulders down to the wrist, hung on the bones of the arm. */
 function arms(s, J, skin, sides) {
   for (const [S] of SIDES) {
-    const a = J[`arm${S}`].at, e = J[`fore${S}`].at, w = J[`hand${S}`].at, c = J[`clav${S}`].at, pts = [blend(c, a, 0.72), a, blend(a, e, 0.35), blend(a, e, 0.75), e, blend(e, w, 0.45), w], R = [0.052, 0.05, 0.041, 0.036, 0.034, 0.031, 0.023];
-    s.tube(pts, sides, (v) => { const x = v * 6, i = min(5, x | 0); return lerp(R[i], R[i + 1], x - i); }, () => skin, (v) => (v < 0.14 ? [[`clav${S}`, 0.5], [`arm${S}`, 0.5]] : v < 0.6 ? [[`arm${S}`, 1]] : v < 0.72 ? [[`arm${S}`, 0.5], [`fore${S}`, 0.5]] : [[`fore${S}`, 1]]), () => ({ kind: SKIN }));
+    const a = J[`arm${S}`].at, e = J[`fore${S}`].at, w = J[`hand${S}`].at, c = J[`clav${S}`].at;
+    // Blend over three rings on either side of the bending elbow.
+    const pts = [blend(c, a, 0.72), a, blend(a, e, 0.35), blend(a, e, 0.73), blend(a, e, 0.91),
+      e, blend(e, w, 0.11), blend(e, w, 0.29), blend(e, w, 0.59), blend(e, w, 0.91), blend(e, w, 1.04)];
+    const radii = [0.048, 0.052, 0.043, 0.036, 0.034, 0.037, 0.036, 0.035, 0.029, 0.023, 0.021];
+    s.tube(pts, sides, v => radii[Math.round(v * 10)], () => skin, v => {
+      if (!v) return [[`clav${S}`, 0.5], [`arm${S}`, 0.5]];
+      const t = ss(0.32, 0.68, v);
+      return [[`arm${S}`, 1 - t], [`fore${S}`, t]];
+    }, () => ({ kind: SKIN }));
   }
 }
 /** Closed trunk between two heights. ring(v) → [half width, front, back], measured at the bodice of the weaver */
@@ -178,11 +186,22 @@ function* russ(s, light, J, C, rr) {
   s.sheet(8, 5, (u, v) => { const w = lerp(-0.15, 0.15, u), y = lerp(0.985, 0.72, v), row = table(K.row, y), d = drawn(K, sin(w * TAU) * 1.23 * lerp(58, 66, v), row), p = around(w, max(0.76, y), 0.03 + 0.035 * v); p[1] = y; return [p, d.colour, [['hips', 1]], { uv: d.uv, sway: 0.12 * v }]; }, false);
   // Shorts, legs, boots
   for (const [S, q] of SIDES) {
-    const l = J[`leg${S}`].at, k = J[`shin${S}`].at, f = J[`foot${S}`].at, up = [l[0], 0.84, l[2]], ankle = [lerp(k[0], J[`shin${S}`].to[0], 1), 0.07, J[`shin${S}`].to[2]];
+    const l = J[`leg${S}`].at, k = J[`shin${S}`].at, f = J[`foot${S}`].at, up = [l[0], 0.84, l[2]], ankle = f;
     s.tube([up, blend(up, k, 0.3), blend(up, k, 0.62)], 8, (v) => 0.092 - 0.012 * v, () => [-1, 1, 0], (v) => (v < 0.2 ? [['hips', 0.5], [`leg${S}`, 0.5]] : [[`leg${S}`, 1]]), (v, u) => ({ uv: drawn(K, q * 44 + sin(u * TAU) * 34, lerp(405, 488, v)).uv }));
-    s.tube([blend(up, k, 0.55), k, blend(k, ankle, 0.35), blend(k, ankle, 0.7)], 7, (v) => (v < 0.4 ? 0.066 - 0.045 * v : 0.05 + 0.006 * sin((v - 0.4) * 5) - 0.02 * v), () => skin, (v) => (v < 0.28 ? [[`leg${S}`, 1]] : v < 0.4 ? [[`leg${S}`, 0.5], [`shin${S}`, 0.5]] : [[`shin${S}`, 1]]), () => ({ kind: SKIN }));
+    const leg = [blend(up, k, 0.54), blend(up, k, 0.77), blend(up, k, 0.91), k,
+      blend(k, ankle, 0.10), blend(k, ankle, 0.25), blend(k, ankle, 0.39), blend(k, ankle, 0.53), blend(k, ankle, 0.64)];
+    const radii = [0.069, 0.059, 0.050, 0.051, 0.046, 0.051, 0.052, 0.044, 0.036];
+    s.tube(leg, light.few ? 7 : 12, v => radii[Math.round(v * 8)], () => skin, v => {
+      const t = ss(0.16, 0.59, v);
+      return [[`leg${S}`, 1 - t], [`shin${S}`, t]];
+    }, () => ({ kind: SKIN }));
     s.tube([blend(k, ankle, 0.52), blend(k, ankle, 0.75), ankle, [ankle[0], 0.03, ankle[2]]], 8, (v) => (v < 0.12 ? 0.062 : 0.054 - 0.004 * v), () => [-1, 1, 0], (v) => (v < 0.7 ? [[`shin${S}`, 1]] : [[`foot${S}`, 1]]), (v, u) => ({ uv: drawn(K, q * 64 + sin(u * TAU) * 32, lerp(766, 880, v)).uv }));
-    s.sheet(8, 4, (u, v) => { const a = u * TAU, z = lerp(-0.05, 0.17, v), r = 0.052 * sqrt(max(0.02, 1 - ((v - 0.45) / 0.6) ** 2)); return [[ankle[0] + 0.012 * q + sin(a) * r, max(0.002, 0.042 + cos(a) * r * (1.05 - 0.35 * v)), f[2] + z], [-1, 1, 0], [[`foot${S}`, 1]], { uv: drawn(K, q * 66 + sin(a) * 28, lerp(862, 896, v)).uv }]; });
+    s.sheet(light.few ? 8 : 12, light.few ? 6 : 10, (u, v) => {
+      const a = u * TAU, t = 0.5 - 0.5 * cos(v * PI), z = lerp(-0.052, 0.17, t);
+      const r = 0.054 * max(0, sin(v * PI)) ** 0.62, y = 0.043 - 0.014 * t;
+      return [[ankle[0] + 0.012 * q + sin(a) * r, max(0.002, y + cos(a) * r * (1.1 - 0.4 * t)), f[2] + z],
+        [-1, 1, 0], [[`foot${S}`, 1]], { uv: drawn(K, q * 66 + sin(a) * 28, lerp(862, 896, t)).uv }];
+    });
     // Bracers of leather bands, hoops at the ears
     const e = J[`fore${S}`].at, w = J[`hand${S}`].at; s.tube([blend(e, w, 0.5), blend(e, w, 0.66), blend(e, w, 0.82), blend(e, w, 0.97)], 7, (v) => 0.036 - 0.008 * v + 0.003 * sin(v * 20), (v) => blend(hex('#34211a'), leather, 0.5 + 0.5 * sin(v * 20)), () => [[`fore${S}`, 1]]);
     s.sheet(light.few ? 8 : 14, light.few ? 3 : 5, (u, v) => { const a = u * TAU, b = v * TAU; return [[q * (0.094 + 0.004 * cos(b)) + q * 0.012 * sin(a), C[1] - 0.084 + cos(a) * (0.021 + 0.004 * cos(b)), 0.004 + sin(a) * 0.016], gold, [['head', 1]], { glow: 0.2 }]; });
@@ -255,7 +274,7 @@ gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 return;}
 float up=n.y*.5+.5,key=max(0.,dot(n,normalize(vec3(-.45,.62,.64)))),rim=pow(1.-abs(n.z),3.4);
-if(vF.z>.5){c*=mix(vec3(.66,.56,.54),vec3(1.1,1.08,1.05),smoothstep(-.25,.95,dot(n,normalize(vec3(-.25,.55,.7)))));gl_FragColor=vec4(c+uRim*rim*.5,1.);
+if(vF.z>.5){c*=mix(vec3(.44,.33,.32),vec3(1.14,1.1,1.06),smoothstep(-.34,.97,dot(n,normalize(vec3(-.52,.62,.65)))));gl_FragColor=vec4(c+uRim*rim*.28,1.);
 #include <colorspace_fragment>
 return;}
 vec3 o=c*(mix(vec3(.38,.36,.42),vec3(.62,.62,.66),up)+vec3(1.,.93,.82)*key*.95)+uRim*rim*(.35+.65*up);
@@ -321,7 +340,14 @@ export function createAdvisor(name, parts, pictures = null, o = {}) { const g = 
 export function* advisorInSteps(name, parts, pictures = null, { light: few = false } = {}) {
   const { joints: J, names, moves, eyes, head: C, height } = parts.extra, light = name === 'flaum', D = DYES[name], small = new Shape(names), body = new Shape(names), veil = new Shape(names), { rr } = seeded(light ? 11 : 23), skin = hex(D.skin);
   veil.few = few;
-  small.part(parts.lashes, names, () => [0.02, 0.012, 0.01], {}, moves.length); yield; small.part(parts.teeth, names, ([x], uv) => [0.52, 0.475, 0.415].map((c, i) => c * (1 - [0.86, 0.96, 0.96][i] * ss(0.012, 0.034, abs(x))) * (1 - [0.42, 0.55, 0.62][i] * uv[1] ** 0.8) * (abs(uv[0] - Math.round(uv[0])) < 0.13 ? 0.86 : 1)), { glow: 1 }, moves.length); for (const e of eyes) eyeball(small, e, few);
+  small.part(parts.lashes, names, () => [0.02, 0.012, 0.01], {}, moves.length); yield;
+  // Soft ivory at the edge, a warmer shadow at the gum and on the lower row.
+  small.part(parts.teeth, names, ([x], [u, v]) => {
+    const lower = v < 0, root = lower ? -v - 0.05 : v;
+    const shade = (lower ? 0.54 : 0.86) * (1 - 0.48 * ss(0.18, 0.82, root)) * (1 - 0.82 * ss(0.012, 0.037, abs(x))) * (1 - 0.24 * ss(0.29, 0.5, abs(u - Math.floor(u) - 0.5)));
+    return [0.58, 0.515, 0.43].map((c, i) => shade * c * (1 - [0.42, 0.60, 0.66][i] * ss(0.08, 1, root)));
+  }, { glow: 1 }, moves.length);
+  for (const e of eyes) eyeball(small, e, few);
   // dark behind the mouth, with the tongue; it glows by itself, so that no rim of light falls into the mouth
   small.sheet(few ? 6 : 14, few ? 3 : 7, (u, v) => { const x = lerp(-1, 1, u) * lerp(0.066, 0.030, v * v); return [[x, C[1] - lerp(0.045, 0.114, v), 0.088 - 7 * x * x], blend([0.030, 0.005, 0.005], [0.17, 0.032, 0.028], ss(0.55, 0.95, v) * ss(0.040, 0.012, abs(x))), [['head', 1]], { glow: 1 }]; }, false);
   yield; body.part(parts.hands, names, () => skin, { kind: SKIN });

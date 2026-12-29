@@ -4,14 +4,14 @@ This folder turns two drawings of a person (a head sheet and a body sheet) into 
 
 Finished examples: the landlady (`landlady.mjs`: grown-up, pinned hair, apron, embroidery) and the girl (`girl.mjs`: child, wild hair, braids, pinafore, stockings). Their drawings are `scripts/drawings/menschen/<name>-head.webp` and `<name>-body.webp`. Further: the porter (`porter.mjs`: broad man, short beard, curls, waistcoat, sash, trousers) and the elder (`elder.mjs`: full beard, light hair, robe, cloak, bag). Copy the data file of the nearest one.
 
-## A new person in 10 steps
+## A new person
 
 Run from the root of the repository. Times are those of the programs on four slow cores with nothing else running; `paint.py` takes nearly a minute, so give it time.
 
 1. **Measure.** Copy `girl.mjs` or `landlady.mjs` to `<name>.mjs` and replace the numbers, see "What to measure". Without `gives`; with `drawnAs` if the head sheet smiles.
 2. **Enter** the person in `people.mjs` and in `HUMANS` of `src/render/models/preview/scene.js`.
 3. `python3 -I scripts/people/dye.py <name> folds` (2 s) → `<name>-folds.bin`: folds of the skirt out of the light of the drawing.
-4. `node scripts/people/bake.mjs <name>` (15 s) → `public/folk/human-<name>.bin` and `-1.bin` (far level), `work/<name>-dress.json`.
+4. `node scripts/people/bake.mjs <name>` (15 s) → `public/folk/human-<name>.bin` for dialogue and `-1.bin` for nearby gameplay, `work/<name>-dress.json`.
 5. `node scripts/people/shot.mjs <name> head`, then `body`: the third row lays drawing and render on top of each other and must show **one** person. Correct the numbers and repeat 4 and 5 until it does. Do not go on before; everything later is projected through this shape.
 6. `python3 -I scripts/people/hair.py <name>` (26 s) → `<name>-hair.bin`, `<name>-loops.json`, pictures `hair_`, `loops_`; then bake again (15 s), now with hair.
 7. `python3 -I scripts/people/paint.py <name>` (45–55 s) → `skin_head_`, `mask_`, `folds_`.
@@ -19,6 +19,7 @@ Run from the root of the repository. Times are those of the programs on four slo
 9. Look: `shot.mjs <name> body`, `body 0`, `turn`, `faces`, `scene`, `scene 0`, `move` (10–50 s each), then `python3 -I scripts/people/sheet.py <name>` → `shots/people/<name>-sheet.png`, one sheet with everything beside the drawings. It needs body, body 0, faces, scene and scene 0.
 10. Tests: `npx vitest run tests/folk-scene.test.js tests/folk-model.test.js tests/models.test.js` (about 1 min); set the triangle limit of the new person in `folk-scene.test.js`.
 11. When all is well: `node scripts/people/far.mjs <name>` (20 s) → the two light versions for the distance in `public/folk/far.bin` and the small file `far-1.bin` for the lowest quality, and the faces of all in `far-faces.webp` (`far-faces.mjs`, 1.5 minutes); with `LOOK=1` also `shots/people/far-<name>.png`. Again after every later bake, paint or dye. In the game: `far-look.mjs`.
+    After the last change to a batch run `bash scripts/people/far-atlas.sh` (Blender 4.3, Python 3, Pillow). It projects hair, faces, garments and shields from the upright detailed models. The heads are stored under `scripts/people/work/far/heads/`. Blender rebuilds selected head contours inside the existing 1,000-triangle allowance. The shared `far-cloth.webp` follows the order of `far.bin`. It must be rebuilt after changing this order. The 220-triangle meshes keep the original colouring. For parallel builds, run `node scripts/people/far-head.mjs 0 2` and `node scripts/people/far-head.mjs 1 2` concurrently, then run `node scripts/people/far-shell.mjs` and `node scripts/people/far-cloth.mjs` once in that order.
     Last of all `python3 -I scripts/people/slim.py <name>`: pictures in the size the game shows, half as wide as painted (a test compares). Painting again starts from 2048 by itself; whoever derives from a dress (`children.py`) dyes that one first.
 
 After a change repeat only what depends on it: shape of the head → 4, 6, 4, 7; clothes → 4, 8; colours of the clothes → 8; teeth, lids, movements, braids → 4. `hair.py`, `paint.py` and `dye.py` read the last bake, so bake first.
@@ -28,6 +29,25 @@ In the running game: `village.mjs` (the small scenes, good and evil, after `npx 
 Kinds of pictures (`shot.mjs <name> <kind> [goodness 0..1]`): `head` and `body` (drawing, render, both), `eyes`, `turn` (24 directions), `faces` (16 expressions beside the drawings; `MOODS=laugh,work` picks some), `dress` (from near; `NEAR=height/turn/metres,…` picks own views), `move` (`WHAT=walk,wave`), `far` (both levels), `scene` (before the tavern; `AT=2,19` picks seconds). Goodness 0 in the scene is lit by the game's moon. Always look at 1 and 0.
 
 **Time it took.** Only the commits are recorded: the landlady grew together with all the tools, so her time says nothing. The girl took 37 minutes from the landlady's last commit to her first complete one, with braids, stockings, pinafore and the cold second dress written on the way, and about 25 more minutes for corrections and the scene. Single steps were not timed.
+
+## Gameplay models at 6–17 m
+
+After the last geometry bake or mouth update, run `node scripts/people/middle.mjs <name>` in the repository root. Omit the names to rebuild the whole cast in `public/folk/mid/`. To verify reproducibility, run `node scripts/people/middle.mjs --check` with the same Node and zlib versions as the bake. Use the source name for a variant. For example, `boy` also supplies `fjell-boy`, while `boy-2` has a model of his own. For Mira, generate the intermediate ages with between.mjs, then run mouths.mjs before middle.mjs so all eight ages inherit the moving eyelids. The two advisors have a separate pipeline.
+
+The script reads the finished `human-<name>-1.bin` file. Meshoptimizer simplifies each garment and hairstyle separately while retaining normal and UV information. The hands, eyelashes, mouth cavity and teeth keep their near geometry. Moving eyelids are locked during face reduction, and the mouth shapes contribute to the simplification error. The packer drops unused points together with their animation data and compares every retained triangle with the source.
+
+Run `npx vitest run tests/render/middle.test.js` to check files, joints, eyelids and 7,000–10,000 visible triangles with both alignments, a closed and an open mouth, and soldiers at three ranks. Check the transition in motion in the [game camera](../../docs/vorgehen/fernstufen.md).
+
+## Oda at play distance (issue #3)
+
+The distant Oda models use her original skeleton, face atlas and animations. The two distant meshes are authored in `far-oda.mjs`, measured in the straight pose of `human-oda-1.bin`. The two palettes are hand-picked for that costume. Recheck the profiles and colours if the original changes. The other people still go through the automatic simplifier.
+
+- `KEEP_FACES=1 node scripts/people/far.mjs oda` repacks just the geometry change into both shared files. Use this only when the source faces and their poses are unchanged. The packer checks the cast order and the presence of face coordinates. It cannot detect repainting. Omit the flag after a bake, paint or dye.
+- `PIECE=scripts/people/work/oda.bin node scripts/people/far.mjs oda` writes an isolated piece for review (create the parent directory first). It has no face metadata. For a batch, give one parent process the comma-separated names. It already runs three workers and merges in cast order. Do not have separate processes write the two shared files.
+- `node scripts/people/far-review.mjs shots/people/oda` draws three Odas at 80, 40, 20 and 10 m, in both alignments, and twenty at 60 m. Run from the project root. `CHROMIUM` can point at a local Chromium executable. Set `BASE` to a directory with the previous far.bin and far-1.bin to repeat the run against them, using the current face atlas. Use separate output folders.
+- Append `high zoom` or `high walk` after the output folder for a zoom or walking sequence with a fixed 1/30 s step. The output is a central crop at 40° vertical field of view, 1920 × 1080. The counters cover the main people pass only, under fixed lighting without markers, scenery, post-processing or shadow rendering. `cast` counts people queued for shadows. Check the full scene with `far-look.mjs` as well.
+
+`far-profiles.mjs` joins rings for a continuous silhouette and places panels such as the apron over it. A profile provides both colours, normals and joint weights for each vertex. Keep both meshes within the fixed limits in `farFile.js`. For another person, first check whether the existing simplifier already works. Review distinctive details in motion before sharing a profile across costumes.
 
 ## What to measure
 
@@ -252,11 +272,13 @@ Examples: `soldier-lindra-sword.mjs` (own sheets), `soldier-lindra-bow.mjs` (no 
 
 **Levels of experience**: `look.ranks: { part: [from, to] }`, `human.setRank(1 … 10)`. Lindra: 1 low crest, no cloak · 2–3 cloak · 4 high crest (as drawn) · 5 leather straps over the skirt · 7 wreath. Size never changes. Without a rank level 4 is shown.
 
-**Budget**: 55,000 near with weapons, so at most about 52,000 in the file; `few` per part near, `far` per part for the middle level (10,000 with weapons; 0 leaves a part out). Middle level: teeth, mouth and loose curls are dropped, rivets melt into the leather, weapons come in their simple form.
+**Budget.** Allow 55,000 triangles for a full soldier with weapons. The `few` and `far` settings in the bake control the full and near outfits. The simpler weapons and outfit are the starting point for the 6–17 m model, which keeps the teeth and mouth cavity and fits 10,000 triangles including weapons.
 
 **Tests**: one line in `SOLDIERS` of `tests/render/soldier.test.js` checks triangles, fixed shares, ranks, thighs under the skirt, and shield and blade against head and trunk in march, fight, shot, cheer and fall.
 
 ## The two advisors
+
+Both levels reuse the crowns fitted after enlarging the full head. In advisor-face.mjs, the smirk on Ruß fades below the lower lip and the eyelid motion is separated from blinking. Check the neutral, smiling, speaking and closed eyes at both quality levels. At the hand the desktop size now follows the short screen edge (20%, plus 10% while speaking).
 Flaum and Ruß are not citizens: their costume, wings and horns are made in `src/render/models/advisors.js`, head, neck, hair and hands come from the chain of the people, measured from `flaum-head.webp` and `russ-head.webp`.
 1. `bake.mjs`, `hair.py`, `bake.mjs`, `paint.py` as for everybody (`flaum.mjs`, `russ.mjs`; the body is the weaver's and only gives skeleton and hands). To see them alone with `shot.mjs <name> head`, add their names to `HUMANS` in `src/render/models/preview/scene.js` while you work.
 2. `KEEP=1 node scripts/people/advisors.mjs [name]` → `public/folk/advisor-<name>.bin`, `-1.bin` (low level): the head a little larger (`WHO`), eyes a little more so, cheeks slimmer, the drawn neck widened into the small shoulders by `NECK` (the same table as in `advisors.js`). It calls `small-advisors.py`: pictures in the size of the game, shadow and single strands at the edge of the hair, two places of one side taken from the other. Without `KEEP=1` the files of the citizen are removed; they do not belong into the game.

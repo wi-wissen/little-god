@@ -3,6 +3,8 @@
 Aus wenigen Zeichnungen werden Menschen und Tiere fürs Spiel, gut und böse auf demselben Netz. Alles rechnet im Repo mit Node, Python (numpy, Pillow) und Chromium: kein Bildmodell, kein 3D-Dienst.
 Ausführlich, Schritt für Schritt: `scripts/people/README.md` (Menschen) und `scripts/creatures/README.md` (Tiere). Hier steht, was man vorher wissen muss.
 
+Für kleine Figuren in der Spielwelt gibt es einen eigenen [Leitfaden zu Fernstufen und Texturen](fernstufen.md).
+
 ## Der Weg
 1. **Vorlagen prüfen,** bevor gebaut wird: vorn, Seite, hinten, Kopf groß, gut und böse, dieselbe Haltung, nichts abgeschnitten. Was fehlt, jetzt zeichnen lassen. Raten kostet mehr als ein Bild.
 2. **Messen.** `grid.py` legt ein Raster über die Zeichnung. Alle Maße einer Figur stehen in **einer** Datei: `scripts/people/<name>.mjs` oder `scripts/creatures/species/<art>.mjs`.

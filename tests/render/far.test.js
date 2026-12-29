@@ -5,6 +5,7 @@ import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { BAND, createFar, farPose, fragmentSource, REACH, shade, vertexSource } from '../../src/render/near/far.js';
 import { corners, EVIL, FACE, JOINTS, LIMB, read, STREAMS, TEXELS, TRIANGLES, UNIT } from '../../src/render/near/farFile.js';
+import { BODY, CLOTH, SHIELD, SKULL, SLEEVE } from '../../src/render/near/farCloth.js';
 import { createNear } from '../../src/render/near/index.js';
 import { createPeople } from '../../src/render/views/people.js';
 import { source } from '../../src/render/modelSource.js';
@@ -174,5 +175,49 @@ describe('faces of the light people', () => {
   it('without the picture the people stay as they were', async () => {
     const root = new T.Group(), far = createFar(root, { tier: 'high', source: async () => bytes, picture: async () => { throw new Error('away'); } }); await far.ready; await new Promise((r) => setTimeout(r)); expect(far.stats.ready).toBe(true); expect(far.stats.faces).toBe(false); expect(far.pools[0].uniforms.uRows.value).toBe(0); far.dispose();
     const other = createFar(root, { tier: 'high', source: async () => bytes, picture: async () => ({ width: 960, height: 1344 }) }); await other.ready; await new Promise((r) => setTimeout(r)); expect(other.stats.faces).toBe(true); expect(other.pools[0].uniforms.uRows.value).toBe(Math.ceil(file.people.length / FACE.across)); other.dispose();
+  });
+});
+
+describe('painted medium distance meshes', () => {
+  it('keeps the light mesh free of atlas coordinates and assigns complete triangles to one chart', () => {
+    const low = corners(file, 1), medium = corners(file, 0), step = TEXELS * 4;
+    expect(low.some((word, i) => i % step >= 6 && word !== 0)).toBe(false);
+    file.people.forEach((p, index) => {
+      const counts = [0, 0, 0, 0, 0], first = index * TRIANGLES[0] * 3 * step;
+      for (let i = first; i < first + p.levels[0].triangles * 3 * step; i += 3 * step) {
+        const chart = medium[i + 7];
+        if (chart > SKULL || chart !== medium[i + 7 + step] || chart !== medium[i + 7 + 2 * step])
+          throw Error('Split chart on ' + p.name);
+        counts[chart]++;
+      }
+      for (const chart of [BODY, SKULL, SLEEVE]) expect(counts[chart], p.name).toBeGreaterThan(0);
+      if (p.name.endsWith('-sword')) expect(counts[SHIELD]).toBeGreaterThan(0);
+    });
+  });
+  it('has a complete atlas for both alignments, independent of the face fallback', () => {
+    const b = readFileSync(new URL('../../public/folk/far-cloth.webp', import.meta.url));
+    expect(b.toString('latin1', 12, 16)).toBe('VP8X');
+    const side = CLOTH.size * 1.5;
+    expect([1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]).toEqual([FACE.across * side, 2 * Math.ceil(file.people.length / FACE.across) * side]);
+    expect(b.length).toBeLessThan(2e6);
+  });
+  it('never requests the large image for a low quality crowd', async () => {
+    const asked = [];
+    for (const tier of ['low', 'medium', 'high']) {
+      const far = createFar(new T.Group(), { tier, source: async () => new Uint8Array(bytes),
+        garments: async () => { asked.push(tier); return {}; } });
+      await far.ready;
+      expect(far.stats.clothes).toBe(tier !== 'low');
+      const shader = () => ({ vertexShader: T.ShaderLib.standard.vertexShader, fragmentShader: T.ShaderLib.standard.fragmentShader, uniforms: {} });
+      for (const [i, pool] of far.pools.entries()) {
+        const s = shader(); pool.material.onBeforeCompile(s);
+        const wantsCloth = i === 0 && tier !== 'low';
+        expect(s.fragmentShader.includes('farDress(diffuseColor.rgb)')).toBe(wantsCloth);
+        expect(s.vertexShader.includes('vPattern = vec3')).toBe(wantsCloth);
+        expect(!!s.uniforms.uCloth).toBe(wantsCloth);
+      }
+      far.dispose();
+    }
+    expect(asked).toEqual(['medium', 'high']);
   });
 });
