@@ -1,6 +1,6 @@
 # Kampagne
 
-Das Spiel folgt dem [Drehbuch von Heimkehr 2.0](kampagne/heimkehr/v2/drehbuch.md). Wo die Seiten hier davon abweichen, gilt das Drehbuch.
+Das Spiel folgt dem [Drehbuch von Heimkehr 2.0](kampagne/heimkehr/v2/drehbuch.md). Für die Ansprache des Spielergottes und den Namen des zentralen Platzes gilt die [Dialogregel](#dialogregel). Bei anderen Abweichungen gilt das Drehbuch.
 
 Little God erzählt eine eigene Geschichte mit eigenen Völkern, Figuren und Ländern. Die Regeln stehen in `SPIELREGELN.md`.
 
@@ -37,6 +37,22 @@ Hinweise, die sich steigern, nie erklärt werden, bis Land 8 sie auflöst:
 | 8 | Der Schlussstein. Tezcas Hand liegt darauf. |
 
 ## 2. Wer spricht
+
+### Dialogregel
+
+**Mira ist die Erste, die an den Spielergott glaubt. Durch ihren Glauben kommt er in diese Welt.** Sie bleibt über alle acht Länder seine einzige durchgehende persönliche Bezugsperson. Mit neun weiß sie noch nicht, ob jemand zuhört. Mit 27 kann sie ihn mitten bei der Arbeit um Hilfe bitten. Diese Nähe wächst aus gemeinsamen Erlebnissen. Auch Enttäuschung darf darin Platz haben.
+
+**Jede Figur spricht aus dem, was sie erlebt, glaubt und gerade will.** Im Alltag reden die Menschen miteinander, versuchen sich selbst zu helfen und lassen den Spieler ihre Probleme mithören. Jeder darf überall beten, auch zweifeln, danken oder schimpfen. Wer ein Wunder erlebt, darf den Handelnden unmittelbar ansprechen. Vertrauen, Furcht und Dreistigkeit hängen von der Figur und ihrer Erfahrung mit diesem Gott ab. Die Vertrautheit des ganzen Dorfes wächst nicht automatisch mit Miras Alter.
+
+**Für jede Zeile muss klar sein, wem sie gilt.** Wortlaut, Blick, Handlung und Zeitpunkt arbeiten zusammen. Ein Blick nach oben allein macht aus einer Bitte noch kein Gebet. Wer gerade schwebt, braucht für ein „Halt mich“ keine Anrede.
+
+**Menschen erleben die Folgen eines Wunders.** Nur der Spieler sieht seine Hand als Mauszeiger. Nur er hört Flaum, Ruß und den hellen Ton bei Miras Gebeten. Andere Götter dürfen ihn direkt ansprechen. Wenn sie laut in der Welt sprechen, hören Menschen sie. Tezcas Hand im Fels ist sichtbar.
+
+**Die Situation zeigt, warum sich ein Eingreifen lohnt.** Der Spieler bekommt Zeit, selbst zu handeln. Flaum und Ruß dürfen ihn direkt anleiten, wenn ihm eine Fähigkeit, ein Ziel oder eine Folge unklar bleiben würde. Flaum sieht zuerst, wem geholfen wäre. Ruß nennt eine nützliche Abkürzung und lässt erkennen, wer dafür bezahlt.
+
+Der zentrale Platz heißt in Dialog, Oberfläche, Auftragsbuch und Tipps **Dorfplatz**.
+
+### Figuren und Stimmen
 
 | Figur | Wesen | Stimme |
 |---|---|---|
@@ -96,7 +112,7 @@ Die Kürzel auf den Landseiten (`near(…)`, `ev(…)`, `silver(…)`, `raid(…
 Orte sind Meter auf dem Quadrat 512 × 512, Norden bei z = 0, Gott 0 ist der Spieler.
 
 **Absprachen, die weiter gelten**
-1. Ein Auftrag `qN` beginnt mit der Bitte und den Sätzen von Flaum und Ruß; jeder Weg spricht am Ende seinen eigenen Satz. Die Zeilen heißen `lX.qN.ask`, `.f`, `.r`, `.g`, `.b`.
+1. Ein Auftrag `qN` beginnt mit der Situation oder Bitte der Figur. Flaum und Ruß ergänzen bei Bedarf einen Hinweis. Jeder Weg kann mit einer eigenen Zeile enden. Die Zeilen heißen `lX.qN.ask`, `.f`, `.r`, `.g`, `.b`.
 2. Ein Ereignis `eN` spricht seine gleichnamige Zeile, falls es sie gibt.
 3. Der zuerst erfüllte Weg zählt, danach ist der Auftrag zu. Beide zahlen gleich viel Silber.
 4. Aufträge laufen bis zum Ende des Landes. Wer einen liegen lässt, verliert nichts. Fristen stehen ausdrücklich dabei (`until=`).
