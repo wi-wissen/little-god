@@ -73,6 +73,18 @@ describe('creature jewellery', () => {
     }
     cow.dispose();
   });
+  it('lets the young cow’s bell hang down when she stands and runs', () => {
+    const cow = createCreature('cow'), bell = cow.object.getObjectByName('bell');
+    cow.setGrowth(0.45);
+    cow.setAlignment(1);
+    for (const action of ['idle', 'run', 'idle']) {
+      cow.play(action);
+      for (let i = 0; i < 40; i++) cow.update(0.05);
+      expect(bell.visible).toBe(true);
+      expect(Math.abs(bell.rotation.x)).toBeLessThan(Math.PI / 5);
+    }
+    cow.dispose();
+  });
   it('keeps the turtle free of both ribbon and bell', () => {
     const turtle = createCreature('turtle');
     for (const alignment of [0, 1]) {

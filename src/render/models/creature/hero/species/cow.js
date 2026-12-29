@@ -64,7 +64,7 @@ function jewels({ info, lists, body, bones, quality, rig }) {
   const CUT = [[0, -1], [0.75, -1], [1, -0.8], [1, -0.45], [1, 0.45], [1, 0.8], [0.75, 1], [0, 1]], N = CUT.length, g = new T.BufferGeometry(), pos = new Float32Array(ROUND * N * 3), col = new Float32Array(ROUND * N * 3), ix = []; for (let i = 0; i < ROUND; i++) for (let k = 0; k < N; k++) { const a = i * N + k, b = i * N + (k + 1) % N, c = ((i + 1) % ROUND) * N + k, d = ((i + 1) % ROUND) * N + (k + 1) % N; ix.push(a, c, b, b, c, d); } g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(ix);
   const strap = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: T.DoubleSide })), studs = new T.InstancedMesh(new T.SphereGeometry(1, fine ? 10 : 6, fine ? 6 : 4), new T.MeshStandardMaterial({ color: '#df9f51', roughness: 0.35, metalness: 0.25 }), STUDS), gold = new T.Mesh(bell(fine), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.27 })), ring = new T.Mesh(new T.TorusGeometry(1, 0.16, fine ? 12 : 7, fine ? 36 : 20), new T.MeshStandardMaterial({ color: '#c4b8a4', roughness: 0.29, metalness: 0.4 }));
   for (const o of [strap, studs, gold, ring]) { o.castShadow = true; o.frustumCulled = false; } strap.name = 'strap'; ring.name = 'nosering'; group.add(strap, studs); hang.add(gold); bones.head.add(ring);
-  const leather = ['#49241a', '#b07140', '#794127'].map(c => new T.Color(c)), now = { mid: V(), y: V(), z: V(), front: V(), r: new Float32Array(ROUND), wide: 1, bell: 1, fall: V(), px: 1 }, v = V(), u = V(), m = new T.Matrix4(), q = new T.Quaternion(), one = V(0, 0, 1); let grown = 1, good = 1, far = 0, sx = 0, sz = 0, vx = 0, vz = 0; const was = V(), pivot = V(), pull = V(); let fresh = true;
+  const leather = ['#49241a', '#b07140', '#794127'].map(c => new T.Color(c)), now = { mid: V(), y: V(), z: V(), front: V(), r: new Float32Array(ROUND), wide: 1, bell: 1, fall: V(), px: 1 }, v = V(), u = V(), m = new T.Matrix4(), q = new T.Quaternion(), one = V(0, 0, 1); let grown = 1, young = 0, good = 1, far = 0, sx = 0, sz = 0, vx = 0, vz = 0; const was = V(), pivot = V(), pull = V(); let fresh = true;
   const lay = () => {
     const strapSize = ss(0.27, 0.55, good), bellSize = ss(0.43, 0.72, good), bull = ss(0.55, 0.95, grown) * ss(0.48, 0.85, 1 - good);
     const W = now.wide * 0.58 * strapSize, D = now.wide * 0.3 * strapSize, out = now.px * lerp(-6, lerp(7, 5, grown), strapSize);
@@ -77,15 +77,18 @@ function jewels({ info, lists, body, bones, quality, rig }) {
     now.front.copy(now.mid).addScaledVector(now.z, now.r[0] + out + D).addScaledVector(now.y, -W * 0.6);
   };
   return {
-    grow(growth, w) { grown = growth; for (const n of ['mid', 'y', 'z', 'fall']) { now[n].set(0, 0, 0); own.forEach((o, i) => now[n].addScaledVector(o[n], w[i])); } now.y.normalize(); now.z.normalize(); for (let i = 0; i < ROUND; i++) now.r[i] = own.reduce((s, o, k) => s + o.r[i] * w[k], 0); for (const n of ['wide', 'bell', 'px']) now[n] = own.reduce((s, o, k) => s + o[n] * w[k], 0);
+    grow(growth, w) { grown = growth; young = w[1]; for (const n of ['mid', 'y', 'z', 'fall']) { now[n].set(0, 0, 0); own.forEach((o, i) => now[n].addScaledVector(o[n], w[i])); } now.y.normalize(); now.z.normalize(); for (let i = 0; i < ROUND; i++) now.r[i] = own.reduce((s, o, k) => s + o.r[i] * w[k], 0); for (const n of ['wide', 'bell', 'px']) now[n] = own.reduce((s, o, k) => s + o[n] * w[k], 0);
       const A = info.ages[2]; ring.position.set(0, NOSE.at[0] - NOSE.head[0], NOSE.at[1] - NOSE.head[1]).multiplyScalar(NOSE.m).applyQuaternion(q.set(...A.turn.head).invert()); ring.rotation.x = -0.25; fresh = true; lay(); },
     align(a) { good = a; lay(); }, detail(l) { far = l; lay(); },
     /** Hangs straight down whatever the neck does, swings behind, never goes into the breast */
-    update(dt) {
+    update(dt, cur, { stance }) {
       if (!hang.visible) { fresh = true; return; }
       pivot.copy(now.front).applyQuaternion(rig.Q.neck).add(rig.P.neck); body.updateWorldMatrix(true, false); v.copy(pivot).applyMatrix4(body.matrixWorld); if (fresh) { was.copy(v); fresh = false; sx = sz = vx = vz = 0; } pull.copy(v).sub(was).divideScalar(Math.max(dt, 0.008) * Math.max(0.3, now.hang)); was.copy(v); pull.applyQuaternion(q.setFromRotationMatrix(body.matrixWorld).invert()).clampLength(0, 3);
       const h = Math.min(dt, 0.03); vx += (-pull.x * 6 - sx * 70) * h; vz += (-pull.z * 6 - sz * 70) * h; vx *= Math.exp(-h * 4); vz *= Math.exp(-h * 4); sx = Math.max(-0.6, Math.min(0.6, sx + vx * h)); sz = Math.max(-0.7, Math.min(0.7, sz + vz * h));
-      u.copy(now.fall).applyQuaternion(rig.Q.chest); const least = Math.atan2(u.z, Math.max(0.15, -u.y)) + 0.04, lean = Math.max(0, least, sz + 0.02); if (sz < least) { sz = Math.max(sz, least - 0.02); vz = Math.max(vz, 0); }
+      // The young cow’s reference pose is on all fours. Standing up flattens the chest below the strap.
+      u.copy(now.fall).applyQuaternion(rig.Q.chest);
+      const clearance = Math.atan2(u.z, Math.max(0.15, -u.y)) + 0.04;
+      const least = clearance - 0.32 * young * (1 - stance), lean = Math.max(0, least, sz + 0.02); if (sz < least) { sz = Math.max(sz, least - 0.02); vz = Math.max(vz, 0); }
       hang.position.copy(pivot); hang.rotation.set(-Math.min(lean, 1.3), 0, sx);
     },
   };
