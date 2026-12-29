@@ -60,6 +60,13 @@ function war(p, r) {
   if (!silk || silk.god === 0 || min < 30) return;
   // The creature shows itself before the town: fear counts most while many are still there
   if (p.evil && min > 55 && !p.quests().some((q) => /^q/.test(q.id))) haunt(p, silk);
+  // Follow the same route as the walkthrough while recruits are still gathering at home.
+  if (p.evil && p.sim.tick >= (p.nextScare ?? 0)) {
+    p.nextScare = p.sim.tick + 450;
+    const rock = p.closest('rock', silk.x, silk.z, 420 * M, (e) => !e.named && p.can('grab', { target: e.id }));
+    p.side = -(p.side ?? 9 * M);
+    if (rock) p.drop(rock, silk.x + p.side, silk.z);
+  }
   r.keep = 1600;
   if (!p.buildings('armoury').length) { r.put('armoury'); return; }
   const troops = r.platoons('sword'), men = troops.reduce((n, q) => n + menOf(p.sim, q).length, 0), n = Math.min(100, Math.trunc(p.numbers().adults * 2 / 3));
