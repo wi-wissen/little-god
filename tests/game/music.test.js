@@ -73,7 +73,7 @@ describe('spoken lines', () => {
   it('lists only what is there', () => {
     for (const [lang, all] of Object.entries(index)) for (const [id, times] of Object.entries(all)) {
       expect(file(`speech/${lang}/${id}`), `${lang} ${id}`).toBe(true);
-      const [, line, kind] = id.match(/^(.*?)(?:\.(mouse|touch|age\d+))?$/), text = t(line, { grab: t(`ui.input.grab.${kind}`, {}, lang), move: t(`ui.input.move.${kind}`, {}, lang) }, lang);
+      const [, line, kind] = id.match(/^(.*?)(?:\.(mouse|touch|age\d+))?$/), text = t(line, { grab: t(`ui.input.grab.${kind}`, {}, lang), move: t(`ui.input.move.${kind}`, {}, lang) }, lang).replace(/\s*\{\w+\}/g, ''); // {pull}, {turn}, {zoom} are read, not spoken
       expect(times.length, `${lang} ${id}`).toBe(text.split(/\s+/).length + 1);
     }
   });

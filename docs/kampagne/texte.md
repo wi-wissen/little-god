@@ -185,7 +185,7 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l1.e5 | Flaum | Ach, über einen Brunnen würden sie sich freuen! Den Bauplan kannst du mit deinem Tribut kaufen, dem Gold da oben. | Oh, they’d love a well! That gold up there is your tribute, and it’ll buy you the plans. |
 | l1.q2.ask | Oda | Die Backplatte ist gerissen. Wo krieg ich jetzt einen flachen Stein her? | My baking stone’s cracked. Where am I going to find another one that flat? |
 | l1.q2.g | Oda | Mira! Hol die Butter aus dem Keller! | Mira! Get the butter from the cellar! |
-| l1.q1.ask | Bero | Das Dach deck ich in einer Stunde. Die Stunde zählt erst, wenn ich oben bin. | I can finish that roof in an hour. The hour starts when I get up there. |
+| l1.q1.ask | Bero | Das Dach deck ich in einer Stunde. Ich trau mich bloß nicht rauf. Hebt mich einer hoch, ganz langsam? | I can finish that roof in an hour. I just don’t dare go up. Could somebody lift me, nice and slow? |
 | l1.roof | Bero | Du hältst mich aber fest, ja? | You’ve got me, haven’t you? |
 | l1.q1.g | Bero | Von hier oben sieht man ja die ganze Bucht! | I can see the whole bay from up here! |
 | l1.builder | Bero | Na? Wo bleibt ihr denn? | Well? What’s keeping you? |
@@ -310,7 +310,7 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l3.out.b1 | Mira | Grimholt gehört uns. Na, Hromm, gibst du uns die Hand? | Grimholt’s ours. Well, Hromm, shall we shake on it? |
 | l3.out.b2 | Hromm | HER MIT DER HAND, KLEINER GOTT! Tezca hat mir seine schon ewig nicht mehr gegeben. | GIVE ME YOUR HAND, LITTLE GOD! Tezca hasn’t offered me his in ages. |
 | l3.out.n1 | Mira | Besiegeln Götter einen Waffenstillstand auch mit Handschlag? | Do gods shake hands on a truce too? |
-| l3.out.n2 | Hromm | Klar, früher hatte ich immer gleich Tezcas Hand in meiner. Die hab ich schon lange nicht mehr geschüttelt. | Of course, Tezca’s hand was always the first one in mine. It’s been a long time since I shook it. |
+| l3.out.n2 | Hromm | Natürlich! Nur Tezca nicht. Früher war er immer der Erste. | Of course! Except Tezca. He used to be first in line. |
 | l3.window1 | Mira | Oma, wie hieß unser Gott eigentlich? | Gran, what was our god’s name? |
 | l3.window2 | Oda | Ich hab immer nur „He!“ zum Fenster rausgerufen. | I just used to lean out the window and call “Hey!” |
 | l3.window3 | Mira | Und dann? | And then what? |
@@ -572,7 +572,7 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l8.q1.ask | Oda | Hier war unser Markt. Unter den Felsen müsste noch mein Name im Pflaster stehen. | This was our market. My name should still be there in the paving under those rocks. |
 | l8.q1.g | Oda | Da, O, D, D, A! … Das zweite D hab ich nie wieder rausgekriegt. | There, O, D, D, A! … I never could get that second D out. |
 | l8.q2.ask | Mira | Sieh nur, wie Tezcas Finger zittern. Wie lange hält er den Stein schon? | Look at Tezca's fingers shaking. How long has he been holding that stone? |
-| l8.q2.f | Flaum | Halt den Schlussstein in der Fuge, damit Tezca mal verschnaufen kann. | Hold the keystone in the gap so Tezca can catch his breath. |
+| l8.q2.f | Flaum | Halt den Schlussstein zwanzig Sekunden in der Fuge, damit Tezca mal verschnaufen kann. | Hold the keystone in the gap for twenty seconds so Tezca can catch his breath. |
 | l8.q2.r | Ruß | Ein Stück raus mit dem Stein und die Lava nimmt uns die Mauer ab. | Pull that stone out a little and the lava will take care of the wall for us. |
 | l8.q2.g | Tezca | Wer hält den Stein? … Darf ich kurz die Augen zumachen? | Who's holding the stone? … Could I close my eyes for a moment? |
 | l8.q2.b | Tezca | Vorsicht! Wenn der Hang erst rutscht, halte ich ihn allein nicht mehr! | Careful! Once that slope starts sliding, I can't hold it on my own! |
