@@ -19,7 +19,7 @@ import { buildingsIn, placeIn, planOf, wallsIn } from './plans.js';
 import { paths } from './land.js';
 import { COMPANIONS, beastOf, rivalsIn } from './script.js';
 
-const ID = 'editor', WALLS = new Set(['wall', 'strongWall', 'gate']);
+const ID = 'editor', UNLEVELLED = new Set(['wall', 'strongWall', 'gate', 'field']);
 /** What is seen of a world; everything else, as its story, changes without the picture noticing */
 const SEEN = ['things', 'style', 'snow', 'shapes', 'volcano', 'atmosphere', 'seed'];
 /** Late morning */
@@ -109,7 +109,7 @@ export class Show {
   ground() {
     const { terrain } = this.sim;
     terrain.heights.set(this.grids.heights);
-    for (const t of this.order()) for (const id of this.shown.get(t.id)?.ids ?? []) { const b = this.sim.get(id); if (b?.kind === 'building' && !WALLS.has(b.type)) terrain.flatten(b.x, b.z, b.w, b.d, b.rot, 1500); }
+    for (const t of this.order()) for (const id of this.shown.get(t.id)?.ids ?? []) { const b = this.sim.get(id); if (b?.kind === 'building' && !UNLEVELLED.has(b.type)) terrain.flatten(b.x, b.z, b.w, b.d, b.rot, 1500); }
     terrain.version++;
   }
   order() { const towns = this.world.things.filter((t) => t.kind === 'town'), rank = (t) => (t.god < 0 ? 4 : t.god); return towns.sort((a, b) => rank(a) - rank(b)); }

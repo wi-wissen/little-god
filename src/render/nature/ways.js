@@ -72,7 +72,7 @@ export function createWays(ctx) {
     for (const b of ctx.sim.all('building')) {
       if (b.type !== 'field') continue;
       const w = b.w / 2000, d = b.d / 2000, x = b.x / 1000, z = b.z / 1000, a = (b.rot * Math.PI) / 2048, s = Math.sin(a), c = Math.cos(a), r = Math.hypot(w, d) + 3, dir = Math.round(((((-a % Math.PI) + Math.PI) % Math.PI) / Math.PI) * 255);
-      for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) { const u = i + 0.5 - x, v = j + 0.5 - z, k = (j * N + i) * 4, out = Math.max(Math.abs(u * c - v * s) - w, Math.abs(u * s + v * c) - d); if (out < 1.1) data[k + 2] = 255; if (out < 2.6 && !road[j * N + i]) data[k] = dir; } // the plough turns a little outside of the fence
+      for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) { const u = i + 0.5 - x, v = j + 0.5 - z, k = (j * N + i) * 4, out = Math.max(Math.abs(u * c - v * s) - w, Math.abs(u * s + v * c) - d); if (out <= 0) data[k + 2] = 255; if (out < 2.6 && !road[j * N + i]) data[k] = dir; }
     }
     texture.needsUpdate = true;
   }

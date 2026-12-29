@@ -117,7 +117,7 @@ export function playLand3({ evil = false, seed = 1, from = evil ? { ...FROM_COVE
     if (evil && host?.name === 'grim') { if (!p.marching) send(p, { x: P.town.x + 4 * M, z: P.town.z + 14 * M }, 'fight'); }
     else if (host && !p.marching && !(evil && quests.includes('q5'))) {
       // In the beginning it is needed at home more than abroad
-      if (p.sim.tick > (evil ? 12 : 20) * 600) send(p, { x: host.x, z: host.z + 14 * M }, evil ? 'fight' : 'free'); else send(p, { x: P.town.x + 4 * M, z: P.town.z + 14 * M }, 'build');
+      if (p.sim.tick > (evil ? 12 : 20) * 600) send(p, { x: host.x, z: host.z + 14 * M }, evil ? 'fight' : 'entertain'); else send(p, { x: P.town.x + 4 * M, z: P.town.z + 14 * M }, 'build');
     }
     if (p.sim.tick >= next) {
       next = p.sim.tick + 900;

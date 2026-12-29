@@ -5,7 +5,7 @@ import { box } from '../../kit/index.js';
 import * as Fine from './fine.js';
 import { cone, cyl, lathe } from './fine.js';
 import { seeded } from '../../kit/random.js';
-import { HIGH, TILE, bankPlants, cropTile } from '../../nature/crops.js';
+import { HIGH, TILE, cropTile } from '../../nature/crops.js';
 import { ball, Builder, CANDLE, gem, grid, MURK, PEWTER, RUST, soup, taper, tube } from './arch.js';
 
 const { abs, cos, floor, hypot, max, min, PI, sin, sqrt } = Math, Q = PI / 2;
@@ -199,55 +199,23 @@ function scarecrow(b) {
 
 // ---------------------------------------------------------------- field in pieces: any size, see fieldLayout(); in the distance town/farField.js
 
-const DITCH = 1.3, flat = (people, rnd) => new Builder(people, rnd, { wobble: 0 }), lvl = (level) => min(3, max(0, level | 0));
-/** Model of the pieces of b together with plants from nature/crops.js */
-const planted = (b, part, o) => { const m = b.build(o); m.parts.push(part); return m; };
-
+const flat = (people, rnd) => new Builder(people, rnd, { wobble: 0 }), lvl = (level) => min(3, max(0, level | 0));
 /** Square of crop, 4 × 4 m, rows along x. level 0 ploughed · 1 shoots · 2 tall and green · 3 ripe and golden */
 const fieldTile = (people, level, rnd) => ({ parts: [cropTile(lvl(level), rnd)], size: [TILE, TILE, HIGH[lvl(level)] + 0.3], door: [0, 2], fires: [] });
 
-const GRASS = ['#7f9f3e', '#55522f'];
-/** Grassy bank, 4 m along x. The crop lies at -z, the meadow at +z. */
-function fieldEdge(people, level, rnd) {
-  const b = flat(people, rnd);
-  b.add('detail', grid(6, 3, (u, v) => { const k = Math.round(v * 3), x = (u - 0.5) * TILE; return [x, [-0.08, 0.1, 0.15, -0.06][k], [0.44 + 0.05 * sin(x * PI), 0.22, 0.02, -0.2][k]]; }), GRASS, undefined, undefined, 1, { jitter: 0 });
-  b.fence([-1.75, 0.05, 0.16], [0.05, 0.05, 0.16], 0.72); b.wood(0.11, 0.62, 0.11, [0.62, 0.3, 0.17], [0, 0, 0.12]); b.wood(0.95, 0.06, 0.05, [1.05, 0.12, 0.24], [0, 0.25, 0.06]); // a post and a fallen rail
-  return planted(b, bankPlants(b.r, { tufts: 14, x0: -1.8, x1: 1.8, z0: -0.1, z1: 0.24, wide: 0.22, flowers: ['poppy', 'cornflower', 'poppy', 'daisy', 'poppy'] }), { size: [TILE, 0.7, 0.8], door: [0, 0.4] });
-}
-/** Heap of stones picked from the field, with a post; closes the corners and the ends of the ditch. */
-function fieldCorner(people, level, rnd) {
-  const b = flat(people, rnd), { rr } = b.r; b.add('detail', cyl(0.42, 0.56, 0.2, 9), GRASS, [0, 0.03, 0]);
-  for (let i = 0; i < 6; i++) { const a = i * 2.4, q = i ? 0.31 : 0, s = rr(0.17, 0.25); b.add('wall', new T.IcosahedronGeometry(1, 0), ROCK, [cos(a) * q, 0.16 + (i ? 0 : 0.18), sin(a) * q], [i, i * 2, 0], [s, s * 0.8, s], { jitter: 0.12 }); }
-  b.wood(0.13, 1.15, 0.13, [0, 0.62, 0], [0.03, 0.4, 0.04], 'post'); b.add('detail', gem(), 'accent', [0, 1.24, 0], undefined, [0.13, 0.13, 0.13], { evil: (v) => { v.y *= 4; } });
-  return planted(b, bankPlants(b.r, { tufts: 7, x0: -0.24, x1: 0.24, z0: -0.24, z1: 0.24, wide: 0.22, flowers: ['poppy'] }), { size: [1.1, 1.1, 1.3], door: [0, 0.6] });
-}
-/** Ditch, 4 m along x and 1.3 m wide, stones on both banks, reeds. Fits itself end to end, also turned by 180°. */
-function fieldDitch(people, level, rnd) {
-  const b = flat(people, rnd), { rr } = b.r;
-  b.add('detail', grid(2, 5, (u, v) => { const k = Math.round(v * 5); return [(u - 0.5) * TILE, [-0.1, 0.16, 0.06, 0.06, 0.16, -0.1][k], [0.65, 0.5, 0.34, -0.34, -0.5, -0.65][k]]; }), GRASS, undefined, undefined, 1, { jitter: 0 });
-  b.add('detail', grid(8, 1, (u, v) => { const x = (u - 0.5) * TILE; return [x, 0.1, (0.5 - v) * 0.7 + 0.05 * sin(x * PI / 2)]; }), WATER, undefined, undefined, 1, { glow: 0.12, jitter: 0 });
-  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) b.add('wall', taper(0.76, rr(0.2, 0.3), 0.26, 0.86), i % 3 ? 'stone' : 'trim', [(i - 2) * 0.8, -0.02, s * 0.43], [0, rr(-0.08, 0.08), 0], 1, { jitter: 0.1 });
-  b.good(() => { for (let i = 0; i < 3; i++) b.add('detail', Fine.disc(0.1, 6).rotateX(-Q), ['#8cc152', '#454426'], [-0.5 + i * 0.22, 0.115, 0.1 - 0.15 * (i % 2)]); b.add('detail', gem(), '#ffd9e4', [-0.28, 0.16, -0.05], undefined, 0.07); }, [-0.3, 0.05, 0]); // water lilies
-  b.at([0.7, 0.1, 0], Q, () => ripples(b, 1, 0.6, 0.5));
-  return planted(b, bankPlants(b.r, { tufts: 7, x0: -1.75, x1: 1.75, z0: 0.42, z1: 0.52, wide: 0.22, reeds: [[-1.25, 0.56], [-0.9, 0.58], [0.72, -0.56], [1.5, 0.57]] }), { size: [TILE, DITCH, 1.1], door: [0, 0.7] });
-}
 function fieldScarecrow(people, level, rnd) { const b = flat(people, rnd); scarecrow(b); return b.build({ size: [2, 1, 2.7], door: [0, 0.8], spots: [[0, 0, 1, PI]] }); }
 
 /**
  * Pieces of a field of w (along x) × d metres around the origin. Scale sx, sz apply before the turn `rot` about y.
- * Side pieces reach at most 0.6 m over the area. In the distance town/farField.js draws the tiles.
- * @param {number} w at least 6.4 + 1.3 @param {number} d at least 6.4 @param {number} [seed]
+ * @param {number} w at least 8 @param {number} d at least 8 @param {number} [seed]
  * @returns {{ type: string, x: number, z: number, rot: number, sx: number, sz: number }[]}
  */
 export function fieldLayout(w, d, seed = 1) {
   const { rnd } = seeded(1 + abs(Math.trunc(seed)) % 2147483000), out = []; for (let i = 0; i < 3; i++) rnd(); // the first numbers of near seeds are alike
   const put = (type, x, z, rot = 0, sx = 1, sz = 1) => out.push({ type, x, z, rot, sx, sz }), pieces = (l) => max(1, Math.round(l / TILE));
-  const side = rnd() < 0.5 ? -1 : 1, W = w - DITCH, cx = -side * DITCH / 2, nx = pieces(W), nz = pieces(d), a = W / nx, c = d / nz, half = () => (rnd() < 0.5 ? 0 : PI);
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) put('field_tile', cx + (i + 0.5) * a - W / 2, (j + 0.5) * c - d / 2, 0, a / TILE, c / TILE);
-  for (let i = 0; i < nx; i++) for (const s of [1, -1]) put('field_edge', cx + (i + 0.5) * a - W / 2, s * d / 2, s > 0 ? 0 : PI, a / TILE);
-  for (let j = 0; j < nz; j++) { const z = (j + 0.5) * c - d / 2; put('field_edge', -side * w / 2, z, -side * Q, c / TILE); put('field_ditch', side * (w - DITCH) / 2, z, side * Q + half(), c / TILE); }
-  for (const s of [1, -1]) { put('field_corner', -side * w / 2, s * d / 2, half()); put('field_corner', side * (w - DITCH) / 2, s * d / 2, half()); }
-  put('field_scarecrow', cx + (rnd() - 0.5) * W * 0.4, (rnd() - 0.5) * d * 0.4, (rnd() - 0.5) * 0.8);
+  const nx = pieces(w), nz = pieces(d), a = w / nx, c = d / nz;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) put('field_tile', (i + 0.5) * a - w / 2, (j + 0.5) * c - d / 2, 0, a / TILE, c / TILE);
+  put('field_scarecrow', (rnd() - 0.5) * w * 0.4, (rnd() - 0.5) * d * 0.4, (rnd() - 0.5) * 0.8);
   return out;
 }
 
@@ -663,6 +631,6 @@ function mine(people, level, rnd) {
 }
 
 export const TYPES = {
-  field_tile: fieldTile, field_edge: fieldEdge, field_corner: fieldCorner, field_ditch: fieldDitch, field_scarecrow: fieldScarecrow,
+  field_tile: fieldTile, field_scarecrow: fieldScarecrow,
   storehouse, market_pottery: pottery, market_plants: garden, market_statues: statues, granary, sawmill, smelter, mine,
 };

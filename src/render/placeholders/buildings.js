@@ -261,7 +261,6 @@ const TYPES = {
   field(m, P) {
     m.box(15.6, 0.7, 11.6, P.earth, [0, -0.62, 0]);
     for (let i = 0; i < 12; i++) m.box(14.8, 0.14, 0.42, P.earth, [0, 0.02, (i - 5.5) * 0.94]);
-    for (const s of [-1, 1]) { m.box(15.8, 0.42, 0.24, P.wood, [0, -0.1, s * 5.8]); m.box(0.24, 0.42, 11.6, P.wood, [s * 7.8, -0.1, 0]); }
     m.door = [0, 6];
   },
   storehouse(m, P) {

@@ -51,8 +51,11 @@ export function playGuide4(x = {}) {
     quests(t);
     const watch = o.watch ?? 40, thun = p.other('thun'), hers = thun && thun.god !== 0, peace = stanceOf(p.sim, 0, 1) !== 'war';
     if (p.open('q1')) { /* the ring first */ } else if (t.storm) { /* with the soldiers */ } else if (!peace && t.defend()) { /* at the edge of the town */ }
-    else if (!evil) t.host(p.minute < 6 ? 'home' : ['steam', 'thun', 'high'].find((n) => p.other(n) && p.other(n).god !== 0 && !(n === 'steam' && p.minute > (o.turn ?? 16))), p.minute < 6 ? 'build' : 'entertain');
-    else if (!hers && p.other('high')) t.host('high', 'fight'); else t.host('home', 'fight');
+    else if (!evil) {
+      // The baths close when Thunderstead joins us. Visit the capital first until the spring opens.
+      const visits = p.minute < 28 ? ['steam', 'high', 'thun'] : ['steam', 'thun', 'high'];
+      t.host(p.minute < 6 ? 'home' : visits.find((n) => p.other(n) && p.other(n).god !== 0 && !(n === 'steam' && p.minute > (o.turn ?? 16))), p.minute < 6 ? 'build' : 'entertain');
+    } else if (!hers && p.other('high')) t.host('high', 'fight'); else t.host('home', 'fight');
     // The creature is worn out after the ring: a few swords stand where the raids come up
     if (!evil && watch && !peace) { if (!p.buildings('armoury').length) { if (p.minute > (o.from ?? 12) && w.raise('armoury', 10)) t.mark('armoury'); } else { t.levy(watch, 20); if (w.platoons().some((q) => q.order !== 'move' && dist(q.x, q.z, t.guard.x, t.guard.z) > 60 * M)) w.march(t.guard); } }
     if (!evil && watch && peace) for (const q of w.platoons()) if (p.can('disband', { target: q.id })) { p.send('disband', { target: q.id }); p.wait(3); }

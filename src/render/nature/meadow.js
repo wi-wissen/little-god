@@ -2,7 +2,7 @@
 // the bare paths and the wet places from here, so no edge shows where the grass ends. Uniforms are shared, too: terrain.js writes them.
 
 import { Color, Vector2, Vector3, Vector4 } from 'three';
-import { noiseTexture } from '../views/landscapeShared.js';
+import { FREE_GLSL, noiseTexture } from '../views/landscapeShared.js';
 import { LAYERS } from './land.js';
 
 const none = () => ({ value: /** @type {any} */ (null) }), pair = () => ({ value: [new Color('#55692f'), new Color('#869c44')] });
@@ -13,18 +13,50 @@ export const meadowUniforms = {
 /** What only the grass has to be told: the ground has these from their owners. uSky: colour of the horizon in what is wet */
 export const swardUniforms = { ...meadowUniforms, uAlignMap: none(), uLandSize: { value: 512 }, uMask: none(), uSlope: none(), uLandWay: none(), uSky: { value: new Color(0, 0, 0) } };
 
+const TONE_GLSL = `
+uniform sampler2D uNoise;
+// Two tones, dry and lush places
+float toneOf(vec4 big, vec4 wide, vec4 fine) { return smoothstep(0.32, 0.66, big.r * 0.55 + wide.r * 0.45 + (fine.a - 0.5) * 0.12); }
+`;
+
+// Both the meadow and the earth of fields sample these patches at the same world position.
+// The grass uses toneOf in its vertex shader, without the fragment derivatives of freeTexture.
+export const MEADOW_PATTERN_GLSL = `
+${TONE_GLSL}
+${FREE_GLSL}
+const mat2 LAND_ROT = mat2(0.8, 0.6, -0.6, 0.8);
+float lawnShade(vec4 wide) { return mix(0.84, 1.14, smoothstep(0.3, 0.7, wide.b)); }
+`;
+
+// lq is the world position in metres. Only the palette changes at a field boundary.
+export const SAMPLE_MEADOW_GLSL = `
+vec2 lr = LAND_ROT * lq;
+float eye = length(vViewPosition);
+float near = 1.0 - smoothstep(110.0, 270.0, eye);
+float afar = smoothstep(110.0, 230.0, eye);
+vec4 big = texture2D(uNoise, lq * 0.0031 + 0.13);
+// The choice between the copies must change slowly and evenly, or the ground looks like creased cloth
+vec4 mid = freeTexture(uNoise, lr * 0.029, textureLod(uNoise, lq * 0.0021 + 0.37, 4.0).r * 0.6);
+// Fine patterns fade out before their repetition could show as rows
+#ifdef LAND_DETAIL
+vec4 fine = vec4(0.5);
+if (near > 0.002) fine = mix(fine, freeTexture(uNoise, lq * 0.21, mid.g), near);
+#else
+vec4 fine = mid.gbar;
+#endif
+vec4 wide = mix(mid, texture2D(uNoise, lr * 0.0093 + 0.51), afar * 0.4);
+float tone = toneOf(big, wide, fine);
+`;
+
 /**
  * big, mid, wide, fine: the noise of the place in four sizes, see terrain.js. joy: 0 neutral … 1 joyful, tone: dark or light, green: share of the green meadow.
  * The values of looks.js; greenAt there does the same.
  */
 export const MEADOW_GLSL = `
 uniform float uSwell; // the form of gentle hills, 0 on low quality; asks uSlope and uLandSize of whoever includes this
-uniform sampler2D uNoise;
 uniform vec3 uMeadow[2]; uniform vec3 uJoy[2]; uniform vec3 uGreen[2]; uniform vec3 uMoor[4]; uniform vec4 uPatch; uniform vec4 uHerbs; uniform vec4 uGreens;
 uniform vec3 uSandAt[3];
 uniform vec3 uWeather; uniform vec2 uDrift; // wet, white, shadows of the clouds
-// Two tones, dry and lush places
-float toneOf(vec4 big, vec4 wide, vec4 fine) { return smoothstep(0.32, 0.66, big.r * 0.55 + wide.r * 0.45 + (fine.a - 0.5) * 0.12); }
 // Green meadows between the dry ones, around the home town and along the water
 float greenOf(vec2 p, float h, vec4 big, vec4 wide) {
   if (uGreens.x <= 0.0) return 0.0;
@@ -85,6 +117,7 @@ const v3 = (/** @type {number[]} */ a) => `vec3(${a.map((v) => v.toFixed(4)).joi
 // For the corners of the grass. meadowHere(place, height) fills the values below; the fine noise is missing there, its middle stands in.
 export const SWARD_GLSL = `
 uniform sampler2D uAlignMap; uniform float uLandSize; uniform sampler2D uMask; uniform sampler2D uSlope; uniform sampler2D uLandWay;
+${TONE_GLSL}
 ${MEADOW_GLSL}
 vec4 meadowMid(vec2 p) {
   vec2 uv = mat2(0.8, 0.6, -0.6, 0.8) * p * 0.029;

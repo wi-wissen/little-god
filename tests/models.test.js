@@ -6,7 +6,7 @@ import { TYPES as PROPS } from '../src/render/models/props.js';
 
 await bring();
 
-const LIMIT = { villa: 10700, house: 8250, hut: 5600, cottage: 10700, manor: 15000, altar: 20400, tower: 13600, wonder: 41700, temple: 39400, amphitheatre: 19600, field_tile: 450, field_edge: 250, field_corner: 300, field_ditch: 380, field_scarecrow: 700 };
+const LIMIT = { villa: 10700, house: 8250, hut: 5600, cottage: 10700, manor: 15000, altar: 20400, tower: 13600, wonder: 41700, temple: 39400, amphitheatre: 19600, field_tile: 220, field_scarecrow: 700 };
 
 /** Props with more than 500 triangles, and types with more than one variant. */
 const PROP_LIMIT = { cat: 600, chicken: 600, dove: 600, /* near models of folk/animals */ scaffold: 900, ship: 1500, relic_table: 3000, turfhut: 3000, cleftfingers: 2200, clefthand: 3000, /* one of them, in land 8 */ breadstand: 800, housebacks: 750, rainwell: 950, mill: 900, sackcart: 1700, /* one of each, in lands 3, 5 and 6 */ crown: 1700 /* worn by a creature, one at most */ }, VARIANTS = { step: 3, ship: 2, pile_food: 5, pile_wood: 5, pile_ore: 5, flag_role: 5, scaffold: 4, rubble: 3, relic_table: 4 };
@@ -30,6 +30,9 @@ function check(model, limit) {
 
 describe('models', () => {
   it('a type without a model gives a block', () => check(building('nothing'), 100));
+  it('only crop and scarecrow make up a field', () => {
+    expect(Object.keys(TYPES).filter((k) => k.startsWith('field')).sort()).toEqual(['field_scarecrow', 'field_tile']);
+  });
   it.each(Object.keys(TYPES))('building %s stands for every people', (type) => {
     for (const people of PEOPLES) for (const level of type.startsWith('field') ? [0, 1, 2, 3] : [0]) check(building(type, people, level), LIMIT[type] ?? (type.startsWith('wonder') ? LIMIT.wonder : 14400));
   });

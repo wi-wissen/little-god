@@ -3,6 +3,7 @@
 
 import * as T from 'three';
 import { GRID, SIZE } from '../../sim/terrain.js';
+import { landHeight } from '../nature/land.js';
 import { lookOf } from '../nature/looks.js';
 import { changedRect } from './landMesh.js';
 import { RINGS_GLSL, SEA_GLSL, roll, seaUniforms } from '../nature/sea.js';
@@ -267,6 +268,7 @@ export function fillHeights(heights, out, { i0, j0, i1, j1 } = { i0: 0, j0: 0, i
 export function createWater(ctx) {
   const c = SIZE / 2000, calm = reducedMotion(), shore = ctx.quality.detail ? new Shore(ctx) : null, mirror = ctx.quality.tier === 'high', data = new Uint16Array(GRID * GRID), { quality, world } = ctx;
   const height = new T.DataTexture(data, GRID, GRID, T.RedFormat, T.HalfFloatType);
+  landHeight.value = height;
   height.magFilter = height.minFilter = T.LinearFilter;
   const look = lookOf(ctx.sim.def), u = {
     ...ctx.align.uniforms, ...world.skyUniforms, uHeight: { value: height }, uNoise: { value: noiseTexture() }, uWaves: { value: waveTexture() },
@@ -324,6 +326,6 @@ export function createWater(ctx) {
       u.uFogNear.value = fog.near; u.uFogFar.value = fog.far;
     },
     rebuild() { version = -1; land = null; shore?.again(); },
-    dispose() { ctx.scene.remove(sea); shore?.dispose(); sea.dispatchEvent({ type: 'dispose' }); sea.geometry.dispose(); material.dispose(); height.dispose(); },
+    dispose() { ctx.scene.remove(sea); shore?.dispose(); sea.dispatchEvent({ type: 'dispose' }); sea.geometry.dispose(); material.dispose(); height.dispose(); if (landHeight.value === height) landHeight.value = null; },
   };
 }

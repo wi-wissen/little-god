@@ -1,7 +1,8 @@
 // Land 1 as its script tells it (docs/kampagne/heimkehr/v2/drehbuch.md): early, late, and without anybody lifting a finger.
 import { describe, expect, it } from 'vitest';
 import { BEACH } from '../../src/sim/data/lands/beach.js';
-import { M, dist, rotate } from '../../src/sim/fixed.js';
+import { PEOPLE } from '../../src/sim/data/people.js';
+import { DAY, M, dist, rotate } from '../../src/sim/fixed.js';
 import { loadGame, saveGame } from '../../src/sim/serialize.js';
 import { Sim } from '../../src/sim/sim.js';
 import { questsOf, resultOf } from '../../src/sim/systems/goals.js';
@@ -73,7 +74,8 @@ describe('the first wonder', () => {
     const h = begin().go(20); h.do('skipSteps'); h.go(12000); expect(h.said.filter((l) => l.startsWith('l1.') && !/^l1\.(in|t0)/.test(l))).toEqual(['l1.t1', 'l1.t1.tip']); expect(h.is('boat')).toBe(false); expect(questsOf(h.sim).filter((q) => !q.done).map((q) => q.id)).toEqual(['t1']);
   });
   it('at night Mira sleeps through, however long the table waits', () => {
-    const g = begin().go(4400), m = named(g.sim, 'mira'); let woken = 0, was = ''; for (let i = 0; i < 350; i++) { g.go(1); if (was === 'sleep' && m.act !== 'sleep') woken++; was = m.act; }
+    const g = begin().go(4400), m = named(g.sim, 'mira'), morning = DAY - ((m.id * 37) % PEOPLE.dayJitter); let woken = 0, was = ''; // everybody gets up at a time of their own
+    while (g.sim.tick < morning - 10) { g.go(1); if (was === 'sleep' && m.act !== 'sleep') woken++; was = m.act; }
     expect([was, woken]).toEqual(['sleep', 0]);
   });
   it('beside the square does not count, and after a while somebody says so; the circle that is shown is the one that counts', () => {

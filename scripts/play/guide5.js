@@ -28,12 +28,21 @@ function quests(t) {
   }
   if (p.open('q3')) { const a = evil ? p.freeWall(p.buildings('altar')[0]) : P.Pshrine, m = relicOf(p.sim, 'mirror'); if (m && dist(m.x, m.z, a.x, a.z) > 9 * M) p.carry(m, a.x, a.z); }
   if (p.open('q4') && !evil) t.w.leash(P.Pspit, 'entertain');
-  // The other drum away from the table, his one in its place
-  if (p.open('q5') && evil) { const a = relicOf(p.sim, 'lots1'), b = relicOf(p.sim, 'lots2'); if (a && b && dist(b.x, b.z, P.Pdraw.x, P.Pdraw.z) > 3 * M) { p.carry(a, P.Plots.x - 8 * M, P.Plots.z + 8 * M); p.carry(b, P.Pdraw.x, P.Pdraw.z); } }
+  if (evil) p.notice();
+}
+
+// The draw does not wait for a long building round. Swap the drums as soon as the hand is free.
+function tickets({ p, P }) {
+  if (!p.open('q5')) return;
+  const a = relicOf(p.sim, 'lots1'), b = relicOf(p.sim, 'lots2');
+  if (!a || !b || dist(b.x, b.z, P.Pdraw.x, P.Pdraw.z) <= 3 * M) return;
+  p.carry(a, P.Plots.x - 8 * M, P.Plots.z + 8 * M);
+  p.carry(b, P.Pdraw.x, P.Pdraw.z);
 }
 
 export function playGuide5(x = {}) {
   const side = x.evil ? 'evil' : 'good', t = new Tour({ land: 'blossom', from: FROM5[side], plan: PLAN[side], guard: { x: 156, z: 286 }, ...x }), { p, w, o, evil } = t;
+  if (evil) p.urgent = () => tickets(t);
   return t.play(() => {
     quests(t);
     const silk = p.other('silk');
