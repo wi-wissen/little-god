@@ -18,4 +18,4 @@ const numbers = (p) => ({
   siren: { r: p.m(G.siren.r), s: p.n(G.siren.ticks / 10), men: G.siren.soldiers, folk: G.siren.people }, quake: { l: p.m(G.earthquake.length), w: p.n((2 * G.earthquake.half) / 1000), c: G.earthquake.creature / 10 }, storm: { s: p.n(G.hailstorm.ticks / 10), r: p.m(G.hailstorm.r), way: p.n((G.hailstorm.speed * G.hailstorm.ticks) / 1000), first: G.hailstorm.first, last: G.hailstorm.last }, worldtree: { r: p.m(G.worldtree.r), minutes: G.worldtree.ticks / 600, hp: p.n(G.worldtree.hp) },
   favour: `${p.n(FEELING.healed.n / 10)} %`, healed: FEELING.healed.per,
 });
-export default chapterOf({ de, en }, numbers, 'heft-meteor');
+export default chapterOf({ de, en }, numbers, 'heft-overgrowth');

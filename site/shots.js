@@ -48,7 +48,7 @@ const DEEDS = [
 ];
 /** One sky over one field for all signs, only the miracle changes; each has its own page, because what falls from the sky stays there. Below there is room for the buttons */
 const SKY = { ...VILLAGE, fov: 38, from: [-15, 5, 54], to: [3, 6, 26] }, SKY_TALL = { fov: 56, from: [-12, 5, 56], to: [1, 4, 24] };
-const MIRACLES = { none: {}, water: { effect: { key: 'water', at: [2, 24] } }, heal: { effect: { key: 'heal.pour', at: [1, 27], ticks: 12 } }, shield: { effect: { key: 'shield', at: [2, 22] } }, fire: { effect: { key: 'fire', at: [1, 25], ticks: 25 } }, lightning: { strikes: [[-3, 24], [5, 27], [11, 16]] }, meteor: { effect: { key: 'meteor', at: [1, 28], ticks: 10 } } };
+const MIRACLES = { none: {}, water: { effect: { key: 'water', at: [2, 24] } }, heal: { effect: { key: 'heal.pour', at: [1, 27], ticks: 12 } }, shield: { effect: { key: 'shield', at: [2, 22] } }, fire: { effect: { key: 'fire', at: [1, 25], ticks: 25 } }, lightning: { strikes: [[-3, 24], [5, 27], [11, 16]] }, overgrowth: { effect: { key: 'overgrowth.pour', at: [1, 28], ticks: 26 } } };
 const SIGNS = Object.entries(MIRACLES).flatMap(([k, more], i) => both({ ...SKY, ...more, ticks: 330 + i, name: `sign-${k}`, tall: SKY_TALL }));
 
 /** Four gods over one village, each hand from its own side; and the open sea for whoever got lost */

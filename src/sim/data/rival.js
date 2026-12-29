@@ -165,10 +165,10 @@ export const MINDS = {
     early: ['armoury'], avoid: ['meadow'], role: 'fight', strikes: ['fire'], walls: 1, rush: 870, villages: 372, bold: 600,
   },
   cunning: {
-    shop: ['fire', 'temple', 'well', 'pillory', 'potteryMarket', 'university', 'column', 'tavern', 'nursery', 'cave', 'cottage', 'armoury', 'lightning', 'archery', 'heal', 'meteor', 'siegeworks', 'plantMarket', 'baths', 'hailstorm', 'siren'],
+    shop: ['fire', 'temple', 'well', 'pillory', 'potteryMarket', 'university', 'column', 'tavern', 'nursery', 'cave', 'cottage', 'armoury', 'lightning', 'archery', 'heal', 'overgrowth', 'siegeworks', 'plantMarket', 'baths', 'hailstorm', 'siren'],
     impress: 1000, builders: 375, pray: 170, breed: 130, trees: 0, army: [0, 300], guards: [150, 300], beside: [320, 240, 0, 0], waits: [43 * MINUTE, 46 * MINUTE, 30 * MINUTE, 38 * MINUTE], easy: { builders: 180 }, late: 26 * MINUTE,
     want: { altar: 3, temple: 3, well: 4, tavern: 2, pillory: 2, cave: 1, armoury: 1, archery: 1, siegeworks: 1, nursery: 1, pen: 2, storehouse: 1, baths: 2, potteryMarket: 4, plantMarket: 3, university: 2, column: 8, hailstorm: 1, siren: 1 },
-    early: [], avoid: ['meadow'], role: 'fight', strikes: ['meteor', 'lightning', 'fire'], rocks: 1, sacrifice: 1, prowl: 1,
+    early: [], avoid: ['meadow'], role: 'fight', strikes: ['overgrowth', 'lightning', 'fire'], rocks: 1, sacrifice: 1, prowl: 1,
   },
 };
 

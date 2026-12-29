@@ -82,7 +82,7 @@ export function changedHomes(sim, b) {
 /** Rebuild when the finished buildings have changed. */
 export function refresh(sim) {
   let sig = sim.count('town');
-  for (const b of sim.list('building')) sig = (Math.imul(sig, 31) + b.id * 64 + (b.storeys ?? 0) * 2 + (b.site ? 1 : 0) + b.town * 7919) | 0;
+  for (const b of sim.list('building')) sig = (Math.imul(sig, 31) + b.id * 64 + (b.storeys ?? 0) * 2 + (b.site || b.vines ? 1 : 0) + b.town * 7919) | 0;
   if (sim.cache.people?.sig !== sig) sim.cache.people = { sig, ...build(sim) };
   sim.cache.people.tick = sim.tick;
   return sim.cache.people;

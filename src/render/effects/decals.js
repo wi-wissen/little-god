@@ -1,4 +1,4 @@
-// Marks of light and dust that lie on the ground: ring of healing, shock ring, crater, wet ground, glow. All in one draw call; the
+// Marks of light and dust that lie on the ground: ring of healing, shock ring, meadow, wet ground, glow. All in one draw call; the
 // vertices are laid on the land when a mark appears, moves or grows, everything else happens in the shader.
 
 import * as T from 'three';
@@ -8,7 +8,7 @@ import { END, HIDE, PLACE, fxMaterial } from './shared.js';
 export const SLOTS = 16;
 const RINGS = 9, SPOKES = 36, CORNERS = (RINGS + 1) * SPOKES;
 /** Kinds in the shader */
-export const MARK = { heal: 0, shock: 1, crater: 2, wet: 3, glow: 4, song: 5, conquest: 6, grove: 7 };
+export const MARK = { heal: 0, shock: 1, meadow: 2, wet: 3, glow: 4, song: 5, conquest: 6, grove: 7 };
 
 const varyings = 'varying vec2 vLocal;\nvarying vec2 vGround;\nvarying vec4 vState;\nvarying float vSeed;\nvarying vec3 vTint;'; // kind, age, evil, strength
 const vertex = `
@@ -54,13 +54,11 @@ void main() {
     col = mix( vec3( 1.0, 0.82, 0.52 ), vec3( 0.6, 0.8, 1.0 ), evil );
     glow = 0.6;
   } else if ( kind < 2.5 ) {
-    float edge = r + ( n.r - 0.5 ) * 0.7;
-    float jag = r * ( 1.0 + evil * 0.45 * abs( fract( ang * 11.0 / 6.2831 + vSeed ) * 2.0 - 1.0 ) ) + ( n.g - 0.5 ) * 0.25;
-    float hole = sinks( 0.95, 0.3, mix( edge, jag, evil ) );
-    float hot = exp( - age * 0.22 ) * ( 1.0 - smoothstep( 0.0, 0.1, texture2D( uNoise, vGround * 0.09 + vSeed ).b ) ) * sinks( 0.75, 0.15, r );
-    float bank = exp( - pow2( ( r - 0.55 ) * 9.0 ) ) * 0.35;
-    a = max( hole * 0.82, hot );
-    col = ( vec3( 0.05, 0.04, 0.035 ) + vec3( 0.32, 0.25, 0.18 ) * bank ) * day + mix( vec3( 1.0, 0.27, 0.04 ), vec3( 0.2, 0.6, 1.0 ), evil ) * hot * 2.0;
+    float wave = r + (n.g - 0.5) * 0.14 - smoothstep(0.0, 0.86, age);
+    float shoots = 0.5 + 0.5 * sin(ang * 16.0 + r * 9.0 + n.r * 3.0);
+    a = sinks(0.08,-0.04,wave) * (0.32 + 0.27 * shoots);
+    col = mix(vec3(0.15,0.54,0.032),vec3(0.067,0.043,0.027),evil) * day;
+    col += mix(vec3(0.48,0.77,0.09),vec3(0.28,0.22,0.18),evil) * exp(-pow2(wave * 12.0)) * shoots;
   } else if ( kind < 3.5 ) {
     // Rings of drops on wet ground; evil: a skin of frost
     vec2 cell = vGround * 1.3, id = floor( cell );

@@ -12,8 +12,8 @@ import { Tour, cli } from './tour.js';
 
 /** What one brings along who has followed the walkthrough of land 7 */
 export const FROM8 = {
-  good: { land: 'black', tribute: 1592000, unlocked: ['potteryMarket', 'nursery', 'university', 'plantMarket', 'armoury', 'baths', 'retirement', 'siren', 'lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: 1000, flags: { friend: 1, petal: 1, grit: 1 }, creature: ALONG.good[8] },
-  evil: { land: 'black', tribute: 1199000, unlocked: ['potteryMarket', 'nursery', 'university', 'armoury', 'baths', 'amphitheatre', 'earthquake', 'lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: -990, flags: { vassal: 1 }, creature: ALONG.evil[8] },
+  good: { land: 'black', tribute: 1592000, unlocked: ['potteryMarket', 'nursery', 'university', 'plantMarket', 'armoury', 'baths', 'retirement', 'siren', 'lightning', 'overgrowth', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: 1000, flags: { friend: 1, petal: 1, grit: 1 }, creature: ALONG.good[8] },
+  evil: { land: 'black', tribute: 1199000, unlocked: ['potteryMarket', 'nursery', 'university', 'armoury', 'baths', 'amphitheatre', 'earthquake', 'lightning', 'overgrowth', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: -990, flags: { vassal: 1 }, creature: ALONG.evil[8] },
 };
 const PLAN = {
   good: { pray: 8, bread: 30, home: 'manor', shop: ['manor', 'hailstorm'], plan: ['siren', 'potteryMarket', 'nursery', 'altar', 'hailstorm', 'baths', 'pen', 'plantMarket', 'university'], then: ['pen', 'potteryMarket', 'baths', 'altar', 'plantMarket', 'university', 'retirement'] },
@@ -106,16 +106,21 @@ export function playGuide8(x = {}) {
     else if (!evil && p.open('q4') && atHouse(p).length) w.leash({ x: P.Phouse.x, z: P.Phouse.z }, 'build');
     else t.host(next ?? 'home', evil ? 'fight' : 'entertain');
     if (evil) t.scare(TOWNS.filter(hers).slice(0, 2), o.every ?? 450);
-    // What is missing for the next meteor lies down on the altar, once the dead of the last one are missed
-    if (evil && next === 'forge' && o.give !== 0 && p.minute > (o.giveFrom ?? 30) && w.foes(P.forge, 70).length > 25) for (let i = 0; i < 2 && p.sim.gods[0].mana < 7600 && p.sim.gods[0].mana > (o.floor ?? 1500) && p.numbers().total > (o.people ?? 95) && !p.over; i++) {
+    // Reserve enough for roots and a follow-up bolt
+    if (evil && next === 'forge' && o.give !== 0 && p.minute > (o.giveFrom ?? 30) && w.foes(P.forge, 70).length > 25) for (let i = 0; i < 2 && p.sim.gods[0].mana < 9000 && p.sim.gods[0].mana > (o.floor ?? 1500) && p.numbers().total > (o.people ?? 95) && !p.over; i++) {
       const v = p.idle().sort((x, y) => p.age(y) - p.age(x))[0] ?? w.working('builder').find((e) => !e.door && p.can('grab', { target: e.id })), a = p.buildings('altar').find((b) => !b.site);
       if (!a || !v || !p.carry(v, a.x, a.z)) break;
       t.mark(`sacrifice, mana ${p.sim.gods[0].mana}`);
     }
-    // The garrison stands close together behind the wall: a meteor from the border of Sootgate, as often as the mana allows
-    if (evil && next === 'forge' && o.bomb !== 0 && p.sim.gods[0].mana > (o.keepMana ?? 7600)) {
+    // The garrison stands close together behind the wall: hold them in place for lightning
+    if (evil && next === 'forge' && o.bomb !== 0 && p.sim.gods[0].mana > (o.keepMana ?? 4999)) {
       const men = w.foes(P.forge, 70), q = men.map((m) => ({ m, n: men.filter((e) => dist(e.x, e.z, m.x, m.z) < 11 * M).length })).sort((x, y) => y.n - x.n || x.m.id - y.m.id)[0];
-      if (q && q.n >= (o.crowd ?? 6)) { const before = men.length, ok = p.fling({ x: q.m.x, z: q.m.z }, 'meteor'); p.wait(40); t.mark(`meteor on ${q.n} ${ok}, ${before} -> ${w.foes(P.forge, 70).length}`); }
+      if (q && q.n >= (o.crowd ?? 6)) {
+        const at = { x: q.m.x, z: q.m.z };
+        if (!q.m.vines && p.sim.gods[0].mana >= 9000) p.fling(at, 'overgrowth');
+        const ok = p.fling(at, 'lightning');
+        p.wait(40); t.mark(`lightning on ${q.n} ${ok}, ${men.length} -> ${w.foes(P.forge, 70).length}`);
+      }
     }
     // The good god drives the guards from the gate (defend) but does not take Sootgate: all who move later would stay there instead of coming to the harbour
     if (!evil && hers('gate') && o.rush && !(raided && t.storm === 0 && p.minute > 3)) t.take('gate', { x: 250, z: 352 }, o.rush);

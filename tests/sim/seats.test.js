@@ -94,12 +94,14 @@ describe('allies', () => {
     x.fat = y.fat = 0;
     hurtCreature(sim, x, 40, 0); hurtCreature(sim, y, 40, 0);
     expect([x.hp, y.hp]).toEqual([hp, hp - 40]);
-    // Meteor, lightning and flames in the middle of the town of an ally
+    // Overgrowth, lightning and flames in the middle of the town of an ally
     const folk = peopleOf(sim, mate.id).length, walls = () => [...sim.all('building')].filter((o) => o.town === mate.id).map((o) => o.hp), whole = walls();
-    for (const key of ['meteor', 'lightning', 'fire']) cast(sim, 0, key, { x: mate.x + 20 * M, z: mate.z, mode: 'pour' });
-    run(sim, 200);
+    for (const key of ['overgrowth', 'lightning', 'fire']) cast(sim, 0, key, { x: mate.x + 20 * M, z: mate.z, mode: key === 'overgrowth' ? 'throw' : 'pour' });
+    run(sim, 10);
+    expect([...sim.all('building')].some((b) => b.town === mate.id && b.vines)).toBe(false);
+    run(sim, 190);
     expect([peopleOf(sim, mate.id).length, walls()]).toEqual([folk, whole]);
-    cast(sim, 0, 'meteor', { x: foe.x + 20 * M, z: foe.z, mode: 'pour' });
+    cast(sim, 0, 'lightning', { x: foe.x + 20 * M, z: foe.z, mode: 'pour' });
     const seen = run(sim, 100);
     expect(seen.some((e) => e.type === 'damaged' && e.by === 0)).toBe(true);
   });

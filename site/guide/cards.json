@@ -9,7 +9,7 @@
   "guide-sides": {"picture": "heft-dark", "logo": "right-bottom", "top": 0.3},
   "guide-creature": {"picture": "heft-creature", "logo": "right-bottom", "top": 0.3},
   "guide-army": {"picture": "heft-battle", "logo": "right-bottom", "top": 0.3},
-  "guide-miracles": {"picture": "heft-meteor", "logo": "right-bottom", "top": 0.3},
+  "guide-miracles": {"picture": "heft-overgrowth", "logo": "right-bottom", "top": 0.3},
   "guide-tribute": {"picture": "heft-worship", "logo": "right-bottom", "top": 0.3},
   "guide-gods": {"picture": "heft-gods", "logo": "right-bottom", "top": 0.3},
   "guide-free": {"picture": "heft-free", "logo": "right-bottom", "top": 0.3},

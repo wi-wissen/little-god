@@ -14,6 +14,7 @@ import { asked } from './goals/help.js';
 import { divineRange } from './influence.js';
 import { groundOf, limitSpeed, onLand } from './physics.js';
 import { EFFECTS, burnPatch, flames } from './miracles/effects.js';
+import { cutVines } from './miracles/overgrowth.js';
 import { fly } from './miracles/flight.js';
 import { alarm } from './miracles/harm.js';
 import { deflect } from './miracles/shield.js';
@@ -48,8 +49,6 @@ export function cast(sim, god, type, { x, y, z, vx = 0, vy = 0, vz = 0, mode }) 
   x = onLand(x); z = onLand(z);
   const g = Math.max(0, groundOf(sim, x, z)), m = sim.add({ kind: 'miracle', type, mode, x, z, rot: heading(vx, vz), r: M, god, from: sim.tick, until: 0, n: 0, seen: [] });
   if (mode === 'throw') Object.assign(m, { air: 1, t: 0, y: Math.max(y ?? g, g), ...limitSpeed({ vx, vy, vz }) });
-  // Poured, the meteor drops straight down
-  else if (type === 'meteor') Object.assign(m, { air: 1, t: 0, y: g + MIRACLES.meteor.height, vx: 0, vy: -3000, vz: 0 });
   sim.emit('miracle', { id: m.id, miracle: type, god, mode, x, z, y: m.y ?? g });
   if (!m.air) open(sim, m);
   return m;
@@ -72,10 +71,10 @@ function open(sim, m) {
   sim.emit('miracleHit', { id: m.id, miracle: m.type, god: m.god, x: m.x, z: m.z, y, r: m.r });
   fx.land?.(sim, m);
 }
-function end(sim, m) { sim.remove(m); sim.emit('miracleEnd', { id: m.id, miracle: m.type, god: m.god, x: m.x, z: m.z }); }
+function end(sim, m) { EFFECTS[m.type].end?.(sim, m); sim.remove(m); sim.emit('miracleEnd', { id: m.id, miracle: m.type, god: m.god, x: m.x, z: m.z }); }
 
 /** These follow the hand while they are poured. */
-const FOLLOWS = ['water', 'heal', 'fire'];
+const FOLLOWS = ['water', 'heal', 'fire', 'overgrowth'];
 /** In the own land everything, where a quest asks for help the rain (R13) */
 const mayCast = (sim, god, key, x, z) => divineRange(sim, god, x, z) || (key === 'water' && asked(sim, god, x, z));
 function follow(sim, m) {
@@ -84,7 +83,7 @@ function follow(sim, m) {
 }
 
 /** The finished altar of this god whose basin somebody at this place would lie in. Beside it people only pray. */
-export const basinAt = (sim, x, z, god) => sim.nearest(x, z, SACRIFICE.basin, 'building', (b) => b.type === 'altar' && !b.site && sim.get(b.town)?.god === god);
+export const basinAt = (sim, x, z, god) => sim.nearest(x, z, SACRIFICE.basin, 'building', (b) => b.type === 'altar' && !b.vines && !b.site && sim.get(b.town)?.god === god);
 /** Mana that a victim gives. */
 export function lifeOf(sim, e) {
   if (e.kind === 'animal') return SACRIFICE.animal;
@@ -111,6 +110,7 @@ export default {
   id: 'miracles',
   init: () => ({ last: {} }),
   commands: {
+    cutVines,
     /** Take a miracle into the hand { miracle }; '' puts it back. */
     prepare: {
       check: (sim, { god, miracle }) => (miracle === '' ? null : prepareError(sim, god, miracle)),

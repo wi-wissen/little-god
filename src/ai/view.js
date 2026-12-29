@@ -41,7 +41,7 @@ export function lookAt(sim, town) {
     if (b.town !== town.id) continue;
     v.own.push(b);
     v.all[b.type] = (v.all[b.type] ?? 0) + 1;
-    if (!isDone(b)) { v.sites.push(b); continue; }
+    if (!isDone(b)) { if (b.site) v.sites.push(b); continue; }
     (v.done[b.type] ??= []).push(b);
     if (b.type === 'centre') v.centre = b;
     v.beds += (BUILDINGS[b.type].beds ?? 0) * (b.storeys ?? 1);

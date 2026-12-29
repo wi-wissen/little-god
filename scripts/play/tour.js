@@ -82,15 +82,15 @@ export class Tour {
   smite(r = 130) {
     const { p, w } = this, foes = w.foes(p.town, r), near = foes.map((q) => ({ q, d: dist(q.x, q.z, p.town.x, p.town.z) })).sort((a, b) => a.d - b.d || a.q.id - b.q.id)[0];
     if (!near) return false;
-    // Into the middle of the troop: a meteor for a whole one, lightning for a few
+    // Into the middle of the troop: hold a large formation once, then use lightning
     const men = foes.filter((q) => q.platoon === near.q.platoon), q = { x: Math.round(men.reduce((n, e) => n + e.x, 0) / men.length), z: Math.round(men.reduce((n, e) => n + e.z, 0) / men.length), act: near.q.act }, d = Math.max(1, dist(q.x, q.z, p.town.x, p.town.z));
-    const own = w.platoons().some((e) => dist(e.x, e.z, q.x, q.z) < 16 * M), miracle = ['meteor', 'lightning'].find((k) => (k !== 'meteor' || (men.length >= 9 && !own)) && p.can('prepare', { miracle: k }));
+    const own = w.platoons().some((e) => dist(e.x, e.z, q.x, q.z) < 16 * M), miracle = ['overgrowth', 'lightning'].find((k) => (k !== 'overgrowth' || (men.length >= 9 && !own && !men.some((e) => e.vines) && p.sim.gods[p.god].mana >= 9000)) && p.can('prepare', { miracle: k }));
     if (!miracle) return false;
-    const on = q.act === 'fight' || d < 25 * M ? 0 : (miracle === 'meteor' ? 9 : 5) * M, at = { x: Math.round(q.x + ((p.town.x - q.x) * on) / d), z: Math.round(q.z + ((p.town.z - q.z) * on) / d) };
+    const on = q.act === 'fight' || d < 25 * M ? 0 : (miracle === 'overgrowth' ? 9 : 5) * M, at = { x: Math.round(q.x + ((p.town.x - q.x) * on) / d), z: Math.round(q.z + ((p.town.z - q.z) * on) / d) };
     p.back();
     if (inInfluence(p.sim, p.god, at.x, at.z)) {
       p.hand(at.x, at.z); p.send('prepare', { miracle }); p.wait(4);
-      p.send('miracle', { mode: 'pour', x: at.x, y: p.sim.terrain.heightAt(at.x, at.z) + 5 * M, z: at.z, vx: 0, vy: 0, vz: 0 }); p.wait(15);
+      p.send('miracle', { mode: miracle === 'overgrowth' ? 'throw' : 'pour', x: at.x, y: p.sim.terrain.heightAt(at.x, at.z) + 5 * M, z: at.z, vx: 0, vy: 0, vz: 0 }); p.wait(15);
     } else if (!p.fling(at, miracle)) return false;
     this.mark(`${miracle}, ${w.foes(p.town, r).length} left`);
     return true;

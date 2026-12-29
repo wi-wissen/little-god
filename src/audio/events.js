@@ -118,7 +118,6 @@ export class Events {
         return;
       case 'miracle':
         if (e.miracle === 'fire') return play('fireCast', .8, 84);
-        if (e.miracle === 'meteor') return play('fall', .86, 122);
         if (e.mode === 'throw') return play('throw', .48, 70);
         return;
       case 'miracleHit':
@@ -128,7 +127,11 @@ export class Events {
           this.bounces.set(id, n + 1);
           return play(n ? 'skip' : 'fireHit', .95 * .79 ** n, 98, .075, { priority: 3 });
         }
-        return play(e.miracle, .82, e.miracle === 'meteor' ? 166 : 85, .4, main);
+        if (e.miracle === 'overgrowth') {
+          play('wood', .52, 72);
+          return play('tree', .7, 95, .4, main);
+        }
+        return play(e.miracle, .82, 85, .4, main);
       case 'miracleEnd': this.bounces.delete(id); return;
       case 'strike':
         return e.n ? play('arc', .78 - .045 * e.n, 105, .052, { priority: 3 })

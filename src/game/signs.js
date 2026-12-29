@@ -32,7 +32,7 @@ export const SIGNS = {
   shield: { name: 'spiral', points: line([1, 0], [0, 0], [0, 1], [1, 1], [1, 0.36], [0.36, 0.36], [0.36, 0.68], [0.66, 0.68]), aspect: 1 },
   fire: { name: 'scribble', points: zigzag(7), aspect: 0.9 },
   lightning: { name: 'gate', points: line([0, 1], [0, 0], [1, 0], [1, 1]), aspect: 1 },
-  meteor: { name: 'bracket', points: line([1, 0], [0, 0], [0, 1], [1, 1]), aspect: 0.8 },
+  overgrowth: { name: 'sprout', points: line([0, 0], [0.5, 1], [1, 0]), aspect: 1.15 },
 };
 
 // ---------- geometry ----------
@@ -140,7 +140,23 @@ const RULES = [
     },
   },
   { key: 'lightning', shapes: [SIGNS.lightning.points, line([0, 0], [0, 1], [0, 0], [1, 0], [1, 1], [1, 0])], ok: (p, a, q) => gap(p[0], p[N - 1]) > 0.6 && (twoCorners(q, a) || retraced(p, 'y')) },
-  { key: 'meteor', shapes: [SIGNS.meteor.points, line([0, 0], [1, 0], [0, 0], [0, 1], [1, 1], [0, 1])], ok: (p, a, q) => gap(p[0], p[N - 1]) > 0.6 && (twoCorners(q, a) || retraced(p, 'x')) },
+  {
+    key: 'overgrowth', shapes: [SIGNS.overgrowth.points],
+    ok(p, a, q, tilt) {
+      if (Math.abs(tilt) > 12 * DEG || a < 0.45 || a > 2.4 || Math.max(p[0].y, p[N - 1].y) > 0.28 || strokes(p, 0.3) !== 2) return false;
+      const tip = p.findIndex((v) => v.y === 1);
+      if (tip < 0 || Math.abs(p[tip].x - 0.5) > 0.12) return false;
+      // Both leaves are nearly straight and meet at a pointed base, even with a shaky finger.
+      const { x, y } = p[tip];
+      const l = gap(q[0], q[tip]), r = gap(q[N - 1], q[tip]);
+      // A sprout has an acute tip. Reject rotated right angles (law of cosines).
+      if (gap(q[0], q[N - 1]) ** 2 > l * l + r * r - 2 * Math.cos(79 * DEG) * l * r) return false;
+      return p.every((v, i) => {
+        const end = p[i < tip ? 0 : N - 1];
+        return Math.abs((v.x - x) * (end.y - y) - (v.y - y) * (end.x - x)) < 0.115;
+      });
+    },
+  },
 ];
 /** Both arms drawn there and back: beginning, corners and end lie close together */
 const retraced = (p, k) => p[0][k] < 0.3 && p[N - 1][k] < 0.3 && corners(p, 4, 2).list.filter((c) => Math.abs(c.turn) > 60 * DEG).length === 4;
@@ -181,7 +197,7 @@ export function recognise(points, { min = MIN_SIZE } = {}) {
     const q = turned(way, tilt), box = boxOf(q), p = fitted(q);
     for (const r of RULES) for (const s of r.shapes) {
       const d = distance(p, s, r.closed) + Math.abs(tilt) * 0.03;
-      if (d < LIMIT && (!best || d < best.d) && r.ok(p, box.w / (box.h || 1), q)) best = { key: r.key, d };
+      if (d < LIMIT && (!best || d < best.d) && r.ok(p, box.w / (box.h || 1), q, tilt)) best = { key: r.key, d };
     }
   }
   return best && { key: best.key, score: Math.round((1 - best.d / LIMIT / 2) * 1000) / 1000 };

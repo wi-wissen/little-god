@@ -34,7 +34,7 @@ export default {
       extra: [{
         h: 'Der Fahrplan der Wellen', lead: 'General Kolm kommt pünktlich. Du wirst jedes Mal eine Minute vorher gewarnt, und in dieser Minute stehen seine Leute schon vor Schlacke.',
         head: ['Angriff', 'Soldaten', 'Katapult', 'Absicht'], rows: [['Minute 3', '15', 'nein', 'zerstören'], ['Minute 7', 'bis 20', 'nein', 'zerstören'], ['Minute 11', 'bis 20', 'ja', 'zerstören'], ['Minute 15', 'bis 25', 'ja', 'die Stadt nehmen'], ['Minute 19', 'bis 30', 'ja', 'die Stadt nehmen'], ['Minute 28', 'bis 25', 'nein', 'kommt von Osten, angekündigt im Norden'], ['ab Minute 37, alle neun Minuten', '12 bis 24', 'ab 15 Mann', 'die Stadt nehmen']],
-        p: 'Mehr als ein Drittel deiner Einwohnerzahl schickt er nie, am Anfang sind es also eher sechzehn als dreißig. Gegen die späten Wellen gilt die Reihenfolge vom See: Meteor in die Mitte, Blitz auf den Rest, Felsen auf das Katapult.',
+        p: 'Mehr als ein Drittel deiner Einwohnerzahl schickt er nie, am Anfang sind es also eher sechzehn als dreißig. Gegen die späten Wellen gilt die Reihenfolge vom See: Wildwuchs in die Mitte, Blitz auf den Rest, Felsen auf das Katapult.',
       }, {
         h: 'Später, der Wolf', lead: 'Der gefährlichste Besucher hat vier Beine. Tezcas Wolf heißt Später und kommt zum ersten Mal um Minute 17, bis Minute 24 meist noch ein- oder zweimal.', pic: 'wolf',
         steps: [
@@ -57,7 +57,7 @@ export default {
         h: 'Der böse Weg: erst halten, dann marschieren', lead: 'Die Verteidigung ist dieselbe. Der Unterschied ist, dass du irgendwann das Tor aufmachst und selbst hinausgehst.',
         steps: [
           { h: 'Keine Felsen auf Schlacke', at: [4, 6], pic: 'rock', p: 'Bewirf bis Minute 34 nur Kalte Esse, alle 45 Sekunden einmal neben den Platz.', why: 'Ab Minute 17 wirft Tezca zurück, und zwar das, was bei ihm herumliegt. Wir hatten ihm fleißig Munition geliefert und dafür achtmal hintereinander dasselbe Waffenhaus verloren.' },
-          { h: 'Schafe und Müßiggänger', at: [1], p: 'Halt immer 4.000 Mana bereit. Reicht es bei einer Warnung nicht, legst du Tiere auf den Altar.', why: 'Ein Meteor am Tor erledigt die halbe Welle, bevor sie an die Mauer kommt.' },
+          { h: 'Schafe und Müßiggänger', at: [1], p: 'Halt immer 4.000 Mana bereit. Reicht es bei einer Warnung nicht, legst du Tiere auf den Altar.', why: 'Wirf Wildwuchs vor die Mauer. Die Ranken halten die Angreifer fest und verletzen sie nach drei Sekunden. Ziele mehr als zwölf Meter vor deine Mauer, sonst nimmt sie Schaden. Halte deine Leute aus dem Kreis.' },
           { h: 'Zwei Fahnen um Minute 45', at: [2], p: 'Vierzig Schwerter kosten 800 Erz. Zieh erst los, wenn mindestens 35 bereitstehen und die letzte Welle vorbei ist. Dann hast du gut acht Minuten. Wird dir das Waffenhaus umgeworfen, bau es sofort neu.', why: 'Früher fehlen dir die Leute auf den Baustellen, und neun Minuten nach der letzten Welle steht schon die nächste am Tor.' },
           { h: 'Erst Schlacke, dann Glutwacht', at: [3, 4, 5], pic: 'siege', p: 'Schick alle nach Schlacke, Befehl „Stadt erobern“, dort wohnt kaum noch jemand. Gleich danach weiter: neunzig Meter südlich von Glutwacht halten, vier bis sechs Felsen auf das Südtor, dann alle hinein.', why: 'Schlacke war zwischen Minute 39 und 51 leer oder gefallen. In Glutwacht stehen sechzig Wachen. Beim ersten Mal hält die Stadt fast immer stand, verliert dabei aber einen Teil ihrer Besatzung.' },
           { h: 'Den Rest macht die Angst', at: [2, 5], p: 'Hol die Überlebenden heim und füll die Fahnen auf. Leg die Decke der Kreatur nach Glutwacht, Rolle „Kampf“, wirf weiter Felsen neben den Platz und bau, was das Lager hergibt.', why: 'Furcht senkt die Schwelle von 27.000 auf knapp 13.000. Liegt dein Eindruck darüber, ziehen erst die Leute aus, und dann geben auch die Wachen auf, Trupp für Trupp. Ein zweiter Angriff war bei uns fast nie nötig, die Stadt war zwischen Minute 74 und 85 leer.' },
@@ -104,7 +104,7 @@ export default {
         ['Glutwacht mit frischen Rekruten nachgesetzt', 'Ein Zug, der einzeln ankommt, fällt einzeln. Sammle wieder südlich der Stadt.'],
       ],
       wrong: [
-        ['Die Bogenschützen sind tot', 'Das passiert um Minute 20 auch den Besten. Kreatur, Meteor und Blitz halten das Tor, bis genug Leute für eine Fahne frei sind.'],
+        ['Die Bogenschützen sind tot', 'Das passiert um Minute 20 auch den Besten. Kreatur, Wildwuchs und Blitz halten das Tor, bis genug Leute für eine Fahne frei sind.'],
         ['Jede Minute fällt ein Haus um', 'Steht kein Katapult vor der Mauer, sind es Felsen vom Rand von Schlacke. Es hört auf, wenn Tezca keine mehr findet oder wenn die Stadt dir gehört.'],
         ['Schlacke wird nicht leerer', 'Dein Eindruck liegt noch unter der Schwelle. Zwei Gehege und zwei Märkte später fragst du nicht mehr.'],
         ['Brot wird knapp', 'Der Regen auf Sefas Beet hilft allen Feldern im Land. Sonst zwei neue Felder im Westen und zehn Leute darauf.'],
@@ -157,7 +157,7 @@ export default {
       extra: [{
         h: 'The timetable of the waves', lead: 'General Kolm is punctual. You are warned a minute ahead each time, and during that minute his people are already standing outside Slag.',
         head: ['Attack', 'Soldiers', 'Catapult', 'Intention'], rows: [['Minute 3', '15', 'no', 'destroy'], ['Minute 7', 'up to 20', 'no', 'destroy'], ['Minute 11', 'up to 20', 'yes', 'destroy'], ['Minute 15', 'up to 25', 'yes', 'take the town'], ['Minute 19', 'up to 30', 'yes', 'take the town'], ['Minute 28', 'up to 25', 'no', 'comes from the east, announced in the north'], ['from minute 37, every nine minutes', '12 to 24', 'from 15 men up', 'take the town']],
-        p: 'He never sends more than a third of the number of your inhabitants, so at the beginning it is sixteen rather than thirty. Against the late waves the order from the lake still holds: a meteor into the middle, lightning on the rest, rocks on the catapult.',
+        p: 'He never sends more than a third of the number of your inhabitants, so at the beginning it is sixteen rather than thirty. Against the late waves the order from the lake still holds: Overgrowth into the middle, lightning on the rest, rocks on the catapult.',
       }, {
         h: 'Later, the wolf', lead: 'The most dangerous visitor has four legs. Tezca’s wolf is called Later. He first shows up around minute 17 and usually comes back once or twice by minute 24.', pic: 'wolf',
         steps: [
@@ -180,7 +180,7 @@ export default {
         h: 'The evil way: hold first, then march', lead: 'The defence is the same. The difference is that at some point you open the gate and go out yourself.',
         steps: [
           { h: 'No rocks on Slag', at: [4, 6], pic: 'rock', p: 'Until minute 34 throw only at Coldforge, once every 45 seconds beside the square.', why: 'From minute 17 Tezca throws back, and he uses whatever is lying about. We had kept him well supplied, and in return lost the same armoury eight times in a row.' },
-          { h: 'Sheep and idlers', at: [1], p: 'Always keep 4,000 mana ready. If a warning finds you short, put animals on the altar.', why: 'A meteor at the gate takes out half a wave before it reaches the wall.' },
+          { h: 'Sheep and idlers', at: [1], p: 'Always keep 4,000 mana ready. If a warning finds you short, put animals on the altar.', why: 'Throw Overgrowth in front of the wall. It traps attackers and hurts them after three seconds. Aim more than twelve metres beyond your wall to spare it from damage. Keep your own people clear.' },
           { h: 'Two flags around minute 45', at: [2], p: 'Forty swords cost 800 ore. Do not set out before at least 35 are ready and the last wave is over. Then you have a good eight minutes. If your armoury is knocked down, rebuild it at once.', why: 'Any earlier and your building sites are short of people, and nine minutes after the last wave the next one is at the gate.' },
           { h: 'Slag first, then Emberwatch', at: [3, 4, 5], pic: 'siege', p: 'Send everybody to Slag with the order “conquer the town”; hardly anyone lives there by now. Then straight on: halt ninety metres south of Emberwatch, four to six rocks on the south gate, then everybody goes in.', why: 'Slag was empty or had fallen between minutes 39 and 51. Sixty guards stand in Emberwatch. The first time the town almost always holds, but it loses part of its garrison doing so.' },
           { h: 'Fear does the rest', at: [2, 5], p: 'Call the survivors home and fill up the flags. Lay the creature’s blanket in Emberwatch, role “Fight”, keep throwing rocks beside the square and build whatever your stores allow.', why: 'Fear lowers the threshold from 27,000 to just under 13,000. Once your impressiveness is above that, the people move out first, and then even the guards give up, platoon by platoon. We hardly ever needed a second attack; the town was empty between minutes 74 and 85.' },
@@ -227,7 +227,7 @@ export default {
         ['Sent fresh recruits after the first attack on Emberwatch', 'Those who arrive one by one fall one by one. Gather south of the town again.'],
       ],
       wrong: [
-        ['The archers are dead', 'Around minute 20 that happens to the best. Creature, meteor and lightning hold the gate until enough people are free for a flag.'],
+        ['The archers are dead', 'Around minute 20 that happens to the best. Creature, Overgrowth and lightning hold the gate until enough people are free for a flag.'],
         ['A house falls every minute', 'If there is no catapult outside the wall, those are rocks from the edge of Slag. It ends when Tezca finds no more of them, or when the town is yours.'],
         ['Slag does not get any emptier', 'Your impressiveness is still below the threshold. Two pens and two markets from now you will have stopped asking.'],
         ['Bread is running short', 'The rain on Sefa’s garden helps every field in the land. Otherwise two new fields in the west and ten people on them.'],

@@ -219,8 +219,6 @@ def render(source, output, dest):
     add("heal", layer((0, 0.84, src(W + "heal")), (0.075, 0.61, src("heal", 0.35, 2.94, 1.14))))
     add("water", ("water", 0.18, 4.44))
     add("prepare", ("heal", 0.36, 1.47, 1.58))
-    add("fall", ("meteor", 0.04, 1.12))
-    add("meteor", ("meteor", 0.84, 5.35))
     bank = "bolt"
     add("charge", ("./2-Goetterurteil", 0, 0.953))
     add("judgement", ("./2-Goetterurteil", 0.95, 7.5))

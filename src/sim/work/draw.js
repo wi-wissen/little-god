@@ -9,7 +9,7 @@ const RES = { building: 'food', tree: 'wood', rock: 'ore', mine: 'ore' };
 /** What can be drawn from it now: { res, left } or null. Trees must be as large as for foresters. */
 export function contents(e) {
   const res = RES[e?.kind];
-  if (!res || (res === 'food' && (e.type !== 'field' || e.site)) || (res === 'wood' && !e.uprooted && e.size < WORK.matureTree)) return null;
+  if (!res || e.vines || (res === 'food' && (e.type !== 'field' || e.site)) || (res === 'wood' && !e.uprooted && e.size < WORK.matureTree)) return null;
   const left = res === 'food' ? e.crop ?? 0 : res === 'wood' ? woodLeft(e) : e.ore;
   return left > 0 ? { res, left } : null;
 }

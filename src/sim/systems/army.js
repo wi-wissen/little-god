@@ -141,7 +141,7 @@ function posts(sim, q, men) {
   }
   men.forEach((p, k) => {
     const b = list[idiv(k, WALLTOP.men)];
-    if (!b) { offWall(p); return; }
+    if (!b || b.vines) { offWall(p); return; }
     const at = placeOn(b, idiv(b.w * (2 * (k % WALLTOP.men) + 1), 2 * WALLTOP.men) - idiv(b.w, 2), 0);
     if (p.wall !== b.id) p.on = 0;
     p.post = [at.x, at.z]; p.wall = b.id;
@@ -200,7 +200,7 @@ function drill(sim, q, p, spot, g, calm) {
 function gatherUp(sim, q, men, at) {
   let sum = 0, n = 0, searches = ARMY.searches;
   men.forEach((p, k) => {
-    if (p.aim || !isFree(p) || p.on) return;
+    if (p.vines || p.aim || !isFree(p) || p.on) return;
     const s = p.post ? { x: p.post[0], z: p.post[1] } : at(k), d = dist(p.x, p.z, s.x, s.z);
     sum += Math.min(d, 40 * M); n++;
     if (d < 8 * M) { p.far = 0; return; }
@@ -222,22 +222,23 @@ function tend(sim, q, blows) {
     courage(sim, q, men);
   }
   if (looks) look(sim, q, men, g);
-  steer(sim, q, looks);
-  if (e) {
+  if (!e?.vines && (!men.length || men.some((p) => !p.vines))) steer(sim, q, looks);
+  if (e && !e.vines) {
     if (e.x !== q.x || e.z !== q.z) sim.move(e, q.x, q.z);
     if (q.path) e.rot = q.rot;
-    e.crew = men.length;
+    e.crew = men.reduce((n, p) => n + (p.vines ? 0 : 1), 0);
     if (looks) { if (q.path || q.order === 'flee') q.aim = 0; else aimEngine(sim, q, e); }
-    if (q.aim) fire(sim, q, e, men.length);
+    if (q.aim) fire(sim, q, e, e.crew);
   }
   const { at } = formation(q, men.length, g.c), calm = !q.busy && !q.path && (!q.order || q.order === 'garrison' || q.order === 'follow');
   if (looks) {
     if (q.order === 'garrison' && sim.get(q.target)) posts(sim, q, men); else for (const p of men) if (p.post) tumble(sim, p, -1);
     gatherUp(sim, q, men, at);
   }
-  for (const p of recruitsOf(sim, q)) if (isFree(p) && p.act !== 'held' && !(p.act === 'down' && p.until > sim.tick)) report(sim, q, p, looks);
+  for (const p of recruitsOf(sim, q)) if (!p.vines && isFree(p) && p.act !== 'held' && !(p.act === 'down' && p.until > sim.tick)) report(sim, q, p, looks);
   men.forEach((p, k) => {
     if (sim.get(p.id) !== p || ((sim.tick + p.id) % PEOPLE.think === 0 && !fare(sim, q, p))) return;
+    if (p.vines) { p.anim = 'stand'; p.aim = 0; return; }
     if (!isFree(p)) { p.on = 0; return; }
     if (p.act === 'held' || (p.act === 'down' && p.until > sim.tick)) return;
     if (p.wall && !sim.get(p.wall)) tumble(sim, p, -1);

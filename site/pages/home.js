@@ -19,7 +19,7 @@ export default {
     return `<div class="deck">
 <section class="page hero" id="hero">${shot('p-hero', { alt: t('hero.alt'), eager: true })}<div class="say"><h1>${t('hero.h')}</h1><p>${t('hero.lead')}</p><div class="acts">${play}<a class="second" href="${root}site/trailer-${lang}.mp4" data-trailer>${t('hero.trailer')}</a></div></div></section>
 <section class="page advice" id="advice"><div class="shot">${[1, 0].map((n) => pic(root, `soul-${n}`, { tall: `soul-${n}-tall`, sizes: FULL })).join('')}</div>${['flaum', 'russ'].map((n) => pic(root, `${n}-half`, { cls: n, alt: t(`${n}.alt`), sizes: '(max-aspect-ratio: 4/5) 62vw, min(42vw, 80vh)' })).join('')}<div class="say"><h2>${t('advice.h')}</h2><p>${t('advice.p')}</p></div></section>
-${page('meteor', 'p-meteor')}
+${page('overgrowth', 'p-overgrowth')}
 ${page('worldtree', 'p-worldtree')}
 ${page('city', 'p-city')}
 ${pick('five', [{ shot: 'p-five', alt: beasts['grow.alt'], h: t('five.h'), p: t('five.p'), name: t('five.all') }, ...KINDS.map((k) => ({ shot: `p-${k}`, alt: beasts[`${k}.alt`], h: beasts[k], p: beasts[`${k}.p`], name: beasts[k].replace(/^\S+ /, '') }))])}

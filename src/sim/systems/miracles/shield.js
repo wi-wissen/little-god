@@ -15,6 +15,11 @@ export function underDome(sim, x, z) {
   return false;
 }
 
+/** Roots cannot reach the ground under a foreign dome. */
+export function underForeignDome(sim, god, x, z) {
+  return domes(sim).some((m) => m.god !== god && !allied(sim, god, m.god) && within(m, x, z));
+}
+
 function wear(sim, m, amount, x, z) {
   m.hp -= amount;
   if (m.hp <= 0) m.until = Math.min(m.until, sim.tick);

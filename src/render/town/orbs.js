@@ -4,7 +4,7 @@ import * as T from 'three';
 import { uniforms } from './material.js';
 
 /** Colour under a good and under an evil god: peat water, moss, bone, marsh light, heather, rust */
-export const ORBS = { water: ['#4fc3f7', '#304a47'], heal: ['#7fe08a', '#59632d'], shield: ['#ffd75a', '#7d7563'], fire: ['#ff9a3c', '#6d7d50'], lightning: ['#d9b3ff', '#6c5c72'], meteor: ['#ff7a5a', '#6d3727'] };
+export const ORBS = { water: ['#4fc3f7', '#304a47'], heal: ['#7fe08a', '#59632d'], shield: ['#ffd75a', '#7d7563'], fire: ['#ff9a3c', '#6d7d50'], lightning: ['#d9b3ff', '#6c5c72'], overgrowth: ['#9eda42', '#634c40'] };
 const TONES = Object.fromEntries(Object.entries(ORBS).map(([k, v]) => [k, v.map((c) => new T.Color(c))])), WHITE = [new T.Color('#fff'), new T.Color('#a39a86')];
 
 const VERT = `

@@ -12,6 +12,7 @@ import { maxHp } from '../creature.js';
 import { igniteAround, isYard, kindle, kindleGround, quench } from '../fire.js';
 import { isRooted, plantTree, treeFits, waterTrees } from '../flora.js';
 import { launch, onLand } from '../physics.js';
+import { overgrowth } from './overgrowth.js';
 import { alarm, harm, isTarget, ownerOf } from './harm.js';
 
 /** Largest half footprint that counts for areas (mm) */
@@ -108,27 +109,6 @@ function strike(sim, m) {
   if (sim.get(best.id) === best && sim.rng.int(1000) < lit) kindle(sim, best, m.god);
 }
 
-function crash(sim, m) {
-  const w = W.meteor, { r, damage } = w[m.mode];
-  for (const e of targets(sim, m.x, m.z, r)) {
-    const d = Math.min(r, e.w ? edgeDist(e, m.x, m.z) : dist(e.x, e.z, m.x, m.z));
-    harm(sim, e, damage - idiv(idiv(damage * (1000 - w.rim), 1000) * d, r), 'meteor', m.god);
-    if (sim.get(e.id) === e && (e.kind === 'person' || e.kind === 'soldier' || e.kind === 'animal') && !e.fly) {
-      const a = heading(e.x - m.x, e.z - m.z);
-      launch(sim, e, { x: e.x, y: sim.terrain.heightAt(e.x, e.z) + 300, z: e.z, vx: idiv(isin(a) * w.push, TRIG) + 0, vy: w.push, vz: idiv(icos(a) * w.push, TRIG) + 0 }, m.god);
-    }
-  }
-  for (const t of sim.near(m.x, m.z, idiv(r, 2), 'tree')) if (isRooted(t)) {
-    t.uprooted = 1; t.rot = heading(t.x - m.x, t.z - m.z);
-    sim.emit('treeFelled', { id: t.id, by: m.id, x: t.x, z: t.z, dir: t.rot, god: m.god });
-    // Counted here: alignment only knows rocks as tools of a god
-    if (!t.pulled) { t.pulled = 1; deed(sim, m.god, 'treeUprooted'); }
-  }
-  kindleGround(sim, m.x, m.z, m.god);
-  igniteAround(sim, m.x, m.z, r, w.lights, m.god);
-  alarm(sim, m.x, m.z, 2 * r);
-}
-
 export const EFFECTS = {
   water: { ticks: (m) => W.water[m.mode].ticks, tick: rain },
   heal: { ticks: (m) => W.heal[m.mode].ticks, tick(sim, m) { m.r = W.heal[m.mode].r; if (m.mode === 'throw' ? sim.tick === m.from : portion(sim, m, W.heal.every)) heal(sim, m); } },
@@ -145,7 +125,7 @@ export const EFFECTS = {
     },
   },
   lightning: { ticks: () => W.lightning.targets * W.lightning.every, land: (sim, m) => alarm(sim, m.x, m.z), tick(sim, m) { m.r = W.lightning[m.mode].jump; if (portion(sim, m, W.lightning.every)) strike(sim, m); } },
-  meteor: { ticks: () => W.meteor.ticks, land(sim, m) { m.r = W.meteor[m.mode].r; crash(sim, m); } },
+  overgrowth,
 };
 
 /** Harm of the flames on a patch, once a second. */

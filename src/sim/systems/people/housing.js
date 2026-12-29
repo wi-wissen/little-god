@@ -117,7 +117,7 @@ export function tendHomes(sim) {
   const at = new Map(), homeless = new Map();
   const push = (m, k, p) => { const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); };
   for (const p of sim.all('person')) {
-    if (p.home && homeInfo(sim, p.home)?.b.town !== p.town) p.home = 0;
+    if (p.home && !sim.get(p.home)?.vines && homeInfo(sim, p.home)?.b.town !== p.town) p.home = 0;
     if (p.home) push(at, p.home, p); else push(homeless, p.town, p);
   }
   for (const town of sim.all('town')) {
