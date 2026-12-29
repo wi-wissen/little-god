@@ -17,6 +17,7 @@ Built like the page of a game of today (`KONZEPT.md`): one picture out of the ga
 - Sizes of type in a deck grow with the window (`--huge`, `--big`, `--lead`, `--act` in `deck.css`).
 - **Turning a page is not a movement.** Reduced motion takes away what glides and drifts, never the pages. Fingers have the snapping of the browser. A window lower than 520 px shows its pages as high as their words.
 - Everything stands in the page without script, one below the other. The first view on a phone stays below 700 kB.
+- The trailer (`raw/trailer/`, Git LFS, one film per language) is put into the build by `scripts/site/plugin.js` and fetched only when somebody asks for it.
 - `node scripts/site/home.mjs --draft p-lion` shows a picture small and soon, `--raw` takes it, `--again` writes the files from what was taken.
 
 ## The other pages: one idea each

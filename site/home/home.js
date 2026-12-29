@@ -6,6 +6,14 @@ import { FREE } from './take.js';
 
 const root = document.documentElement, base = root.dataset.root, still = matchMedia('(prefers-reduced-motion: reduce)').matches, thrifty = navigator.connection?.saveData, $ = (q, at = document) => at.querySelector(q), $$ = (q, at = document) => [...at.querySelectorAll(q)];
 
+// ---- the trailer: fetched when somebody asks for it, over the page; without this file the link opens the film itself
+$('[data-trailer]').addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const link = e.currentTarget, box = document.createElement('dialog'), film = document.createElement('video'), shut = document.createElement('button');
+  box.className = 'trailer'; box.setAttribute('aria-label', link.textContent); film.src = link.href; film.controls = film.autoplay = film.playsInline = true; shut.type = 'button'; shut.textContent = says.close; box.append(film, shut); document.body.append(box);
+  shut.addEventListener('click', () => box.close()); box.addEventListener('click', (c) => { if (c.target === box) box.close(); }); box.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); film.load(); box.remove(); link.focus({ preventScroll: true }); });
+  box.showModal(); film.focus();
+});
+
 // ---- the creature: grown up, and what becomes of him follows from the deeds of whoever looks at the page
 const soul = $('#soul'), stage = $('.soul-stage'), whisper = $('.whisper'), says = JSON.parse($('#says').textContent), deeds = $('.deeds'); let live = null, hush = 0;
 const storm = (nature) => soul.classList.toggle('storm', nature < 0.45);

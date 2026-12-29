@@ -2,7 +2,7 @@
 // VITE_SITE_URL: address the site will have (search engines and link previews need whole addresses). VITE_ROOMS: page "playing together".
 // LEGAL_NAME, LEGAL_ADDRESS, LEGAL_EMAIL, LEGAL_HOST (.env.local or the environment, never committed): the legal notice; without them there is no such page.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { loadEnv } from 'vite';
@@ -19,6 +19,9 @@ export function facts(env = process.env) {
 }
 /** Folder → [page, language] */
 export const table = (has) => new Map(pagesOf(has).flatMap((id) => LANGS.map((lang) => [ROUTES[id][lang], [id, lang]])));
+
+/** The trailers lie in Git LFS (raw/trailer/), as address on the site → file. A plain clone has only pointers of a few bytes: then the site is built without them */
+export const films = () => LANGS.map((l) => [`site/trailer-${l}.mp4`, join(ROOT, `raw/trailer/trailer-${l}.mp4`)]).filter(([, f]) => existsSync(f) && statSync(f).size > 1e5);
 
 export function site() {
   let has, pages, dev = false;
@@ -43,11 +46,13 @@ export function site() {
         const [path, query = ''] = req.url.split('?'), folder = path.replace(/^\//, '').replace(/index\.html$/, ''), page = pages.get(folder);
         if (pages.has(`${folder}/`)) { res.writeHead(302, { Location: `/${folder}/${query && `?${query}`}` }); return res.end(); }
         if (!page && /search\.json$/.test(folder)) { const all = (await load(true)).searches(has); if (folder in all) { res.setHeader('Content-Type', 'application/json'); return res.end(all[folder]); } }
+        const film = films().find(([name]) => name === folder); if (film) { res.setHeader('Content-Type', 'video/mp4'); return res.end(readFileSync(film[1])); }
         if (!page) return next();
         try { res.setHeader('Content-Type', 'text/html'); return res.end(await server.transformIndexHtml(`/${folder}index.html`, await html(page[0], page[1], true))); } catch (e) { return next(e); }
       });
     },
     async generateBundle() {
+      const there = films(); for (const [fileName, file] of there) this.emitFile({ type: 'asset', fileName, source: readFileSync(file) }); if (there.length < LANGS.length) this.warn('The trailers are missing: git lfs pull --include "raw/trailer/*" --exclude ""');
       this.emitFile({ type: 'asset', fileName: '404.html', source: (await load()).render404(has) });
       for (const [fileName, source] of Object.entries((await load()).searches(has))) this.emitFile({ type: 'asset', fileName, source });
       if (!has.site) return;
