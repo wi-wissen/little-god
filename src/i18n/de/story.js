@@ -80,7 +80,7 @@ export default {
   'story.if.foes': 'Feinde in deinem Land', 'story.if.stance': 'So steht zu dir', 'story.if.role': 'Deine Kreatur soll', 'story.if.unlocked': 'Freigeschaltet ist',
   'story.if.flag': 'Gemerkt ist', 'story.if.since': 'Zeit seit', 'story.if.open_for': 'Offen ist seit', 'story.if.height': 'Höhe über dem Meer (m)',
   'story.if.far': 'Abstand (m) von', 'story.if.there': 'Vorhanden ist', 'story.if.hungry': 'Hungernde Städte', 'story.if.homeless': 'Obdachlose',
-  'story.if.waiting': 'Baustellen ohne Holz', 'story.if.watching': 'Der Spieler sieht hin', 'story.if.unmanned': 'Baustellen ohne Leute', 'story.if.zeal': 'Eifer (Prozent)', 'story.if.groups': 'Wartende Gruppen', 'story.if.working': 'Leute bei der Arbeit', 'story.if.heard': 'Zeile zu Ende', 'story.if.sites': 'Baustellen', 'story.if.idle': 'Der Spieler tut nichts seit',
+  'story.if.waiting': 'Baustellen ohne Holz', 'story.if.watching': 'Der Spieler sieht hin', 'story.if.steered': 'So weit hat der Spieler die Ansicht bewegt', 'story.if.unmanned': 'Baustellen ohne Leute', 'story.if.zeal': 'Eifer (Prozent)', 'story.if.groups': 'Wartende Gruppen', 'story.if.working': 'Leute bei der Arbeit', 'story.if.heard': 'Zeile zu Ende', 'story.if.sites': 'Baustellen', 'story.if.idle': 'Der Spieler tut nichts seit',
   'story.if.time': 'Spielzeit', 'story.if.lasting': 'Ohne Pause gilt so lange', 'story.if.gained': 'Zuwachs', 'story.if.all_of': 'Alles davon',
   'story.if.any_of': 'Eins davon', 'story.if.in_turn': 'Eins nach dem anderen',
   'story.do.give_tribute': 'Tribut schenken', 'story.do.add_alignment': 'Gesinnung (+ gut, − böse)', 'story.do.say': 'Jemand sagt',

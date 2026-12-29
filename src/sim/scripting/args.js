@@ -105,6 +105,7 @@ const KINDS = {
   job: (v, n) => oneOf(v, n, Object.keys(JOBS)),
   arm: (v, n) => oneOf(v, n, Object.keys(ARMS)),
   role: (v, n) => oneOf(v, n, ['free', 'gather', 'build', 'entertain', 'fight']),
+  steer: (v, n) => oneOf(v, n, ['move', 'turn', 'zoom']),
   stance: (v, n) => oneOf(v, n, ['war', 'truce', 'friend', 'vassal']),
   types: (v, n) => (typeof v === 'string' ? word(v, n, /^\w+(\|\w+)*$/).split('|') : list(v)).map((k) => (k === 'home' ? k : oneOf(k, n, Object.keys(BUILDINGS)))).join('|'),
   item: (v, n) => oneOf(v, n, Object.keys(PRICES)),

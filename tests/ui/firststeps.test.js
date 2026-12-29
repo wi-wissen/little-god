@@ -1,7 +1,7 @@
 // What stopped new players: words that come too late, cards and explanations in the way, a main button below the edge.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { hudEvent, linesOf, newHud, nextLine, refreshHud, resetHud } from '../../src/game/hud.js';
+import { hudEvent, linesOf, newHud, nextLine, refreshHud, resetHud, skipScene } from '../../src/game/hud.js';
 import { LINES } from '../../src/sim/data/lines.js';
 import { Sim } from '../../src/sim/sim.js';
 import { view } from '../../src/sim/systems/goals/world.js';
@@ -25,6 +25,7 @@ function talk(land = 'empty', options = {}) {
   const sim = new Sim({ land, seed: 3, options }), g = { sim, god: 0, speed: 1, hud: newHud(), tools: null };
   resetHud(g);
   const say = (...ids) => { for (const line of ids) hudEvent(g, { type: 'say', god: 0, who: LINES[line] ?? 'mira', line }); };
+  g.command = (type, data = {}) => sim.command({ type, god: 0, ...data });
   return { g, sim, hud: g.hud, say, left: () => linesOf(g).map((l) => l.text), run(n) { for (let i = 0; i < n; i++) { sim.step(); for (const e of sim.events) hudEvent(g, e); if (!(i % 3)) refreshHud(g, 0); } refreshHud(g, 0); } };
 }
 
@@ -77,31 +78,32 @@ describe('words in time', () => {
   it('the real first land: greeting and request beside the game, then the family speaks before the next request', () => {
     const { g, sim, hud, left, run } = talk('beach', { story: 1 });
     run(5);
-    expect([linesOf(g).filter((l) => l.talk === 'in').map((l) => l.who), linesOf(g).some((l) => l.scene), hud.held]).toEqual([['mira', 'flaum', 'flaum', 'russ'], false, false]);
+    expect([linesOf(g).filter((l) => l.talk === 'in').map((l) => l.who), linesOf(g).some((l) => l.scene), hud.held]).toEqual([['flaum', 'flaum'], false, false]);
     while (hud.dialog.talk) nextLine(g);
     refreshHud(g, 0);
+    // how to get about: one button leaves out all of it, then Mira prays
+    expect([left(), hud.dialog.asks, hud.dialog.skip, hud.dialog.at]).toEqual([['l1.t01'], true, true, null]);
+    skipScene(g); run(15); expect(left()).toEqual(['l1.in4', 'l1.in1', 'l1.t1']); nextLine(g); nextLine(g); refreshHud(g, 0); expect(hud.dialog.skip).toBe(false);
     expect([left(), hud.dialog.asks]).toEqual([['l1.t1'], true]);
     expect(hud.dialog.at).toEqual(hud.quests.find((q) => q.id === 't1').at);
     run(420);
     expect(left().filter((t) => t.startsWith('l1.t'))).toEqual(['l1.t1.tip']);
     expect(hud.dialog).toMatchObject({ text: 'l1.t1.tip', asks: true });
     const table = [...sim.all('relic')].find((r) => r.relic === 'table'), [town] = sim.all('town');
-    sim.move(table, town.x + 6000, town.z + 6000);
+    sim.move(table, town.x, town.z + 14000);
     // Mira tells Oda, so she has to be with her
     const [mira, oda] = ['mira', 'oda'].map((n) => [...sim.all('person')].find((p) => p.named === n)); run(6); sim.move(mira, oda.x + 1000, oda.z);
     run(12);
     expect(hud.dialog).toMatchObject({ text: 'l1.t1.ok', asks: false, at: null });
     nextLine(g);
-    for (const [talk, who] of [['l1.return', 'oda'], ['l1.return', 'mira'], ['l1.return', 'oda'], ['l1.bench', 'bero'], ['l1.bench', 'oda'], ['l1.bench', 'bero']]) {
-      expect(hud.dialog).toMatchObject({ scene: '', talk, who });
-      nextLine(g);
-    }
-    expect(hud.dialog.text).toBe('l1.t2');
+    for (const text of ['l1.return1', 'l1.return3']) { expect(hud.dialog).toMatchObject({ scene: '', talk: 'l1.return', who: 'oda', text }); nextLine(g); }
+    // a breath, then the next request with what it is about
+    expect(hud.dialog).toBe(null); run(30); expect(hud.dialog).toBe(null); run(60); expect(left()).toEqual(['l1.bench1', 'l1.t2', 'l1.timber1']);
   });
   it('a request that is over without a word leaves, too', () => {
     const { g, sim, hud, left, run } = talk('beach', { story: 1 });
     run(5); while (hud.dialog.talk) nextLine(g);
-    view(sim, 0).rows.t1.s = 3; refreshHud(g, 0);
+    view(sim, 0).rows.t01.s = 3; refreshHud(g, 0);
     expect([left(), hud.dialog]).toEqual([[], null]);
   });
 });
@@ -192,7 +194,7 @@ describe('second round', () => {
   it('F: what was just asked for stands on top and on the button, later the duty of the land again', async () => {
     const { g, sim, hud, run } = talk('beach', { story: 1 });
     // the duty of land 1 comes into the book with the call home
-    run(20); Object.assign(sim.sys.goals.rows.goal, { s: 1, at: sim.tick }); refreshHud(g);
+    run(5); g.command('skipSteps'); run(15); Object.assign(sim.sys.goals.rows.goal, { s: 1, at: sim.tick }); refreshHud(g);
     expect(hud.asked).toBe('t1');
     const book = (asked, quests = hud.quests) => { const q = { ...Quests.data(), quests, aims: [], asked }; for (const k of ['running', 'now', 'next', 'main', 'list', 'book']) q[k] = Quests.computed[k].call(q); return q; };
     const now = book(hud.asked), before = book('');

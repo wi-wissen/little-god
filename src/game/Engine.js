@@ -15,6 +15,7 @@ import { CameraRig } from './CameraRig.js';
 import { HandControl } from './HandControl.js';
 import { Input } from './Input.js';
 import { view } from '../sim/systems/goals/world.js';
+import { steering } from '../sim/systems/goals.js';
 import { linesOf, newHud, nextLine, refreshHud, resetHud, hudEvent, say } from './hud.js';
 import { Marking } from './marking.js';
 import { QuickWays } from './quick.js';
@@ -23,6 +24,7 @@ import { orderTroops, platoonOf } from './tools/army.js';
 import { orderCreature } from './tools/creature.js';
 import { poseNumber } from '../render/views/hands.js';
 import { SIZE } from '../sim/terrain.js';
+import { GOALS } from '../sim/data/goals.js';
 import { frameTimes, runSteps, FaultGuard, TICK_MS } from './loop.js';
 
 /** The simulation hears of a new place once the picture has moved this far (mm) */
@@ -225,6 +227,18 @@ export class Engine {
   tellWhere() {
     const { sim, rig } = this, x = Math.round(rig.x * 1000), z = Math.round(rig.z * 1000), old = sim.sys.goals?.on && !rig.flight ? view(sim, this.god).own.eye : null;
     if (sim.sys.goals?.on && !this.hud.paused && !rig.flight && (!old || Math.hypot(old[0] - x, old[1] - z) > WATCH_STEP)) this.command('watch', { x, z });
+    this.tellLed();
+  }
+
+  /** … and while a lesson asks for it, how far the player has led the view since the last time: whole metres, degrees, percent closer */
+  tellLed() {
+    if (!steering(this.sim, this.god)) { this.toldLed = null; return; }
+    const { move, turn, zoom } = this.rig.led, now = { move, turn: (turn * 180) / Math.PI, zoom: zoom * 100 };
+    this.toldLed ??= now;
+    if (this.hud.paused) return;
+    const more = {};
+    for (const k in now) { const n = Math.min(GOALS.steer, Math.floor(now[k] - this.toldLed[k])); if (n > 0) { more[k] = n; this.toldLed[k] += n; } }
+    if (Object.keys(more).length) this.command('steer', more);
   }
 
   /** Show one effect (diagnosis and screenshots only, see render/effects/demo.js). */

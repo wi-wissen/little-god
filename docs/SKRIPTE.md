@@ -68,6 +68,7 @@ quest("q1", when=after("2m"),
 | `homeless()` | Obdachlose im eigenen Volk |
 | `hungry()` | Hungrige im eigenen Volk |
 | `waiting()` | Leute, die umsonst auf etwas warten |
+| `steered(way)` | So weit hat der Spieler die Ansicht von Hand bewegt: `"move"` in Metern, `"turn"` in Grad, `"zoom"` in Prozent näher. Gezählt wird nur, solange ein Schritt danach fragt |
 | `watching(place)` | Wahr, wenn der Spieler hinsieht: Die Bildmitte liegt höchstens 25 m vom Ort entfernt |
 | `unmanned()` | Baustellen, an denen niemand arbeitet, weil zu viele Leute Waffen tragen |
 | `zeal()` | Eifer deiner Betenden in Prozent |
@@ -180,7 +181,7 @@ Diese Taten für `trifle()` kennt jedes Land. Wer darin mitspielt, gehört zu ke
 | `quest(id, Tat …, when=, good=, evil=, until=, at=, title=, ask=)` | Auftrag q1, q2 … mit einem guten und einem bösen Weg |
 | `trifle(id, Tat …, when=, good=, evil=)` | Versteckte Kleinigkeit k1, k2 …: wie ein Auftrag, nur steht sie in keinem Buch, und niemand kündigt sie an. Der Satz danach ist die `line` des Weges |
 | `way(condition, Tat …, when=, at=, to=, advice=, line=, neutral=)` | Ein Weg: was zu tun ist, dann der Lohn; für gut rät flaum, für böse russ. `when`: Nur solange das gilt, wird er vorgeschlagen und zählt er. `to`: dorthin zeigt der Pfeil, sobald das Ding aus `at` in der Hand ist. `neutral=True`: weder gut noch böse, bewegt keine Gesinnung und zählt für keinen Ratgeber |
-| `step(id, condition, Tat …, when=, at=, title=, line=, tip=, praise=, to=, stuck=)` | Schritt t1, t2 … einer Einführung. `to`: dorthin zeigt der Pfeil, sobald das Ding aus `at` in der Hand ist. `stuck`: Der Tipp kommt nur, solange das gilt |
+| `step(id, condition, Tat …, when=, at=, title=, line=, tip=, praise=, to=, stuck=, until=, skip=)` | Schritt t1, t2 … einer Einführung. `to`: dorthin zeigt der Pfeil, sobald das Ding aus `at` in der Hand ist. `stuck`: Der Tipp kommt nur, solange das gilt. `skip=True`: Der Spieler darf ihn überspringen, zusammen mit allen anderen dieser Art |
 | `event(id, condition, Tat …, when=, until=, again=, at=, line=)` | Etwas geschieht, sobald die Bedingung gilt |
 | `hint(id, at=, tip=)` | Wohin der Pfeil zeigt und was der Tipp sagt |
 | `line(who, de=, en=)` | Ein Satz in beiden Sprachen |

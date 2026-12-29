@@ -138,6 +138,9 @@ export default {
   'ui.ending.n': 'Miras Wahl',
   // the grip and the way to move, by the input used last; both stand at the beginning or in the middle of a sentence of land 1
   'ui.input.grab.mouse': 'Halten mit links', 'ui.input.grab.touch': 'Langes Drücken', 'ui.input.move.mouse': 'Ziehen am Boden', 'ui.input.move.touch': 'Wischen am Boden',
+  'ui.input.pull.mouse': 'Halt die linke Maustaste am Boden gedrückt und zieh, oder nimm die Tasten {forward}, {left}, {back} und {right}.', 'ui.input.pull.touch': 'Wisch dafür mit einem Finger über den Boden.',
+  'ui.input.turn.mouse': 'Halt die rechte Maustaste gedrückt und zieh zur Seite, oder nimm {turnLeft} und {turnRight}.', 'ui.input.turn.touch': 'Leg zwei Finger auf den Boden und dreh sie.',
+  'ui.input.zoom.mouse': 'Dreh am Mausrad oder drück {closer}.', 'ui.input.zoom.touch': 'Zieh dafür zwei Finger auseinander.',
   'ui.scene': 'Szene', 'ui.scene.skip': 'Überspringen', 'ui.quest.show': 'Zeig mir', 'msg.look': 'Dort drüben tut sich etwas.',
   'ui.way.l2.g': 'Sei schön und hilfsbereit, dann kommen sie gern.', 'ui.way.l2.b': 'Sei furchtbar nah, dann kommen sie auch.',
   'ui.way.l3.g': 'Halt das Tal, heile alle und überstrahle ihn.', 'ui.way.l3.b': 'Stell ein Heer auf und nimm das Tor.',

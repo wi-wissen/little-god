@@ -316,6 +316,7 @@ export default {
     close() { this.hud.selected = 0; },
     nextLine() { G.nextLine(this.engine); },
     skip() { G.skipScene(this.engine); },
+    skipSteps() { G.skipSteps(this.engine); },
   },
 };
 </script>
@@ -329,7 +330,7 @@ export default {
     <div class="corner-left">
       <TopStrip :hud="hud" @shop="shop = true" />
       <div class="book-row">
-        <Quests v-if="hud.quests.length || hud.aims.length || hud.rivals.length" :own="hud.land.startsWith('own_') && !engine.sim.def.table?.length" ref="quests" :quests="hud.quests" :asked="hud.asked" :aims="hud.aims" :trifles="hud.trifles" :rivals="hud.rivals" :advice="hud.advice" @moved="$refs.feed?.fit()" @go="show" />
+        <Quests v-if="hud.quests.length || hud.aims.length || hud.rivals.length" :own="hud.land.startsWith('own_') && !engine.sim.def.table?.length" ref="quests" :quests="hud.quests" :asked="hud.asked" :aims="hud.aims" :trifles="hud.trifles" :rivals="hud.rivals" :advice="hud.advice" @moved="$refs.feed?.fit()" @skip="skipSteps" @go="show" />
         <Places :engine="engine" :hud="hud" />
         <component :is="parts.Gods" v-if="shared && net.state" :engine="engine" :state="net.state" />
       </div>

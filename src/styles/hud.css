@@ -168,7 +168,8 @@ button.panel[aria-expanded='true'] .icon { --i-a: currentColor; --i-s: currentCo
 
 .build { position: absolute; right: var(--right); bottom: calc(var(--bottom) + var(--foot)); display: grid; justify-items: end; gap: 14px; max-width: calc(100vw - var(--left) - var(--right)); }
 .build.away { visibility: hidden; }
-.build.pulling { opacity: 0.3; }
+/* The good places may lie below the open menu: what is seen through it can be built on. Let go over the button it is still left out */
+.build.pulling { opacity: 0.3; } .build.pulling .build-sheet { pointer-events: none; }
 .build-row { display: flex; align-items: flex-end; gap: 10px; }
 .gable { position: relative; flex: none; width: var(--gable); height: var(--gable); padding: 8% 0 0; display: grid; place-items: center; background: none; color: #22262c; --back: var(--gold); border-radius: 14px; }
 .gable-body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--gold); filter: drop-shadow(0 3px 7px rgb(20 30 34 / 0.3)); }
@@ -228,6 +229,10 @@ button.panel[aria-expanded='true'] .icon { --i-a: currentColor; --i-s: currentCo
 .notes { position: absolute; left: 0; top: 0; pointer-events: none; }
 .notes li { position: absolute; left: 0; top: 0; visibility: hidden; width: max-content; max-width: min(240px, 60vw); padding: 5px 12px; border-radius: 14px; background: #22262ce0; color: #fff; font: 700 calc(15px * var(--type))/1.3 var(--words); text-align: center; box-shadow: var(--float); }
 .notes small { display: block; font-weight: 400; opacity: 0.85; }
+/* What a request points to: outside the picture an arrow goes round the label and says which way */
+.notes .aim { max-width: min(330px, 70vw); background: #6b3f0ce6; } .notes .aim::after { border-top-color: #6b3f0ce6; } .notes .away::after, .notes .way { display: none; }
+.notes .away .way { display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(var(--ax, 0), var(--ay, 0)) rotate(var(--turn, 0deg)); }
+.notes .away .way::after { content: ''; position: absolute; left: -13px; top: -9px; border: 13px solid transparent; border-top: 18px solid #ffc23a; border-bottom: 0; filter: drop-shadow(0 1px 2px #0009); }
 .notes .mark::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: #22262ce0; }
 
 /* army */
