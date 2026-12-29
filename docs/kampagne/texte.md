@@ -141,16 +141,16 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l1.bench1 | Bero | Oda, ich brauch die Bretter von deiner Bank zum Anheizen! | Oda, I need the planks from your bench to light the kiln! |
 | l1.bench2 | Oda | Du lässt mir schön meine Bank heil! | Don't you dare touch my bench! |
 | l1.bench3 | Bero | Und womit soll ich die Ziegel brennen? | And what am I supposed to fire the tiles with? |
-| l1.t2 | Oda | Holst du ihm bitte Holz? Sonst sitz ich nachher auf den Dachziegeln. | Could you fetch him some wood? Otherwise I’ll end up sitting on the roof tiles. |
-| l1.timber1 | Flaum | Hol einen Baum aus dem Wald und bring ihn zum Dorfzentrum. | Bring a tree from the woods to the town centre. |
+| l1.t2 | Oda | Lieber Gott, holst du ihm bitte Holz? Sonst sitz ich nachher auf den Dachziegeln. | Could you fetch him some wood? Otherwise I’ll end up sitting on the roof tiles. |
+| l1.timber1 | Flaum | Hol einen Baum aus dem Wald und bring ihn zum Dorfplatz. | Bring a tree from the woods to the town centre. |
 | l1.timber2 | Ruß | Das Brennholz da vor den Häusern ist schon klein gehackt. Wenn du’s jetzt holst, merken sie’s erst beim Anheizen. | That firewood outside the houses is already chopped. Take it now and they won’t notice till they go to light the fire. |
-| l1.t2.tip | Ruß | Lass das Holz über dem Dorfzentrum los. | Let go of the wood over the town centre. |
-| l1.cold | Oda | Kommt zu mir. Auf meinem Herd ist noch Platz. | Come over to mine. There's room on my stove. |
+| l1.t2.tip | Ruß | Lass das Holz über dem Dorfplatz los. | Let go of the wood over the town centre. |
+| l1.cold | Oda | Kommt zu mir. An meinem Herd ist noch Platz. | Come over to mine. There's room on my stove. |
 | l1.t2.ok | Bero | Das reicht! Kommt, helft mir den Ofen anheizen! | That’ll do! Come and help me fire up the kiln! |
 | l1.beds1 | Mira | Oma, kriegen wir Kinder im neuen Haus ein eigenes Zimmer? | Gran, can us kids have our own room in the new house? |
 | l1.beds2 | Oda | Ja. Aber ihr drei müsst euch einigen, wer wo schläft. | Yes. But you three have to agree who sleeps where. |
 | l1.t3 | Flaum | Wähl die Villa und such ihr einen Platz. Bringst du Holz zur Baustelle, geht’s schneller. | Choose the villa and find a spot for it. Bring wood to the building site to speed things up. |
-| l1.labour | Ruß | Zieh die Leute vom Feld ab. Mit denen ist das Haus gleich fertig. Essen können sie morgen. | Pull the workers off the field. The house will be up in no time. They can eat tomorrow. |
+| l1.labour | Ruß | Mit den Leuten vom Feld ist das Haus gleich fertig. Essen können sie morgen. | Pull the workers off the field. The house will be up in no time. They can eat tomorrow. |
 | l1.t3.tip | Flaum | Zieh die Villa aus dem Baumenü an einen der hellen Plätze. | Drag the villa from the building menu to one of the bright spots. |
 | l1.t3.ok | Mira | Ich schlaf am Fenster! | I get the window! |
 | l1.sit | Mira | Oma, guck mal! Wenn ich stehen bleib, setzt es sich hin! | Gran, look! Every time I stop, it sits down! |
@@ -164,22 +164,22 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l1.t5.ok | Oda | Dann kann ich mich ja wieder um den Ofen kümmern. | Now I can get back to my oven. |
 | l1.prayer | Mira | Hörst du mich hier auch? | Can you hear me here too? |
 | l1.t6 | Ruß | Setz einen Erwachsenen an den Altar. Wer dort betet, gibt dir Mana für deine Wunder. | Put an adult at the altar. Their prayers give you mana for miracles. |
-| l1.t6.tip | Flaum | Der Altar steht beim Dorfzentrum. Setz jemanden direkt davor ab. | The altar's by the town centre. Put someone right in front of it. |
+| l1.t6.tip | Flaum | Der Altar steht beim Dorfplatz. Setz einen Erwachsenen direkt davor ab. | The altar's by the town centre. Put someone right in front of it. |
 | l1.t6.ok | Dorfbewohner | Glaubst du, er bringt uns jetzt heim? | Do you think he’ll take us home now? |
-| l1.home1 | Oda | Vierzig Jahre haben wir auf ihn gewartet. Jetzt ist er da. Worauf warten wir denn noch? | We've waited forty years for him. He's here. What are we waiting for? |
+| l1.home1 | Oda | Vierzig Jahre haben wir auf ihn gewartet. Auf wen warten wir denn jetzt noch? | We've waited forty years for him. He's here. What are we waiting for? |
 | l1.home2 | Dorfbewohner | Unser Gott führt uns heim nach Lindra! | Our god is taking us home to Lindra! |
 | l1.home3 | Mira | Oma, hat er dir das gesagt? | Gran, did he tell you that? |
 | l1.home4 | Oda | Kind, du hast doch selbst gesehen, wie der Tisch geflogen ist! | You saw that table fly with your own eyes, child! |
 | l1.sail1 | Flaum | Schau mal, ob noch Betten frei sind. Wenn’s den Leuten hier gut geht, kommen mehr mit. | See if there are beds to spare. If people are happy here, more of them will come along. |
-| l1.sail2 | Ruß | Ich würde mit weniger Leuten fahren. Füll die Speicher und hol dir am Altar genug Mana für die Überfahrt. | I'd take fewer people. Fill the stores and gather enough mana at the altar for the crossing. |
+| l1.sail2 | Ruß | Ich würde mit weniger Leuten fahren. Füll die Speicher mit Holz und Essen und hol dir am Altar genug Mana für die Überfahrt. | I'd take fewer people. Fill the stores and gather enough mana at the altar for the crossing. |
 | l1.e1 | Vetter | Oda! Wo sollen wir anlegen? | Oda! Where shall we tie up? |
 | l1.landing | Oda | Ein Stück weiter links! Da ist noch Platz! | A bit further left! There's room there! |
 | l1.e3 | Oda | Das reicht gerade noch für eine Mahlzeit. Kann jemand beim Ernten helfen? | That's barely enough for one meal. Can someone help with the harvest? |
 | l1.e4 | Oda | Jetzt schlafen schon welche draußen. Wir brauchen noch ein Haus. | People are already sleeping outside. We need another house. |
-| l1.e5 | Flaum | Sieh mal, das Gold da oben ist dein Tribut. Davon kannst du den Bauplan für einen Brunnen kaufen. Darüber würden sie sich freuen. | See that gold up there? That's your tribute. You can buy the plans for a well. They'd love that. |
-| l1.q2.ask | Oda | Jetzt ist mir die Backplatte gerissen. Könntest du mir einen flachen Stein für den Ofen bringen? | My baking stone's cracked. Could you bring me a flat stone for the oven? |
+| l1.e5 | Flaum | Ach, über einen Brunnen würden sie sich freuen! Den Bauplan kannst du mit deinem Tribut kaufen, dem Gold da oben. | See that gold up there? That's your tribute. You can buy the plans for a well. They'd love that. |
+| l1.q2.ask | Oda | Die Backplatte ist gerissen. Wo krieg ich jetzt einen flachen Stein her? | My baking stone's cracked. Could you bring me a flat stone for the oven? |
 | l1.q2.g | Oda | Mira! Hol die Butter aus dem Keller! | Mira! Get the butter from the cellar! |
-| l1.q1.ask | Bero | Ich kann dir jedes Dach im Dorf decken. Wenn ich erst mal oben bin. Könntest du mich ein Stück hochheben? Ganz langsam? | I can roof any house in the village. Once I'm up there. Could you lift me a little? Nice and slow? |
+| l1.q1.ask | Bero | Das Dach deck ich in einer Stunde. Die Stunde zählt erst, wenn ich oben bin. | I can roof any house in the village. Once I'm up there. Could you lift me a little? Nice and slow? |
 | l1.roof | Bero | So ist gut. Halt mich mal kurz so. | That’s it. Hold me here for a moment. |
 | l1.q1.g | Bero | Von hier oben sieht man ja die ganze Bucht! | I can see the whole bay from up here! |
 | l1.builder | Bero | Na? Wo bleibt ihr denn? | Well? What’s keeping you? |
@@ -189,7 +189,7 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l1.q3.b | Mira | Und wie viel brauchst du morgen? | How much will you need tomorrow? |
 | l1.k1.g | Mädchen | Hab ich dich! Und dich hab ich kichern gehört! | Found you! And I heard you giggling too! |
 | l1.k1.b | Mädchen | He! Ich war doch schon ganz nah dran! | Hey! I was so close! |
-| l1.turn | Mira | Vorsicht! Die ist für Oma. Sie darf sie erst in Lindra aufmachen. | Careful! That’s for Gran. She’s not allowed to open it until we get to Lindra. |
+| l1.turn | Mira | Vorsicht, die ist für Oma! Sie darf sie erst in Lindra aufmachen. | Careful! That’s for Gran. She’s not allowed to open it until we get to Lindra. |
 | l1.k2.g | Mira | Danke. Und kein Wort zu Oma! | Thanks. And not a word to Gran! |
 | l1.k2.b | Mira | He! Da hab ich mir so viel Mühe gegeben! | Hey! I worked so hard on that! |
 | l1.joke2 | Mira | Oma! Von hier oben seh ich bis in die nächste Bucht! | Gran! I can see all the way to the next cove! |
@@ -198,7 +198,7 @@ Schlacke = *Slag*, Glutwacht = *Emberwatch*, Kalte Esse = *Coldforge*, Später =
 | l1.out.g3 | Oda | Rück mal. | Move over. |
 | l1.out.b1 | Mira | Ihr könnt einsteigen. Ich sag euch schon, wenn ihr wieder rausmüsst. | Get in. I'll tell you if you need to get out again. |
 | l1.out.b2 | Oda | Und wer hat hier das Kommando? | And who's in charge here? |
-| l1.out.b3 | Mira | An Land? Er. Im Boot? Ich. | On land? He is. On the boat? I am. |
+| l1.out.b3 | Mira | An Land er. Im Boot ich. | On land? He is. On the boat? I am. |
 | l1.out.n1 | Mira | Oma, du wartest aufs nächste Boot? | Gran, are you waiting for the next boat? |
 | l1.out.n2 | Oda | Ja. | Yes. |
 | l1.out.n3 | Mira | Und warum ist dein Zeug dann alles in meinem? | Then why's all your stuff in mine? |
