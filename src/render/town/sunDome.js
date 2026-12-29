@@ -93,21 +93,29 @@ const surface = () => new T.MeshStandardMaterial({ vertexColors: true, roughness
 function mesh(root, geom, mat) {
   const m = new T.Mesh(geom, mat); m.castShadow = m.receiveShadow = true; root.add(m); return m;
 }
-function clear(root) {
+function clear(root, shared) {
   root.removeFromParent();
-  root.traverse((m) => { if (m.isMesh || m.isPoints) { m.geometry.dispose(); m.material.dispose(); if (m.isInstancedMesh) m.dispose(); } });
+  root.traverse((m) => {
+    if (!m.isMesh && !m.isPoints) return;
+    if (!shared?.tree?.includes(m.geometry)) m.geometry.dispose();
+    m.material.dispose();
+    if (m.isInstancedMesh) m.dispose();
+  });
 }
 
-function sapling(root, simple) {
-  const [base, trunk, crown] = grove(simple), clock = { value: 0 };
+// Keep the expensive branch meshes on the GPU while any dome or tree is alive.
+function sapling(root, simple, shared) {
+  const [base, trunk, crown] = shared ? (shared.tree ??= grove(simple)) : grove(simple);
+  const clock = { value: 0 };
   const roots = mesh(root, base, surface()), stem = mesh(root, trunk, surface()), leaves = mesh(root, crown, surface());
   // The lower left patch of the shared foliage atlas is a full bed of leaves.
   if (typeof document !== 'undefined' && !simple) {
-    const atlas = new T.TextureLoader().load(`${import.meta.env.BASE_URL}textures/foliage/good.webp`);
+    const atlas = shared?.atlas ?? new T.TextureLoader().load(`${import.meta.env.BASE_URL}textures/foliage/good.webp`);
     atlas.colorSpace = T.SRGBColorSpace;
     atlas.repeat.set(0.37, 0.45); atlas.offset.set(0.01, 0.02);
     leaves.material.map = atlas;
-    leaves.material.addEventListener('dispose', () => atlas.dispose());
+    if (shared) shared.atlas = atlas;
+    else leaves.material.addEventListener('dispose', () => atlas.dispose());
   }
   leaves.material.onBeforeCompile = (shader) => {
     shader.uniforms.uBreeze = clock;
@@ -140,7 +148,7 @@ function sapling(root, simple) {
   };
 }
 
-export function sunDome(parent, simple = false) {
+export function sunDome(parent, simple = false, shared) {
   const root = new T.Group(); parent.add(root);
   const [pane, trim] = petal();
   const glass = new T.MeshPhongMaterial({ color: '#87deea', specular: '#ffffff', shininess: 45, side: T.DoubleSide, transparent: true, depthWrite: false, opacity: 0.18 });
@@ -164,7 +172,7 @@ export function sunDome(parent, simple = false) {
   }
   const crest = mesh(root, sun.finish(), surface());
   crest.position.y = H + R + 1.95; crest.material.emissive.set('#ae5e0b');
-  const grow = sapling(root, simple), pivot = new T.Object3D();
+  const grow = sapling(root, simple, shared), pivot = new T.Object3D();
   let open = -1;
   function show(time, charge, lid, fading = 1, good = 1) {
     const size = (0.092 + charge ** 0.8 * 0.91 + 0.22 * lid) * fading;
@@ -182,7 +190,7 @@ export function sunDome(parent, simple = false) {
     }
     for (const m of [panes, ribs]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
   }
-  return { root, show, dispose: () => clear(root) };
+  return { root, show, dispose: () => clear(root, shared) };
 }
 
 // A single stream of leaf-shaped points travels along an arc. Its position follows the
@@ -240,15 +248,22 @@ function inBloom(root, sim, e, y, simple) {
 
 export function gardens(ctx, parent) {
   const records = new Map(), simple = ctx.quality.tier === 'low';
+  const shared = {};
+  function release() {
+    if (!shared.tree) return;
+    for (const g of shared.tree) g.dispose();
+    shared.atlas?.dispose();
+    shared.tree = shared.atlas = null;
+  }
   function plant(e) {
     const root = new T.Group(); parent.add(root);
     const y = ctx.sim.terrain.heightAt(e.x, e.z) / 1000;
     root.position.set(e.x / 1000, y, e.z / 1000);
-    const grow = sapling(root, simple), flight = e.sx !== undefined ? swarm(root, simple) : null;
+    const grow = sapling(root, simple, shared), flight = e.sx !== undefined ? swarm(root, simple) : null;
     if (flight) flight.uniforms.origin.value.set((e.sx - e.x) / 1000, ctx.sim.terrain.heightAt(e.sx, e.sz) / 1000 + 22 - y, (e.sz - e.z) / 1000);
     const garden = new T.Group(); root.add(garden);
     const wings = inBloom(garden, ctx.sim, e, y, simple);
-    return { root, dispose: () => clear(root), update(time, age) {
+    return { root, dispose: () => clear(root, shared), update(time, age) {
       if (flight) { flight.points.visible = age < 0; flight.uniforms.progress.value = clamp(1 + age / 10); }
       garden.visible = age > 2;
       if (wings) wings.position.set(sin(time), 0.5 * sin(time * 4), cos(time * 1.2));
@@ -263,16 +278,18 @@ export function gardens(ctx, parent) {
   function update({ time, dt, alpha = 1 }, buildings) {
     const { sim } = ctx;
     for (const rec of records.values()) rec.live = false;
+    const casting = sim.count('wonder') ? new Map() : null;
     for (const e of sim.all('wonder')) if (e.type === 'worldtree') {
+      if (e.source && sim.tick < e.from) casting.set(e.source, e);
       if (!records.has(e.id)) records.set(e.id, plant(e));
       const rec = records.get(e.id); rec.live = true;
       rec.update(time, (sim.tick - e.from + alpha) / 10);
     }
     for (const { b, y, form } of buildings.values()) if (b.type === 'worldtree' && !b.site) {
       const q = clamp((b.charge ?? 0) / CHARGE.need);
-      if (!records.has(b.id)) records.set(b.id, { ...sunDome(parent, simple), open: q >= 1 ? 1 : 0 });
+      if (!records.has(b.id)) records.set(b.id, { ...sunDome(parent, simple, shared), open: q >= 1 ? 1 : 0 });
       const rec = records.get(b.id); rec.live = true;
-      const cast = sim.list('wonder').find(m => m.source === b.id && sim.tick < m.from);
+      const cast = casting?.get(b.id);
       const releasing = cast ? (sim.tick - cast.from + alpha) / 10 + 10 : 10;
       const ready = q >= 1 || releasing < 2;
       rec.open = clamp(rec.open + (ready ? 1 : -1) * dt / 1.6);
@@ -281,6 +298,7 @@ export function gardens(ctx, parent) {
       rec.show(time, releasing < 2 ? 1 : q, ss(0, 1, rec.open), releasing < 2 ? 1 - ss(0, 2, releasing) : ss(2, 4, releasing), form);
     }
     for (const [id, r] of records) if (!r.live) { r.dispose(); records.delete(id); }
+    if (!records.size) release();
   }
-  return { update, records, reset() { for (const r of records.values()) r.dispose(); records.clear(); } };
+  return { update, records, reset() { for (const r of records.values()) r.dispose(); records.clear(); release(); } };
 }
