@@ -28,13 +28,21 @@ Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dun
   Bauart hat eine Silhouette, die man aus 80 m erkennt. Böse Fassung über Formveränderung (Dach streckt sich, Dornen wachsen),
   nicht als zweites Modell.
 - **Völker** unterscheiden sich durch Dachform, Leitfarbe und Muster, siehe KAMPAGNE.md.
-- **Kreaturen:** Affe, Löwe, Wolf, Kuh, Tiger (eigene Gestaltung). Sie müssen **liebenswert und unverwechselbar** sein;
+- **Kreaturen:** Affe, Löwe, Rothirsch, Panda, Pinguin (eigene Gestaltung). Sie müssen **liebenswert und unverwechselbar** sein;
   gleicher Körper mit anderem Kopf genügt nicht. Jede Art hat eigenen Körperbau, Haltung, Gang, Mimik und Marotten:
 
 | Art | Bau und Gang | Wesen | Marotte |
 |---|---|---|---|
 | Affe | breit, lange Arme, Knöchelgang, kurze Beine | neugierig, flink im Lernen | untersucht alles, ahmt die Hand nach |
 | Löwe | stolze Brust, schmale Hüfte, federnder Gang | eitel, großzügig | schüttelt die Mähne, posiert |
+| Rothirsch | schlank, erst gefleckt, später mit verzweigtem Geweih | wachsam, scheu | lauscht mit gespitzten Ohren |
+| Panda | rund, breite Schultern, lange auf vier Pfoten | gemütlich, verfressen | macht eine Esspause |
+| Pinguin | watschelt schon als Küken auf zwei Füßen | neugierig, stolz | klatscht mit den Flossen |
+
+Für Gegner und frühere Spielstände bleiben auch diese Modelle erhalten.
+
+| Art | Bau und Gang | Wesen | Marotte |
+|---|---|---|---|
 | Wolf | hager, langbeinig, vorgebeugt, meist auf vier Pfoten | treu, wachsam | dreht sich vor dem Schlafen, heult abends |
 | Kuh | birnenförmig, schwer, wiegender Schritt | sanft, stur, gutmütig | kaut, wedelt Fliegen weg, setzt sich plump |
 | Tiger | lang und geschmeidig, tiefer Schwerpunkt, schleicht | verspielt, eigensinnig | lauert Schafen auf, ohne sie zu fressen |

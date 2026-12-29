@@ -129,7 +129,7 @@ export const de = {
       volcano: 'Lässt einen Vulkan wachsen.',
     },
     miracle: { water: 'Lässt wachsen und löscht. Das nützlichste Wunder.', heal: 'Heilt alle im Kreis, auch die Falschen.', shield: 'Eine Kuppel für eine Minute, die schluckt, was von außen kommt.', fire: 'Billig und schwer zu bremsen.', lightning: 'Springt von Feind zu Feind.', meteor: 'Teuer, groß, endgültig.' },
-    species: { ape: 'Lernt am schnellsten, auch Unsinn.', lion: 'Begrüßt jeden und tanzt gern. Gut für den Anfang.', wolf: 'Folgt deiner Hand auf Schritt und Tritt.', cow: 'Gießt Felder und tut keiner Seele etwas.', tiger: 'Will spielen, am liebsten mit Felsen.' },
+    species: { ape: 'Lernt am schnellsten, auch Unsinn.', lion: 'Begrüßt jeden und tanzt gern. Gut für den Anfang.', deer: 'Folgt deiner Hand und erkundet die Gegend.', panda: 'Gießt gern und nascht von der Ernte.', penguin: 'Spielt, tanzt und begrüßt die Leute.' },
     arm: { sword: 'Stark, wo es eng ist.', bow: 'Auf freiem Feld und auf Mauern die beste Wahl.', catapult: 'Gegen Mauern, nie allein.' },
   },
 };
@@ -189,7 +189,7 @@ export const en = {
       volcano: 'Makes a volcano grow.',
     },
     miracle: { water: 'Makes things grow and puts out fires. The most useful miracle.', heal: 'Heals everybody in its circle, the wrong ones included.', shield: 'A dome for one minute that swallows what comes from outside.', fire: 'Cheap, and hard to stop.', lightning: 'Leaps from enemy to enemy.', meteor: 'Expensive, large, final.' },
-    species: { ape: 'The quickest to learn, nonsense included.', lion: 'Greets everybody and likes to dance. Good to begin with.', wolf: 'Follows your hand wherever it goes.', cow: 'Waters fields and never hurts a soul.', tiger: 'Wants to play, preferably with rocks.' },
+    species: { ape: 'The quickest to learn, nonsense included.', lion: 'Greets everybody and likes to dance. Good to begin with.', deer: 'Follows your hand and explores.', panda: 'Waters fields and likes to eat the harvest.', penguin: 'Plays, dances and greets people.' },
     arm: { sword: 'Strong where there is no room.', bow: 'The best choice in the open and on walls.', catapult: 'For walls, and never alone.' },
   },
 };

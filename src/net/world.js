@@ -23,7 +23,7 @@ const PIECE = Math.ceil(CARGO.piece / 3) * 4;
 export const keyOf = (checksum) => checksum.slice(0, 16);
 
 /** Answers a script may get from the game */
-const GAME = ['good', 'evil', 'none', 'true', 'false', 'food', 'wood', 'ore', ...PEOPLES, ...CREATURE.species, ...Object.keys(BUILDINGS), ...Object.keys(MIRACLES), ...Object.keys(JOBS)];
+const GAME = ['good', 'evil', 'none', 'true', 'false', 'food', 'wood', 'ore', ...PEOPLES, ...CREATURE.allSpecies, ...Object.keys(BUILDINGS), ...Object.keys(MIRACLES), ...Object.keys(JOBS)];
 /** Every word a land is made of. A state of this world may contain them, and no others. */
 function wordsOf(...roots) {
   const words = new Set(), seen = new Set(), todo = roots;

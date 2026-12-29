@@ -1,4 +1,5 @@
 import { audio } from './bus.js';
+import { CREATURE } from '../sim/data/creature.js';
 import { Mixer } from './mixer.js';
 import { Events } from './events.js';
 import { Scene } from './scene.js';
@@ -124,7 +125,7 @@ export class Player {
           this.warmed = true;
           if (audio.levels.effects) mix.load('hands');
           if (audio.levels.creatures) {
-            for (const c of engine.sim.all('creature')) if (c.god === engine.god && ['lion','tiger','wolf','ape','cow'].includes(c.species)) mix.load(c.species);
+            for (const c of engine.sim.all('creature')) if (c.god === engine.god && CREATURE.allSpecies.includes(c.species)) mix.load(c.species);
           }
         }
       }

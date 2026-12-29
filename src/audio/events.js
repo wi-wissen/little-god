@@ -30,6 +30,7 @@ const voices = {
   creatureHeld: 'Call', creatureWake: 'Call', creatureOops: 'Call', creatureChose: 'Happy',
 };
 const deedSounds = {
+  'quirk.listen': 'Call', 'quirk.snack': 'chew', 'quirk.clap': 'Happy',
   'quirk.howl': 'Roar', 'quirk.mane': 'Happy', 'quirk.mimic': 'Happy', 'quirk.chew': 'chew',
   'quirk.inspect': 'Call', 'quirk.stalk': 'Call', 'help.build': 'hammer', 'help.repair': 'hammer',
   'help.food': 'food', 'help.wood': 'wood', 'help.ore': 'stone', 'help.water': 'water',

@@ -27,7 +27,7 @@ const mistT = (() => { const c = document.createElement('canvas'); c.width = 256
 const mist = Array.from({ length: 9 }, (_, i) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistT, color: '#c3cdd2', transparent: true, depthWrite: false, fog: false })); o.userData = { x: rnd() * 60 - 30, z: 2 - i * 3.4, y: .5 + rnd() * 1.2, v: .25 + rnd() * .4 }; o.scale.set(24, 5, 1); scene.add(o); return o; });
 
 const LABEL = { idle: 'Stehen', walk: 'Gehen', run: 'Rennen', sit: 'Sitzen', sleep: 'Schlafen', eat: 'Fressen', wave: 'Winken', dance: 'Tanzen', pose: 'Posieren', shake: 'Mähne schütteln', roar: 'Brüllen', happy: 'Freuen', ashamed: 'Schämen', yawn: 'Gähnen' };
-const NAMES = { ape: 'Affe', lion: 'Löwe', wolf: 'Wolf', cow: 'Kuh', tiger: 'Tiger' }, hash = location.hash.slice(1); let kind = NAMES[hash] ? hash : 'lion', lion; const quality = coarse ? 'medium' : 'high';
+const NAMES = { ape: 'Affe', lion: 'Löwe', deer: 'Rothirsch', panda: 'Panda', penguin: 'Pinguin' }, hash = location.hash.slice(1); let kind = NAMES[hash] ? hash : 'lion', lion; const quality = coarse ? 'medium' : 'high';
 function choose(k) { if (lion) { scene.remove(lion.object); lion.dispose(); } kind = k; lion = createCreature(k, { quality }); scene.add(lion.object); $('name').textContent = NAMES[k]; document.querySelectorAll('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); }
 $('kinds').innerHTML = Object.entries(NAMES).map(([k, v]) => `<button data-k="${k}">${v}</button>`).join(''); choose(kind);
 $('kinds').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.k === kind) return; choose(b.dataset.k); lion.setGrowth(grow); lion.setAlignment(al); history.replaceState(null, '', '#' + kind); };

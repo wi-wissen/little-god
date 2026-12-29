@@ -36,7 +36,7 @@ async function render(name, props, patch = {}) {
   }
   return html;
 }
-const start = { seed: 5, seats: [{ seat: 0, data: { people: 'lindra', species: 'lion', colour: 0, team: 1 } }, { seat: 2, data: { people: 'fjell', species: 'wolf', colour: 1, team: 1 } }], setup: { computers: [{ people: 'ash', species: 'ape', colour: 2, team: 0, mind: 'cunning', skill: 0 }] }, bots: 1 };
+const start = { seed: 5, seats: [{ seat: 0, data: { people: 'lindra', species: 'lion', colour: 0, team: 1 } }, { seat: 2, data: { people: 'fjell', species: 'deer', colour: 1, team: 1 } }], setup: { computers: [{ people: 'ash', species: 'ape', colour: 2, team: 0, mind: 'cunning', skill: 0 }] }, bots: 1 };
 const stateOf = (o = {}) => ({ phase: 'lobby', room: '7k3f9qf2bxm4', seat: 0, god: 0, host: 0, seats: castOf(start).map((s, god) => ({ god, ...s, here: true, ready: s.seat < 0 })), setup: { size: 1, villages: 2, resources: 'normal', seed: 0, computers: start.setup.computers }, bots: 1, hold: null, delay: 3, ping: 40, speed: 1, votes: {}, pauses: 3, error: '', ...o });
 const viewOf = (state, o = {}) => ({ state, hosting: false, changed: false, greets: [], invite: null, asking: false, last: '', ...o });
 const table = { session: null, ready() {}, greet() {} };
@@ -251,11 +251,11 @@ describe('table', () => {
   it('whoever comes is given a people that nobody else has, but keeps the own choice after a reload', () => {
     const w = new Houses(), a = w.table(), b = w.table();
     a.open(); w.run(1000);
-    a.session.mine({ people: 'fjell', species: 'wolf', colour: 1, team: 0 }); w.run(500);
+    a.session.mine({ people: 'fjell', species: 'deer', colour: 1, team: 0 }); w.run(500);
     b.join(a.view.state.room); w.run(1000);
     const seat = () => b.view.state.seats.find((s) => s.seat === b.view.state.seat);
-    expect([seat().people, seat().species === 'wolf', seat().colour === 1]).toEqual(['lindra', false, false]);
-    b.session.mine({ people: 'fjell', species: 'cow', colour: 3, team: 0 }); w.run(500);
+    expect([seat().people, seat().species === 'deer', seat().colour === 1]).toEqual(['lindra', false, false]);
+    b.session.mine({ people: 'fjell', species: 'panda', colour: 3, team: 0 }); w.run(500);
     expect(seat().people).toBe('fjell');
     expect(freshMine({ people: 'ash', species: 'ape', colour: 2, team: 1 }, a.view.state.seats)).toBe(null);
   });
@@ -279,7 +279,7 @@ describe('a world of somebody\'s own in the lobby', () => {
     const html = await lobby(own(2));
     expect(html).toContain('&lt;b&gt;Zwei Ufer&lt;/b&gt;'); expect(html).not.toContain('<b>Zwei');
     for (const t of ['A &amp; B', 'Von Ida', 'Sie erzählt eine Geschichte', 'Du führst: Lindra', 'data-test="world-file"', 'data-test="world-example-star"', 'data-test="land-island"']) expect(html).toContain(t);
-    for (const t of ['data-test="size-0"', 'species-wolf', 'people-ash', 'free-seat']) expect(html).not.toContain(t);
+    for (const t of ['data-test="size-0"', 'species-deer', 'people-ash', 'free-seat']) expect(html).not.toContain(t);
     const guest = await lobby(own(2, { seat: 1, god: 1 }));
     expect(guest).toContain('data-test="world-card"'); expect(guest).not.toContain('world-file');
   });
@@ -300,7 +300,7 @@ describe('a world of somebody\'s own in the lobby', () => {
     const w = new Houses(), a = w.table(), b = w.table();
     a.open(); w.run(1000); b.join(a.view.state.room); w.run(1000);
     expect(a.bring(state, 3)).toBe(2); w.run(500); expect(a.view.state.setup.world).toBe(undefined);
-    a.session.mine({ people: 'ash', species: 'wolf', colour: 4, team: 1 }); w.run(500);
+    a.session.mine({ people: 'ash', species: 'deer', colour: 4, team: 1 }); w.run(500);
     expect(a.bring(state, 2)).toBe(2); w.run(8000);
     expect(b.view.state.world).toMatchObject({ phase: 'here', name: 'Ufer' });
     a.ready(true); b.ready(true); w.run(1500);
@@ -309,7 +309,7 @@ describe('a world of somebody\'s own in the lobby', () => {
     expect([b, a].map((t) => [t.view.state.phase, t.view.state.world?.phase, t.view.state.setup.world?.checksum])).toEqual(Array(2).fill(['lobby', 'here', b.view.state.setup.world.checksum]));
     // The own choice is still there when the world is put away
     const { world: _w, ...island } = b.view.state.setup; b.session.setup(island); w.run(500);
-    expect(a.view.state.seats.find((s) => s.seat === a.view.state.seat)).toMatchObject({ people: 'ash', species: 'wolf', colour: 4, team: 1 });
+    expect(a.view.state.seats.find((s) => s.seat === a.view.state.seat)).toMatchObject({ people: 'ash', species: 'deer', colour: 4, team: 1 });
   });
 });
 

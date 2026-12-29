@@ -2,8 +2,11 @@
 
 import { M, DAY } from '../fixed.js';
 
+// New games and lobby seats use the five choices. Scripted rivals and existing companions keep their original species.
+const playable = ['ape', 'lion', 'deer', 'panda', 'penguin'];
 export const CREATURE = {
-  species: ['ape', 'lion', 'wolf', 'cow', 'tiger'],
+  species: playable,
+  allSpecies: [...playable, 'wolf', 'cow', 'tiger'],
   minHeight: 2 * M, maxHeight: 12 * M,
   /** Growth in permille per day, mainly with time, a little with every full meal; asleep in its pen it grows faster */
   growPerDay: 30, growPerMeal: 4, growPen: 90,
@@ -38,7 +41,7 @@ export const CREATURE = {
   /** Called with this much trust it comes at once; below, it thinks about it for up to `slow` ticks and does not run under `lazy`. It waits by the hand for `stay` */
   call: { sure: 600, lazy: 300, slow: 40, stay: 100 },
   /** Its window is opened: if it is free within `wait`, or only out for one of these, it stands for `ticks` and looks up at its god; not when hungrier than `food` */
-  look: { wait: 100, ticks: 60, food: 300, from: ['explore', 'follow', 'play', 'greet', 'dance', 'quirk.mane', 'quirk.howl', 'quirk.chew', 'quirk.stalk', 'quirk.inspect', 'quirk.mimic'] },
+  look: { wait: 100, ticks: 60, food: 300, from: ['explore', 'follow', 'play', 'greet', 'dance', 'quirk.mane', 'quirk.listen', 'quirk.snack', 'quirk.clap', 'quirk.howl', 'quirk.chew', 'quirk.stalk', 'quirk.inspect', 'quirk.mimic'] },
   builders: 3,
   roles: ['free', 'gather', 'build', 'entertain', 'fight'],
   wakeAfter: 600,
@@ -87,7 +90,7 @@ export const CREATURE = {
   /** Rocks are kicked and things are thrown with this speed, mm per tick: [forward, up] */
   kick: [450, 140], throwRock: [1500, 900], throwPerson: [900, 800],
   /** Small differences of the species, at most 10 %, permille */
-  learn: { ape: 1100 }, strength: { ape: 1050, lion: 1030, tiger: 1000, wolf: 980, cow: 950 },
+  learn: { ape: 1100 }, strength: { ape: 1050, lion: 1030, deer: 980, panda: 950, penguin: 1000, tiger: 1000, wolf: 980, cow: 950 },
   /** Performance by level: untrained, experienced, perfect ('creature.<role>.1' and '.2' in god.unlocked), permille. Tribute opens a level, practice fills it (PRACTICE.full) */
   level: { gather: [1000, 2000, 3000], build: [1000, 2000, 3000], entertain: [1000, 2000, 3000], fight: [1000, 1500, 2000] },
   /** Long roles dull the free will: per day, and what full dullness does (longer rests in ticks, chance of just sitting there in permille) */
@@ -161,6 +164,9 @@ export const DEEDS = {
   explore: D('place', 'fun', 700, 'curious', 35, { gives: { fun: 140 } }),
   follow: D('hand', 'fun', 700, 'curious', 25, { reach: 4000, gives: { fun: 140 } }),
   'quirk.mane': D('none', 'fun', 700, 'happy', 40, { species: 'lion', awe: 8, gives: { fun: 160 } }),
+  'quirk.listen': D('none', 'fun', 900, 'listen', 40, { species: 'deer', gives: { fun: 180 } }),
+  'quirk.snack': D('none', 'fun', 900, 'snack', 50, { species: 'panda', gives: { fun: 200 } }),
+  'quirk.clap': D('none', 'fun', 900, 'clap', 30, { species: 'penguin', awe: 5, gives: { fun: 180 } }),
   'quirk.howl': D('none', 'fun', 900, 'roar', 40, { species: 'wolf', awe: 6, gives: { fun: 200 } }),
   'quirk.chew': D('none', 'fun', 900, 'sit', 100, { species: 'cow', gives: { fun: 200 } }),
   'quirk.stalk': D('animal', 'fun', 900, 'curious', 30, { species: 'tiger', reach: 3000, gives: { fun: 240 } }),
@@ -278,6 +284,9 @@ export const TOY = { every: 50, fetch: 60 * M };
 export const TEMPER = {
   ape: { explore: 1500, play: 1200, steal: 1500, 'help.build': 1200, follow: 1300 },
   lion: { dance: 1300, greet: 1400, 'help.food': 1300, 'eat.animal': 1300, 'help.wood': 800 },
+  deer: { follow: 1500, 'help.water': 1400, 'eat.animal': 300, 'attack.person': 500, explore: 1300, greet: 700 },
+  panda: { 'eat.food': 1300, 'eat.animal': 200, 'eat.person': 200, 'help.water': 1700, 'attack.person': 500, 'attack.house': 600, explore: 700 },
+  penguin: { play: 1500, dance: 1400, greet: 1200, explore: 1300, 'throw.rock': 800, 'help.wood': 800 },
   wolf: { follow: 1900, 'help.wood': 1100, 'attack.person': 700, 'eat.person': 700, 'attack.creature': 1400, 'eat.animal': 1400 },
   cow: { 'eat.food': 1200, 'eat.animal': 200, 'eat.person': 200, 'help.water': 1700, 'attack.person': 500, 'attack.house': 600, explore: 700 },
   tiger: { play: 1500, 'throw.rock': 1500, follow: 700, 'help.build': 800, 'eat.animal': 500, explore: 1200 },

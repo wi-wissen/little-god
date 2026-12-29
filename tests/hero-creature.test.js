@@ -45,9 +45,9 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
       expect(P().head.z - start.z).toBeGreaterThan(0.2 * c.height);
     }
   });
-  else if (!HEROES[kind].stands) it('lowers the head gradually when dropping to all fours to run', () => {
+  else if (!HEROES[kind].stands && !HEROES[kind].biped) it('lowers the head gradually when dropping to all fours to run', () => {
     for (const action of ['idle', 'walk']) {
-      settle(action, 0.45, 80);
+      settle(action, kind === 'panda' ? 0.78 : 0.45, 80);
       c.play('run');
       const head = P().head.clone(), start = head.y;
       for (let frame = 0; frame < 36; frame++) {
@@ -96,7 +96,7 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
       }
     }
   });
-  if (!HEROES[kind].stands) it('keeps elbows back, knees forward and limb lengths fixed through a teenage gallop', () => {
+  if (!HEROES[kind].stands && !HEROES[kind].biped) it('keeps elbows back, knees forward and limb lengths fixed through a teenage gallop', () => {
     settle('idle', 0.45, 80);
     const limbs = [];
     for (const n of 'LR') for (const [a, b, d, sign] of [['arm', 'fore', 'hand', -1], ['leg', 'shin', 'foot', 1]]) {
@@ -116,12 +116,25 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
       }
     }
   });
-  // The author's decision: four of them stand upright when grown; the ape stays on his knuckles as drawn and stands up to carry, throw and fight.
-  if (HEROES[kind].stands) it('on his knuckles at every age, upright only with his hands full or in a fight', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 80); expect(P().fingL.y).toBeLessThan(c.height * 0.12); expect(P().fingR.y).toBeLessThan(c.height * 0.12); const low = P().head.y; for (const a of ['carry', 'block']) { settle(a, g, 80); expect(P().fingL.y, a).toBeGreaterThan(c.height * 0.25); expect(P().head.y, a).toBeGreaterThan(low * 1.08); expect(P().head.y, a).toBeGreaterThan(c.height * 0.65); } } });
+  if (HEROES[kind].biped) it('walks on two feet from hatching, keeping the flippers clear of the ground', () => {
+    for (const g of [0, 0.45, 1]) for (const action of ['idle', 'walk', 'run']) {
+      settle(action, g, 60);
+      for (let frame = 0; frame < 24; frame++) {
+        c.update(0.05);
+        expect(Math.min(P().fingL.y, P().fingR.y)).toBeGreaterThan(c.height * 0.16);
+        expect(P().head.y).toBeGreaterThan(c.height * 0.6);
+      }
+    }
+  });
+  else if (HEROES[kind].stands) it('on his knuckles at every age, upright only with his hands full or in a fight', () => { for (const g of [0, 0.45, 1]) { settle('idle', g, 80); expect(P().fingL.y).toBeLessThan(c.height * 0.12); expect(P().fingR.y).toBeLessThan(c.height * 0.12); const low = P().head.y; for (const a of ['carry', 'block']) { settle(a, g, 80); expect(P().fingL.y, a).toBeGreaterThan(c.height * 0.25); expect(P().head.y, a).toBeGreaterThan(low * 1.08); expect(P().head.y, a).toBeGreaterThan(c.height * 0.65); } } });
   else it('small on four legs, grown up upright', () => { settle('idle', 0); checkCubContact(); settle('idle', 1, 80); expect(P().fingL.y).toBeGreaterThan(c.height * 0.25); expect(P().head.y).toBeGreaterThan(c.height * 0.65); });
-  it('paws on the ground do not slide while he stands: all of them as long as he is small, the hind ones later', () => { for (const g of [0, 0.15, 0.45]) { settle('idle', g, 60); const a = P().toeL.clone(), b = P().fingR.clone(); step(60); expect(P().toeL.distanceTo(a)).toBeLessThan(0.01 * c.height); if (g < 0.45 || HEROES[kind].stands) expect(P().fingR.distanceTo(b)).toBeLessThan(0.01 * c.height); } });
+  it('paws on the ground do not slide while he stands: all of them as long as he is small, the hind ones later', () => { for (const g of [0, 0.15, 0.45]) { settle('idle', g, 60); const a = P().toeL.clone(), b = P().fingR.clone(); step(60); expect(P().toeL.distanceTo(a)).toBeLessThan(0.01 * c.height); if (!HEROES[kind].biped && (g < 0.45 || HEROES[kind].stands)) expect(P().fingR.distanceTo(b)).toBeLessThan(0.01 * c.height); } });
   // The author's wish of December 28th: on four legs only as a cub, in lands 1 and 2; he learns to stand in 3 and 4, from land 5 on he stands (sizes: scripts/play/along.js)
-  if (!HEROES[kind].stands) it('a cub on four legs, upright from land 5 on', () => { for (const g of [0.03, 0.13]) { settle('idle', g, 80); checkCubContact(); } for (const g of [0.41, 0.6, 0.78]) { settle('idle', g, 80); expect(P().fingL.y, `${g}`).toBeGreaterThan(c.height * 0.25); } });
+  if (kind === 'panda') it('stays on all fours into adolescence before walking upright', () => {
+    for (const g of [0.03, 0.13, 0.41, 0.45]) { settle('idle', g, 80); checkCubContact(); }
+    for (const g of [0.71, 0.78, 1]) { settle('idle', g, 80); expect(P().fingL.y).toBeGreaterThan(c.height * 0.25); }
+  });
+  else if (!HEROES[kind].stands && !HEROES[kind].biped) it('a cub on four legs, upright from land 5 on', () => { for (const g of [0.03, 0.13]) { settle('idle', g, 80); checkCubContact(); } for (const g of [0.41, 0.6, 0.78]) { settle('idle', g, 80); expect(P().fingL.y, `${g}`).toBeGreaterThan(c.height * 0.25); } });
   it('grows without jumps', () => { settle('idle', 0); let before = null; const skin = c.object.getObjectByName('skin').geometry.attributes.position; for (let i = 0; i <= 200; i++) { c.setGrowth(i / 200); const now = Float32Array.from(skin.array); if (before) { let most = 0; for (let k = 0; k < now.length; k++) most = Math.max(most, Math.abs(now[k] - before[k])); expect(most).toBeLessThan(0.12); } before = now; } });
   it('goes from good to wicked without jumps and with the same body', () => { settle('idle', 1); const skin = c.object.getObjectByName('skin').geometry.attributes.position, hard = c.object.getObjectByName('hard').geometry.attributes.position, body = Float32Array.from(skin.array); let before = null; for (let i = 0; i <= 50; i++) { c.setAlignment(1 - i / 50); const now = Float32Array.from(hard.array); if (before) { let most = 0; for (let k = 0; k < now.length; k++) most = Math.max(most, Math.abs(now[k] - before[k])); expect(most).toBeLessThan(0.2); } before = now; } if (!HEROES[kind].bald) expect([...skin.array]).toEqual([...body]); c.setAlignment(1); });
   it('is dark from its first day on under an evil god, and turns softly', () => {

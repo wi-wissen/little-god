@@ -40,10 +40,10 @@ describe('what the host says about a world', () => {
     expect(cleanSetup({ world: { ...offer, seats: [null, [1, 'constructor', '__proto__', 9], [1]], story: 7, more: 1 } }).world).toEqual({ ...offer, seats: [[0, 'lindra', 'splendid', 1], [1, 'lindra', 'splendid', 1], [1, 'lindra', 'splendid', 1]], story: 0 });
   });
   it('people sit where a person may, the world says of which people they are, computers get the rest', () => {
-    const world = { ...offer, seats: [[1, 'lindra', 'splendid', 1], [0, 'ash', 'cunning', 2], [1, 'fjell', 'warlike', 1]] }, seats = [{ seat: 2, data: { people: 'ash', species: 'wolf', colour: 0 } }, { seat: 0, data: { people: 'seidin', species: 'ape', colour: 0 } }];
+    const world = { ...offer, seats: [[1, 'lindra', 'splendid', 1], [0, 'ash', 'cunning', 2], [1, 'fjell', 'warlike', 1]] }, seats = [{ seat: 2, data: { people: 'ash', species: 'deer', colour: 0 } }, { seat: 0, data: { people: 'seidin', species: 'ape', colour: 0 } }];
     const cast = castOf({ seats, setup: { world }, bots: 2 });
     expect(cast.map((s) => [s.kind, s.seat, s.people, s.colour, s.mind])).toEqual([['human', 0, 'lindra', 0, undefined], ['computer', -1, 'ash', 1, 'cunning'], ['human', 2, 'fjell', 2, undefined]]);
-    expect(cast[2].own).toEqual({ people: 'ash', species: 'wolf' });
+    expect(cast[2].own).toEqual({ people: 'ash', species: 'deer' });
     expect([placesIn({ world }), botsOf({ world }), placesIn({}), botsOf({ computers: [1] })]).toEqual([2, 2, 4, 1]);
     const { gods, options } = optionsOf({ seats, setup: { world }, bots: 2 });
     expect([...gods]).toEqual([[0, 0], [2, 2]]);

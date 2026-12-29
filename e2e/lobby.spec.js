@@ -164,7 +164,7 @@ test.describe('with the real server', () => {
     await go('lobby-leave');
     await expect.poll(focus).toBe('together');
     await go('together'); await expect(id(page, 'ready')).toBeVisible(slow);
-    await go('species-wolf'); await expect(id(page, 'species-wolf')).toHaveAttribute('aria-pressed', 'true');
+    await go('species-deer'); await expect(id(page, 'species-deer')).toHaveAttribute('aria-pressed', 'true');
     await go('computer-add'); await expect(id(page, 'seat-1')).toBeVisible();
     await go('ready', 'Space');
     await page.waitForFunction(() => /** @type {any} */ (window).game?.sim.tick > 5, null, slow);

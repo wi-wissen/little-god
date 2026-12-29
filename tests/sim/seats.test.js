@@ -1,4 +1,6 @@
 // Playing together: seats, allies, gifts, a computer standing in, results of everybody (systems/seats.js, systems/rival.js).
+import { cleanMine } from '../../src/net/options.js';
+import { CREATURE } from '../../src/sim/data/creature.js';
 import { describe, expect, it } from 'vitest';
 import { GIVE, RIVAL, SEATS, SKIRMISH } from '../../src/sim/data/rival.js';
 import { MIRACLES } from '../../src/sim/data/miracles.js';
@@ -29,14 +31,22 @@ const run = (sim, n, seen = []) => { for (let i = 0; i < n; i++) { sim.step(); s
 const creature = creatureOf;
 
 describe('seats', () => {
+  it('only offers the five playable species for new seats', () => {
+    expect(CREATURE.species).toEqual(['ape', 'lion', 'deer', 'panda', 'penguin']);
+    for (const species of CREATURE.species) expect(cleanMine({ species }).species).toBe(species);
+    for (const species of ['cow', 'tiger', 'wolf', 'turtle']) {
+      expect(CREATURE.species).toContain(cleanMine({ species }).species);
+      expect(seatsOf({ seats: [H({ species }), H()] })[0].species).toBe('');
+    }
+  });
   it('two to four gods start alike, each in its seat', () => {
     for (const n of [2, 3, 4]) {
-      const sim = game([H({ people: 'ash', species: 'wolf', colour: 4 }), C({ mind: 'cunning', skill: 2 }), H(), C()].slice(0, n), 3 + n);
+      const sim = game([H({ people: 'ash', species: 'deer', colour: 4 }), C({ mind: 'cunning', skill: 2 }), H(), C()].slice(0, n), 3 + n);
       expect(sim.gods.map((g) => g.seat)).toEqual(['human', 'computer', 'human', 'computer'].slice(0, n));
       expect(sim.gods[0]).toMatchObject({ people: 'ash', colour: 4, tribute: SKIRMISH.tribute, unlocked: [] });
       expect(sim.gods[0].rival).toBeUndefined();
       expect(sim.gods[1].rival).toEqual({ mind: 'cunning', skill: 2 });
-      expect(creature(sim, 0).species).toBe('wolf');
+      expect(creature(sim, 0).species).toBe('deer');
       const alike = (g) => { const t = townOf(sim, g); return [sim.gods[g].tribute, t.stock, t.threshold, peopleOf(sim, t.id).length, [...sim.all('building')].filter((b) => b.town === t.id).map((b) => b.type), creature(sim, g).grow, creature(sim, g).name]; };
       for (let g = 1; g < n; g++) expect(alike(g)).toEqual(alike(0));
     }
@@ -52,7 +62,7 @@ describe('seats', () => {
     expect(new Set(seatsOf({ seats: [H({ team: 1 }), H({ team: 1 }), H({ team: 1 })] }).map((s) => s.team)).size).toBe(3);
   });
   it('nobody types in a name, nothing is brought along', () => {
-    const sim = game([H({ name: 'rude' }), H()], 2, { name: 'rude', species: 'cow', from: { tribute: 5e6, unlocked: ['volcano'], creature: { species: 'ape', name: 'rude' } }, self: { mind: 'warlike', skill: 2 } });
+    const sim = game([H({ name: 'rude' }), H()], 2, { name: 'rude', species: 'panda', from: { tribute: 5e6, unlocked: ['volcano'], creature: { species: 'ape', name: 'rude' } }, self: { mind: 'warlike', skill: 2 } });
     expect([creature(sim, 0).name, creature(sim, 0).species, sim.gods[0].unlocked, sim.gods[0].tribute, sim.gods[0].rival]).toEqual(['', 'lion', [], SKIRMISH.tribute, undefined]);
     expect(JSON.stringify([sim.gods, [...sim.entities.values()]])).not.toContain('rude');
   });
