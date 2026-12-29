@@ -96,14 +96,49 @@ const actions = {
   }, 3.6),
 };
 
+// The chick rests on its belly, pushes with alternate feet and sweeps its
+// flippers back. It raises its chest gradually before the teenage pose.
+// Only the two feet use the leg solver. The flippers remain free to grasp.
+function chick(name, t, o, f) {
+  const age = Math.max(0, Math.min(1, (o.size - 3.5) / 2.5));
+  if (age === 1) return f;
+  const prone = 1 - age * age * (3 - 2 * age), stretch = Math.min(1, (o.size - 2) / 2.5);
+  const moving = name === 'walk' || name === 'run' || name === 'carry';
+  const glide = moving || name === 'idle' || name === 'sleep' || name === 'stumble';
+  const phase = t * (name === 'run' ? 10 : 6), kick = moving ? sin(phase) : 0;
+  const stroke = moving ? Math.cos(phase) : 0;
+  const pose = {
+    hips0: 1.37, hips1: 0.065 * kick, hips2: 0.035 * stroke, spine0: -0.06, chest0: -0.12,
+    neck0: -0.63 + 0.3 * f.neck0, head0: -0.58 + 0.45 * f.head0,
+    rise: -0.07 - 0.13 * stretch, push: -0.48 + 0.07 * stroke, sway: 0.12 * kick,
+    plantF: 1, stride: moving ? 1 : 0, pFL0: -0.78 + 0.16 * kick, pFR0: -0.78 - 0.16 * kick,
+    pFL1: 0.1 * Math.max(0, stroke), pFR1: 0.1 * Math.max(0, -stroke),
+  };
+  if (glide && name !== 'carry') {
+    Object.assign(pose, wings(0.23 + 0.39 * stretch + 0.13 * stroke, 1.36));
+    pose.armL1 += 0.48 * kick;
+    pose.armR1 -= 0.48 * kick;
+  } else {
+    // Lift to the same angle in world space as the breast tips forward.
+    pose.armL1 = f.armL1 + 1.19;
+    pose.armR1 = f.armR1 + 1.19;
+  }
+  for (const key in pose) f[key] += (pose[key] - f[key]) * prone;
+  return f;
+}
+
+const growing = Object.fromEntries(Object.entries(actions).map(([name, a]) => [name, {
+  ...a, up: (t, o) => chick(name, t, o, a.up(t, o))
+}]));
+
 export default {
   drawn: true, layers: { low: 1 }, biped: true, keepHard: true, // keep the profile of the bill even from high above
   wicked: {
     build: { coal: [0.017, 0.012, 0.022], mask: 1, reach: 0, bones: {
       head: [1.32, 0], jaw: [1.15, 0], neck: [0.1, 0], arm: [0.56, 0], fore: [0.68, 0], hand: [0.68, 0], fing: [0.68, 0],
     } },
-    young: 1, tone: [1.1, 0.5, 0.14], pale: [0.49, 0.47, 0.49], keep: 0.9, stay: 1, rust: [0.37, 0.76], squint: 0.15, scowl: [0.83, 1.54], blot: 0.08, mane: [[0.08, 0.06, 0.05], [0.17, 0.14, 0.12]] },
-  soft: 1, press: 0.02, agape: 0.85, habits: ['clap', 'preen'], actions,
+    young: 1, tone: [0.34, 0.315, 0.24], pale: [0.49, 0.47, 0.49], keep: 0.9, stay: 1, rust: [0.37, 0.76], squint: 0.15, scowl: [0.83, 1.54], blot: 0.08, mane: [[0.08, 0.06, 0.05], [0.17, 0.14, 0.12]] },
+  soft: 1, press: 0.02, agape: 0.85, habits: ['clap', 'preen'], actions: growing,
   grip: (out, p) => out.copy(p.fingL).add(p.fingR).multiplyScalar(0.5),
   build(o) {
     const lids = o.bones.head.getObjectByName('lids');

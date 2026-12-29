@@ -1,5 +1,5 @@
-// The panda walks on all fours well into adolescence. Later the belly leads
-// the stride, while on the dark side the shoulders roll forward over the chin.
+// Like the lion, he stands by adolescence. The belly leads the stride,
+// while on the dark side the shoulders roll forward over the chin.
 import { acts, beat } from '../acts.js';
 import { blossoms } from '../jewel.js';
 
@@ -22,6 +22,24 @@ function lumber(f, t, { mean, joy }, moving) {
   f.brow -= mean * 0.4;
   f.look = 1 - mean * 0.32;
   return f;
+}
+
+// Keep the elbows in front of the broad chest so the fur at the
+// armpits does not stretch into a sheet when the paws come up.
+function guard(name) {
+  const move = common[name];
+  return { ...move, up(t, o) {
+    const f = move.up(t, o);
+    for (const side of 'LR') {
+      f['arm' + side + '0'] = 0.3 * f['arm' + side + '0'] - 0.3;
+      if (name === 'kick') f['arm' + side + '1'] += 0.34;
+      else {
+        f['arm' + side + '0'] -= 0.2;
+        f['fore' + side] *= 0.8;
+      }
+    }
+    return f;
+  } };
 }
 
 // The broad wrists meet in front of the belly, the palms turning inwards.
@@ -57,16 +75,16 @@ function snack(t, o, upright) {
 }
 
 export default {
-  rises: [0.46, 0.7], down: ['run', 'sleep', 'faint'], planted: 0.28,
+  rises: [0.16, 0.4], down: ['run', 'sleep', 'faint'], planted: 0.28,
   habits: ['snack', 'yawn'], mouth: true, agape: 0.65, press: 0.12,
   drawn: true, fluff: 0.27, calm: 0.24, wetRoughness: 0.66, layers: { high: 5, medium: 5, low: 1 }, locks: { low: [0.15] }, thin: 0.65, hue: [0.94, 1, 1.08],
   wicked: {
     tone: [0.59, 0.56, 0.54], grey: 0.38, blot: 0, keep: 0.77, tufts: true,
     young: 1, brow: [0.025, 0.018, 0.02], mane: [[0.018, 0.014, 0.016], [0.112, 0.08, 0.077]],
     squint: 0.04, scowl: [0.72, 1.1], cheeky: 0.04, smirk: 0.18, raise: 0.16, grin: 0,
-    build: { coal: [0.042, 0.031, 0.036], mask: 1, belly: 0.032, reach: 0.046, bones: {
+    build: { coal: [0.042, 0.031, 0.036], mask: 1, belly: 0.032, reach: 0.027, bones: {
       hips: [0, 0.052], spine: [0, 0.058], chest: [0.38, 0.064], neck: [0.55, 0.013],
-      arm: [0.75, 0.045], fore: [0.76, 0.032], hand: [0.5, 0.015], fing: [0.3, 0.006],
+      arm: [0.75, 0.023], fore: [0.76, 0.014], hand: [0.5, 0.01], fing: [0.3, 0.005],
       leg: [0.45, 0.012], shin: [0.5, 0.012], foot: [0.5, 0.008] } }
   },
   build(o) {
@@ -78,6 +96,7 @@ export default {
     return Object.fromEntries(['grow', 'align', 'detail'].map((key) => [key, (...args) => pair.forEach((b) => b[key](...args))]));
   },
   actions: {
+    punch: guard('punch'), kick: guard('kick'), block: guard('block'),
     idle: { ...common.idle, up: (t, o) => lumber(common.idle.up(t, o), t, o, false) },
     walk: { ...common.walk, up: (t, o) => lumber(common.walk.up(t, o), t, o, true),
       quad: (t, o) => { const f = common.walk.quad(t, o); f.sway += 0.17 * S(t * 4.1); f.head2 -= 0.07 * S(t * 4.1); return f; } },

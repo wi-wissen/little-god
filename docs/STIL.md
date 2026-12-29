@@ -36,8 +36,10 @@ Böse ist bedrohlich, aber nie blutig. Es muss jederzeit gut lesbar bleiben: dun
 | Affe | breit, lange Arme, Knöchelgang, kurze Beine | neugierig, flink im Lernen | untersucht alles, ahmt die Hand nach |
 | Löwe | stolze Brust, schmale Hüfte, federnder Gang | eitel, großzügig | schüttelt die Mähne, posiert |
 | Rothirsch | schlank, erst gefleckt, später mit verzweigtem Geweih | wachsam, scheu | lauscht mit gespitzten Ohren |
-| Panda | rund, breite Schultern, lange auf vier Pfoten | gemütlich, verfressen | macht eine Esspause |
-| Pinguin | watschelt schon als Küken auf zwei Füßen | neugierig, stolz | klatscht mit den Flossen |
+| Panda | von klein auf schwarz-weiß, als Junges auf vier Pfoten, als Teenager aufrecht | gemütlich, verfressen | macht eine Esspause |
+| Pinguin | robbt als Küken auf dem Bauch, watschelt später auf zwei Füßen | neugierig, stolz | klatscht mit den Flossen |
+
+Der böse Affe fletscht seine normalen Zähne. Die langen Spitzen gehören ausschließlich zur Knochenkette.
 
 Für Gegner und frühere Spielstände bleiben auch diese Modelle erhalten.
 

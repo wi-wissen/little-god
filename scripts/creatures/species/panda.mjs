@@ -20,7 +20,8 @@ export const ages = [
     hand: { w: 34, h: 16, toe: 9, back: 10, tall: 1.5 }, foot: { w: 37, h: 16, toe: 10, back: 14, tall: 1.4 },
     ear: { c: [49, 201, 161], r: [23, 24, 15], yaw: 0.55 },
     face: [164, 175, 1.08], eye: { at: [22, 164, 213], r: 16, turn: 0.09, wide: 0.72, up: 0.59, low: 0.5, slant: -0.02 } },
-  { name: 'teenager', metres: 0.022, ground: 661, top: 387, fur: 6,
+  // Scale the four-legged drawing by the height of the upright teenager.
+  { name: 'teenager', metres: 0.01585, ground: 661, top: 387, fur: 6,
     views: { front: { box: [18, 351, 260, 325], mid: 155, nod: 0.08 }, side: { box: [290, 351, 370, 325], mid: 357, blank: [578, 421, 622, 479] }, back: { box: [667, 351, 254, 325], mid: 786 }, head: { box: [937, 345, 317, 336], mid: 1096, level: 510, k: 2, nod: 0.08, cut: 635 } },
     J: { hips: [0, 136, 15], spine: [0, 141, 69], chest: [0, 148, 120], neck: [0, 179, 174], head: [0, 202, 205], jaw: [0, 202, 214], armL: [61, 161, 143], foreL: [69, 96, 136], handL: [62, 42, 147], fingL: [56, 17, 162], fingTipL: [55, 16, 205], legL: [55, 128, 0], shinL: [59, 88, 7], footL: [58, 45, -6], toeL: [59, 16, 5], toeTipL: [59, 15, 57], earL: [39, 244, 191] },
     T: { hips: [92, 75], spine: [89, 80], chest: [94, 83], neck: [62, 58], nape: [47, 42], rump: -13 },
@@ -76,7 +77,15 @@ export function blobs(A) {
 export const flow = { n: 0, seg: 5 };
 
 // The side drawing hides the inside of both arms against the white belly.
-export const tame = ages.map(() => [{ bone: /^(fore|hand|fing)/, c: [46, 37, 39], k: 0.53 }]);
+// The two young poses hide the belly altogether. Follow the torso around to
+// the back, leaving a black band across the shoulders as the cub stands up.
+export const tame = ages.map((_, age) => [
+  { bone: /^(fore|hand|fing)/, c: [46, 37, 39], k: 0.53 },
+  ...(age === 2 ? [] : [
+    { bone: /^(arm|chest)/, c: [36, 34, 39], k: 0.8, marking: [0.35, 0.75] },
+    { bone: /^(hips|spine)/, c: age ? [244, 230, 219] : [255, 250, 245], k: 0.94, marking: age ? [0.41, 0.75] : [0.15, 0.54] }
+  ])
+]);
 export const mane = ages.map((A) => ({
   middle: A.J.neck, part: A.J.head, face: [A.J.head, [1, 1, 1]],
   hull: [egg('ruff', 'neck', A.J.neck, [25, 25, 25], { k: 10 })],
@@ -103,7 +112,7 @@ export function hard(A, list) {
   for (const nail of nails) if (nail.bone.startsWith('fing')) {
     const [root, middle] = nail.line;
     nail.line[0] = root.map((v, i) => v + 1.65 * (v - middle[i]));
-    nail.size[0] = 0.76;
+    nail.size[0] = age === 1 ? 0.48 : 0.76;
   }
   // Only short, flat teeth behind the lower lip. The upper jaw has a smooth palate.
   return [...nails,

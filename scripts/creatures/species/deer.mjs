@@ -116,13 +116,13 @@ const tines = [
 function antler(a, sign) {
   const root = [[25, 500, 217], [26, 565, 242], [26, 861, 18]][a];
   const point = ([x, y, z], fork) => {
-    const p = a === 2 ? [x, y, z] : a === 1 ? [0.12 * x - (fork ? 19 : 0), 0.55 * y, 0.3 * z] : [0.01 * x, 0.01 * y, 0.01 * z];
+    const p = a === 2 ? [1.14 * x, 1.12 * y, 1.05 * z] : a === 1 ? [0.12 * x - (fork ? 19 : 0), 0.55 * y, 0.3 * z] : [0.01 * x, 0.01 * y, 0.01 * z];
     return [sign * (root[0] + p[0]), root[1] + p[1], root[2] + p[2]];
   };
   const branch = (line, bad, j) => {
     const shape = (path) => ({
       line: path.map((p, i) => point(p, j === 0 && i > 0)),
-      r: path.map((p, i) => a === 2 ? p[3] : a === 0 || j > 0 ? 0.05 : Math.min(p[3], 10) + (i === path.length - 1 ? 1 : 0))
+      r: path.map((p, i) => a === 2 ? p[3] * (j < 0 ? 1.45 : 1.32) : a === 0 || j > 0 ? 0.05 : Math.min(p[3], 10) + (i === path.length - 1 ? 1 : 0))
     });
     const good = shape(line), base = j < 0;
     const piece = strand('head', good.line, good.r, [1, 1], [base ? '#633317' : '#8d4a22', '#ffd6a0'], { seg: base ? 20 : 2 * (line.length - 1), n: base ? 8 : 6, furrow: 0.065, ring: 0.06, rings: base ? [1, 2, 3] : [] });

@@ -57,8 +57,8 @@ export default {
     bare: [0.165, 0.112, 0.093], wild: 0.042 },
   /** Everything else he does on his knuckles, grown up as well */
   /** Hair in thin strands, matt bare skin */
-  /* fewer layers of short fur, more locks */ mouth: true, layers: { high: 4 }, fray: 0.9, matt: 0.6,
-  /* his lips meet as modelled, the tusks stand between them */ press: 0, hands: true, /* share of his many locks at medium and low quality */ thin: 0.7, stands: ['carry', 'throw', 'punch', 'kick', 'block', 'hit', 'build'],
+  /* fewer layers of short fur, more locks */ mouth: true, fibres: true, layers: { high: 4 }, fray: 0.9, matt: 0.6,
+  /* his lips meet as modelled, and part to bare the teeth */ press: 0, hands: true, /* share of his many locks at medium and low quality */ thin: 0.7, stands: ['carry', 'throw', 'punch', 'kick', 'block', 'hit', 'build'],
   /** The good one wears two blossoms above his left ear, the wicked adult wears the necklace */
   build: (o) => { const size = (g) => 0.16 + 0.78 * g, l = [necklace(o), blossoms(o, { places: [{ at: 'earL', off: [0, 0.62, 0.4], look: [0.62, 0.3, 0.72], turn: 0.3, size: 1 }], size, colours: ['#f2cf4a', '#fbe690', '#e0962c'] }), blossoms(o, { places: [{ at: 'earL', off: [0.1, 0.24, 0.47], look: [0.75, 0, 0.66], turn: 1.1, size: 0.72 }], size })]; return Object.fromEntries(['grow', 'align', 'detail'].map((n) => [n, (...a) => l.forEach((b) => b[n]?.(...a))])); },
   actions: {
