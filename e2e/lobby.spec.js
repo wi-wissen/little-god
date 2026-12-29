@@ -69,6 +69,26 @@ test.describe('with the real server', () => {
   });
   test.afterAll(() => { server?.kill(); });
 
+  test('five peoples fit on the screen and a change of mind keeps the Kambari', async ({ page }) => {
+    await page.goto(at(rooms));
+    await id(page, 'together').click();
+    await expect(id(page, 'ready')).toBeVisible({ timeout: 60_000 });
+    const mine = id(page, 'people-kambara');
+    await expect(page.locator('.pick.peoples button')).toHaveCount(5);
+    await mine.click();
+    await expect(mine).toHaveAttribute('aria-pressed', 'true');
+    expect(await mine.evaluate((e) => e.getBoundingClientRect().right <= innerWidth && e.scrollWidth <= e.clientWidth)).toBe(true);
+    await id(page, 'computer-add').click();
+    const bot = id(page, 'computer-people-0');
+    await bot.selectOption('kambara');
+    await expect(bot).toHaveValue('kambara');
+    await id(page, 'computer-mind-0').selectOption('cunning');
+    await expect(id(page, 'computer-mind-0')).toHaveValue('cunning');
+    await expect(bot).toHaveValue('kambara');
+    await expect(id(page, 'seat-1')).toContainText('Kambari');
+    await id(page, 'lobby-leave').click();
+  });
+
   test('a room that does not exist', async ({ page }) => {
     await page.goto(at(rooms, '&room=000000000000'));
     await expect(id(page, 'net-error-room')).toBeVisible();

@@ -32,7 +32,7 @@
 .free h2 { font-size: calc(30px * min(var(--type), 1.15)); text-align: center; }
 .choice { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 10px; text-align: left; font-weight: 600; line-height: 1.2; }
 .choice > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; } .choice button { padding: 4px 4px; }
-.rival { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; } .rival .note { grid-column: 1 / -1; } .free > .note { text-align: center; margin-top: -8px; } .free select { width: 100%; min-width: 0; }
+.rival { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; } .rival .rival-people, .rival .note { grid-column: 1 / -1; } .free > .note { text-align: center; margin-top: -8px; } .free select { width: 100%; min-width: 0; }
 .free .name { display: grid; grid-template-columns: 116px 1fr auto; gap: 10px; } .free .name input { width: 100%; min-width: 0; }
 .ending { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; cursor: pointer; }
 .ending:not(.open) { visibility: hidden; pointer-events: none; }

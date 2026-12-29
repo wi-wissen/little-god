@@ -51,10 +51,11 @@ test('two pages, one world', async ({ browser }, info) => {
   await phase(b, 'lobby');
   await a.evaluate(() => window.net.setup({ size: 0, villages: 1 }));
   await a.waitForFunction(() => window.net.state.seats.filter((s) => s.kind === 'human').length === 2);
-  for (const p of [a, b]) await p.evaluate(() => { window.net.mine({ colour: window.net.state.seat }); window.net.prepared(true); });
+  for (const p of [a, b]) await p.evaluate(() => { window.net.mine({ colour: window.net.state.seat, people: window.net.state.seat ? 'fjell' : 'kambara' }); window.net.prepared(true); });
   await playing(a); await playing(b);
   const gods = [(await state(a)).god, (await state(b)).god];
   expect(new Set(gods).size).toBe(2);
+  for (const p of [a, b]) expect(await p.evaluate(() => window.game.sim.gods.map((g) => g.people))).toEqual(['kambara', 'fjell']);
 
   // Everybody begins at the own town
   for (const p of [a, b]) expect(await p.evaluate(async () => { const { townOf } = await import('/src/sim/town.js'), { game } = window, t = townOf(game.sim, game.god); return Math.hypot(game.rig.x - t.x / 1000, game.rig.z - t.z / 1000); })).toBeLessThan(5);

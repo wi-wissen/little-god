@@ -7,6 +7,7 @@ const SHAPES = {
   bars: 'M8.5-1V33M16-1V33M23.5-1V33',
   zigzag: 'M-2 21.5 4 10.5l6 11 6-11 6 11 6-11 6 11',
   dots: 'M7 11.5h0M16 11.5h0M25 11.5h0M11.5 20.5h0M20.5 20.5h0',
+  sun: 'M11 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M3 13Q9 28 23 22M29 13Q23 28 9 22',
   steps: 'M-1 23h6v-6h6v-6h10v6h6v6h6',
 };
 /** Middle of the pattern and of the lines below it, by their number; the pattern gets smaller to make room */

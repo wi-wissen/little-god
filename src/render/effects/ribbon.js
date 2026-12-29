@@ -8,7 +8,7 @@ export const GODS = 8;
 /** Pieces in the border of a foe: slanted, arrowheads, short ones close together. So several rivals differ without their colours */
 export const CUTS = 3;
 /** The cut that comes nearest to the pattern of a people on its dot (ui/net/GodDot.vue): steps slanted, zigzag arrowheads, dots short ones */
-const CUT_OF = { ash: 0, fjell: 1, seidin: 2 };
+const CUT_OF = { ash: 0, fjell: 1, seidin: 2, kambara: 2 };
 /** Cut for each god as this one sees them: that of the people, or the next one that no other foe has. @param {any[]} gods @param {number} self @returns {number[]} */
 export function cutsOf(gods, self) {
   const used = new Set(), out = gods.map(() => 0), foes = gods.map((_, god) => god).filter((god) => god !== self), take = (god, cut) => { used.add(cut); out[god] = cut; };

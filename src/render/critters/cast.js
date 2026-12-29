@@ -8,6 +8,7 @@ export const MIX = {
   lindra: [['dog', 1, 'home'], ['hen', 3, 'farm'], ['cat', 1, 'tavern'], ['donkey', 1, 'store'], ['pigeon', 3, 'centre'], ['goat', 2, 'rock'], ['rooster', 1, 'farm'], ['gull', 3, 'shore'], ['stork', 1, 'roof'], ['turtle', 1, 'meadow'], ['pig', 1, 'farm'], ['cow', 1, 'pasture'], ['rabbit', 2, 'meadow'], ['horse', 1, 'pasture']],
   fjell: [['dog', 1, 'home'], ['cow', 2, 'pasture'], ['goat', 3, 'rock'], ['hen', 3, 'farm'], ['cat', 1, 'store'], ['horse', 2, 'pasture'], ['rabbit', 2, 'meadow'], ['gull', 3, 'shore'], ['rooster', 1, 'farm'], ['pig', 1, 'farm'], ['donkey', 1, 'store'], ['pigeon', 2, 'centre']],
   seidin: [['cat', 2, 'tavern'], ['hen', 3, 'farm'], ['pigeon', 3, 'centre'], ['stork', 1, 'roof'], ['pig', 2, 'farm'], ['dog', 1, 'home'], ['turtle', 2, 'meadow'], ['rooster', 1, 'farm'], ['cow', 1, 'pasture'], ['rabbit', 2, 'meadow'], ['gull', 2, 'shore'], ['horse', 1, 'pasture'], ['donkey', 1, 'store']],
+  kambara: [['donkey', 2, 'store'], ['pigeon', 3, 'centre'], ['goat', 2, 'rock'], ['cat', 1, 'tavern'], ['hen', 3, 'farm'], ['stork', 1, 'roof'], ['dog', 1, 'home'], ['cow', 2, 'pasture'], ['rooster', 1, 'farm'], ['horse', 2, 'pasture'], ['gull', 2, 'shore']],
   ash: [['dog', 1, 'home'], ['hen', 3, 'farm'], ['turtle', 2, 'meadow'], ['donkey', 2, 'store'], ['goat', 2, 'rock'], ['pigeon', 3, 'centre'], ['cat', 1, 'tavern'], ['rooster', 1, 'farm'], ['pig', 2, 'farm'], ['gull', 2, 'shore'], ['rabbit', 1, 'meadow'], ['horse', 1, 'pasture']],
 };
 /** Room each one needs around it, metres */

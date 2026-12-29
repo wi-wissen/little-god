@@ -1,5 +1,6 @@
 <script>
 import { CREATURE } from '../../sim/data/creature.js';
+import { DEFAULT_PEOPLE as PEOPLE } from '../../sim/data/peoples.js';
 import { MINDS } from '../../sim/data/rival.js';
 import { COLOURS, PEOPLES, SIZES, TEAMS, villagesMost, WEALTH } from '../../net/options.js';
 import { RULES } from '../../net/protocol.js';
@@ -8,16 +9,13 @@ import GodDot from './GodDot.vue';
 import OwnWorld from './OwnWorld.vue';
 import { nameOf } from './gods.js';
 
-/** Which people a computer of this mind leads (docs/KAMPAGNE.md, section 2) */
-const PEOPLE = { warlike: 'fjell', splendid: 'seidin', cunning: 'ash' };
-
 /** Land and computer gods: the host chooses, everybody else sees it at once. */
 export default {
   name: 'Land',
   components: { GodDot, Icon, OwnWorld },
   props: { state: { type: Object, required: true }, host: { type: Boolean, default: false }, table: { type: Object, required: true } },
   emits: ['choose'],
-  data: () => ({ /** The host looks for a world of his own, none is taken yet */ looking: false, sizes: SIZES, wealth: WEALTH, minds: Object.keys(MINDS), teams: TEAMS + 1 }),
+  data: () => ({ /** The host looks for a world of his own, none is taken yet */ looking: false, peoples: PEOPLES, sizes: SIZES, wealth: WEALTH, minds: Object.keys(MINDS), teams: TEAMS + 1 }),
   computed: {
     setup() { return this.state.setup; },
     own() { return !!this.setup.world || (this.host && this.looking); },
@@ -40,7 +38,7 @@ export default {
       const colour = Array.from({ length: COLOURS }, (_, i) => i).find((c) => !used.includes(c)) ?? 0;
       this.choose({ computers: [...list, { people: PEOPLE[mind] ?? PEOPLES[0], species: species[(list.length + 2) % species.length], colour, team: 0, mind, skill: 1 }] });
     },
-    change(i, o) { this.choose({ computers: this.list().map((c, k) => (k === i ? { ...c, ...o, ...(o.mind ? { people: PEOPLE[o.mind] ?? c.people } : {}) } : c)) }); },
+    change(i, o) { this.choose({ computers: this.list().map((c, k) => (k === i ? { ...c, ...o } : c)) }); },
     drop(i) { this.choose({ computers: this.list().filter((_, k) => k !== i) }); },
   },
 };
@@ -58,6 +56,7 @@ export default {
       <div v-for="(c, i) in computers" :key="i" class="computer" role="group" :aria-label="`${$t('net.computer')}: ${nameOf(c)}`">
         <GodDot :seat="c" :among="state.seats" /><b>{{ nameOf(c) }}</b>
         <button class="square" :aria-label="$t('net.computer.off')" :data-test="`computer-off-${i}`" @click="drop(i)"><Icon name="close" /></button>
+        <select class="computer-people" :value="c.people" :aria-label="$t('net.people')" :data-test="`computer-people-${i}`" @change="change(i, { people: $event.target.value })"><option v-for="p in peoples" :key="p" :value="p">{{ $t(`net.people.${p}`) }}</option></select>
         <div class="three">
           <select :value="c.mind" :aria-label="$t('menu.free.mind')" :data-test="`computer-mind-${i}`" @change="change(i, { mind: $event.target.value })"><option v-for="m in minds" :key="m" :value="m">{{ $t(`menu.mind.${m}`) }}</option></select>
           <select :value="c.skill" :aria-label="$t('menu.free.skill')" :data-test="`computer-skill-${i}`" @change="change(i, { skill: Number($event.target.value) })"><option v-for="s in 3" :key="s" :value="s - 1">{{ $t(`menu.skill.${s - 1}`) }}</option></select>

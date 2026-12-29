@@ -30,11 +30,17 @@ test('free play: a land by chance with a rival god begins and nothing breaks', a
   const box = await id('free').boundingBox(), { width } = page.viewportSize();
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(width);
+  await expect(id('free-people').locator('option')).toHaveCount(5);
+  await id('free-people').selectOption('kambara');
+  await id('free-people-0').selectOption('kambara');
+  await id('free-mind-0').selectOption('splendid');
+  await expect(id('free-people-0')).toHaveValue('kambara');
   await id('free-size-small').click();
   await id('free-seed').fill('7');
   await id('free-next').click();
   await id('begin').click();
   await page.waitForFunction(() => window.game?.sim.land === 'skirmish' && window.game.sim.tick > 10, null, { timeout: 90_000 });
+  expect(await page.evaluate(() => window.game.sim.gods.map((g) => g.people))).toEqual(['kambara', 'kambara']);
   const gods = await page.evaluate(() => { const { sim } = window.game; for (let i = 0; i < 600; i++) sim.step(); return sim.gods.filter((g) => [...sim.all('person')].some((p) => sim.get(p.town)?.god === g.id)).length; });
   expect(gods).toBeGreaterThan(1);
   // It begins at the own town, and the book says who the other god is and what is sensible

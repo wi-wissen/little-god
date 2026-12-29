@@ -3,9 +3,10 @@
 
 import { CREATURE } from '../sim/data/creature.js';
 import { MINDS } from '../sim/data/rival.js';
+import { PEOPLES } from '../sim/data/peoples.js';
 import { CARGO, RULES } from './protocol.js';
 
-export const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'];
+export { PEOPLES };
 /** Banners to choose from; everybody has one of his own. */
 export const COLOURS = 6;
 /** 0: for himself; the same number > 0: together. */
