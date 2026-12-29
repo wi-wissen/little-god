@@ -35,7 +35,17 @@ describe.each(KINDS)('%s, rebuilt', (kind) => {
   it('every action runs at every age: finite, near the ground, never far below it', () => {
     for (const g of [0, 0.45, 0.72, 1]) for (const a of c.actions) { settle(a, g, 6); for (let i = 0; i < 40; i++) { c.update(0.1); const l = Object.values(P()); for (const p of l) if (!Number.isFinite(p.x + p.y + p.z)) throw new Error(`${a} at ${g}`); const low = Math.min(...['toeL', 'toeR', 'fingL', 'fingR', 'hips', 'head'].map((b) => P()[b].y)); expect(low, `${a} at ${g}`).toBeGreaterThan(-0.02 * c.height); expect(low, `${a} at ${g}`).toBeLessThan(0.45 * c.height); } }
   });
-  if (!HEROES[kind].stands) it('lowers the head gradually when dropping to all fours to run', () => {
+  if (kind === 'tiger') it('leans forward and drops into the first stride within a tenth of a second', () => {
+    for (const action of ['idle', 'walk']) {
+      settle(action, 0.45, 80);
+      const start = P().head.clone();
+      c.play('run');
+      step(6, 1 / 60);
+      expect(start.y - P().head.y).toBeGreaterThan(0.15 * c.height);
+      expect(P().head.z - start.z).toBeGreaterThan(0.2 * c.height);
+    }
+  });
+  else if (!HEROES[kind].stands) it('lowers the head gradually when dropping to all fours to run', () => {
     for (const action of ['idle', 'walk']) {
       settle(action, 0.45, 80);
       c.play('run');
