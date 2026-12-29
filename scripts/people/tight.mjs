@@ -37,8 +37,12 @@ function weight(l) { const h = new Map(); for (const x of l) h.set(x, (h.get(x) 
 function octahedron(x, y, z) { const s = abs(x) + abs(y) + abs(z) || 1; x /= s; y /= s; if (z < 0) [x, y] = [(1 - abs(y)) * (x < 0 ? -1 : 1), (1 - abs(x)) * (y < 0 ? -1 : 1)]; return [round(x * UNIT.normal), round(y * UNIT.normal)]; }
 
 /** @param {ArrayBuffer} plain a file of pack() @returns {{ data: Uint8Array, off: Record<string, number>, ways: any }} the small file, how far it is off at most, and which old point became which */
-export function tighten(plain) {
-  const parts = unpack(plain), extra = /** @type {any} */ (parts).extra, S = {}, orders = {}, head = { extra, parts: [], streams: [] }, put = (k, x) => (S[k] ??= []).push(x);
+export function tighten(plain) { return tightenParts(unpack(plain)); }
+
+/** Reuse the tight source columns when only indices change. The triangle walk
+ * compacts every attribute and morph to the referenced vertices in one pass. */
+export function tightenParts(parts) {
+  const extra = /** @type {any} */ (parts).extra, S = {}, orders = {}, head = { extra, parts: [], streams: [] }, put = (k, x) => (S[k] ??= []).push(x);
   for (const [name, g] of Object.entries(parts)) {
     const a = g.attributes, W = walk(g.index.array, a.position.count, put), { order, A, B, C } = W, N = order.length, e = { points: N, triangles: g.index.count / 3, at: {}, morph: {} }; head.parts.push([name, e]); orders[name] = W;
     const whole = (at, unit) => { const z = at.itemSize, q = new Int32Array(N * z); order.forEach((v, i) => { for (let k = 0; k < z; k++) q[i * z + k] = round(at.array[v * z + k] / unit); }); return q; };
