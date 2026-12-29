@@ -29,6 +29,17 @@ Kinds of pictures (`shot.mjs <name> <kind> [goodness 0..1]`): `head` and `body` 
 
 **Time it took.** Only the commits are recorded: the landlady grew together with all the tools, so her time says nothing. The girl took 37 minutes from the landlady's last commit to her first complete one, with braids, stockings, pinafore and the cold second dress written on the way, and about 25 more minutes for corrections and the scene. Single steps were not timed.
 
+## Oda at play distance (issue #3)
+
+Oda keeps her original skeleton, face atlas, animation and near models. The two distant meshes are authored in `far-oda.mjs`, measured in the straight pose of `human-oda-1.bin`. The two palettes are hand-picked for that costume. Recheck the profiles and colours if the original changes. The other people still go through the automatic simplifier.
+
+- `KEEP_FACES=1 node scripts/people/far.mjs oda` repacks just the geometry change into both shared files. Use this only when the source faces and their poses are unchanged. The packer checks the cast order and the presence of face coordinates. It cannot detect repainting. Omit the flag after a bake, paint or dye.
+- `PIECE=scripts/people/work/oda.bin node scripts/people/far.mjs oda` writes an isolated piece for review (create the parent directory first). It has no face metadata. For a batch, give one parent process the comma-separated names. It already runs three workers and merges in cast order. Do not have separate processes write the two shared files.
+- `node scripts/people/far-review.mjs shots/people/oda` draws three Odas at 80, 40, 20 and 10 m, in both alignments, and twenty at 60 m. Run from the project root. `CHROMIUM` can point at a local Chromium executable. Set `BASE` to a directory with the previous far.bin and far-1.bin to repeat the run against them, using the current face atlas. Use separate output folders.
+- Append `high zoom` or `high walk` after the output folder for a zoom or walking sequence with a fixed 1/30 s step. The output is a central crop at 40° vertical field of view, 1920 × 1080. The counters cover the main people pass only, under fixed lighting without markers, scenery, post-processing or shadow rendering. `cast` counts people queued for shadows. Check the full scene with `far-look.mjs` as well.
+
+`far-profiles.mjs` joins rings for a continuous silhouette and places panels such as the apron over it. A profile provides both colours, normals and joint weights for each vertex. Keep both meshes within the fixed limits in `farFile.js`. For another person, first check whether the existing simplifier already works. Review distinctive details in motion before sharing a profile across costumes.
+
 ## What to measure
 
 "Grid" is the few lines of Python under "Measuring the data file"; "overlay" is the third row of `shot.mjs <name> head` or `body`.
