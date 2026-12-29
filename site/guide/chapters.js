@@ -3,7 +3,7 @@
 
 /** The first chapter of a book is its cover with the contents; `at`: folder of the book, the others lie below it */
 export const BOOKS = {
-  guide: { at: { en: 'guide/', de: 'de/handbuch/' }, chapters: [
+  guide: { at: { en: 'guide/', de: 'handbuch/' }, chapters: [
     { id: 'guide' },
     { id: 'guide-start', at: { en: 'first-ten-minutes', de: 'die-ersten-zehn-minuten' }, ready: 1 },
     { id: 'guide-hand', at: { en: 'hand-and-controls', de: 'hand-und-steuerung' }, ready: 1 },
@@ -21,7 +21,7 @@ export const BOOKS = {
     { id: 'guide-index', at: { en: 'a-to-z', de: 'a-bis-z' }, ready: 1 },
   ] },
   // Lands in the order of the journey
-  walkthrough: { at: { en: 'walkthrough/', de: 'de/komplettloesung/' }, chapters: [
+  walkthrough: { at: { en: 'walkthrough/', de: 'komplettloesung/' }, chapters: [
     { id: 'walkthrough' },
     { id: 'walk-beach', at: { en: 'the-beach', de: 'der-strand' }, ready: 1 },
     { id: 'walk-cove', at: { en: 'small-bay', de: 'kleine-bucht' }, ready: 1 },

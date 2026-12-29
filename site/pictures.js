@@ -9,6 +9,9 @@ export const FIGURES = [
   // the two advisors as they hover in the game, each whole and for herself
   { name: 'flaum-figure', kind: 'advisor', id: 'flaum', angle: 0.32, high: 0.02, lens: 18, mood: 'happy', time: 2.1, look: [-0.25, 0], width: 1000, widths: [420, 1000], quality: 60 },
   { name: 'russ-figure', kind: 'advisor', id: 'russ', angle: -0.3, high: 0.02, lens: 18, mood: 'calm', time: 2.4, look: [0.2, 0], width: 1000, widths: [420, 1000], quality: 60 },
+  // from the waist up and face to face, for the home page
+  { name: 'flaum-half', kind: 'advisor', id: 'flaum', angle: -0.35, high: 0.02, lens: 18, mood: 'happy', time: 2.1, look: [0.2, 0], crop: 0.56, width: 1600, widths: [800, 1600], quality: 60 },
+  { name: 'russ-half', kind: 'advisor', id: 'russ', angle: 0.35, high: 0.02, lens: 18, mood: 'calm', time: 2.4, look: [-0.2, 0], crop: 0.56, width: 1600, widths: [800, 1600], quality: 60 },
   // the hands of the three other gods, each with the skin and the sleeve of the game
 ];
 export const SCENES = [

@@ -28,6 +28,10 @@ const all = (has) => pagesOf(has).filter((id) => id !== 'play').flatMap((id) => 
 const lands = (id, lang, href) => new URL(href, `https://x.test/base/${ROUTES[id][lang]}`).pathname.replace('/base/', '');
 
 describe('website', () => {
+  it('has German words for every German page: de/ is the home page alone, and the old addresses send on', () => {
+    for (const [id, r] of Object.entries(ROUTES)) if (id !== 'home') { expect(r.de, id).not.toMatch(/^de\//); expect(r.de.split('/')[0], id).not.toBe(r.en.split('/')[0]); }
+    expect(MOVED['de/handbuch/']).toEqual(['guide', 'de']); expect(MOVED['de/komplettloesung/der-strand/']).toEqual(['walk-beach', 'de']); expect(MOVED['de/extras/']).toEqual(['extras', 'de']); expect(MOVED['de/blog/']).toEqual(['blog', 'de']); expect(MOVED['de/blog/spiele-wie-black-and-white-2/']).toEqual(['alternatives', 'de']);
+  });
   it('has every route and every text in both languages', () => {
     const folders = Object.values(ROUTES).flatMap((r) => LANGS.map((l) => r[l]));
     expect(new Set(folders).size).toBe(folders.length); for (const f of folders) expect(f).toMatch(/^([a-z0-9-]+\/)*$/);

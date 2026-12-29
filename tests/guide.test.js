@@ -45,7 +45,7 @@ describe('the frame of the special issue', () => {
   });
   it('gives the search every section with an address that exists', () => {
     for (const [file, json] of Object.entries(searches({}))) {
-      const lang = file.startsWith('de/') ? 'de' : 'en', list = JSON.parse(json);
+      const lang = Object.values(BOOKS).some((b) => file.startsWith(b.at.de)) ? 'de' : 'en', list = JSON.parse(json);
       if (file.startsWith(BOOKS.guide.at[lang])) expect(list.length).toBeGreaterThan(50);
       for (const e of list) { const [folder, id] = e.u.split('#'), of = Object.keys(BOOK_ROUTES).find((k) => ROUTES[k][lang] === folder); expect(of, e.u).toBeTruthy(); if (id) expect(render(of, lang, {})).toContain(`id="${id}"`); expect(e.h).not.toMatch(/[<>]|&\w+;/); expect(e.t).not.toMatch(/<|undefined/); }
     }

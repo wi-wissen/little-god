@@ -10,6 +10,11 @@
 .nature input { flex: 1; font: inherit; min-width: 0; height: 2.6em; margin: 0; appearance: none; background: none; cursor: pointer; } .nature input::-webkit-slider-runnable-track { height: .5em; border-radius: 1em; background: #fdf8ec; } .nature input::-moz-range-track { height: .5em; border-radius: 1em; background: #fdf8ec; }
 .nature input::-webkit-slider-thumb { appearance: none; width: 1.7em; height: 1.7em; margin-top: -.6em; border: .28em solid #fdf8ec; border-radius: 50%; background: #1d1f24; } .nature input::-moz-range-thumb { box-sizing: border-box; width: 1.7em; height: 1.7em; border: .28em solid #fdf8ec; border-radius: 50%; background: #1d1f24; }
 
+/* the two advisors face each other, day behind the one and the storm behind the other, the words between them */
+.advice .shot picture:last-child img { mask-image: linear-gradient(to right, #0000 40%, #000 60%); } .page.advice .shot::after { background: linear-gradient(#0e1118b8, #0e111800 18%), radial-gradient(60% 70% at 50% 78%, #0e1118e8, #0e1118b0 45%, #0e111800); }
+.advice > picture { display: block; position: absolute; z-index: 1; bottom: 0; width: min(41vw, 80vh); } .advice > picture img { display: block; width: 100%; height: auto; } .advice .flaum { left: 0; } .advice .russ { right: -2vw; }
+.page.advice > .say { left: 34vw; right: 34vw; text-align: center; } .page.advice h2 { max-width: none; font-size: calc(var(--big) * .7); } .page.advice .say > p { margin-inline: auto; text-wrap: balance; }
+
 /* four corners of the world side by side */
 .slices { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .wide .slices .shot { position: relative; inset: auto; overflow: hidden; min-width: 0; } .wide .slices .shot::after { display: none; } .wide::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0e1118b8, #0e111800 18%), linear-gradient(to top, #0e1118f5, #0e1118c0 34%, #0e111800 62%); } .wide h2 { max-width: none; }
 .wide .shot:nth-child(1) img { object-position: 47% 0; } .wide .shot:nth-child(2) img { object-position: 17% 0; } .wide .shot:nth-child(3) img { object-position: 56% 0; } .wide .shot:nth-child(4) img { object-position: 23% 0; }
@@ -19,8 +24,11 @@
 
 
 @media (max-aspect-ratio: 4/5) {
+  .page.advice .shot::after { background: linear-gradient(#0e1118d8, #0e1118a0 9%, #0e111800 20%); } .advice > picture { width: min(66vw, 52vh); bottom: 27%; } .advice .flaum { left: -13vw; } .advice .russ { right: -13vw; } .page.advice h2 { font-size: calc(var(--big) * .8); }
+  .page.advice > .say { left: 0; right: 0; bottom: 0; height: 27%; padding: 24px var(--side) 0; background: #0e1118; }
   .soul::after { background: linear-gradient(#0e1118b8, #0e111800 16%), linear-gradient(to top, #0e1118f5, #0e1118c8 34%, #0e111800 62%); } .slices { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 }
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) { .page.advice > .say { left: 0; right: 0; padding-inline: 30vw; } }
 /* picture for link previews (scripts/site/pictures.mjs card) */
 .card .hero .acts, .card .dots { display: none; }
 

@@ -52,8 +52,8 @@ for (const reducedMotion of ['no-preference', 'reduce']) test.describe(`pages th
     }
   });
   test('keys turn the pages, and wherever one lets go of the scroll bar, one page fills the window', async ({ page }, info) => {
-    test.skip(info.project.name === 'mobile', 'no keys, no scroll bar'); await page.goto('/'); await page.keyboard.press('PageDown'); await expect.poll(() => whole(page)).toBe('lift'); await page.waitForTimeout(700); await page.keyboard.press('ArrowUp'); await expect.poll(() => whole(page)).toBe('hero');
-    for (const k of [1.4, 3.7, 6.55]) { await page.evaluate((n) => scrollTo({ top: n * innerHeight, behavior: 'instant' }), k); await expect.poll(() => whole(page), { message: `at ${k}` }).toBe(['lift', 'city', 'wide'][[1.4, 3.7, 6.55].indexOf(k)]); }
+    test.skip(info.project.name === 'mobile', 'no keys, no scroll bar'); await page.goto('/'); await page.keyboard.press('PageDown'); await expect.poll(() => whole(page)).toBe('advice'); await page.waitForTimeout(700); await page.keyboard.press('ArrowUp'); await expect.poll(() => whole(page)).toBe('hero');
+    for (const k of [1.4, 3.7, 6.55]) { await page.evaluate((n) => scrollTo({ top: n * innerHeight, behavior: 'instant' }), k); await expect.poll(() => whole(page), { message: `at ${k}` }).toBe(['advice', 'city', 'wide'][[1.4, 3.7, 6.55].indexOf(k)]); }
   });
   test('fingers rest on whole pages as well', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'needs a touch screen');
