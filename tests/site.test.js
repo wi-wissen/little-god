@@ -1,6 +1,6 @@
 // The website without a browser: every page in both languages, made the same way as for the build.
 
-import { facts } from '../scripts/site/plugin.js';
+import { facts, moved } from '../scripts/site/plugin.js';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -8,16 +8,15 @@ import { describe, expect, it } from 'vitest';
 import { issue } from '../site/extras/issue.js';
 import { WIDTHS } from '../src/key/scene.js';
 import { BRAND } from '../src/brand.js';
-import { LANGS, ROUTES, link, other, pagesOf, up } from '../site/routes.js';
+import { LANDS, landName } from '../site/pages/chart.js';
+import { LANGS, MOVED, ROUTES, link, other, pagesOf, up } from '../site/routes.js';
 import { PICTURES, mail } from '../site/html.js';
 import { LANG_KEY, PAGES, play, render, GROUND, render404 } from '../site/shell.js';
 import common from '../site/text/common.js';
 import { SHOTS as HOME } from '../site/home/shots.js';
-import { take } from '../site/home/take.js';
 import { COUNT } from '../site/home/reel.js';
 import { SHOTS as REST } from '../site/shots.js';
 import { recognise, SIGNS } from '../src/game/signs.js';
-import { DEEDS } from '../site/pages/home.js';
 import { FIGURES, MAPS, SCENES, SCREENS, SHEETS, SPLASH, STAGED } from '../site/pictures.js';
 
 const SHOTS = [...HOME, ...REST];
@@ -80,7 +79,7 @@ describe('website', () => {
   });
   it('asks no other host for anything', () => {
     for (const [id, lang, html] of all({})) expect([...html.replaceAll(/<a class="out"[^>]*>/g, '').matchAll(/(?:src|href|srcset|content)="[^"]*\/\/[^"]*"/g)].map((m) => m[0]), `${id} ${lang}`).toEqual([]);
-    const css = readFileSync(`${ROOT}/site/site.css`, 'utf8').replaceAll('http://www.w3.org/2000/svg', '') + ['site/main.js', 'site/sky.js', 'site/home/home.js', 'site/base.css', 'site/bar.js', 'site/home/home.css', 'site/home/soul.js', 'site/deck/deck.css', 'site/deck/deck.js'].map((f) => readFileSync(`${ROOT}/${f}`, 'utf8')).join(''); expect(css).not.toMatch(/https?:/);
+    const css = readFileSync(`${ROOT}/site/site.css`, 'utf8').replaceAll('http://www.w3.org/2000/svg', '') + ['site/main.js', 'site/home/home.js', 'site/base.css', 'site/bar.js', 'site/home/home.css', 'site/home/soul.js', 'site/deck/deck.css', 'site/deck/deck.js'].map((f) => readFileSync(`${ROOT}/${f}`, 'utf8')).join(''); expect(css).not.toMatch(/https?:/);
   });
   it('has headings in order, one h1, alt texts, and pictures that exist', () => {
     for (const [id, lang, html] of all(FULL)) {
@@ -102,27 +101,26 @@ describe('website', () => {
     }
     for (const v of views) expect(STAGED.some((s) => s.stage === v), v).toBe(true);
   });
-  it('shows the whole life of the creature in one take: it grows, turns wicked and good again, and never stands still', () => {
-    const at = Array.from({ length: 11 }, (_, i) => take(i / 10)); at.reduce((a, b) => { expect(b.grow).toBeGreaterThanOrEqual(a.grow); return b; });
-    expect(at[0].grow).toBe(0); expect(at[10]).toMatchObject({ grow: 1, soul: 1, close: 0 }); expect(Math.min(...at.map((a) => a.soul))).toBeLessThan(0.05); expect(Math.max(...at.map((a) => a.close))).toBeGreaterThan(0.85);
-    for (let i = 1; i < 11; i++) expect(['grow', 'soul', 'close'].reduce((n, k) => n + Math.abs(at[i][k] - at[i - 1][k]), 0), `tenth ${i}`).toBeGreaterThan(0.15);
+  it('has a picture of the creature for every step between evil and good, for devices without WebGL', () => {
     for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true);
+    const html = render('home', 'de', FULL); expect([...html.matchAll(/data-soul="([^"]*)"/g)].map((m) => +m[1])).toEqual([1, 0.5, 0]); // the wicked sky fades in over the good one
   });
   it('is light: the first view of the home page on a phone stays far below 700 kB, and the creature comes later', () => {
     const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
     expect(eager.map((s) => s.replace(/^.*(brand|site)\//, ''))).toEqual(['logo.svg', 'p-hero-1920.webp']); expect(html).not.toMatch(/<video(?![^>]*preload="none")/);
     const first = size('site/p-hero-3840.avif') + size('brand/logo.svg') + ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0) + Buffer.byteLength(html); expect(first).toBeLessThan(700_000);
-    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import '../deck/deck.js';", "import { FREE } from './take.js';"]); expect(js).toContain("import('./soul.js')");
+    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import '../deck/deck.js';"]); expect(js).toContain("import('./soul.js')");
   });
   it('fills a monitor of 32 inches: every picture of a deck has 3840 points', () => {
-    for (const id of ['home', 'creatures', 'world']) { const deck = /<div class="deck">[^]*?\n<\/div>/.exec(render(id, 'de', FULL))[0], shots = [...deck.matchAll(/<div class="shot[^>]*><picture>[^]*?<\/picture>/g)].map((m) => m[0]); expect(shots.length, id).toBeGreaterThanOrEqual(8); for (const s of shots) expect(s, id).toMatch(/3840w/); }
+    for (const id of ['home', 'creatures', 'world']) { const deck = /<div class="deck">[^]*?\n<\/div>/.exec(render(id, 'de', FULL))[0], shots = [...deck.matchAll(/<div class="shot[^>]*><picture>[^]*?<\/picture>/g)].map((m) => m[0]); expect(shots.length, id).toBeGreaterThanOrEqual(id === 'world' ? 6 : 8); for (const s of shots) expect(s, id).toMatch(/3840w/); }
   });
   it('turns the pages with less motion as well: only what glides asks for it, never whether there are pages', () => {
     const css = readFileSync(`${ROOT}/site/deck/deck.css`, 'utf8'), js = readFileSync(`${ROOT}/site/deck/deck.js`, 'utf8'); expect(css).toMatch(/\.page \{[^}]*height: 100svh/); expect(css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)')).match(/^[^@]*@media[^{]*\{[^]*?\n\}/)[0]).not.toMatch(/height|position/); expect(js).toContain("if (calm.matches) { scrollTo({ top: y, behavior: 'instant' }); return; }");
   });
-  it('lets every deed on the home page turn the soul, answered by one of the two', () => {
-    const js = readFileSync(`${ROOT}/src/render/models/creature/hero/acts.js`, 'utf8'); for (const [name, [way, small, act, who, face]] of Object.entries(DEEDS)) { expect(Math.abs(way), name).toBeGreaterThan(0.1); for (const a of [small, act]) expect(js, a).toMatch(new RegExp(`\\b${a}\\b`)); expect(existsSync(`${ROOT}/public/site/${who}-${face}-256.webp`), name).toBe(true); }
+  it('gives nothing away: no name of a land on the home page or in the world, and the sights of the world tell no story', () => {
+    for (const lang of LANGS) for (const id of ['home', 'world']) { const main = /<main[^]*<\/main>/.exec(render(id, lang, FULL))[0].replaceAll(/<[^>]*>/g, ' '); for (const land of LANDS.filter((l) => !['beach', 'lindra', 'fjell'].includes(l))) expect(main, `${id} ${lang}`).not.toContain(landName(land, lang)); }
   });
+  it('leaves a page at every old address that sends on', () => { for (const [folder, [id, lang]] of Object.entries(MOVED)) { const to = /url=([^"]*)"/.exec(moved(folder))[1]; expect(new URL(to, `https://x.test/${folder}`).pathname).toBe(`/${ROUTES[id][lang]}`); expect(Object.values(ROUTES).flatMap((r) => [r.en, r.de])).not.toContain(folder); } });
   it('is light on the other pages too: the first view on a phone stays below 600 kB, films and miracles come later', () => {
     const size = (f) => statSync(`${ROOT}/public/${f}`).size, fonts = ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0);
     for (const [id, lang, html] of all(FULL)) if (id !== 'home') {
@@ -131,14 +129,13 @@ describe('website', () => {
       const first = eager.map((p) => /type="image\/avif" srcset="([^"]*)"/.exec(p)[1].split(', ').map((s) => s.split(' ')).map(([f, w]) => [lands(id, lang, f), parseInt(w)])).map((l) => (l.find(([, w]) => w >= 1170) ?? l.at(-1))[0]).reduce((n, f) => n + size(f), 0);
       expect(first + fonts + size('brand/logo.svg') + Buffer.byteLength(html), `${id} ${lang}`).toBeLessThan(600_000);
     }
-    expect(render('how', 'en', FULL).match(/data-srcset=/g).length).toBeGreaterThanOrEqual(12);
   });
   it('has nothing left of the line between good and evil, and one gold button in every first view at most', () => {
     const files = readdirSync(`${ROOT}/site`, { recursive: true }).filter((f) => /\.(js|css|md|html)$/.test(f)).map((f) => [f, readFileSync(`${ROOT}/site/${f}`, 'utf8')]); expect(files.length).toBeGreaterThan(40);
     for (const [f, s] of files) expect(s, f).not.toMatch(/--seam|class="two|pull\(.*seam|--mood/);
     for (const [id, lang, html] of all(FULL)) { const first = html.slice(html.indexOf('<main'), html.indexOf('</section>')); expect(first.match(/class="play"/g)?.length ?? 0, `${id} ${lang}`).toBeLessThanOrEqual(1); expect(html, id).toMatch(/<a class="play/); }
   });
-  it('lets the sky understand every sign it shows', () => {
+  it('shows every sign of the miracles as the game understands it', () => {
     const html = render('how', 'de', {}); for (const [key, s] of Object.entries(SIGNS)) { expect(html).toContain(`data-sign="${key}"`); expect(recognise(s.points.map((p) => ({ x: p.x * s.aspect * 200, y: p.y * 200 })))?.key).toBe(key); }
   });
   it('knows the old addresses of the game, also that of the editor', () => {

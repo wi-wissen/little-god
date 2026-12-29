@@ -2,15 +2,15 @@
 
 Static pages in English and German, made at build time by `scripts/site/plugin.js` from plain functions; no framework, no game code, no request to another host.
 
-## Home page, creatures, world, how to play: pages that fill the window
+## Home page, creatures, world: pages that fill the window
 Built like the page of a game of today (`KONZEPT.md`): one picture out of the game, one heading, two sentences at most, and one turn of the wheel is one page.
 
 | | |
 |---|---|
 | `deck/deck.css`, `deck/deck.js` | the pages: `.deck > section.page > .shot + .say`; wheel, keys, dots; `.pick` is a page with a row of names, each with its picture and its words |
-| `pages/home.js`, `text/home.js` | markup and words; what each deed does to the creature (`DEEDS`) |
-| `home/home.js`, `home/home.css` | what only the home page has: the living creature and its deeds, the three gods |
-| `home/soul.js`, `home/view.js` | the living creature: the model of the game in front of a picture out of the game, both seen by one camera. Loaded when it comes near; without WebGL `home/reel.js` shows pictures of it (`scripts/site/take.mjs`) |
+| `pages/home.js`, `text/home.js` | markup and words |
+| `home/home.js`, `home/home.css` | what only the home page has: the creature that changes between good and evil, by itself or with the slider |
+| `home/soul.js`, `home/view.js` | the living creature: the model of the game in front of a picture out of the game, both seen by one camera. Loaded when it comes near; without WebGL `home/reel.js` shows pictures of it (`scripts/site/take.mjs`; take them again when the lion has changed) |
 | `home/promo.js` | the large pictures (`p-*`, 3840 × 2160): land, hour, camera, who stands where. `SPLASH` in `pictures.js` has those of the lands |
 
 - The words stand at the bottom left, on the shade that `.shot::after` brings, so the subject of a picture belongs to the right of the middle and into the upper two thirds. `.end` and `.sail` are the other way round.
@@ -26,8 +26,8 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 | Page | Idea |
 |---|---|
 | Creatures | A deck: five cubs, the same five grown up, the same five under a bad god, then each at what it does best, how they learn and work, the lion at the sea |
-| The world | A deck: the way home over the sea, then a page for each of the eight lands; three gods, four peoples, the editor |
-| How to play | A deck: the hand at the supper table, then what a hand is for on four pages; then the sky as a sheet of paper: draw the sign of a miracle and it happens (`sky.js`, recognised by the code of the game) |
+| The world | A deck of sights: castles in the snow, gardens in bloom, cities, wonders, giants; four peoples, the editor |
+| Controls (`how`) | No idea at all, on purpose: whoever comes here looks for a key. Mouse, fingers, keyboard, signs, out of the lists of the game |
 | Together | Four hands of four gods over one village; the code of a room, the greetings, sun and moon as large signs |
 | Blog | News from above: headlines, large. Paintings are labelled as illustrations |
 | Extras | The DVD case stands there and can be turned; wallpapers straight out of the game |
@@ -36,7 +36,9 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 | 404 | The open sea |
 
 - No page compares good and evil side by side, except the special issue: a handbook has to show both shapes of a thing.
-- `how` is the short version and points to the handbook; what needs numbers or tables belongs there.
+- **Give nothing away.** Outside the walkthrough no page tells what happens in a land or lists the lands one after the other. Pictures show how varied the world is, and say no more.
+- **What is read stands in the middle of the window**, on 32 inches as well. A reference begins with what people look up, not with pictures.
+- An address that has changed goes into `MOVED` (`routes.js`); the build leaves a page there that sends on.
 - **No shade behind words** outside the decks. Pictures are taken with a calm part for them (`shots.js`): ink on a bright sky, cream on a night. `node scripts/site/contrast.mjs` measures every word on every page against what really lies behind it.
 
 ## Where is what
@@ -48,7 +50,7 @@ No template. Every page takes one thing out of the game and lets it carry the pa
 | `pages/` | markup per page; `parts.js` the few pieces that several pages share, `chart.js` names of the lands |
 | `shell.js`, `html.js` | frame of a page, head, foot, 404; pictures with all sizes |
 | `base.css`, `bar.js` | what all pages share: fonts, colours, the gold button, head and foot, remembered language |
-| `site.css`, `main.js`, `sky.js` | looks and movement of the pages below the home page |
+| `site.css`, `main.js` | looks and movement of the pages below the home page |
 | `shots.js` | their stills and the wallpapers out of the running game: `node scripts/site/home.mjs [name …]` |
 | `pictures.js` | all other pictures: figures out of the models, lands from above, the interface, paintings |
 

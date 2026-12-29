@@ -1,4 +1,4 @@
-// The little that moves on the pages below the home page. Everything stands in the page without it. No game code here; the sky of "How to play" loads its own (sky.js).
+// The little that moves on the pages below the home page. Everything stands in the page without it. No game code here.
 
 import './site.css';
 import './bar.js';
@@ -28,7 +28,6 @@ if (stand) {
 const board = $('.board'); if (board && matchMedia('(pointer: coarse)').matches) board.open = false;
 
 // ---- how to play: the sky understands signs
-const sky = $('.sky'); if (sky) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); import('./sky.js').then((m) => m.sky(sky, { calm })); } }, { rootMargin: '600px' }).observe(sky);
 
 // ---- what draws itself once it is seen
 const seen = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('seen'); } }, { threshold: 0.4 }); for (const s of $$('.greet')) seen.observe(s);
