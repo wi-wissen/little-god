@@ -18,4 +18,4 @@ const numbers = (p) => ({
   siren: { r: p.m(G.siren.r), s: p.n(G.siren.ticks / 10), men: G.siren.soldiers, folk: G.siren.people }, quake: { l: p.m(G.earthquake.length), w: p.n((2 * G.earthquake.half) / 1000), c: G.earthquake.creature / 10 }, storm: { s: p.n(G.hurricane.ticks / 10), r: p.m(G.hurricane.r), way: p.n((G.hurricane.speed * G.hurricane.ticks) / 1000), hurt: G.hurricane.damage }, vol: { s: p.n(G.volcano.ticks / 10), h: p.m(G.volcano.height), rain: G.volcano.rain.map((x) => p.m(x)), hurt: G.volcano.damage, cool: p.n(G.volcano.cool / 10), rocks: G.volcano.rocks },
   favour: `${p.n(FEELING.healed.n / 10)} %`, healed: FEELING.healed.per,
 });
-export default chapterOf({ de, en }, numbers, 'heft-meteor');
+export default chapterOf({ de, en }, numbers, 'heft-overgrowth');

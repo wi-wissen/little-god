@@ -13,8 +13,8 @@ const STREET = { land: 'city', good: 0.8, ticks: 202, without: ['highrise'] }, A
 /** A farmer in the hand of the god, the village far below */
 const LIFT = { ...VILLAGE, day: 0.6, hand: { at: [-10.5, 12.5, 27], pose: 'grab', scale: 1, turn: [0.1, -0.4, 0], behind: true }, folk: [{ id: 'porter', at: [-10.45, 10.35, 27.5], turn: -0.45, act: 'held', look: [-14, 12, 37], time: 1.3 }] };
 const CITY = { land: 'city', good: 1, ticks: 200 };
-/** The moment before: the stone hangs over the square */
-const FALL = { land: 'village', good: 0.7, ticks: 301, day: 0.79, effect: { key: 'meteor', at: [8, -4], ticks: 9 } };
+/** Vines climbing the houses around the square */
+const GROVE = { land: 'village', good: 0.7, ticks: 301, day: 0.64, effect: { key: 'overgrowth', at: [8, -4], ticks: 24 } };
 const WAKE = { land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'volcano', at: [14, -6], ticks: 110 } };
 export const SHOTS = [
   ...PROMO,
@@ -26,8 +26,8 @@ export const SHOTS = [
   { ...CITY, ...UPRIGHT, name: 'do-sun-tall', day: 0.74, fov: 58, from: [60, 26, -70], to: [2, 26, 10] },
   { ...VILLAGE, ...LYING, name: 'do-rain', good: 0.9, day: 0.3, fov: 44, from: [-30, 3.4, 56], to: [-4, 14, 10], effect: { key: 'water', at: [4, 30] } },
   { ...VILLAGE, ...UPRIGHT, name: 'do-rain-tall', good: 0.9, day: 0.3, fov: 60, from: [-30, 3.4, 56], to: [4, 12, 26], effect: { key: 'water', at: [4, 30] } },
-  { ...FALL, ...LYING, name: 'do-meteor', fov: 48, from: [-9, 2.4, 26], to: [1, 12, -4] },
-  { ...FALL, ...UPRIGHT, name: 'do-meteor-tall', ticks: 303, fov: 62, from: [-9, 2.4, 26], to: [5, 11, -4] },
+  { ...GROVE, ...LYING, name: 'do-overgrowth', fov: 48, from: [-9, 8, 23], to: [1, 3, -4] },
+  { ...GROVE, ...UPRIGHT, name: 'do-overgrowth-tall', ticks: 303, fov: 62, from: [-9, 8, 23], to: [5, 4, -4] },
   { ...WAKE, ...LYING, name: 'do-wonder', fov: 44, from: [58, 8, 30], to: [7.9, 10, 7.3] },
   { ...WAKE, ...UPRIGHT, name: 'do-wonder-tall', fov: 58, from: [58, 8, 30], to: [13, 16, -5] },
   ...['', '-tall'].flatMap((t) => [['night', { lamps: 0 }], ['dawn', { day: 0.03, after: 0 }]].map(([n, o]) => ({ ...STREET, ...(t ? UPRIGHT : LYING), ...(t ? DOWN : AHEAD), day: 0.845, after: 150, ...o, name: n + t }))),

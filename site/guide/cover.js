@@ -5,7 +5,7 @@ import { chapter, h2 } from './parts.js';
 import words from './words.js';
 
 /** A picture for every chapter, and which part of it is seen */
-const FACES = { start: 'heft-start', hand: 'heft-hand', people: 'heft-people', goods: 'heft-goods', buildings: 'heft-town-good', impress: 'heft-group', sides: 'heft-dark', creature: 'heft-creature', army: 'heft-battle', miracles: 'heft-meteor', tribute: 'heft-worship', gods: 'heft-gods', free: 'heft-free', index: 'heft-comfort' };
+const FACES = { start: 'heft-start', hand: 'heft-hand', people: 'heft-people', goods: 'heft-goods', buildings: 'heft-town-good', impress: 'heft-group', sides: 'heft-dark', creature: 'heft-creature', army: 'heft-battle', miracles: 'heft-overgrowth', tribute: 'heft-worship', gods: 'heft-gods', free: 'heft-free', index: 'heft-comfort' };
 /** All chapters with their pictures; what is not there yet stands without a link */
 const shelf = (c) => `<ol class="shelf wide">${BOOKS.guide.chapters.filter((ch) => ch.n && (!ch.needs || c.has[ch.needs])).map((ch) => { const name = FACES[ch.id.slice(6)], on = c.pages.includes(ch.id), inside = `${PICTURES[name] ? pic(c.root, name, { sizes: '(max-width: 620px) 50vw, 300px' }) : ''}<i>${ch.n}</i><b>${words[c.lang].chapters[ch.id]}</b><span>${c.t(`in.${ch.id.slice(6)}`)}</span>`; return `<li>${on ? `<a href="${c.to(ch.id)}">${inside}</a>` : `<div>${inside}</div>`}</li>`; }).join('')}</ol>`;
 

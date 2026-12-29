@@ -58,7 +58,7 @@ Nahrung, Holz, Erz; Erz ist endlich. Mengen passend zu den Baukosten und der Tra
 | Rohstoff | Quelle | je Jünger und Tag | Hinweise |
 |---|---|---|---|
 | Nahrung | Feld | 120 | am Fluss und auf fruchtbarem Boden mehr, beim Setzen farbig gezeigt; reift in ½ Tag |
-| Holz | Baum mit 200–600 | 450 | Wasser lässt wachsen und neue Bäume entstehen |
+| Holz | Baum mit 200–600 | 450 | Wasser und Wildwuchs fördern das Wachstum und lassen neue Bäume entstehen |
 | Erz | Mine, Fels mit 600 | 300 | Vorrat je Land verschieden |
 
 - Lager und Zentrum fassen je 20 000 je Rohstoff.
@@ -247,7 +247,7 @@ Ab Größe 700 liefern sie Holz. Wer die Hand ruhig hält, kann die ersten Bäum
 Beim Aufprall eines Wurfs halten Wurzeln im Umkreis von 12 m Soldaten und Katapulte fest und sperren fertige
 Gebäude ab der Außenwand. Wunderbauten, Verbündete im Team und Ziele unter fremden Schildkuppeln bleiben frei.
 Niemand nimmt unmittelbar Schaden. Auch eigene Truppen und Gebäude sind betroffen. Nach 18 s welken die Ranken.
-Im eigenen Einfluss befreit ein Tipp auf ein eigenes Ziel dieses sofort. Ein weiterer Treffer erneuert die Dauer.
+Im eigenen Einfluss kannst du eigene Gebäude und Truppen mit einem Tipp sofort befreien. Ein weiterer Treffer erneuert die Dauer.
 Für die Gesinnung zählen neu gepflanzte oder gewachsene Bäume und vorangebrachte Felder je +0,02 Prozentpunkte,
 festgehaltene Soldaten und Katapulte je −0,02 und gesperrte Gebäude je −0,1. Dasselbe Ziel zählt einmal pro Einsatz,
 eine bloße Verlängerung oder ein Wurf ohne Treffer gar nicht. Wiederholungen unterliegen den üblichen Abschlägen.
@@ -276,11 +276,12 @@ Anzeige −100 % (böse) bis +100 % (gut), Start 0; getrennt für Gott und Kreat
 | Zufriedenheit > 75, je Tag | +1 | Bedürfnisse missachtet, je Tag; Verhungerter je | −1; −0,1 |
 | 10 Menschen geheilt | +0,3 | Mensch geopfert / getötet | −2 / −0,5 |
 | Baum gepflanzt oder gegossen | +0,02 | Baum ausgerissen | −0,02 |
+| Wildwuchs fördert einen Baum oder ein Feld | +0,02 | Soldat oder Katapult festgehalten / Gebäude gesperrt | −0,02 / −0,1 |
 | Bad, Kinderhaus, Tempel (+ in Tabelle 6) | +0,5 | Folterhöhle, Gefängnis (−, −−) | −0,5, −1 |
 | großzügig und schön gebaut, je Tag | +0,3 | Gedränge, Slum, Betriebe an Häusern, je Tag | −0,3 |
 | Soldaten durch Sirene bekehrt, je 10 | +0,2 | Krieg: Stadt erobert / neutrales Dorf zerstört | −3 / −6 |
 
-**In der Kampagne:** Der Alltag allein macht niemanden gut oder böse. Aufnehmen, Zufriedenheit, Bauen, Heilen und Bäume zählen ab ±25 % in dieselbe Richtung nur noch zu einem Zehntel (`ALIGN.everyday`), zurück zur Mitte voll. Aufträge und schwere Taten
+**In der Kampagne:** Der Alltag allein macht niemanden gut oder böse. Aufnehmen, Zufriedenheit, Bauen, Heilen, Bäume und Wildwuchs zählen ab ±25 % in dieselbe Richtung nur noch zu einem Zehntel (`ALIGN.everyday`), zurück zur Mitte voll. Aufträge und schwere Taten
 (Töten, Opfern, Erobern, Verhungernlassen) zählen immer ganz. Punkte je Auftrag: `docs/kampagne/heimkehr/v2/gesinnung.md`. Abschiede und Enden: ab +35 % gut, bis −35 % böse, dazwischen neutral; die besonderen Abschiede in Land 4 und 5 gehen vor.
 
 Verlassene eroberte Städte hungern und ziehen laufend ins Böse. Verteidigung im eigenen Einfluss kostet nichts.

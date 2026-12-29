@@ -22,11 +22,11 @@ export default {
       start: {
         h: 'Die ersten 25 Minuten', lead: 'Dein ganzer Plan hängt an einer Uhrzeit. In Minute 24 kommt die Warnung, eine Minute später sind die Boote da.',
         steps: [
-          { h: 'Einkaufen, solange es ruhig ist', at: [1], p: 'Schalte den Meteor für {meteorTribute} Tribut frei und den Blitz für {lightningTribute}, dazu für die Kreatur „Erfahrener Kämpfer“, Blitz und Heilung.', why: 'Zusammen sind das 440.000. Dafür hast du an der Blütenküste gespart, und alles davon hilft gegen das, was in Minute 25 kommt.' },
+          { h: 'Einkaufen, solange es ruhig ist', at: [1], p: 'Schalte den Wildwuchs für {overgrowthTribute} Tribut frei und den Blitz für {lightningTribute}, dazu für die Kreatur „Erfahrener Kämpfer“, Blitz und Heilung.', why: 'Zusammen sind das 440.000. Dafür hast du an der Blütenküste gespart, und alles davon hilft gegen das, was in Minute 25 kommt.' },
           { h: 'Einen Bauplan holen', at: [6, 1], pic: 'wonder', p: 'Nach vier Minuten streiten zwei Geschwister westlich vom See, welcher von zwei Bauplänen auf ihr Fundament soll. Trag einen davon an deinen Altar. Danach darfst du einen großen Wunderbau errichten, ohne ihn zu bezahlen.', why: 'Sonst kosten diese Bauten mehrere hunderttausend. Außerdem gibt der erste fertige noch einmal {wonderTribute} Tribut.' },
           { h: 'Sofort bauen, mit zwanzig Leuten', at: [1], p: 'Hol zuerst 1.000 bis 2.000 Erz ins Lager, dann setz den Wunderbau. Zwanzig Leute daran, daneben nur noch zwei andere Baustellen.', why: 'Er macht 3.000 Eindruck, mehr als Bad und Universität zusammen. Gut besetzt steht er auf dem guten Weg um Minute 20, auf dem bösen um Minute 25.' },
           { h: 'Daneben das Übliche', at: [1], p: 'Davor und daneben kommen Töpfermarkt, Kinderhaus, Bad, Kreaturgehege und Altar. Auf dem guten Weg sind das bis Minute 15 über 10.000 Eindruck, auf dem bösen kaum mehr als 3.000, bis der Wunderbau steht.', why: 'Ist Ioshis Stadt deutlich eindrucksvoller als deine, ziehen Leute von dir zu ihr. Man merkt es daran, dass die Stadt trotz Kinderhaus nicht wächst.' },
-          { h: 'Waffenhaus um Minute 15', at: [2], p: 'Danach zwei Fahnen für je zwanzig Leute, gut schon um Minute 20, böse spätestens bis Minute 40. Auf dem guten Weg stehen sie am Ostrand der Stadt, auf dem bösen besser achtzig Meter weiter draußen am Ufer.', why: 'Den ersten Trupp erledigt ein einziger Meteor. Der dritte ist doppelt so groß und bringt ein Katapult mit.' },
+          { h: 'Waffenhaus um Minute 15', at: [2], p: 'Danach zwei Fahnen für je zwanzig Leute, gut schon um Minute 20, böse spätestens bis Minute 40. Auf dem guten Weg stehen sie am Ostrand der Stadt, auf dem bösen besser achtzig Meter weiter draußen am Ufer.', why: 'Wildwuchs hält den ersten Trupp für deine Bogenschützen fest. Der dritte ist doppelt so groß und bringt ein Katapult mit.' },
         ],
       },
       extra: [{
@@ -36,7 +36,7 @@ export default {
       }, {
         h: 'So überlebt die Stadt', lead: 'Die Reihenfolge ist jedes Mal dieselbe. Üb sie beim ersten Angriff, er verzeiht noch etwas.', pic: 'engine',
         steps: [
-          { h: 'Meteor in die Mitte', at: [2], p: 'Sobald sie auf 130 Meter heran sind, wirfst du ihn vor die Füße des Trupps, etwa zehn Meter voraus. Er kostet {meteorMana} Mana und trifft im Umkreis von zwölf Metern. Nah an deinen Häusern richtet er dort dasselbe an.' },
+          { h: 'Wildwuchs in die Mitte', at: [2], p: 'Sobald sie auf 130 Meter heran sind, wirfst du ihn vor die Füße des Trupps, etwa zehn Meter voraus. Er kostet {overgrowthMana} Mana und hält Soldaten und Katapulte im Umkreis von zwölf Metern für 18 Sekunden fest. Halte Abstand zu deinen Häusern, sonst schließen die Ranken sie ein.' },
           { h: 'Blitz auf den Rest', p: 'Für {lightningMana} Mana springt er auf acht Leute und tötet jeden.' },
           { h: 'Kreatur und Schwerter', at: [2], p: 'Die Kreatur wartet am Ostrand, Rolle „Kampf“. Tipp jede Fahne und dann den fremden Trupp an.' },
           { h: 'Felsen auf das Katapult', p: 'Das ist der wichtigste Punkt dieser Seite. Es bleibt 70 Meter vor der Stadt stehen und schießt von dort vier Minuten lang ein großes Gebäude nach dem anderen um, auch wenn alle Schwertkämpfer längst tot sind. Drei bis vier Felsen von oben, und es ist Kleinholz.' },
@@ -84,19 +84,19 @@ export default {
           reward: '50.000 Tribut, und Mondsteg und Schilfrand mögen dich mehr.' },
       ],
       tribute: {
-        h: 'Tribut: endlich wird es ausgegeben', p: 'Die Rechnung für den guten Weg. Was du für Meteor, Blitz und Kreatur bezahlst, behältst du bis zum Schluss.',
-        rows: [['Mitgebracht von der Blütenküste', 959000], ['Vier Nebenaufträge', 170000], ['Der erste große Wunderbau', 100000], ['Zehn Beter', 5000], ['Eine Tat bis „immer“ gelobt', 4000], ['Kreatur acht Meter groß', 10000], ['Einen Kreaturenkampf gewonnen', 10000], ['75, dann 150 Einwohner', 17000], ['Drei, dann vier Orte gewonnen', 35000], ['Ruf ganz am guten Ende', 50000], ['Sieg', 150000], ['Meteor und Blitz', -240000], ['Kreatur: Kampf, Blitz, Heilung', -200000]],
-        but: 'Wohnen 300 Leute bei dir, bevor der letzte Ort leer ist, gibt es noch einmal {people300Tribute}. Das gelang uns auf dem guten Weg in jedem zweiten Durchgang. Fehlt dir Tribut, nimm zuerst den Meteor und dann den Blitz der Kreatur. Der kostet kein Mana, und sie benutzt ihn von allein.',
+        h: 'Tribut: endlich wird es ausgegeben', p: 'Die Rechnung für den guten Weg. Was du für Wildwuchs, Blitz und Kreatur bezahlst, behältst du bis zum Schluss.',
+        rows: [['Mitgebracht von der Blütenküste', 959000], ['Vier Nebenaufträge', 170000], ['Der erste große Wunderbau', 100000], ['Zehn Beter', 5000], ['Eine Tat bis „immer“ gelobt', 4000], ['Kreatur acht Meter groß', 10000], ['Einen Kreaturenkampf gewonnen', 10000], ['75, dann 150 Einwohner', 17000], ['Drei, dann vier Orte gewonnen', 35000], ['Ruf ganz am guten Ende', 50000], ['Sieg', 150000], ['Wildwuchs und Blitz', -240000], ['Kreatur: Kampf, Blitz, Heilung', -200000]],
+        but: 'Wohnen 300 Leute bei dir, bevor der letzte Ort leer ist, gibt es noch einmal {people300Tribute}. Das gelang uns auf dem guten Weg in jedem zweiten Durchgang. Fehlt dir Tribut, nimm zuerst den Wildwuchs und dann den Blitz der Kreatur. Der kostet kein Mana, und sie benutzt ihn von allein.',
       },
       tips: [
-        'Mana wächst langsam. Mit sechzehn Betern am Altar hast du nach jedem Angriff rechtzeitig wieder genug für einen Meteor oder zwei Blitze.',
+        'Mana wächst langsam. Mit sechzehn Betern am Altar hast du nach jedem Angriff rechtzeitig wieder genug für Wildwuchs und oft noch einen Blitz.',
         'Wunder kannst du auch mit dem Zeichen malen, wenn du es gekauft hast. Im Gefecht ist die Leiste schneller.',
         'Villen gehören nach Osten, Gehege und Bäder nach Westen. Getroffen wird, was am nächsten steht.',
       ],
       mistakes: [
         ['Das Katapult ignoriert', 'Der häufigste Grund, warum bei uns eine Stadt unterging. Kein Schwertkämpfer mehr zu sehen, alle atmen auf, und dann fällt ein Bad.'],
-        ['Meteor auf die eigenen Leute', 'Er unterscheidet nicht. Sind deine Schwerter schon dran, nimm den Blitz.'],
-        ['Mana für Kleinigkeiten', 'Ein Regen auf das Feld kostet dich vielleicht den Meteor. Ausnahme ist der Regen für Umi.'],
+        ['Wildwuchs auf die eigenen Leute', 'Er unterscheidet nicht. Sind deine Schwerter schon dran, nimm den Blitz.'],
+        ['Mana für Kleinigkeiten', 'Ein Regen auf das Feld kostet dich vielleicht den Wildwuchs. Ausnahme ist der Regen für Umi.'],
         ['Alle zur Fahne gerufen', 'Zur Fahne läuft jeder, der gerade nichts zu tun hat, und das sind nach dem Wunderbau zwanzig Baumeister auf einmal. Uns blieben auf dem bösen Weg einmal drei, und zwanzig Minuten lang wurde nichts fertig. Behalt mindestens zehn auf den Baustellen, notfalls lös den Zug wieder auf, sobald die Boote weg sind.'],
         ['Zu spät gerüstet', 'Ohne vierzig Schwerter um Minute 41 haben wir fast jeden Durchgang verloren.'],
       ],
@@ -142,11 +142,11 @@ export default {
       start: {
         h: 'The first 25 minutes', lead: 'Your whole plan hangs on one time of day. The warning comes in minute 24, and a minute later the boats are there.',
         steps: [
-          { h: 'Go shopping while it is quiet', at: [1], p: 'Unlock the meteor for {meteorTribute} tribute and lightning for {lightningTribute}, and for the creature “Experienced fighter”, lightning and healing.', why: 'That is 440,000 together. This is what you saved up for on the Blossom Coast, and all of it helps against what comes in minute 25.' },
+          { h: 'Go shopping while it is quiet', at: [1], p: 'Unlock Overgrowth for {overgrowthTribute} tribute and lightning for {lightningTribute}, and for the creature “Experienced fighter”, lightning and healing.', why: 'That is 440,000 together. This is what you saved up for on the Blossom Coast, and all of it helps against what comes in minute 25.' },
           { h: 'Fetch a building plan', at: [6, 1], pic: 'wonder', p: 'After four minutes a brother and sister west of the lake quarrel over which of two plans belongs on their foundation. Carry one of them to your altar. After that you may build a great wonder without paying for it.', why: 'These buildings cost several hundred thousand otherwise. On top of that the first one you finish pays {wonderTribute} tribute.' },
           { h: 'Build at once, with twenty people', at: [1], p: 'First bring 1,000 to 2,000 ore into store, then place the wonder. Put twenty people on it and keep only two other sites beside it.', why: 'It makes 3,000 impressiveness, more than baths and university together. With enough hands it stands around minute 20 on the good way and around minute 25 on the evil one.' },
           { h: 'The usual alongside', at: [1], p: 'Before it and beside it come a pottery market, a nursery, baths, a creature pen and an altar. On the good way that makes more than 10,000 impressiveness by minute 15, on the evil way little more than 3,000 until the wonder stands.', why: 'If Ioshi’s town is a good deal more impressive than yours, people move from you to her. You can tell because the town will not grow in spite of its nursery.' },
-          { h: 'An armoury around minute 15', at: [2], p: 'Then two flags for twenty people each, around minute 20 on the good way, by minute 40 at the latest on the evil one. On the good way they stand at the eastern edge of town, on the evil way better eighty metres further out along the shore.', why: 'A single meteor deals with the first troop. The third is twice as big and brings a catapult.' },
+          { h: 'An armoury around minute 15', at: [2], p: 'Then two flags for twenty people each, around minute 20 on the good way, by minute 40 at the latest on the evil one. On the good way they stand at the eastern edge of town, on the evil way better eighty metres further out along the shore.', why: 'Overgrowth holds the first troop still for your archers. The third is twice as big and brings a catapult.' },
         ],
       },
       extra: [{
@@ -156,7 +156,7 @@ export default {
       }, {
         h: 'How the town survives', lead: 'The order is the same every time. Practise it on the first attack, which still forgives a few things.', pic: 'engine',
         steps: [
-          { h: 'A meteor into the middle', at: [2], p: 'As soon as they are within 130 metres, throw it at the feet of the troop, some ten metres ahead. It costs {meteorMana} mana and strikes everything within twelve metres. Close to your houses it does the same to them.' },
+          { h: 'Overgrowth into the middle', at: [2], p: 'As soon as they are within 130 metres, throw it at the feet of the troop, some ten metres ahead. It costs {overgrowthMana} mana and holds soldiers and catapults within twelve metres for 18 seconds. Keep clear of your houses or the vines will block them too.' },
           { h: 'Lightning on the rest', p: 'For {lightningMana} mana it jumps to eight people and kills each of them.' },
           { h: 'Creature and swords', at: [2], p: 'The creature waits at the eastern edge with the role “Fight”. Tap each flag and then the foreign troop.' },
           { h: 'Rocks on the catapult', p: 'This is the most important point on the page. It stops 70 metres short of your town and from there knocks down one big building after another for four minutes, even when every swordsman is long dead. Three or four rocks from above and it is firewood.' },
@@ -204,19 +204,19 @@ export default {
           reward: '50,000 tribute, and Moonpier and Reedside like you more.' },
       ],
       tribute: {
-        h: 'Tribute: spent at last', p: 'The sum for the good way. What you pay for meteor, lightning and creature stays with you until the end.',
-        rows: [['Brought from the Blossom Coast', 959000], ['Four side quests', 170000], ['The first great wonder', 100000], ['Ten worshippers', 5000], ['One deed praised until “always”', 4000], ['Creature eight metres tall', 10000], ['A creature fight won', 10000], ['75, then 150 people', 17000], ['Three, then four places won', 35000], ['Reputation at the very good end', 50000], ['Victory', 150000], ['Meteor and lightning', -240000], ['Creature: fighting, lightning, healing', -200000]],
-        but: 'If 300 people live with you before the last place is empty, that is another {people300Tribute}. On the good way we managed it in every other run. If you are short of tribute, take the meteor first and then lightning for the creature. That one costs no mana, and it uses it by itself.',
+        h: 'Tribute: spent at last', p: 'The sum for the good way. What you pay for Overgrowth, lightning and creature stays with you until the end.',
+        rows: [['Brought from the Blossom Coast', 959000], ['Four side quests', 170000], ['The first great wonder', 100000], ['Ten worshippers', 5000], ['One deed praised until “always”', 4000], ['Creature eight metres tall', 10000], ['A creature fight won', 10000], ['75, then 150 people', 17000], ['Three, then four places won', 35000], ['Reputation at the very good end', 50000], ['Victory', 150000], ['Overgrowth and lightning', -240000], ['Creature: fighting, lightning, healing', -200000]],
+        but: 'If 300 people live with you before the last place is empty, that is another {people300Tribute}. On the good way we managed it in every other run. If you are short of tribute, take Overgrowth first and then lightning for the creature. That one costs no mana, and it uses it by itself.',
       },
       tips: [
-        'Mana grows slowly. With sixteen worshippers at the altar you have enough again after every attack for one meteor or two bolts of lightning.',
+        'Mana grows slowly. With sixteen worshippers at the altar you have enough again after every attack for Overgrowth and often a bolt of lightning too.',
         'Miracles can also be cast by drawing their sign, if you have bought that. In a fight the bar is quicker.',
         'Villas belong in the east, pens and baths in the west. Whatever stands closest gets hit.',
       ],
       mistakes: [
         ['The catapult ignored', 'The most common reason why a town of ours went under. No swordsman left in sight, everyone breathes again, and then the baths fall down.'],
-        ['A meteor on your own people', 'It makes no distinction. If your swords are already at it, use lightning.'],
-        ['Mana for small change', 'A shower on the field may cost you the meteor. The rain for Umi is the exception.'],
+        ['Overgrowth on your own people', 'It makes no distinction. If your swords are already at it, use lightning.'],
+        ['Mana for small change', 'A shower on the field may cost you Overgrowth. The rain for Umi is the exception.'],
         ['Called everybody to the flag', 'Whoever has nothing to do runs to the flag, and once the wonder is finished that means twenty builders at a stroke. On the evil way it once left us with three, and for twenty minutes nothing got finished. Keep at least ten on the building sites, and if need be disband the platoon as soon as the boats are gone.'],
         ['Armed too late', 'Without forty swords by minute 41 we lost nearly every time.'],
       ],
