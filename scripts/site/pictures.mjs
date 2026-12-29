@@ -9,14 +9,14 @@ import { execFile, execFileSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import { LANGS, ROUTES } from '../../site/routes.js';
-import { FIGURES, MAPS, PRINTS, SCENES, SCREENS, SHEETS, STAGED } from '../../site/pictures.js';
+import { FIGURES, MAPS, PRINTS, SCENES, SCREENS, SHEETS, STAGED, SPLASH } from '../../site/pictures.js';
 import { SHOTS } from './screens.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), RAW = process.env.SITE_RAW || join(ROOT, 'shots/site'), args = process.argv.slice(2), raw = args.includes('--raw'), again = args.includes('--again'), wanted = args.filter((a) => !a.startsWith('--'));
 const take = (l) => l.filter((x) => !wanted.length || wanted.some((n) => x.name === n || (n.endsWith('*') && x.name.startsWith(n.slice(0, -1)))));
 mkdirSync(RAW, { recursive: true }); mkdirSync(join(ROOT, 'site/extras/paper'), { recursive: true });
 const save = (file, url) => { writeFileSync(join(RAW, `${file}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(file); };
-const figures = take(FIGURES), screens = take(SCREENS), maps = take(MAPS), draft = args.includes('--draft'), prints = wanted.length ? take(PRINTS()).map((s) => (draft ? { ...s, size: s.size.map((x) => x / 4) } : s)) : [], scenes = Object.values(Object.groupBy([...take([...SCENES, ...STAGED]), ...prints], (s) => `${s.land}${s.query ?? ''}`));
+const figures = take(FIGURES), screens = take(SCREENS), maps = take(MAPS), draft = args.includes('--draft'), prints = wanted.length ? take(PRINTS()).map((s) => (draft ? { ...s, size: s.size.map((x) => x / 4) } : s)) : [], scenes = Object.values(Object.groupBy([...take([...SCENES, ...STAGED, ...SPLASH]), ...prints], (s) => `${s.land}${s.query ?? ''}`));
 if (!again && (figures.length || scenes.length || screens.length)) {
   const port = Number(process.env.SITE_PORT) || 4195, server = await createServer({ root: ROOT, logLevel: 'error', cacheDir: join(tmpdir(), `site-pictures-vite-${port}`), server: { port, strictPort: true, watch: null, hmr: false, fs: { strict: false } } });
   await server.listen();

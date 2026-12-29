@@ -12,12 +12,12 @@ import { PICTURES, mail } from '../site/html.js';
 import { LANG_KEY, PAGES, play, render, GROUND, render404 } from '../site/shell.js';
 import common from '../site/text/common.js';
 import { SHOTS as HOME } from '../site/home/shots.js';
-import { STAGES, take } from '../site/home/take.js';
+import { take } from '../site/home/take.js';
 import { COUNT } from '../site/home/reel.js';
 import { SHOTS as REST } from '../site/shots.js';
 import { recognise, SIGNS } from '../src/game/signs.js';
-import { DEEDS, LIGHTS } from '../site/pages/home.js';
-import { FIGURES, MAPS, SCENES, SCREENS, SHEETS, STAGED } from '../site/pictures.js';
+import { DEEDS } from '../site/pages/home.js';
+import { FIGURES, MAPS, SCENES, SCREENS, SHEETS, SPLASH, STAGED } from '../site/pictures.js';
 
 const SHOTS = [...HOME, ...REST];
 /** Not in the repository: npm run site:papers makes them, before every publication */
@@ -69,7 +69,7 @@ describe('website', () => {
   });
   it('asks no other host for anything', () => {
     for (const [id, lang, html] of all({})) expect([...html.replaceAll(/<a class="out"[^>]*>/g, '').matchAll(/(?:src|href|srcset|content)="[^"]*\/\/[^"]*"/g)].map((m) => m[0]), `${id} ${lang}`).toEqual([]);
-    const css = readFileSync(`${ROOT}/site/site.css`, 'utf8').replaceAll('http://www.w3.org/2000/svg', '') + ['site/main.js', 'site/sky.js', 'site/home/home.js', 'site/base.css', 'site/bar.js', 'site/home/home.css', 'site/home/soul.js'].map((f) => readFileSync(`${ROOT}/${f}`, 'utf8')).join(''); expect(css).not.toMatch(/https?:/);
+    const css = readFileSync(`${ROOT}/site/site.css`, 'utf8').replaceAll('http://www.w3.org/2000/svg', '') + ['site/main.js', 'site/sky.js', 'site/home/home.js', 'site/base.css', 'site/bar.js', 'site/home/home.css', 'site/home/soul.js', 'site/deck/deck.css', 'site/deck/deck.js'].map((f) => readFileSync(`${ROOT}/${f}`, 'utf8')).join(''); expect(css).not.toMatch(/https?:/);
   });
   it('has headings in order, one h1, alt texts, and pictures that exist', () => {
     for (const [id, lang, html] of all(FULL)) {
@@ -80,8 +80,7 @@ describe('website', () => {
     }
   });
   it('makes all its pictures from the list', () => {
-    const made = [...SHEETS.flatMap((s) => s.one ? [s.name] : Object.keys(s.pair).map((k) => `${s.name}-${k}`)), ...FIGURES.flatMap((f) => (f.frames ? f.frames.map((_, i) => `${f.name}-${i}`) : [f.name])), ...SCREENS.map((s) => s.name), ...SHOTS.filter((s) => !s.film || s.melt).map((s) => s.name), ...[...SCENES, ...STAGED, ...MAPS].flatMap((s) => s.sides.map((k) => [s.name, k.side].filter(Boolean).join('-')))];
-    made.push('take-0', 'take-0-tall', ...STAGES.map((_, i) => `age-${i}`)); // out of the living page: scripts/site/take.mjs
+    const made = [...SHEETS.flatMap((s) => s.one ? [s.name] : Object.keys(s.pair).map((k) => `${s.name}-${k}`)), ...FIGURES.flatMap((f) => (f.frames ? f.frames.map((_, i) => `${f.name}-${i}`) : [f.name])), ...SCREENS.map((s) => s.name), ...SHOTS.filter((s) => !s.film || s.melt).map((s) => s.name), ...[...SCENES, ...STAGED, ...SPLASH, ...MAPS].flatMap((s) => s.sides.map((k) => [s.name, k.side].filter(Boolean).join('-')))];
     expect(Object.keys(PICTURES).sort()).toEqual(made.sort());
   });
   it('poses a moment for every staged picture, and none for nothing', () => {
@@ -96,17 +95,22 @@ describe('website', () => {
     const at = Array.from({ length: 11 }, (_, i) => take(i / 10)); at.reduce((a, b) => { expect(b.grow).toBeGreaterThanOrEqual(a.grow); return b; });
     expect(at[0].grow).toBe(0); expect(at[10]).toMatchObject({ grow: 1, soul: 1, close: 0 }); expect(Math.min(...at.map((a) => a.soul))).toBeLessThan(0.05); expect(Math.max(...at.map((a) => a.close))).toBeGreaterThan(0.85);
     for (let i = 1; i < 11; i++) expect(['grow', 'soul', 'close'].reduce((n, k) => n + Math.abs(at[i][k] - at[i - 1][k]), 0), `tenth ${i}`).toBeGreaterThan(0.15);
-    for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true); expect(existsSync(`${ROOT}/public/site/take.mp4`)).toBe(true);
+    for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true);
   });
   it('is light: the first view of the home page on a phone stays far below 700 kB, and the creature comes later', () => {
-    const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, hero = /<section class="hero slide"[^]*?<\/section>/.exec(html)[0], eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
-    expect(eager.map((s) => s.replace(/^.*(brand|site)\//, ''))).toEqual(['logo.svg', 'hero-1600.webp']); expect(hero).toContain('preload="none"');
-    const first = size('site/hero-tall-720.avif') + size('site/hero-tall.mp4') + size('brand/logo.svg') + ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0) + Buffer.byteLength(html); expect(first).toBeLessThan(700_000); expect(size('site/hero.mp4')).toBeLessThan(2_500_000);
-    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import { ACTS, FREE, take } from './take.js';"]); expect(js).toContain("import('./soul.js')");
+    const html = render('home', 'de', FULL), size = (f) => statSync(`${ROOT}/public/${f}`).size, eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*src="([^"]*)"/g)].map((m) => m[1]);
+    expect(eager.map((s) => s.replace(/^.*(brand|site)\//, ''))).toEqual(['logo.svg', 'p-hero-1920.webp']); expect(html).not.toMatch(/<video(?![^>]*preload="none")/);
+    const first = size('site/p-hero-3840.avif') + size('brand/logo.svg') + ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0) + Buffer.byteLength(html); expect(first).toBeLessThan(700_000);
+    const js = readFileSync(`${ROOT}/site/home/home.js`, 'utf8'); expect(js.match(/^import [^\n]*/gm)).toEqual(["import './home.css';", "import '../bar.js';", "import '../deck/deck.js';", "import { FREE } from './take.js';"]); expect(js).toContain("import('./soul.js')");
   });
-  it('lets every deed on the home page turn the soul, answered by one of the two, and one window stays lit', () => {
+  it('fills a monitor of 32 inches: every picture of a deck has 3840 points', () => {
+    for (const id of ['home', 'creatures', 'world']) { const deck = /<div class="deck">[^]*?\n<\/div>/.exec(render(id, 'de', FULL))[0], shots = [...deck.matchAll(/<div class="shot[^>]*><picture>[^]*?<\/picture>/g)].map((m) => m[0]); expect(shots.length, id).toBeGreaterThanOrEqual(8); for (const s of shots) expect(s, id).toMatch(/3840w/); }
+  });
+  it('turns the pages with less motion as well: only what glides asks for it, never whether there are pages', () => {
+    const css = readFileSync(`${ROOT}/site/deck/deck.css`, 'utf8'), js = readFileSync(`${ROOT}/site/deck/deck.js`, 'utf8'); expect(css).toMatch(/\.page \{[^}]*height: 100svh/); expect(css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)')).match(/^[^@]*@media[^{]*\{[^]*?\n\}/)[0]).not.toMatch(/height|position/); expect(js).toContain("if (calm.matches) { scrollTo({ top: y, behavior: 'instant' }); return; }");
+  });
+  it('lets every deed on the home page turn the soul, answered by one of the two', () => {
     const js = readFileSync(`${ROOT}/src/render/models/creature/hero/acts.js`, 'utf8'); for (const [name, [way, small, act, who, face]] of Object.entries(DEEDS)) { expect(Math.abs(way), name).toBeGreaterThan(0.1); for (const a of [small, act]) expect(js, a).toMatch(new RegExp(`\\b${a}\\b`)); expect(existsSync(`${ROOT}/public/site/${who}-${face}-256.webp`), name).toBe(true); }
-    for (const form of ['wide', 'tall']) { expect(LIGHTS[form].length, form).toBeGreaterThan(5); expect([...render('home', 'en', {}).matchAll(new RegExp(`<i class="${form}"[^>]* data-last`, 'g'))]).toHaveLength(1); }
   });
   it('is light on the other pages too: the first view on a phone stays below 600 kB, films and miracles come later', () => {
     const size = (f) => statSync(`${ROOT}/public/${f}`).size, fonts = ['besley', 'figtree'].reduce((n, f) => n + size(`fonts/${f}-latin-wght-normal.woff2`), 0);
@@ -116,8 +120,7 @@ describe('website', () => {
       const first = eager.map((p) => /type="image\/avif" srcset="([^"]*)"/.exec(p)[1].split(', ').map((s) => s.split(' ')).map(([f, w]) => [lands(id, lang, f), parseInt(w)])).map((l) => (l.find(([, w]) => w >= 1170) ?? l.at(-1))[0]).reduce((n, f) => n + size(f), 0);
       expect(first + fonts + size('brand/logo.svg') + Buffer.byteLength(html), `${id} ${lang}`).toBeLessThan(600_000);
     }
-    for (const n of ['grow', 'turn']) for (const form of ['', '-tall']) expect(size(`site/${n}${form}.mp4`), n + form).toBeLessThan(3_000_000);
-    const html = render('creatures', 'en', FULL); expect(html.match(/<video/g)).toHaveLength(2); expect(html).not.toMatch(/<video(?![^>]*preload="none")/); expect(render('how', 'en', FULL).match(/data-srcset=/g).length).toBeGreaterThanOrEqual(12);
+    expect(render('how', 'en', FULL).match(/data-srcset=/g).length).toBeGreaterThanOrEqual(12);
   });
   it('has nothing left of the line between good and evil, and one gold button in every first view at most', () => {
     const files = readdirSync(`${ROOT}/site`, { recursive: true }).filter((f) => /\.(js|css|md|html)$/.test(f)).map((f) => [f, readFileSync(`${ROOT}/site/${f}`, 'utf8')]); expect(files.length).toBeGreaterThan(40);
@@ -144,7 +147,7 @@ describe('website', () => {
     expect(step('en', { search: '?land=beach', browser: 'en' })).toEqual(['./play/?land=beach']); expect(step('en', { search: '?room=AB' })).toEqual(['./spielen/?room=AB']); expect(step('en', { search: '?room=AB', browser: 'en' })).toEqual(['./play/?room=AB']); expect(step('en', { search: '?lang=en&room=AB' })).toEqual(['./play/?lang=en&room=AB']);
   });
   it('is readable in light and in dark, with one set of colours for both, and gold only on the main button', () => {
-    const css = readFileSync(`${ROOT}/site/base.css`, 'utf8'), own = ['site.css', 'home/home.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''), set = (from) => { const at = css.indexOf(from); expect(at, from).toBeGreaterThan(0); return Object.fromEntries([...css.slice(at, css.indexOf('}', at)).matchAll(/--([\w-]+): (#[0-9a-f]{6})\b/g)].map((m) => [m[1], m[2]])); };
+    const css = readFileSync(`${ROOT}/site/base.css`, 'utf8'), own = ['site.css', 'home/home.css', 'deck/deck.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''), set = (from) => { const at = css.indexOf(from); expect(at, from).toBeGreaterThan(0); return Object.fromEntries([...css.slice(at, css.indexOf('}', at)).matchAll(/--([\w-]+): (#[0-9a-f]{6})\b/g)].map((m) => [m[1], m[2]])); };
     const light = set('--ground: #'), dark = set('@media (prefers-color-scheme: dark) { :root {'), fixed = set('--ink: #');
     const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -163,7 +166,7 @@ describe('website', () => {
     }
   });
   it('does not make the way longer because the window is larger', () => {
-    const css = ['site.css', 'home/home.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''); expect(css.match(/var\(--go\)/g).length).toBeGreaterThanOrEqual(6);
+    const css = ['site.css', 'home/home.css', 'deck/deck.css'].map((f) => readFileSync(`${ROOT}/site/${f}`, 'utf8')).join(''); 
     for (const [, on, high] of css.matchAll(/([^{}]*)\{(?:[^{}]*[\s;])?height: ([^;}]*)/g)) if (!on.includes(':not(.moves)')) /* there everything stands one below the other */ for (const [, n] of high.matchAll(/(\d+)[sl]?vh/g)) expect(Number(n), high).toBeLessThanOrEqual(100); // scenes that stay count in --go
   });
   it('moves something while the game is loaded, and only in ways the browser goes on with while the page is busy', () => {

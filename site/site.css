@@ -1,6 +1,7 @@
 /* The pages below the home page. Fonts, colours, the button, head and foot: base.css. No template: each page has one idea out of the game, and its styles stand together.
    Words on a picture stand where the picture is calm (site/shots.js leaves room for them), in ink on a bright sky, in cream on a night; there is no shade behind them. */
 @import './base.css';
+@import './deck/deck.css';
 
 /* ---- what several pages share */
 /* the first view is bright, so the head is written in ink */
@@ -16,56 +17,16 @@ h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); line-height: 1.08; } header > p, .sa
 .last > p:not(.acts) { max-width: 36em; margin: 0 auto; font-size: var(--lead); } .last .acts { justify-content: center; margin: 28px 0 clamp(48px, 6vw, 90px); }
 .play { white-space: nowrap; }
 
-/* ---- creatures: five animals in one meadow. They grow, then they take after you */
-.p-creatures { --top: #1d1f24; } .grow { height: calc(100vh + 240 * var(--go)); } .grow .stay { height: 100%; } .grow .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #9fc3df; color: #1d1f24; }
-.grow .views > *, .grow .views img, .grow video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; } .grow .views > picture:not(:first-child) img, .grow video { opacity: 0; } .grow .views > picture img { transition: opacity .5s; }
-.grow[data-step="1"] .views > picture:nth-of-type(2) img, .grow[data-step="2"] .views > picture:nth-of-type(3) img { opacity: 1; } .grow video.runs { opacity: 1; }
-.grow .say { position: absolute; inset: clamp(104px, 15vh, 160px) var(--side) auto; } .grow .say > div { grid-area: 1 / 1; opacity: 0; translate: 0 26px; transition: opacity .35s, translate .7s var(--soft); pointer-events: none; } .grow .say { display: grid; }
-.grow .say > .on { opacity: 1; translate: 0; transition-delay: .25s; } .grow .say :is(h1, h2) { font-size: clamp(2.6rem, 5.4vw, 6.4rem); max-width: 14em; } .grow .say p { margin-top: .8em; font-size: var(--lead); font-weight: 500; max-width: 30em; } .grow[data-said="2"] .pin { color: var(--cream); } .grow .views { position: absolute; inset: 0; filter: brightness(1.05); transition: filter .5s; } .grow[data-said="2"] .views { filter: brightness(.77); } .grow[data-said="1"] .views { filter: brightness(1.07); }
-html:has(.grow[data-said="2"]) .bar:not(.past) { color: var(--cream); }
+/* ---- creatures: below the pages that fill the window (deck/deck.css) */
 
-.one { overflow: hidden; } .one .say { display: grid; gap: 22px; align-content: start; } .one h2 { font-size: clamp(3rem, 8.4vw, 9rem); } .one .aside { margin-top: 6px; }
-.lion .shot, .wolf .shot, .ape .shot { height: max(620px, 100vh); } .lion .say, .wolf .say, .ape .say { --more: calc(2 * (var(--side) - var(--rim))); position: absolute; padding: var(--rim) var(--side); }
-.lion { color: #1d1f24; } .lion .say { left: 0; top: 0; max-width: calc(min(46em, 62vw) + var(--more)); }
-.wolf { color: var(--cream); } .wolf .shot img { filter: brightness(.9); } .wolf .say { right: 0; top: 4vh; max-width: calc(min(42em, 52vw) + var(--more)); }
-.cow .pin { display: grid; grid-template-columns: 1.55fr 1fr; align-items: end; padding: clamp(80px, 10vw, 160px) var(--side) 0 0; } .cow .shot { aspect-ratio: 16 / 11; } .cow .say { padding: 0 0 clamp(20px, 5vw, 80px) clamp(24px, 4vw, 72px); } 
-.tiger { padding-top: clamp(80px, 10vw, 160px); } .tiger .shot { height: min(68vh, 44vw); } .tiger .say { grid-template-columns: 1.1fr 1fr 1fr; gap: clamp(20px, 4vw, 70px); align-items: start; padding: clamp(28px, 3.4vw, 56px) var(--side) clamp(80px, 10vw, 160px); } .tiger .say > * { margin: 0; }
-.ape { color: #1d1f24; } .ape .say { left: 0; top: 0; max-width: calc(min(42em, 52vw) + var(--more)); }
 
-/* the meadow, lion and wolf fill the window and change like slides (base.css), where it is large enough for their words (main.js) */
-:is(.grow, .one) { --next: calc(64 * var(--go)); } .moves .one.slide { height: calc(100svh + var(--next)); } .moves .one.slide .shot { height: 100%; }
 
-.learn { display: grid; grid-template-columns: 1fr 1fr; background: var(--mist); } .learn .shot { position: sticky; top: 0; height: 100vh; } .learn .say { padding: clamp(80px, 14vh, 180px) var(--side) clamp(56px, 9vh, 110px) clamp(28px, 5vw, 90px); }
-.learn li { min-height: calc(34 * var(--go)); padding-top: calc(9 * var(--go)); } .learn li:last-child { min-height: 0; } .learn li h3 { font-size: clamp(1.9rem, 3.2vw, 3.2rem); } .learn li p { margin-top: .7em; font-size: var(--lead); max-width: 26em; }
-.jobs { padding: clamp(90px, 13vw, 210px) var(--side); } .jobs h2 { max-width: 13em; font-size: clamp(1.7rem, 3vw, 3rem); line-height: 1.08; } .jobs > p { max-width: 38em; font-size: var(--lead); margin-left: auto; }
-.jobs ul { font: 780 clamp(2.9rem, 10.4vw, 11rem)/.98 Besley, serif; letter-spacing: -.04em; margin: .5em 0 .55em; } .jobs li:nth-child(even) { text-align: right; } .jobs li:nth-child(3) { padding-left: 1.4em; }
 
-picture source { display: none; }
+/* ---- world: who lives there */
 
-/* ---- world: one voyage. Every land has the same horizon, so the sea never ends */
-.p-world { --top: #1d1f24; } .sail .pin { background: #7ea6c4; color: #1d1f24; overflow: hidden; } .sail ol { position: relative; }
-.js .sail.moves { height: calc(100vh + (var(--n) * 62 - 10) * var(--go)); } .js .sail.moves .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; } .js .sail.moves ol { position: absolute; inset: 0; }
-.sail li { position: relative; height: 100vh; } .sail li picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-.js .sail.moves li { position: absolute; inset: 0; visibility: hidden; } .js .sail.moves li.near { visibility: visible; }
-.js .sail.moves li picture img { inset: 0 -14vw; width: 128vw; max-width: none; transform: translateX(var(--x, 0)); -webkit-mask: linear-gradient(90deg, #0000, #0003 calc(var(--over, 0vw) * .22), #0008 calc(var(--over, 0vw) * .5), #000c calc(var(--over, 0vw) * .78), #000 calc(var(--over, 0vw) + .1px)); mask: linear-gradient(90deg, #0000, #0003 calc(var(--over, 0vw) * .22), #0008 calc(var(--over, 0vw) * .5), #000c calc(var(--over, 0vw) * .78), #000 calc(var(--over, 0vw) + .1px)); }
-.js .sail.moves li::before { content: ''; position: absolute; z-index: 1; left: -29vw; top: 30%; width: 96vw; height: 44%; opacity: var(--mist, 0); transform: translateX(var(--x, 0)); background: radial-gradient(44% 34% at 46% 62%, #f7f1e6e6, #f7f1e600), radial-gradient(34% 26% at 64% 74%, #f7f1e6cc, #f7f1e600), radial-gradient(28% 24% at 30% 74%, #f7f1e6b3, #f7f1e600), radial-gradient(26% 34% at 54% 40%, #f7f1e699, #f7f1e600); pointer-events: none; } .sail li > div { z-index: 2; }
-.sail header { position: absolute; z-index: 2; left: var(--side); right: var(--side); top: clamp(104px, 15vh, 160px); transition: opacity .4s; } .sail header h1 { font-size: clamp(2.6rem, 5vw, 6.2rem); } .sail header p { margin-top: .7em; font-size: var(--lead); font-weight: 500; max-width: 30em; }
-.sail li > div { position: absolute; left: var(--side); right: var(--side); top: clamp(104px, 15vh, 160px); } .sail li h2 { font-size: clamp(2.6rem, 6.6vw, 7.4rem); } .sail li h2 span { font-size: .4em; vertical-align: .95em; letter-spacing: 0; opacity: .8; } .sail li p { font-size: var(--lead); font-weight: 500; max-width: 26em; margin-top: .7em; }
-.js .sail.moves li > div { opacity: 0; transition: opacity .35s; } .js .sail.moves li.on > div { opacity: 1; } .js .sail.moves.off header { opacity: 0; } .js .sail.moves:not(.off) li > div, .js .sail.end li > div { opacity: 0; }
-.sail:not(.moves) li:first-child > div { top: auto; bottom: clamp(40px, 8vh, 90px); color: var(--cream); } .sail nav { display: none; } .js .sail.moves nav { position: absolute; z-index: 2; left: var(--side); right: var(--side); bottom: 14px; display: flex; } .sail nav a { flex: 1; height: 44px; display: grid; align-items: center; } .sail nav a::before { content: ''; height: 3px; background: #1d1f2440; transition: background .3s; } .sail nav a.on::before { background: #1d1f24; }
-
-.gods { padding: clamp(90px, 12vw, 190px) 0 clamp(40px, 6vw, 90px); overflow: hidden; } .gods header { padding: 0 var(--side); } .gods header h2 { max-width: 10em; } .gods header p { margin-top: 1.2em; }
-.gods > div { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(20px, 5vw, 90px); padding-right: var(--side); margin-top: clamp(30px, 4vw, 70px); } .gods > div img { width: 100%; height: auto; } .gods > .ioshi { grid-template-columns: 1fr 1.25fr; padding: 0 0 0 var(--side); } .gods > .ioshi picture img { order: 2; } .gods > div:not(.ioshi) img { translate: -4% 0; } .gods > .ioshi img { translate: 4% 0; }
-.gods h3 { font-size: clamp(3rem, 7vw, 7.6rem); } .gods div p { font-size: var(--lead); margin-top: .8em; max-width: 24em; }
-.folk { background: var(--mist); padding: clamp(80px, 10vw, 160px) var(--side); } .folk h2 { max-width: 11em; } .folk ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(16px, 2.4vw, 40px); margin-top: clamp(40px, 6vw, 90px); } .folk img { width: 122%; max-width: none; height: auto; aspect-ratio: 900 / 737; object-fit: contain; object-position: 50% 100%; margin: 0 -11%; } .folk h3 { margin-top: .9em; padding-top: .8em; border-top: 2px solid var(--text); } .folk p { margin-top: .6em; }
-.build { display: grid; grid-template-columns: 1fr 1.7fr; gap: clamp(28px, 5vw, 90px); align-items: center; padding: clamp(90px, 12vw, 190px) 0 clamp(90px, 12vw, 190px) var(--side); overflow: hidden; } .build .say { display: grid; gap: 18px; } .build .note { font-size: 1rem; color: var(--muted); } .build .acts { margin-top: 12px; } .screen img { width: 100%; height: auto; border-radius: 10px 0 0 10px; }
+.screen img { width: 100%; height: auto; }
 
 /* ---- how to play: four deeds, then the sky as a sheet of paper */
-.deeds li { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 0 20px; margin-bottom: clamp(60px, 8vw, 130px); } .deeds h2 { font-size: clamp(2.4rem, 5.6vw, 6rem); } .deeds .say { display: grid; gap: 1em; } .deeds .shot { overflow: hidden; }
-.deeds .lift { position: relative; display: block; color: #1d1f24; } .deeds .lift .shot { height: min(100vh, 60vw); } .deeds .lift .say { position: absolute; left: var(--side); top: clamp(28px, 6vw, 100px); max-width: 44vw; }
-.deeds .give .shot { grid-column: 6 / -1; aspect-ratio: 4 / 3; } .deeds .give .say { grid-column: 1 / 6; grid-row: 1; padding-left: var(--side); padding-bottom: 4vw; }
-.deeds .eat .shot { grid-column: 1 / 8; aspect-ratio: 1.1; } .deeds .eat .say { grid-column: 8 / -1; padding: 0 var(--side) 0 clamp(10px, 2vw, 40px); align-self: center; }
-.deeds .pray { position: relative; display: block; color: #1d1f24; margin-bottom: 0; } .deeds .pray .shot { height: min(100vh, 60vw); } .deeds .pray .say { position: absolute; right: var(--side); top: clamp(28px, 6vw, 100px); max-width: 40vw; }
 .sky { padding-top: clamp(80px, 10vw, 160px); } .sky .field { position: relative; height: max(640px, 92vh); overflow: hidden; color: #1d1f24; background: #9fc3df; margin-top: clamp(30px, 4vw, 60px); } .sky .views, .sky .views img, .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .sky .views > :not(:first-child) img { opacity: 0; transition: opacity .8s; } .sky .views > .on img { opacity: 1; }
 .sky canvas { touch-action: none; cursor: crosshair; } .sky .say { padding: 0 var(--side); } .sky .say p { margin-top: 1em; font-size: var(--lead); }
 .sky .echo { position: absolute; left: var(--side); bottom: 150px; width: fit-content; max-width: calc(100% - 2 * var(--side)); padding: .5em .8em .55em; border-radius: 8px; background: #fbf9f3; font: 760 clamp(1.25rem, 2.3vw, 2.3rem)/1.15 Besley, serif; letter-spacing: -.02em; opacity: 0; translate: 0 12px; transition: opacity .4s, translate .5s var(--soft); pointer-events: none; } .sky.busy .echo:not(:empty) { opacity: 1; translate: 0; }
@@ -115,14 +76,12 @@ html:not(.js) .sky :is(canvas, .echo) { display: none; } html:not(.js) .sky butt
 .quiet { padding: 0 var(--side) clamp(80px, 10vw, 160px); } .quiet section { display: grid; grid-template-columns: 1fr 1.7fr; gap: 14px clamp(28px, 6vw, 110px); padding: clamp(26px, 3.4vw, 52px) 0; border-top: 1px solid var(--line); } .quiet h2 { font-size: clamp(1.5rem, 2.5vw, 2.4rem); line-height: 1.06; } .quiet section p, .quiet li, address { font-size: 1.12rem; max-width: 40em; font-style: normal; } .quiet div > * + * { margin-top: .9em; } .quiet li { padding: 8px 0 8px 1.3em; text-indent: -1.3em; } .quiet li::before { content: '·'; display: inline-block; width: 1.3em; text-indent: 0; font-weight: 900; } :is(.p-privacy, .p-legal) .title h1 { font-size: clamp(2.8rem, 7.2vw, 7.8rem); }
 
 /* ---- narrower windows */
-@media (max-width: 1100px) { .tiger .say { grid-template-columns: 1fr 1fr; } .tiger h2 { grid-column: 1 / -1; } .sky .signs { grid-template-columns: repeat(6, 1fr); } }
+@media (max-width: 1100px) {   .sky .signs { grid-template-columns: repeat(6, 1fr); } }
 @media (max-width: 860px) {
-  .cow .pin, .learn, .gods > div, .gods > .ioshi, .build, .faq, .teams, .table li, .shelf, .use, .tell, .quiet section, .ways2 > div, .room .cols { grid-template-columns: 1fr; } .tiger .say { grid-template-columns: 1fr; }
-  .title, .post header { padding-top: 130px; } .deeds li { display: block; } .deeds li .shot, .deeds .lift .shot, .deeds .pray .shot { height: auto; aspect-ratio: 4 / 5; } .deeds .say, .deeds .lift .say, .deeds .pray .say, .deeds .give .say, .deeds .eat .say { position: static; max-width: none; padding: 26px var(--side) 0; color: var(--text); }
-  .lion .shot, .wolf .shot, .ape .shot { height: 100vh; height: 100svh; } .lion .say, .wolf .say, .ape .say { max-width: none; right: 0; left: 0; top: 0; padding: 60px var(--side); gap: 16px; }
-  .cow .pin { padding: 0; } .cow .shot { aspect-ratio: 1; } .cow .say, .tiger .say { padding: 26px var(--side) 80px; } .tiger { padding: 0; } .tiger .shot { height: 70vw; }
-  .learn .shot { height: 62svh; z-index: 0; } .learn .say { position: relative; background: var(--mist); } .learn li { min-height: 0; padding-top: 44px; }
-  .gods > div, .gods > .ioshi { padding: 0 var(--side); margin-top: 50px; } .gods > div:not(.ioshi) img, .gods > .ioshi img { translate: 0; width: 108%; margin-left: -4%; max-width: none; } .gods > .ioshi picture img { order: -1; } .folk ul { grid-template-columns: 1fr 1fr; gap: 44px 20px; } .build { padding-right: var(--side); } .screen img { border-radius: 10px; }
+  .faq, .teams, .table li, .shelf, .use, .tell, .quiet section, .ways2 > div, .room .cols { grid-template-columns: 1fr; }
+  .title, .post header { padding-top: 130px; }
+
+  .screen img { border-radius: 10px; }
   .sky .signs { grid-template-columns: repeat(3, 1fr); bottom: 16px; } .sky button { min-height: 84px; padding: 9px 6px; font-size: .92rem; } .sky button svg { height: 40px; } .sky .echo { right: auto; bottom: 212px; }
   .keys .cols { grid-template-columns: 1fr; } .keys .board dl { columns: 1; } .greet ul { grid-template-columns: repeat(3, 1fr); gap: 34px 14px; } .greet svg { width: 84px; } .teams svg { width: 180px; }
   .posts { display: block; } .posts li + li { margin-top: 54px; } .stand { position: relative; top: 0; order: -1; height: 104vw; margin-bottom: 20px; } .case { --h: 80vw; } .shelf { padding-top: 90px; } .shelf li { grid-template-columns: 1fr; } .shelf .load { grid-row: auto; grid-column: 1; justify-self: start; margin-top: 8px; }
@@ -130,21 +89,18 @@ html:not(.js) .sky :is(canvas, .echo) { display: none; } html:not(.js) .sky butt
   .compare table { min-width: 0; } .compare :is(table, tbody, tr, th, td) { display: block; } .compare thead { display: none; } .compare tr { border-top: 1px solid var(--line); padding: 14px 0; } .compare :is(th, td) { border: 0; padding: 3px 0; } .compare td::before { content: attr(data-of) ': '; font-weight: 700; color: var(--muted); }
 }
 /* without films and pinned scenes everything stands one below the other */
-html:not(.moves) .grow { height: auto; } html:not(.moves) .grow .pin { position: relative; height: 300vh; } html:not(.moves) .grow .views > picture:not(:first-child) img { opacity: 1; } html:not(.moves) .grow .views > picture img { height: 100vh; } html:not(.moves) .grow .views > picture:nth-of-type(2) img { top: 100vh; } html:not(.moves) .grow .views > picture:nth-of-type(3) img { top: 200vh; filter: brightness(.86); } html:not(.moves) .grow video { display: none; } html:not(.moves) .grow .say { inset: 0 var(--side); } html:not(.moves) .grow .say > div { position: absolute; top: clamp(104px, 15vh, 160px); opacity: 1; translate: 0; } html:not(.moves) .grow .say > div:nth-child(2) { top: calc(100vh + clamp(60px, 10vh, 110px)); } html:not(.moves) .grow .say > div:nth-child(3) { top: calc(200vh + clamp(60px, 10vh, 110px)); color: var(--cream); }
+
 @media (forced-colors: active) { .plate, .load, .sky button { border: 2px solid; } }
 /* two pictures sit a little lower in wide windows, so that the words have the sky to themselves */
-@media (min-aspect-ratio: 1/1) { .sail #lindra, .four { overflow: hidden; } .sail #lindra picture img, .four .shot img { height: 116%; } }
+@media (min-aspect-ratio: 1/1) { .four { overflow: hidden; } .four .shot img { height: 116%; } }
 .room .screen img { border-radius: 21px; } @media (max-width: 860px) { .room .screen img { border-radius: 14px; } }
-@media (max-width: 360px) { .jobs li:nth-child(3) { padding: 0; } .sail header h1 { font-size: 2.3rem; } .sail header { top: 92px; } .sail li picture img { height: 124%; } .lion .shot, .wolf .shot, .ape .shot { height: max(100svh, 920px); } .keys dl > div { gap: 12px; } .keys dt { white-space: normal; } .four { overflow: hidden; } .four .shot img { height: 128%; } .room .code { font-size: 2rem; } }
+@media (max-width: 360px) { .keys dl > div { gap: 12px; } .keys dt { white-space: normal; } .four { overflow: hidden; } .four .shot img { height: 128%; } .room .code { font-size: 2rem; } }
 /* low, wide windows: the land goes down, the words go up */
-@media (min-aspect-ratio: 8/5) and (max-height: 860px) { .sail li picture img { object-position: 50% 14%; } .sail header, .sail li > div { top: 96px; } .sail header h1 { font-size: clamp(2.4rem, 4.4vw, 5rem); } .grow .say { top: 96px; } .grow .say :is(h1, h2) { font-size: clamp(2.2rem, 4.2vw, 5rem); max-width: none; } .grow .say p { max-width: 24em; } }
 
 /* ---- very wide windows (32 inches): the words keep the width they have on 24 inches (--side); what stood one below the other moves side by side, and no picture between the words is higher than the window */
 @media (min-width: 2100px) {
-  .grow .say p { max-width: none; } :is(.lion, .wolf, .ape) .shot { height: min(100vh, 44vw); }
-  .deeds .give .shot, .deeds .eat .shot { aspect-ratio: 16 / 9; } .deeds :is(.lift, .pray) .shot, .sky .field { height: min(92vh, 42vw); }
-  .gods > div, .gods > .ioshi { padding: 0 var(--side); grid-template-columns: 1fr 1fr; margin-top: 0; } .gods > div:first-of-type { margin-top: 40px; } .gods > .ioshi { grid-template-columns: 1fr 1fr; } .gods > div img { max-height: 560px; object-fit: contain; }
-  .build { padding-right: var(--side); } .build .screen img { border-radius: 10px; }
+
+  .sky .field { height: min(92vh, 42vw); }
   .room { display: grid; grid-template-columns: 1fr auto; gap: 0 clamp(28px, 4vw, 110px); } .room > :is(h2, .code, .note) { grid-column: 1 / -1; } .room .cols { grid-template-columns: 1fr; align-content: start; } .room .screen img { width: auto; height: min(72vh, 860px); margin-top: clamp(36px, 5vw, 80px); }
   .posts li:first-child { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto 1fr; } .posts li:first-child img { grid-row: 1 / 4; } .posts li:first-child .when { margin-top: 0; } .posts li:first-child h2 { font-size: clamp(1.8rem, 3.2vw, 3.6rem); }
   .walls .evening { grid-column: 1 / 8; } .walls .sea { grid-column: 8 / -1; } .walls .five { grid-column: 6 / -1; grid-row: 3; } .walls .wonder { grid-column: 1 / 6; grid-row: 3; align-self: end; }

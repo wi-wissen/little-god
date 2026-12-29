@@ -22,9 +22,3 @@ export function take(k) {
 }
 /** From here on the visitor's own deeds count */
 export const FREE = 0.94;
-/** Few words, each for its stretch of the way: [key of the text, from, to] */
-export const LINES = [['h', 0, 0.08], ['grows', 0.09, 0.2], ['up', 0.21, 0.35], ['throw', 0.4, 0.465], ['sheep', 0.47, 0.535], ['war', 0.54, 0.615], ['bad', 0.645, 0.735], ['heal', 0.76, 0.81], ['guests', 0.815, 0.865], ['pet', 0.87, 0.93], ['you', 0.955, 1]];
-/** What he does when the scroll passes here, on the way down: [scroll, act] */
-export const ACTS = [[0.985, 'happy']];
-/** Stages shown one beside the other where nothing may move */
-export const STAGES = [0, 0.16, 0.33, 0.49, 0.6, 0.7];

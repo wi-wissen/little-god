@@ -4,28 +4,18 @@
 @font-face { font-family: Figtree; src: url('/fonts/figtree-latin-wght-normal.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
 :root { color-scheme: light dark; --ink: #1d1f24; --cream: #fdf8ec; --gold: #eeb34a; --night: #0e1118;
   --ground: #fbf9f3; --mist: #f1ebdd; --plate: #e6e0d1; --text: #1d1f24; --muted: #565b64; --line: #1d1f2426;
-  --rim: clamp(20px, 5.2vw, 88px); --side: max(var(--rim), 50vw - 872px); /* in a very wide window the words stay together in the middle, pictures still fill it */
-  --go: min(1svh, max(6px, 20px - 1svh)); /* one hundredth of the way through a scene that stays: with the window up to 1000 px of height, then less, for a turn of the wheel is not longer on a large monitor */
+  --rim: clamp(20px, 5.2vw, 88px); --side: max(var(--rim), 50vw - 54.5rem); /* in a very wide window the words stay together in the middle, pictures still fill it */
   --hover: brightness(.94); --press: brightness(.87); --plate-hover: var(--hover); --huge: clamp(3.1rem, 9vw, 9.4rem); --big: clamp(2.35rem, 5.4vw, 5.4rem); --lead: clamp(1.1rem, 1.45vw, 1.42rem); --soft: cubic-bezier(.2, .7, .2, 1); }
 @media (prefers-color-scheme: dark) { :root { --ground: #14161b; --mist: #1d2027; --plate: #30343d; --text: #fdf8ec; --muted: #b4b8bf; --line: #fdf8ec2b; --plate-hover: brightness(1.16); } }
 *, ::before, ::after { box-sizing: border-box; }
-html { background: var(--ground); scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+html { font-size: max(100%, min(.78vw, 1.5vh)); /* on a large monitor everything grows with the window, up to 24 inches it stays as the browser wants it */ background: var(--ground); scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--text); font: 400 1.0625rem/1.55 Figtree, 'Trebuchet MS', sans-serif; text-rendering: optimizeLegibility; }
 h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; } ol, ul { list-style: none; }
 h1, h2, h3 { font-family: Besley, Georgia, serif; font-weight: 780; letter-spacing: -.028em; line-height: .98; text-wrap: balance; }
 h2 { font-size: var(--big); } p { text-wrap: pretty; } a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
-img, video { display: block; } picture { display: contents; }
+img, video { display: block; } picture { display: contents; } picture source { display: none; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 50; padding: 12px 18px; background: var(--ink); color: var(--cream); } .skip:focus { top: 12px; }
-
-/* scenes that fill the window change like slides: the next one waits below, comes up over the one that stays, and lies still. So a window never rests on two halves of pictures (bar.js: arrived).
-   A scene is section.slide > .stay > .pin; it lasts as long as the section is higher than the window. .stay reaches further down, so that the old picture does not move while it is covered: one window, but never
-   beyond the end of the next scene, or it would look out below it. --next: how long the next scene stays, to be given for every scene that is followed by one.
-   The last two pixels of a section still belong to it. --low: what the bar of a phone hides at the bottom */
-:root { --low: calc(100lvh - 100svh); --turn: .75s cubic-bezier(.3, .1, .1, 1); }
-.moves .slide { position: relative; overflow: visible; background: none; pointer-events: none; } .moves .slide > .stay { position: absolute; inset: 0 0 auto; height: 100%; } .moves .slide:has(+ .slide) > .stay { height: calc(100% + min(100lvh, var(--next))); }
-.moves .slide > .stay > .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0; overflow: hidden; pointer-events: auto; }
-.moves .slide + .slide { margin-top: calc(2px - 100svh); } .moves .slide + .slide > .stay > .pin { transform: translateY(100%); visibility: hidden; transition: transform var(--turn), visibility 0s .75s; } .moves .slide + .slide.arrived > .stay > .pin { transform: none; visibility: visible; transition-delay: 0s; } .moves .slide + .slide.over > .stay > .pin { transition: none; }
 
 /* the one button. Every button is one flat shape in one colour, as in the game: no shadow, no gloss, no frame (tests/site.test.js) */
 .play { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; min-width: 216px; padding: 0 40px; border-radius: 8px; background: var(--gold); color: var(--ink); font: 760 1.35rem/1 Figtree, sans-serif; text-decoration: none; transition: transform .35s var(--soft), filter .12s; }

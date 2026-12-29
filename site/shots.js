@@ -11,13 +11,12 @@ const MEADOW = { ...VILLAGE, rel: [-33, 25], level: 1, day: 0.16 };
 const LINE = [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], HEAP = [[-1.18, -0.35], [-0.58, 0.5], [0, -0.35], [0.56, 0.5], [1.2, -0.5]];
 const five = (places, small, large, grow = 0, growTo) => KINDS.map((kind, i) => { const [x, z] = places[i], at = (k) => [x * k, 0, z * k], from = at(grow ? large : small); return { kind, grow, at: from, turn: -x * 0.1, look: [x * 0.4, 1.2, 60], ...(growTo === undefined ? {} : { growTo, atEnd: at(large) }) }; });
 const NEAR = { fov: 36, from: [0, 1.1, 10], to: [0, 2.1, 0] }, FAR = { fov: 50, from: [0, 1.3, 30], to: [0, 8.6, 0] }, NEAR_TALL = { fov: 54, from: [0, 1.2, 14.4], to: [0, 4, 0] }, FAR_TALL = { fov: 60, from: [0, 1.4, 48], to: [0, 15, 0] };
-const lead = (a, b) => ({ fov: a.fov, fovEnd: b.fov, from: a.from, fromEnd: b.from, to: a.to, toEnd: b.to }), FILM = { fps: 24, size: [1600, 900], crf: 27 }, FILM_TALL = { ...FILM, size: [720, 1280], crf: 28 };
 const CUBS = five(LINE, 1.9, 7), CUBS_TALL = five(HEAP, 2.1, 7.4), BIG = five(LINE, 1.9, 7, 1), BIG_TALL = five(HEAP, 2.1, 7.4, 1);
 const CREATURES = [
   ...both({ ...MEADOW, ...NEAR, name: 'cubs', beasts: CUBS, tall: { ...NEAR_TALL, beasts: CUBS_TALL } }),
-  { ...MEADOW, ...FILM, ...lead(NEAR, FAR), name: 'grow', arc: 4, film: 84, beasts: five(LINE, 1.9, 7, 0, 1) }, { ...MEADOW, ...FILM_TALL, ...lead(NEAR_TALL, FAR_TALL), name: 'grow-tall', arc: 4, film: 84, beasts: five(HEAP, 2.1, 7.4, 0, 1) },
+  // the same three upright for the pages that fill a phone (site/deck/): the animals in the upper half, the words below them
+  { ...MEADOW, ...UPRIGHT, name: 'p-cubs-tall', fov: 54, from: [0, 1.2, 12.5], to: [0, -0.9, 0], beasts: CUBS_TALL }, { ...MEADOW, ...UPRIGHT, name: 'p-five-tall', fov: 60, from: [0, 1.4, 42], to: [0, -2.6, 0], beasts: BIG_TALL }, { ...MEADOW, ...UPRIGHT, name: 'p-spoiled-tall', soul: 0, fov: 60, from: [0, 1.4, 42], to: [0, -2.6, 0], beasts: BIG_TALL },
   ...both({ ...MEADOW, ...FAR, name: 'giants', beasts: BIG, tall: { ...FAR_TALL, beasts: BIG_TALL } }),
-  { ...MEADOW, ...FILM, ...FAR, name: 'turn', film: 84, goodTo: 0, beasts: BIG }, { ...MEADOW, ...FILM_TALL, ...FAR_TALL, name: 'turn-tall', film: 84, goodTo: 0, beasts: BIG_TALL },
   ...both({ ...MEADOW, ...FAR, name: 'spoiled', soul: 0, beasts: BIG, tall: { ...FAR_TALL, beasts: BIG_TALL } }),
 ];
 

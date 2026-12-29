@@ -76,7 +76,7 @@ def write(name, im, job, pin=None):
         if job.get('thin'):
             continue
         i.save(OUT / f'{name}-{w}.webp', quality=job.get('quality', 58) + 14, method=6, **({'alpha_quality': 80} if clear else {}))
-    thin = min(1000, widths[-1]) if job.get('thin') and not job.get('paper') else 0  # one WebP of middle size is enough for the few browsers without AVIF, none for the issue on paper
+    thin = (job['thin'] if job['thin'] > 1 else min(1000, widths[-1])) if job.get('thin') and not job.get('paper') else 0  # one WebP of middle size is enough for the few browsers without AVIF, none for the issue on paper
     if thin:
         i = im if thin == im.width else im.resize((thin, round(im.height * thin / im.width)), Image.LANCZOS)
         i.save(OUT / f'{name}-{thin}.webp', quality=job.get('quality', 58) + 14, method=6)

@@ -93,9 +93,11 @@ function live(dt) {
   for (const q of folk) { const { p, f } = q; q.t += dt; const at = place(f.at), eye = f.look ? place(f.look).sub(at).applyAxisAngle(new T.Vector3(0, 1, 0), -(f.turn ?? 0)) : new T.Vector3(0, p.height * 0.9, 4); p.object.position.set(0, 0, 0); p.object.rotation.set(0, 0, 0); p.pose(q.t, { look: eye, ...(f.act ? doing(f.act, p, q.t, (f.good ?? s.good) > 0.5) : stand(f.id, p, f.good ?? s.good)), look: eye, ...(f.mood ? { mood: f.mood } : {}) }); p.object.position.copy(at); p.object.rotation.set(f.tip ?? 0, f.turn ?? 0, 0, 'YXZ'); }
 }
 function shot() { const { world } = now.g; if (now.s.calm) world.scene.traverse((o) => { const m = /** @type {any} */ (o); if (m.isPoints || m.geometry?.attributes?.iFlake) o.visible = false; }); if (world.finish) world.finish.render(now.cam, world); else world.renderer.render(world.scene, now.cam); /* with the finish of the game: without it everything see-through is black */ return world.renderer.domElement.toDataURL('image/jpeg', 0.95); }
+/** The same moment once more with more points, for a still picture on a large monitor */
+export function large([w, h], [W, H]) { const { world } = now.g; world.resize(w, h); now.cam.aspect = w / h; view(now.k ?? 0); const url = shot(); world.resize(W, H); return url; }
 /** Next picture of a film: 1 / fps later. `step`: the land goes on living */
 export function frame(k, dt = 1 / 24, step = true) {
-  const { g, beasts, hand } = now, { world, sim } = g; view(k);
+  const { g, beasts, hand } = now, { world, sim } = g; now.k = k; view(k);
   now.steps += dt * 10; while (step && now.steps >= 1) { sim.step(); world.stepped(); now.steps -= 1; }
   now.t += dt; for (const { c, b } of beasts) { if (b.after <= now.t && b.after > now.t - dt) c.play(b.act); c.update(dt); } live(dt); hand?.update(dt); if (now.s.dayTo) { const to = Math.round((now.s.day + (now.s.dayTo - now.s.day) * soft(k)) * DAY), ahead = (to - (sim.tick % DAY) + DAY) % DAY; if (ahead < DAY / 2) sim.tick += ahead; } world.lay(dt, step ? now.steps : 1); view(k); return shot();
 }
