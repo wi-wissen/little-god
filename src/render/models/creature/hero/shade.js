@@ -32,7 +32,36 @@ const flat = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <nor
 /** Light through the tips of the fur at the edge, as in the drawings */
 const RIM = `float rim=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);`;
 /** Only species with `wicked.build`: every bone has its own share of dark wet fur and of thickness, in heights. The front of the trunk (chest, belly) and the muzzle stay as light as drawn. */
-const BUILD = 'varying float vInk;uniform vec2 uBuild[29];uniform vec4 uCoal;uniform float uBadB,uSizeB;void build(inout vec3 p,vec3 n){vec2 s=vec2(0.);float trunk=0.,head=0.;for(int i=0;i<4;i++){int b=int(skinIndex[i]+.5);s+=uBuild[b]*skinWeight[i];if(b<5)trunk+=skinWeight[i];if(b==4)head+=skinWeight[i];}float front=trunk*smoothstep(.05,.6,dot(n,vec3(0.,-.55,.83)));float brow=head*smoothstep(uBall[0].w*.4,uBall[0].w*1.5,p.y-uBall[0].y);/* the forehead is the darkest */vInk=(s.x*(1.-front*(1.-.85*brow))+brow*1.15)*uBadB;p+=n*s.y*uCoal.w*uSizeB;}\n', COAL = 'varying float vInk;uniform vec4 uCoal;vec3 coal(vec3 c,float ink){float l=dot(c,vec3(.33));return mix(c,uCoal.rgb*(.25+2.*l/(l+.13))*(1.-.45*clamp(ink-.95,0.,1.)),min(ink,1.));}\n';
+const BUILD = `
+varying float vInk;
+uniform vec2 uBuild[29];
+uniform vec4 uCoal;
+uniform float uBadB, uSizeB, uMask, uBelly;
+void build(inout vec3 p, vec3 n) {
+  vec2 s=vec2(0.);
+  float trunk=0., head=0., belly=0.;
+  for(int i=0; i<4; i++) {
+    int b=int(skinIndex[i]+.5);
+    s+=uBuild[b]*skinWeight[i];
+    if(b<2) belly+=skinWeight[i];
+    if(b<5) trunk+=skinWeight[i];
+    if(b==4) head+=skinWeight[i];
+  }
+  float front=trunk*smoothstep(.05,.6,dot(n,vec3(0.,-.55,.83)));
+  float brow=head*smoothstep(uBall[0].w*.4,uBall[0].w*1.5,p.y-uBall[0].y);
+  // On the panda the dark patches sweep up from the eyes, leaving the forehead white.
+  if(uMask>0.) {
+    vec3 d=(vec3(abs(p.x),p.yz)-uBall[0].xyz)/uBall[0].w;
+    float wing=abs(d.y-.48*d.x-.06)-max(0.,1.02-.33*d.x);
+    brow=head*uMask*smoothstep(-1.35,-.65,d.x)*(1.-smoothstep(1.95,2.7,d.x))
+      *smoothstep(-1.45,-.5,d.z)*(1.-smoothstep(-.1,.24,wing));
+  }
+  vInk=(s.x*(1.-front*(1.-.85*brow))+brow*1.15)*uBadB;
+  // Pelvis and lower spine fill out as he stands up. Leave the legs free to bend.
+  p+=n*vec3(1.,.52,.8)*belly*uBelly*smoothstep(6.5,12.,uSizeB)*uSizeB;
+  p+=n*s.y*uCoal.w*uSizeB;
+}
+`, COAL = 'varying float vInk;uniform vec4 uCoal;vec3 coal(vec3 c,float ink){float l=dot(c,vec3(.33));return mix(c,uCoal.rgb*(.25+2.*l/(l+.13))*(1.-.45*clamp(ink-.95,0.,1.)),min(ink,1.));}\n';
 const make = (U, key, o, vertex, begin, fragment, colour, more = (s) => s) => { const m = new T.MeshStandardMaterial({ roughness: 0.88, ...o }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = FACE + vertex + s.vertexShader.replace('#include <skinning_pars_vertex>', `#include <skinning_pars_vertex>\n${SEEN}`).replace('#include <begin_vertex>', begin).replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed.y=max(transformed.y,uSize*(.003+.002*fract(position.x*91.+position.z*57.)));/* nothing sinks into the ground */'); s.fragmentShader = NOISE + GRADE + fragment + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${colour}`); more(s); if (U.uBuild && key !== 'lid') { s.vertexShader = s.vertexShader.replace(FACE, () => FACE + BUILD).replace('#include <skinning_vertex>', 'build(transformed,normalize(normal));\n#include <skinning_vertex>'); s.fragmentShader = COAL + s.fragmentShader.replace('#include <lights_physical_fragment>', 'diffuseColor.rgb=coal(diffuseColor.rgb,vInk);' + (key.startsWith('coat') ? 'diffuseColor.rgb*=mix(1.,.45+1.1*r*r+.35*clmp,min(vInk,1.));/* wet strands */' : '') + '\n#include <lights_physical_fragment>'); } if (U.uGlow && s.fragmentShader.includes('uA,uB')) glowing(s); }; m.customProgramCacheKey = () => `lg-hero-${key}${U.uGlow ? '-glow' : ''}${U.uBuild ? '-build' : ''}`; return m; };
 /** Only species with `wicked.glow`: cracks of light in skin and fur, drawn into the alpha of the picture (half = dark) */
 const GLOW = 'uniform float uGlow;uniform vec3 uLava;uniform vec4 uFold;\n', glowing = (s) => { s.fragmentShader = GLOW + s.fragmentShader.replace('#include <lights_physical_fragment>', '{vec3 f=(vH-uFold.xyz)/uFold.w;float ax=abs(f.x),fo=smoothstep(.5,1.,sin((f.y-ax*.75)*12.))*exp(-ax*ax*7.)*smoothstep(-1.2,-.8,f.y)*smoothstep(.35,.05,f.y)+smoothstep(.1,.02,abs(ax-.2-.12*f.y))*smoothstep(.05,.3,f.y)*smoothstep(1.1,.7,f.y);if(f.z>-1.1)diffuseColor.rgb*=1.-.62*fo*uBad*smoothstep(.3,.9,uGlow);}\n{float g=clamp(1.-mix(texture2D(uA,vU).a,texture2D(uB,vU).a,uMix),0.,.5)*2.;totalEmissiveRadiance+=(uLava*smoothstep(.12,.6,g)*1.5+vec3(1.,.75,.3)*smoothstep(.55,.95,g))*uGlow;}\n#include <lights_physical_fragment>'); };
