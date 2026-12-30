@@ -9,3 +9,7 @@ The lossless sources are in `raw/audio` (Git LFS).
 ## Rothirsch, Panda und Pinguin
 
 Eigene Tierlaute für Little God, erzeugt mit OpenAI Sound. Pro Tier liegen Ruf, zufriedener Laut und Drohruf als getrennte Monospuren mit 32 kHz unter `scripts/audio/creatures`. Mit `python3 scripts/audio/pack.py deer panda penguin` entstehen die drei MP3-Dateien und der aktualisierte Index unter `scripts/audio/work/build`.
+
+## Wildwuchs, große Wunder und Kambari
+
+19 weitere Stereoaufnahmen aus OpenAI Sound liegen in `raw/audio/originale/wonders`. Das Rezept `scripts/audio/canopy.py` kombiniert sie mit den ersten Tierlauten aus `scripts/audio/creatures` und dem bestehenden Heilklang aus `raw/audio/schnitte/power/heal-01.wav`. Daraus entstehen 72 neue Monoschnitte einschließlich fünf Schleifen. Die zugehörigen Bänke lassen sich mit `python3 scripts/audio/pack.py deer panda penguin roots hail canopy fault terraces` aus dem [Archiv](../../raw/audio/README.md) packen.

@@ -68,6 +68,29 @@ test('real game output, pause, recovery and playable audio regions', async ({ pa
   expect(bad).toEqual([]);
 });
 
+test('two world trees can sound at once and fade independently', async ({ page }) => {
+  await page.goto('/spielen/?land=village&quality=low');
+  await page.waitForFunction(() => window.game?.sim.tick > 2);
+  await page.keyboard.press('Shift');
+  await page.waitForFunction(() => window.game.sound.mix?.loops.has('air'));
+  const result = await page.evaluate(async () => {
+    const { mix } = window.game.sound;
+    await mix.load('canopy');
+    const { x, z } = mix.rig;
+    const play = (tag, dx) => mix.play('canopy', { x: x * 1000 + dx, z: z * 1000 }, .13,
+      { tag, loop: true, reach: 60, priority: 3 });
+    play('leftTree', -5000);
+    play('rightTree', 5000);
+    const left = mix.loops.get('leftTree'), right = mix.loops.get('rightTree');
+    if (!left || !right || left === right) return false;
+    mix.stop(left);
+    const ok = !mix.loops.has('leftTree') && mix.loops.get('rightTree') === right && mix.loops.has('air');
+    mix.stop(right);
+    return ok;
+  });
+  expect(result).toBe(true);
+});
+
 test('music follows the game: menu, land, fight, ending, and stands still in a break', async ({ page }) => {
   const errors = [];
   page.on('console', m => { if (/\[(audio|music)\]/.test(m.text())) errors.push(m.text()); });

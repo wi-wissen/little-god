@@ -6,11 +6,13 @@ import { Events, vocal } from '../../src/audio/events.js';
 import { nextIndex, perspective } from '../../src/audio/mixer.js';
 import { Scene } from '../../src/audio/scene.js';
 import { CREATURE } from '../../src/sim/data/creature.js';
+import { PEOPLE } from '../../src/sim/data/people.js';
 import clips from '../../src/audio/clips.json';
 
 const rig = { x: 200, z: 300, yaw: 0, dist: 20 };
 const output = () => ({
-  ctx: { currentTime: 0 }, heard: [],
+  ctx: { currentTime: 0 }, heard: [], loaded: [],
+  load(bank) { this.loaded.push(bank); },
   play(key, at, gain, options = {}) {
     expect(clips[key], key).toBeDefined();
     expect(Number.isFinite(gain)).toBe(true);
@@ -90,6 +92,91 @@ describe('local audio', () => {
     sim.cache.burning.set(5, {});
     events.receive(hit, sim, 0);
     expect(mix.heard.map(e => e.key)).toEqual(['gravel']);
+  });
+
+  it('distinguishes planting, entangling, cutting, healing and the two endings of a world tree', () => {
+    const mix = output(), events = new Events(mix), sim = { get: () => undefined };
+    const send = (type, data) => events.receive({ type, god: 0, x: 400, z: 300, ...data }, sim, 0);
+    const miracle = 'overgrowth', wonder = 'worldtree';
+    send('prepared', { miracle });
+    send('miracleHit', { miracle, mode: 'pour' });
+    send('sprout', { miracle });
+    send('sprout', {});
+    send('miracleHit', { miracle, mode: 'throw' });
+    send('vinesCut', {});
+    send('wonder', { wonder });
+    send('wonderBegins', { wonder });
+    send('healed', {});
+    send('healed', { wonder });
+    send('wonderEnd', { wonder });
+    send('wonderEnd', { wonder, destroyed: 1 });
+    send('rift', { n: 1 });
+    send('hail', { hit: 12 });
+    send('hail', { hit: 52 });
+    expect(mix.loaded).toEqual(['roots', 'canopy']);
+    expect(mix.heard.map(e => e.key)).toEqual(['prepare', 'bloom', 'leaf', 'lift', 'bind', 'sever',
+      'charge', 'treeRise', 'renew', 'treeFade', 'treeFall', 'fissure', 'sleet', 'hailHit']);
+    expect(mix.heard.at(-1).gain).toBeGreaterThan(mix.heard.at(-2).gain);
+  });
+
+  it('follows the gestures of the three companions without replaying their deed on completion', () => {
+    const sim = new Sim({ land: 'village' }), mix = output(), scene = new Scene(mix);
+    const [c] = sim.all('creature'), events = new Events(mix);
+    for (const [species, anim, sound, foot] of [
+      ['deer', 'listen', 'snort', 'hoof'], ['panda', 'snack', 'bamboo', 'paw'], ['penguin', 'clap', 'flap', 'waddle'],
+    ]) {
+      c.species = species;
+      expect(vocal(c, 'Hurt').key).toBe(species + 'Hurt');
+      c.anim = 'walk';
+      scene.update(sim, 0, rig, false);
+      c.anim = anim;
+      scene.update(sim, 0, rig, false);
+      events.receive({ type: 'creatureDeed', id: c.id, deed: 'quirk.' + anim }, sim, 0);
+      expect(mix.heard.filter(e => e.at === c).map(e => e.key)).toEqual([foot, sound]);
+      mix.heard.length = 0;
+    }
+    c.species = 'panda';
+    c.anim = 'sit';
+    for (let i = 0; i < 3; i++) scene.update(sim, 0, rig, false);
+    expect(mix.heard.filter(e => e.key === 'sit')).toHaveLength(1);
+  });
+
+  it('separates local wonders from the island and from each other', () => {
+    const sim = new Sim({ land: 'village' }), mix = output(), scene = new Scene(mix);
+    for (const type of ['worldtree', 'worldtree', 'hailstorm', 'earthquake']) {
+      sim.add({ kind: 'wonder', type, x: 200000, z: 300000, from: 1, until: 100 });
+    }
+    const hear = tick => {
+      sim.tick = tick;
+      mix.heard.length = 0;
+      scene.update(sim, 0, rig, true);
+      expect(mix.heard.filter(e => e.key === 'air').map(e => e.at)).toEqual([null]);
+      return mix.heard.filter(e => e.at?.kind === 'wonder');
+    };
+    expect(hear(0)).toEqual([]);
+    const beds = hear(1);
+    expect(beds.map(e => e.key)).toEqual(['canopy', 'canopy', 'ice', 'fault']);
+    expect(new Set(beds.map(e => e.tag)).size).toBe(4);
+    expect(hear(99)[2].gain).toBeGreaterThan(beds[2].gain);
+    expect(hear(100)).toEqual([]);
+  });
+
+  it('places Kambari ambience at finished buildings and follows the local clock', () => {
+    const sim = new Sim({ land: 'skirmish', options: { people: 'kambara' } });
+    const town = [...sim.all('town')].find(t => t.god === 0);
+    const house = [...sim.all('building')].find(b => b.town === town.id && !b.site);
+    const mix = output(), scene = new Scene(mix);
+    const listen = mild => {
+      mix.heard.length = 0;
+      scene.village(sim, house.x, house.z, 20, false, mild);
+      return mix.heard.filter(e => clips[e.key].bank === 'terraces' && e.loop).map(e => e.key);
+    };
+    expect(listen(true)).toEqual(['dryGrass']);
+    sim.sys.clock = { shift: PEOPLE.eveningAt };
+    expect(listen(true)).toEqual(['crickets']);
+    expect(listen(false)).toEqual([]);
+    town.people = 'lindra';
+    expect(listen(true)).toEqual([]);
   });
 
   it.each(LAND_ORDER)('opens the soundscape for %s with the campaign running', land => {

@@ -246,6 +246,7 @@ describe('miracles', () => {
     expect(sim.sys.alignment[0].fine).toBeLessThan(0);
     expect(sim.check({ type: 'cutVines', target: side.id, god: 0 })).toBeTruthy();
     sim.command({ type: 'cutVines', target: mid.id, god: 0 }); sim.step();
+    expect(sim.events).toContainEqual(expect.objectContaining({ type: 'vinesCut', id: mid.id, god: 0, x: mid.x, z: mid.z }));
     expect(info(sim, mid.town).fields).toContain(mid);
     expect(mid.hp).toBe(hp[0] - 175);
     const copy = loadGame(saveGame(sim));
