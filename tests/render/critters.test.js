@@ -31,7 +31,7 @@ describe('who lives in a town', () => {
   it('is the same each time, differs between peoples, keeps to the limit and knows every kind', () => {
     const town = { id: 5, people: 'fjell' }, list = castOf('lake', town, 'high');
     expect(castOf('lake', town, 'high')).toEqual(list); expect(castOf('lake', { id: 6, people: 'fjell' }, 'high').map((c) => c.seed)).not.toEqual(list.map((c) => c.seed));
-    const kinds = Object.keys(MIX).map((people) => castOf('lake', { id: 5, people }, 'high').map((c) => c.type).join()); expect(new Set(kinds).size).toBe(4);
+    const kinds = Object.keys(MIX).map((people) => castOf('lake', { id: 5, people }, 'high').map((c) => c.type).join()); expect(new Set(kinds).size).toBe(Object.keys(MIX).length);
     for (const people in MIX) for (const tier of ['low', 'medium', 'high']) { const c = castOf('lake', { id: 5, people }, tier); expect(c.length).toBeLessThanOrEqual(MOST[tier]); expect(new Set(c.map((x) => x.key)).size).toBe(c.length); for (const x of c) { expect(KINDS_OF_ANIMALS[x.type]).toBeTruthy(); expect(BODY[x.type]).toBeGreaterThan(0); } }
     expect(castOf('lake', town, 'high').length).toBeGreaterThanOrEqual(12); expect(castOf('lake', town, 'high', (h) => h !== 'shore').some((c) => c.type === 'gull')).toBe(false);
   });
