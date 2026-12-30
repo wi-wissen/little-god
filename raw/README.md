@@ -16,7 +16,7 @@ Zum Bauen genügen die kleineren Fassungen in `scripts/drawings/`; hier liegt di
 
 Auch die [Originalaufnahmen und Einzelschnitte der Spielgeräusche](audio/README.md) liegen hier.
 
-`trailer/`: der Trailer auf Deutsch und Englisch, so wie die Website ihn zeigt (720p, H.264, etwa 9 MB). Erneuern: beide Dateien ersetzen, der Build nimmt sie von hier. Aus einem neuen Original:
+`trailer/`: der Trailer auf Deutsch und Englisch, so wie die Website ihn zeigt (720p, H.264, etwa 12 MB). Erneuern: beide Dateien ersetzen, der Build nimmt sie von hier. Aus einem neuen Original:
 
 ```bash
 ffmpeg -i original.mp4 -vf scale=1280:720 -c:v libx264 -preset slow -tune animation -crf 26 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart raw/trailer/trailer-de.mp4
