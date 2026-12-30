@@ -163,3 +163,24 @@ bash scripts/people/upper/movie.sh
 ```
 
 Die beiden kurzen MP4-Dateien zeigen unskalierte Ausschnitte der Spielkamera. Die erste vergleicht die bisherige und die leichtere Stufe bei 2 und 6 m. Die zweite zeigt bei 2 m links die leichtere Stufe und rechts die Korrektur an Händen und Gesicht. Unten bleibt der Moment des Blinzelns zum Vergleich stehen. Die Clips auf einem 4K-Bildschirm im Vollbild abspielen. Vor dem Teilen Dateigröße und vollständige Wiedergabe prüfen.
+
+## Ein Versuch mit Flaum und Ruß als Missionsfiguren
+
+Für die Berater haben wir dieselbe Figur in drei Situationen verglichen. In einer Filmaufnahme war sie auf einem 4K-Bild 1.080 Pixel hoch, im normalen Gespräch galt die Kameraskala an der Hand. Für die dritte Aufnahme stellten wir beide neben die 18-jährige Mira in die Spielwelt. Die Spielkamera und Miras reguläre Entfernungsstufen blieben aktiv. Für die Berater haben wir im Versuchsaufbau die Kopfvergrößerung von 1,5 auf 1,13 zurückgenommen. So ließ sich prüfen, ob sie neben den Menschen der Welt noch zu erkennen sind. Die beiden sind im Spiel weiterhin Berater. Dieser Versuch hat sie noch nicht als Missionsrollen registriert.
+
+| Einsatz im Versuch auf Hoch | Flaum | Ruß |
+|---|---:|---:|
+| Film bei halber Bildhöhe | 76.048 | 75.292 |
+| Zusätzliche Dialogfassung zum Vergleich | 39.473 | 39.935 |
+| Nahstufe unter 6 m, auch in Sprechgröße geprüft | 24.863 | 25.236 |
+| Mittelstufe von 6 bis unter 17 m | 8.923 | 9.785 |
+| Fernstufe von 17 bis unter 45 m | 768 | 908 |
+| Ab 45 m | 156 | 220 |
+
+Gezählt wurden die tatsächlich gezeichneten Dreiecke pro Figur. Bei der üblichen Sprechgröße sahen wir zwischen der zusätzlichen Dialogfassung und der Nahstufe kaum Unterschiede. Beide verwenden dasselbe Kostüm. Der Unterschied liegt vor allem in der Dichte der Netze für Gesicht und Haare. Die gesonderte Dialogfassung bot für diesen Bildausschnitt wenig zusätzlichen Nutzen.
+
+Bei Flaum hatten wir zuerst die Gewandkanten begradigt. Damit verschwand ein Teil ihres Charakters. Für den zweiten Versuch haben wir vier unterschiedlich lange Stofflagen mit weichen, unregelmäßigen Kanten aufgebaut. Die weiten Falten waren modelliert, für die kleinen haben wir die ursprüngliche Kleidtextur und zusätzliche Schattierung genutzt. Erst in einer Bewegung mit Drehung und wechselnden Handstellungen ließ sich erkennen, wie sich die Lagen gegeneinander verschieben. Auch die frühere Fassung bewegte schon mehrere Stofflagen.
+
+Flaum und Ruß sind zwei Gestalten derselben Person. Nachdem die Schärpe Flaums Taille verdeckt hatte, haben wir für beide die Rumpfform von Ruß verwendet und die Kleidung bei gleicher Armhaltung verglichen. Die drei Bommeln an der Schärpe bekamen danach einen matten Kern und unterschiedlich lange Fasern. Die Werte in der Tabelle schließen diese Änderung ein.
+
+Die [Werkstattnotizen mit den Skripten für diese Aufnahmen](../../scripts/people/russ-film/README.md) halten die Varianten und die offenen Punkte fest. Die Zahlen beschreiben diesen Vergleich. Andere Figuren können schon wegen ihrer Haare oder Ausrüstung andere Stufen brauchen.
