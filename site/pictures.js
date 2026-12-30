@@ -73,20 +73,20 @@ const WORKERS = [[5.5, 4.5, '', 600], [3.4, 5.2, '', 3300], [1, 3.6, '', 900], [
 const ACTED = [
   { ...TOP, ...VIL, name: 'heft-group', at: [252, 360], effect: { key: 'group', at: [0, 0] }, from: [3.2, 2.4, 11], to: [0.4, 2.1, 0], fov: 38 },
   // 1 and 2: the hand
-  { ...TOP, ...VIL, name: 'heft-start', crowd: 0, act: 'hold', what: 'person', hand: [0.4, 4.2, 1.5], big: 1.5, from: [4, 4.6, 11.5], to: [0, 2.6, 0], fov: 42 },
-  { ...TOP, ...VIL, name: 'heft-hand', at: [206, 322], act: 'hold', what: 'animal', hand: [0.6, 2.7, 2.6], big: 1.4, from: [-2, 2.5, 8.2], to: [0.4, 2, 0], fov: 38 },
-  { ...WIDE, ...VIL, name: 'heft-tree', at: [226, 350], act: 'hold', what: 'tree', hand: [0, 3.6, 0], big: 1.6, from: [6, 4.5, 16], to: [0, 3.4, 0], fov: 44 },
-  { ...WIDE, ...VIL, name: 'heft-stroke', creature: 1, at: [258, 345], act: 'creature', grow: 140, anim: 'sit', turn: 200, hand: [-0.5, 3.2, 0.5], big: 1.3, handTurn: 5.22, from: [2.8, 2.5, 8.6], to: [0.2, 1.9, 0], fov: 38 },
-  { ...WIDE, ...VIL, ...FIELD, name: 'heft-pour', at: [266, 330], men: 9, run: 40, ripe: 600, spots: WORKERS, then: 'load', res: 'food', hand: [-1, 5, 4], big: 1.6, from: [8, 6, 17], to: [0, 2.2, 0], fov: 40 },
+  { ...TOP, ...VIL, name: 'heft-start', crowd: 0, act: 'hold', what: 'person', hand: [0.48, 4.35, 1.42], handTurn: 1.28, big: 3.85, from: [4.1, 4.8, 10.6], to: [0, 2.95, 0], fov: 41 },
+  { ...TOP, ...VIL, name: 'heft-hand', at: [206, 322], act: 'hold', what: 'animal', hand: [0.6, 2.89, 2.6], handTurn: 1.15, big: 3.25, from: [-2, 2.9, 8.35], to: [0.4, 2.2, 0], fov: 37 },
+  { ...WIDE, ...VIL, name: 'heft-tree', at: [226, 350], act: 'hold', what: 'tree', hand: [0, 4.05, 0], handTurn: 1.3, big: 3.6, from: [5, 5.25, 14.4], to: [0.2, 3.8, 0], fov: 39 },
+  { ...WIDE, ...VIL, name: 'heft-stroke', creature: 1, at: [258, 345], act: 'creature', grow: 140, anim: 'sit', turn: 200, hand: [-0.8, 2.95, 0.89], big: 3.3, handTurn: -1.45, from: [1.6, 2.52, 8.05], to: [-0.28, 2.05, 0], fov: 36 },
+  { ...WIDE, ...VIL, ...FIELD, name: 'heft-pour', at: [266, 330], men: 9, run: 40, ripe: 600, spots: WORKERS, then: 'load', res: 'food', hand: [-1, 4.6, 4], handTurn: 1.17, big: 3.65, from: [6, 6.65, 15.2], to: [-0.3, 2.95, 1.4], fov: 39 },
   // 3 and 4: the people at work and after it
   { ...TOP, ...TOWN, name: 'heft-people', day: 0.85, crowd: 0, from: [6, 4.4, 14], to: [0, 1.4, 0], fov: 40 },
   { ...WIDE, ...VIL, ...FIELD, name: 'heft-work', at: [266, 332], men: 9, run: 40, ripe: 700, spots: WORKERS, from: [9.5, 3.4, 12.5], to: [0, 0.4, 0], fov: 40 },
   { ...TOP, ...VIL, ...FIELD, name: 'heft-goods', day: 0.52, at: [266, 332], men: 9, run: 40, ripe: 930, spots: [[1.2, 8.6, 'food', 3700], [3, 9.4, 'food', 3500], ...WORKERS.slice(2)], from: [7.5, 2.6, 16.5], to: [0.4, 1.5, 0], fov: 38 },
   // 6, 7, 11: a good place to live, the border, the other side, the temple
   { ...WIDE, ...VIL, name: 'heft-hill', at: [368, 388], act: 'place', roads: [[-16, 7, 16, 7]], trees: [[-13, -2], [-3.4, 3.4], [6.4, 3.6], [13.4, -3]], houses: [['villa', -8, -2, 0], ['villa', 2, -4, 0], ['cottage', 12, 2, 0]], folk: { n: 7, r: 9.5, from: 3300, to: 4900 }, from: [-19, 6, 19], to: [-1, 2, -1], fov: 38 },
-  { ...WIDE, ...VIL, name: 'heft-border', at: [234, 353], act: 'folk', folk: { n: 5, r: 3.4, from: 1500, to: 3400 }, then: 'hand', pose: 'open', hand: [-3, 3.2, 0], big: 1.4, from: [11, 5.6, 13], to: [-3, 0.8, -1], fov: 42 },
+  { ...WIDE, ...VIL, name: 'heft-border', at: [234, 353], act: 'folk', folk: { n: 5, r: 3.4, from: 1500, to: 3400 }, then: 'hand', pose: 'open', hand: [-3.4, 2.8, 1.36], handTurn: 1.6, big: 4.05, from: [6, 4.6, 9.3], to: [-2.55, 1.58, -0.6], fov: 38 },
   { ...TOP, ...TOWN, sides: [{ good: 0 }], name: 'heft-dark', day: 0.78, from: [-30, 12, 60], to: [6, 8, 0], fov: 40 },
-  { ...WIDE, ...VIL, sides: [{ good: 0 }], name: 'heft-pyre', at: [284, 270], act: 'hold', what: 'person', hand: [0.6, 4.6, 1.4], big: 1.6, folk: { n: 9, r: 9.5, from: 3000, to: 5200 }, from: [7, 5, 17], to: [0, 3, 0], fov: 42 },
+  { ...WIDE, ...VIL, sides: [{ good: 0 }], name: 'heft-pyre', at: [284, 270], act: 'hold', what: 'person', hand: [0.6, 4.6, 1.4], handTurn: 1.22, big: 3.48, folk: { n: 9, r: 9.5, from: 3000, to: 5200 }, from: [6, 5.7, 14.2], to: [0.35, 3.8, 0.5], fov: 40 },
   { ...WIDE, ...TOWN, name: 'heft-comfort', at: [256, 262], act: 'folk', folk: { n: 22, r: 8, from: 0, to: 4096 }, from: [4, 5, 22], to: [0, 5, -14], fov: 44 },
   { ...TOP, ...TOWN, name: 'heft-worship', near: 'temple', act: 'folk', folk: { n: 24, r: 3.6, from: 600, to: 3500 }, from: [7, 2.6, 12], to: [-0.5, 5, -3], fov: 52 },
   // 12 and 13: somebody else, and the island they share
@@ -154,4 +154,4 @@ export const SHEETS = [
 ];
 /** The home page at the size of a large monitor: of every land the moment in which most happens, and the warriors on the beach */
 const HOME = { size: [3840, 2160], widths: [960, 1920, 3840], quality: 48, thin: 1920 };
-export const SPLASH = [...Object.entries({ beach: 'table', cove: 'fire', fjell: 'opening', highfjell: 'ring', blossom: 'opening', lake: 'wonder', black: 'wolf', lindra: 'boats' }).map(([land, stage]) => { const s = STAGED.find((q) => q.name === `heft-${land}-${stage}`); return { ...s, ...HOME, name: `p-${land}`, sides: [{ good: s.sides[0].good }], ...(land === 'beach' ? { to: [-1.8, 4.6, 0] } : {}) /* the words need the left */ }; }), { ...SCENES.find((s) => s.name === 'heft-gods'), ...HOME, name: 'p-gods', sides: [{ good: 1 }] }];
+export const SPLASH = [...Object.entries({ beach: 'table', cove: 'fire', fjell: 'opening', highfjell: 'ring', blossom: 'opening', lake: 'wonder', black: 'wolf', lindra: 'boats' }).map(([land, stage]) => { const s = STAGED.find((q) => q.name === `heft-${land}-${stage}`); return { ...s, ...HOME, name: `p-${land}`, sides: [{ good: s.sides[0].good }], ...(land === 'beach' ? { to: [-2.2, 4.6, 0] } : {}) /* the words need the left */ }; }), { ...SCENES.find((s) => s.name === 'heft-gods'), ...HOME, name: 'p-gods', sides: [{ good: 1 }] }];

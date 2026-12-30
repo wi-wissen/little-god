@@ -39,7 +39,7 @@ export const STAGES = {
   /** One hole less */
   vent(k) { k.fell(VENT, 9, ['rock', 'tree']); k.rock(VENT, 1250); k.guest('ixa', 34, 1, k.at('cold')); k.put(k.named('ixa'), [203.4, 262.4], [201, 268], { act: 'wave', anim: 'wave' }); return { at: VENT, from: [-3, 3.2, 10], to: [0.8, 1.6, 0], fov: 44, wait: 1.2 }; },
   /** … or the plug out of the oldest one */
-  'vent-evil'(k) { const r = [...k.sim.all('rock')].sort((a, b) => Math.hypot(a.x - mm(PLUG[0]), a.z - mm(PLUG[1])) - Math.hypot(b.x - mm(PLUG[0]), b.z - mm(PLUG[1])))[0]; k.hold(r, PLUG, 3.4, 0.15, { turn: 1.15, big: 1.4 }); return { at: PLUG, from: [-3.5, 3.6, 12], to: [0.4, 3, 0], fov: 44 }; },
+  'vent-evil'(k) { const r = [...k.sim.all('rock')].sort((a, b) => Math.hypot(a.x - mm(PLUG[0]), a.z - mm(PLUG[1])) - Math.hypot(b.x - mm(PLUG[0]), b.z - mm(PLUG[1])))[0]; k.hold(r, PLUG, 3.4, 0.15, { turn: 1.15, big: 3.4 }); return { at: PLUG, from: [-3.4, 5.1, 10.8], to: [0.3, 3.05, 0], fov: 40 }; },
   /** An open box full of pillows in the ashes */
   pillows(k) { const r = addRelic(k.sim, 'pillows', mm(BOX[0]), mm(BOX[1])); k.put(r, BOX, [BOX[0] - 2, BOX[1] + 6]); return { at: BOX, from: [-3.2, 2.6, 7.4], to: [0.3, 1.2, -0.6], fov: 44 }; },
   /** All that ever ripened here lies in this bowl, and nobody is to touch it */

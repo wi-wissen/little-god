@@ -107,6 +107,19 @@ describe('website', () => {
     const made = [...SHEETS.flatMap((s) => s.one ? [s.name] : Object.keys(s.pair).map((k) => `${s.name}-${k}`)), ...FIGURES.flatMap((f) => (f.frames ? f.frames.map((_, i) => `${f.name}-${i}`) : [f.name])), ...SCREENS.map((s) => s.name), ...SHOTS.filter((s) => !s.film || s.melt).map((s) => s.name), ...[...SCENES, ...STAGED, ...SPLASH, ...MAPS].flatMap((s) => s.sides.map((k) => [s.name, k.side].filter(Boolean).join('-')))];
     expect(Object.keys(PICTURES).sort()).toEqual(made.sort());
   });
+  it('ships each listed image size and the WebP fallback for every web picture', () => {
+    const paper = new Set([...STAGED, ...SCENES].filter((s) => s.paper).flatMap((s) => s.sides.map(({ side }) => s.name + (side ? '-' + side : ''))));
+    const missing = [];
+    for (const [name, { widths, thin }] of Object.entries(PICTURES)) {
+      const check = (width, ext) => {
+        const file = name + '-' + width + '.' + ext;
+        if (!existsSync(ROOT + '/public/site/' + file)) missing.push(file);
+      };
+      for (const w of widths) check(w, 'avif');
+      if (!paper.has(name)) for (const w of thin ? [thin] : widths) check(w, 'webp');
+    }
+    expect(missing).toEqual([]);
+  });
   it('poses a moment for every staged picture, and none for nothing', () => {
     const posesOf = (file) => [...readFileSync(`${ROOT}/site/studio/${file}.js`, 'utf8').matchAll(/^ {2}'?([a-z-]+)'?\(k?\) \{/gm)].map((m) => m[1]), views = posesOf('views');
     for (const land of new Set(STAGED.map((s) => s.land))) {

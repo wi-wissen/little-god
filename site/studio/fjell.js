@@ -30,7 +30,7 @@ export const STAGES = {
     const { q, men } = k.platoon(k.town, 'sword', 14, [369, 181], [369, 166], { act: 'march', anim: 'walk' }); return { at: GATE, from: [-7, 15, 21], to: [0, 1.2, -4], fov: 44, wait: 1.5, move: k.walk([q, ...men], 2.6, 1.5) };
   },
   /** The hand lifts one of the five rocks out of the valley */
-  echo(k) { const r = [...k.sim.all('rock')].filter((e) => Math.hypot(e.x - mm(ECHO[0]), e.z - mm(ECHO[1])) < 14000).sort((a, b) => b.z - a.z)[0]; k.hold(r, [ECHO[0] - 2.5, ECHO[1] + 4], 3.6, 0.15, { turn: 1.15, big: 1.4 }); return VALLEY; },
+  echo(k) { const r = [...k.sim.all('rock')].filter((e) => Math.hypot(e.x - mm(ECHO[0]), e.z - mm(ECHO[1])) < 14000).sort((a, b) => b.z - a.z)[0]; k.hold(r, [ECHO[0] - 2.5, ECHO[1] + 4], 3.6, 0.15, { turn: 1.15, big: 3.7 }); return { ...VALLEY, from: [-6.3, 5.6, 15.2], to: [-1.2, 3, 1.2], fov: 39 }; },
   /** The mayor of Icenose enjoys the view from the peak */
   mayor(k) { const r = addRelic(k.sim, 'snowman', mm(PEAK[0]), mm(PEAK[1])); k.put(r, PEAK, [PEAK[0] - 8, PEAK[1] + 3]); return { at: PEAK, from: [-6.2, 2.6, 2.4], to: [2, 1.5, -0.6], fov: 46 }; },
   /** The drum beside the watch-house of Grimholt: the relief gets up from the fire */

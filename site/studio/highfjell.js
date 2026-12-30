@@ -38,7 +38,7 @@ export const STAGES = {
     k.fell(COAT, 9); k.clear(COAT, 6); k.put(addRelic(k.sim, 'marchbook', 0, 0), [398.3, 286.1], null); return { at: COAT, from: [-1.5, 2.9, 8.2], to: [0.9, 0.9, -5], fov: 46 };
   },
   /** Bread flies over the wall */
-  bread(k) { k.fly(k.food(302, 180), [302, 180], 13); k.fly(k.food(306, 187), [306, 187], 9.5); k.touch([309, 193], 15, 'open', { turn: 1.0, big: 1.1 }); return { at: [303, 182], from: [1, 21, 24], to: [-1, 8, -16], fov: 46 }; },
+  bread(k) { k.fly(k.food(302, 180), [302, 180], 13); k.fly(k.food(306, 187), [306, 187], 9.5); k.touch([307.6, 193], 19.65, 'open', { turn: 1.0, big: 2.8 }); return { at: [303, 182], from: [0, 20, 22], to: [1.6, 10.3, -6], fov: 43 }; },
   /** The marching book on the map table of the own camp */
   map(k) {
     const T = [292, 404]; k.fell(T, 16); k.clear(T, 12); const b = addRelic(k.sim, 'marchbook', 0, 0); k.put(b, [292.5, 404.1], null); b.y = mm(k.high(...T) + 1); const { men } = k.platoon(k.town, 'sword', 3, [288.8, 404.6], T, { act: 'march', anim: 'stand' }); void men;
