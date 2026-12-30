@@ -170,10 +170,10 @@ Für die Berater haben wir dieselbe Figur in drei Situationen verglichen. In ein
 
 | Einsatz im Versuch auf Hoch | Flaum | Ruß |
 |---|---:|---:|
-| Film bei halber Bildhöhe | 76.023 | 75.292 |
-| Zusätzliche Dialogfassung zum Vergleich | 39.449 | 39.935 |
-| Nahstufe unter 6 m, auch in Sprechgröße geprüft | 24.839 | 25.236 |
-| Mittelstufe von 6 bis unter 17 m | 8.899 | 9.785 |
+| Film bei halber Bildhöhe | 76.048 | 75.292 |
+| Zusätzliche Dialogfassung zum Vergleich | 39.473 | 39.935 |
+| Nahstufe unter 6 m, auch in Sprechgröße geprüft | 24.863 | 25.236 |
+| Mittelstufe von 6 bis unter 17 m | 8.923 | 9.785 |
 | Fernstufe von 17 bis unter 45 m | 768 | 908 |
 | Ab 45 m | 156 | 220 |
 
@@ -181,6 +181,6 @@ Gezählt wurden die tatsächlich gezeichneten Dreiecke pro Figur. Bei der üblic
 
 Bei Flaum hatten wir zuerst die Gewandkanten begradigt. Damit verschwand ein Teil ihres Charakters. Für den zweiten Versuch haben wir vier unterschiedlich lange Stofflagen mit weichen, unregelmäßigen Kanten aufgebaut. Die weiten Falten waren modelliert, für die kleinen haben wir die ursprüngliche Kleidtextur und zusätzliche Schattierung genutzt. Erst in einer Bewegung mit Drehung und wechselnden Handstellungen ließ sich erkennen, wie sich die Lagen gegeneinander verschieben. Auch die frühere Fassung bewegte schon mehrere Stofflagen.
 
-Flaum und Ruß sind zwei Gestalten derselben Person. Nachdem die Schärpe Flaums Taille verdeckt hatte, haben wir für beide die Rumpfform von Ruß verwendet und die Kleidung bei gleicher Armhaltung verglichen. Die Werte in der Tabelle beziehen sich auf diese letzte Fassung.
+Flaum und Ruß sind zwei Gestalten derselben Person. Nachdem die Schärpe Flaums Taille verdeckt hatte, haben wir für beide die Rumpfform von Ruß verwendet und die Kleidung bei gleicher Armhaltung verglichen. Die drei Bommeln an der Schärpe bekamen danach einen matten Kern und unterschiedlich lange Fasern. Die Werte in der Tabelle schließen diese Änderung ein.
 
 Die [Werkstattnotizen mit den Skripten für diese Aufnahmen](../../scripts/people/russ-film/README.md) halten die Varianten und die offenen Punkte fest. Die Zahlen beschreiben diesen Vergleich. Andere Figuren können schon wegen ihrer Haare oder Ausrüstung andere Stufen brauchen.

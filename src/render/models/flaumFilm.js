@@ -49,6 +49,10 @@ void main(){
  }else if(mat>1.5&&mat<2.5){
    float reflection=.32+.55*max(d,0.)+.47*pow(.5+.5*n.y,8.)+.16*sin(12.*n.y+5.*n.x);
    o=c*reflection*(.94+.08*noise)+vec3(1.,.81,.49)*(.86*pow(h,38.)+.08*pow(h,6.)+.19*r);
+ }else if(mat>4.5&&mat<5.5&&vF.x>.5){
+   // Dyed wool absorbs the light between fibres. No glossy rim.
+   o=c*mix(vec3(.42,.34,.31),vec3(.99,.97,.94),smoothstep(-.4,.94,d));
+   o*=.92+.19*field(vRest.xy*230.+vRest.z*97.);
  }else if(mat>5.5){
    // Pleats travel down the panel in rest UVs. Sample the painted gauze of
    // the original back view, avoiding the painted bow, hands and hem.
@@ -109,6 +113,28 @@ uniform float uShown;
 ${grain}
 void main(){
  float a=vUv2.x;
+ if(vF.z>2.5){
+   // Radial bundles split into shorter individual fibres. The pattern lives
+   // in the tuft's own UVs so it follows the cords without crawling.
+   vec2 p=vUv2*2.-1.;
+   float seed=vF.x*137.;
+   p.y+=.08*dot(p,p);
+   float d=length(p);
+   vec2 dir=p/max(.025,d);
+   vec2 root=dir*(1.+.09*d)+.13*p.yx+.09*(field(5.*p+seed)-.5);
+   float bunch=field(5.*root+seed);
+   float curl=field(20.*root+seed+2.*d);
+   float hair=field(47.*root+seed+.6*curl);
+   float nap=field(33.*p+seed);
+   float end=.49+.24*bunch+.135*curl+.125*hair;
+   float shade=clamp(.61+.65*p.y-.27*p.x-.46*d*d,0.,1.);
+   float fibre=.55+.4*bunch+.25*curl+.14*hair+.14*nap;
+   vec3 tint=mix(vec3(.39,.21,.115),vec3(1.,.905,.78),shade)*fibre;
+   a=(1.-smoothstep(end-.18,end,d))*(.48+.38*hair+.14*curl);
+   gl_FragColor=vec4(tint,a*uShown);
+   #include <colorspace_fragment>
+   return;
+ }
  if(vF.z>.5){
    vec2 p=vUv2*2.-1.;float d=length(p),angle=atan(p.y,p.x);
    float f=hash(vec2(floor(angle*16.+vF.x),vF.x));
@@ -134,6 +160,24 @@ function tuft(veil, p, r, w, sway = 0, kind = 1) {
 function pom(s, veil, p, r, w, sway) {
   s.ball(p, r * 0.81, (t) => mix(chalk, silk, t * t), w, { kind: 5, sway }, 14);
   tuft(veil, [p[0], p[1], p[2] + r * 0.54], r * 1.47, w, sway);
+}
+// Matte centre and overlapping tufts. The three angled planes and two caps
+// keep a soft silhouette on turns without modelling individual strands.
+function wool(s, veil, p, r, seed) {
+  const sway = 0.08;
+  s.ball(p, r * 0.79, dye('f5dcc0'), waist, { kind: 5, glow: 0.7, sway }, 14, [1.04, 1, 1]);
+  for (const [i, angle] of [1.12, -1.12, 0, Math.PI, 0].entries()) {
+    const reach = r * (i === 4 ? 0.85 : 0.28);
+    veil.sheet(1, 1, (u, t) => {
+      const x = (2 * u - 1) * r * 1.64;
+      const pos = [
+        p[0] + x * cos(angle) + reach * sin(angle),
+        p[1] + (2 * t - 1) * r * 1.56,
+        p[2] - x * sin(angle) + reach * cos(angle),
+      ];
+      return [pos, pearl, waist, { kind: 3, glow: seed + i * 0.07, sway, uv: [u, t] }];
+    }, false);
+  }
 }
 function jacket(s, veil) {
   s.sheet(56, 24, (u, t) => {
@@ -378,7 +422,7 @@ function sash(s, veil) {
   ]) {
     const curve = (t) => [lerp(0.071, x, t) + 0.012 * sin(t * 4.8), lerp(1.021, y, t), 0.164 + 0.048 * ss(0, 0.15, (1.021 - y) * t) + (0.025 + (1 - y) * 0.31) * t];
     cord(s, rows(16, curve), 0.0035, straw, waist, (t) => ({ kind: 2, sway: 0.08 * t }), 6);
-    pom(s, veil, curve(1), size, waist, 0.08);
+    wool(s, veil, curve(1), size, y);
   }
 }
 function seeds(s, veil, C) {
