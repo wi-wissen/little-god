@@ -49,7 +49,7 @@ try {
     writeFileSync(out + '/' + d + '.json', JSON.stringify(counts));
     for (const [i, v] of shots.entries())
       writeFileSync(
-        world ? out + '/' + ['dialogue', 'world'][i] + '.jpg' : game ? out + '/spiel.jpg' : out + '/' + d + '-' + i + '.png',
+        world ? out + '/' + ['dialogue', 'world', 'actions'][i] + '.jpg' : game ? out + '/spiel.jpg' : out + '/' + d + '-' + i + '.png',
         Buffer.from(v.split(',')[1], 'base64'),
       );
   }

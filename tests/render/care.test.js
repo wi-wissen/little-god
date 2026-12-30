@@ -73,8 +73,9 @@ describe('the helpers on the screen', () => {
     globalThis.fetch = /** @type {any} */ (async (url) => ({ ok: true, arrayBuffer: async () => bytes(url.match(/([\w-]+)\.bin$/)[1]) }));
     const sim = makeSim(), scene = new T.Scene(), camera = new T.PerspectiveCamera(40, 16 / 9, 0.5, 2500), c = [...sim.all('creature')].find((x) => x.god === 0) ?? null; camera.position.set(256, 12, 290); camera.lookAt(256, 5, 256);
     const pet = c ?? sim.add?.({ kind: 'creature', god: 0, x: 256000, z: 256000 }), body = { trunk: V(256, 5, 256), along: V(0, 1, 0), head: V(256, 9, 256), L: V(257, 7, 256), R: V(255, 7, 256), size: 9, wide: 1.2, yaw: 0 }, bodies = new Map([[pet.id, body]]);
-    const view = createAdvisors({ scene, camera, renderer: null, quality: { tier: 'low' }, sim, world: { bodies }, hand: { x: 256, y: 10, z: 256, visible: true, holding: 0 } }), run = (sec) => { for (let t = 0; t < sec; t += 0.1) view.update(/** @type {any} */ ({ dt: 0.1, sim })); };
-    return { view, run, scene, pet, body, ready: async () => { run(0.1); for (let i = 0; i < 100 && view.stats.state === 'loading'; i++) await new Promise((r) => { setTimeout(r, 20); }); for (let i = 0; i < 400 && view.stats.state === 'building'; i++) run(0.05); } };
+    const advisorRoles = new Map();
+    const view = createAdvisors({ advisorRoles, scene, camera, renderer: null, quality: { tier: 'low' }, sim, world: { bodies }, hand: { x: 256, y: 10, z: 256, visible: true, holding: 0 } }), run = (sec) => { for (let t = 0; t < sec; t += 0.1) view.update(/** @type {any} */ ({ dt: 0.1, sim })); };
+    return { view, run, scene, pet, body, advisorRoles, ready: async () => { run(0.1); for (let i = 0; i < 100 && view.stats.state === 'loading'; i++) await new Promise((r) => { setTimeout(r, 20); }); for (let i = 0; i < 400 && view.stats.state === 'building'; i++) run(0.05); } };
   };
   const of = (view, name) => view.stats.figures.find((f) => f.name === name);
   it('sit at its shoulders, one on each side, follow it and leave with the choice', async () => {
@@ -82,6 +83,22 @@ describe('the helpers on the screen', () => {
     const [f, r] = ADVISORS.map((n) => of(view, n)); expect([f.at, r.at]).toEqual(['seat', 'seat']); expect(f.shown).toBe(1); expect(f.seat.x).toBeLessThan(255); expect(r.seat.x).toBeGreaterThan(257); expect(f.seat.y).toBeGreaterThan(6.5);
     for (const v of ['trunk', 'head', 'L', 'R']) body[v].x += 6; run(3); expect(of(view, 'flaum').seat.x).toBeGreaterThan(259);
     pet.helper = 'russ'; run(2); expect([of(view, 'flaum').shown, of(view, 'russ').shown]).toEqual([0, 1]); pet.helper = ''; run(2); expect(view.stats.visible).toBe(false); view.dispose();
+  });
+  it('keeps only the other helper on the creature when one belongs to the mission', async () => {
+    const { view, run, pet, advisorRoles, scene, ready } = await start();
+    advisorRoles.set('flaum', {});
+    pet.helper = 'both';
+    await ready();
+    run(3);
+    expect([of(view, 'flaum').shown, of(view, 'russ').shown]).toEqual([0, 1]);
+    expect(of(view, 'russ').at).toBe('seat');
+    scene.updateMatrixWorld(true);
+    scene.traverse(o => expect(o.matrixWorld.elements.every(Number.isFinite), o.name).toBe(true));
+    voice.who = 'russ';
+    run(3);
+    expect(of(view, 'russ').at).toBe('hand');
+    expect(of(view, 'flaum').shown).toBe(0);
+    view.dispose();
   });
   it('there is only one of each: a word to the player calls them to the hand, afterwards they go back', async () => {
     const { view, run, pet, scene, ready } = await start(); pet.helper = 'flaum'; await ready(); run(2); expect(of(view, 'flaum').at).toBe('seat'); voice.who = 'russ'; voice.tone = 'calm'; run(3); expect([of(view, 'flaum').at, of(view, 'russ').at]).toEqual(['hand', 'hand']); expect(of(view, 'flaum').shown).toBe(1);

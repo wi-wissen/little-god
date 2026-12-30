@@ -1,6 +1,6 @@
 # Flaum und Ruß in Nahaufnahme
 
-Die neuen Körper sind lokale Prototypen für schwebende Dialogposen. Das Spiel lädt sie erst nach expliziter Auswahl. Die bisherigen Spielmodelle bleiben erhalten. Für Flaum im Beispiel beide Vorkommen von `russ` in den Dateinamen und den Figurennamen durch `flaum` ersetzen.
+Die Filmfassung für Nahaufnahmen wird ausdrücklich ausgewählt. Für Hand, Schulter und [Missionsrollen](../../../docs/vorgehen/fernstufen.md#flaum-und-ruß-in-einer-mission) lädt das Spiel automatisch die unten beschriebenen leichteren Fassungen. Die bisherigen Spielmodelle dienen als Rückfall bei fehlenden Dateien. Für Flaum im Beispiel beide Vorkommen von `russ` in den Dateinamen und den Figurennamen durch `flaum` ersetzen.
 
 ```js
 const [film, baked] = await Promise.all([import('./russFilm.js'), load('russ-film')]);
@@ -74,9 +74,9 @@ Für Hoch und Mittel verwendet das Spiel dieselbe Geometrie, für Niedrig eigene
 
 `/tmp/vergleich/spiel.jpg` zeigt alle drei Varianten mit gleicher Kameraskala und ruhiger Sprechgeste. Für die Filmreferenz werden in beiden Zeilen Kopf und Texturen der höchsten Stufe geladen. Der Renderer verwendet bei 3840 × 2160 die Funktion `tall` und den Sprechzuschlag `NEARER`. Die nominelle Höhe von 475,2 Pixeln bezieht sich auf den Modellmaßstab. Haare, Hörner und Pose beeinflussen die sichtbare Höhe. Die Figuren werden vor neutralem Hintergrund zentriert und ohne nachträgliche Skalierung übernommen. Partikelsystem, Hintergrund und dynamische Auflösung sind für diesen Vergleich ausgeschaltet.
 
-Vor dem Austausch im Spiel beide Figuren auf der Kreatur testen. Die bisherige Sitzverformung des Rocks erkennt die neuen Stoffmaterialien an Flaum noch nicht. Auch die Kosten der Materialien und transparenten Flächen auf schwächerer Hardware messen.
+Der folgende Vergleich entstand vor der Entscheidung für das Nahmodell an der Hand. Die vier Spielstufen stehen in den [Notizen zur Fernansicht](../../../docs/vorgehen/fernstufen.md).
 
-### Dreiecke pro kompletter Figur
+### Dreiecke pro Figur im ersten Dialogvergleich
 
 | Figur | Hoch und Mittel bisher | Hoch und Mittel neu | Niedrig bisher | Niedrig neu | Film |
 |---|---:|---:|---:|---:|---:|
@@ -89,10 +89,11 @@ Bei der Sichtprüfung auch auf die Verbindung von Fingern und Handgelenk achten.
 
 Im ersten Entwurf wirkten die glatten Goldkanten und der weite, ruhige Faltenwurf sehr ordentlich. Flaums verspielter Umriss ging dabei verloren. Der nächste Entwurf erhielt vier gegeneinander versetzte, an der Taille zusammengeraffte Lagen. Die großen Falten und die Form der Säume liegen im Netz. Für die feinen Fältchen haben wir die Struktur der ursprünglichen Bemalung mit längs verlaufenden Licht- und Schattenstreifen kombiniert. Jede Lage hat eigene Texturkoordinaten, die Blender beim Vereinfachen erhält. Der Wind bewegt die Säume mit unterschiedlicher Verzögerung und Stärke. Auch das ursprüngliche Kleid hatte drei bewegte Lagen. Beide Fassungen verwenden gesteuerte Verformungen ohne Stoffsimulation.
 
-Die folgenden Aufnahmen entstanden mit den zuvor erzeugten Körperdateien und den beiden Filmdateien. `world.mjs` verwendet dieselbe Vereinfachung für Gesicht und Haare wie bei Mira. Die bereits reduzierten Körper werden wiederverwendet. `world.js` setzt für den Test die Kopfskalierung der Berater in der Welt auf 1,13, im Dialog bleibt sie bei 1,5. Die beiden vereinfachten Fernmodelle erhalten die Farben von Kopf und Rumpf aus Vorder- und Rückansichten der Mittelstufe. Arme und bei Ruß auch Beine bewegen sich über das Beraterskelett. Die gemalten Gesichtszüge der Fernstufen bleiben fest.
+Die folgenden Aufnahmen entstanden mit den zuvor erzeugten Körperdateien und den beiden Filmdateien. `world.mjs` verwendet dieselbe Vereinfachung für Gesicht und Haare wie bei Mira. Die bereits reduzierten Körper werden wiederverwendet. `advisorRoles.js` setzt die Kopfskalierung der Berater in der Welt auf 1,13, im Dialog bleibt sie bei 1,5. Die beiden vereinfachten Fernmodelle erhalten die Farben von Kopf und Rumpf aus Vorder- und Rückansichten der Mittelstufe. Arme und bei Ruß auch Beine bewegen sich über das Beraterskelett. Die gemalten Gesichtszüge der Fernstufen bleiben fest.
 
 ```sh
 node scripts/people/russ-film/world.mjs
+node scripts/people/russ-film/publish.mjs
 node scripts/people/russ-film/body.mjs /tmp/vergleich world
 node scripts/people/russ-film/body.mjs /tmp/vergleich cloth
 ffmpeg -framerate 20 -i /tmp/vergleich/cloth-%d.jpg \
@@ -100,12 +101,15 @@ ffmpeg -framerate 20 -i /tmp/vergleich/cloth-%d.jpg \
   -c:v libx264 -preset veryfast -crf 18 -movflags +faststart /tmp/vergleich/kleid.mp4
 ```
 
-- `world.jpg` zeigt die Kamerastufen auf Hoch bei 4, 10, 26 und 50 m. Mira wird vom Spiel dargestellt. Flaum und Ruß stehen für die Probe als eigene bewegliche Modelle in derselben Szene. 26 m liegt außerhalb der verlängerten Mittelstufe beim Herauszoomen.
+- `world.jpg` zeigt die Kamerastufen auf Hoch bei 4, 10, 26 und 50 m. Alle drei Figuren durchlaufen die Spielansicht `createPeople` mit der Spielkamera. 26 m liegt außerhalb der verlängerten Mittelstufe beim Herauszoomen.
+- `actions.jpg` zeigt Gehen und Sitzen bei 5 m. Die Simulation liefert die Positionen, das Testskript steuert die Bewegungsfolge.
 - `dialogue.jpg` vergleicht dieselben Gesichter in drei Auflösungen. Der Bildausschnitt und der Sprechmaßstab sind fest.
 - `kleid.mp4` zeigt bei gleicher Bewegung links das bisherige Spielmodell und rechts die neue Dialogprobe mit 39.473 Dreiecken. Der Hintergrund füllt das 4K-Bild ohne Vergrößerung der gerenderten Pixel.
 - Für den Vergleich mit einer früheren Filmfassung haben wir deren Serie 1 in einem eigenen Ordner gesichert und im aktuellen Stand Serie 4 berechnet. Mit `ADVISOR=flaum node scripts/people/russ-film/board.mjs /tmp/neu /tmp/vergleich/kleid.jpg /tmp/alt` entstehen die drei Ansichten nebeneinander.
 
-Die Weltprobe testet die Optik und das Dreiecksbudget. Das Testprogramm hält für die Fernmodelle das Skelett der Mittelstufe vor und erzeugt die Textur vor der Aufnahme. Für die Spielversion wären vorberechnete Texturen, die Anbindung an die Missionsrollen, die Übergänge der Stufen sowie Geh- und Sitzproben nötig. Die gemessenen Dreieckszahlen sagen daher noch nichts über Speicherverbrauch oder Bildrate in einer Mission aus.
+`publish.mjs` schreibt für jede Figur zwei Köpfe, zwei Körper und eine gemeinsame Datei für die beiden Fernstufen unter `public/folk` sowie eine WebP-Textur unter `public/textures/advisors`. Es nutzt Chromium aus Playwright oder den Pfad aus `CHROMIUM`. Die Kameraaufnahmen laden danach diese Spieldateien. Beide Fernmodelle nutzen das Skelett der Mittelstufe, die beiden näheren Modelle erhalten beim Überblenden dieselbe Pose. Die gemessenen Dreieckszahlen allein sagen wenig über Speicherverbrauch und Bildrate aus.
+
+Für die Wiederholung der Bewegungsprobe haben wir zusätzlich `npx vitest run tests/render/advisorRoles.test.js tests/render/care.test.js tests/sim/scripting/world.test.js` verwendet. Darin prüfen wir auch den Mischfall mit nur einer Figur in der Welt und der anderen auf der Schulter.
 
 ### Zwei Gestalten derselben Person
 

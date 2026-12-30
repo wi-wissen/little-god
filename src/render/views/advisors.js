@@ -5,11 +5,9 @@
 import * as T from 'three';
 import { voice } from '../../game/voice.js';
 import { sizeOf, surfaceAt } from '../../game/pick.js';
-import { load } from '../models/folk/scene/pack.js';
-import { texture } from '../models/folk/scene/stuff.js';
+import { advisorParts, picturesOf } from '../near/advisorAssets.js';
 import { actor } from '../models/folk/scene/acting.js';
 import { advisorInSteps, createDust } from '../models/advisors.js';
-import { bitmap } from '../near/figures.js';
 import { ADVISORS, NEARER, REMARK, SHOULDER, TIMES, drift, facing, gazeOf, helperTall, helpersOf, keepOff, legsOf, placesFor, posture, quarrel, seatOf, stanceOf, strips, tall, turnTo } from '../near/advisorActs.js';
 import { selfOf } from '../effects/shared.js';
 import { clamp, lerp, ss } from '../kit/random.js';
@@ -23,21 +21,6 @@ const FAR = 95;
 const WORK = 4;
 /** Panel with the talk; only its place is read */
 const PANEL = '.dialogue, .scene-bar', LOOK = 0.4;
-/** Width of the painted pictures on the lowest quality (files `-1`, made by scripts/people/small-advisors.py): a quarter of the points. Together they take 65 MB on the graphics card otherwise */
-const SMALL = { skin: 768, hair: 768, loops: 768, dress: 480, folds: 256 }, small = new Map();
-function halved(name, k, colour) {
-  if (typeof createImageBitmap === 'undefined') return texture(name, colour);
-  let t = small.get(name);
-  if (!t) {
-    small.set(name, t = new T.Texture()); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (colour) t.colorSpace = T.SRGBColorSpace;
-    t.flipY = false; // the browser has turned it over already
-    bitmap(`${name}-1`, SMALL[k]).then((image) => { t.image = image; t.needsUpdate = true; }, (e) => { console.warn(`advisors: ${e.message}`); });
-  }
-  return t;
-}
-/** Painted pictures of a figure; the name leads out of the folder of the people */
-const picturesOf = (name, light) => Object.fromEntries(['skin', 'folds', 'hair', 'loops', 'dress'].map((k) => [k, (light ? halved : (n, _k, c) => texture(n, c))(`../advisors/${name}-${k}`, k, k !== 'folds')]));
-
 export function createAdvisors(ctx) {
   const root = new T.Group(), figures = new Map(), at = new T.Vector3(), aim = new T.Vector3(), way = new T.Vector3(), size2 = new T.Vector2(), still = ctx.quality?.tier === 'low';
   let state = 'none', parts = null, gone = false, time = 0, since = 0, rest = 0, who = '', line = null, remark = null, both = 0, box = null, looked = 0, steps = null, todo = [], waited = 0;
@@ -46,9 +29,10 @@ export function createAdvisors(ctx) {
 
   /** Files first, then one figure per picture, so that no picture has to wait for both. */
   function prepare() {
-    if (state === 'none') { state = 'loading'; Promise.all(ADVISORS.map((n) => load(`advisor-${n}${still ? '-1' : ''}`))).then((l) => { if (!gone) { parts = l; state = l.every(Boolean) ? 'building' : 'failed'; } }); return false; }
+    if (state === 'none') { state = 'loading'; Promise.all(ADVISORS.map((n) => advisorParts(n, still))).then((l) => { if (!gone) { parts = l; state = l.every(Boolean) ? 'building' : 'failed'; } }); return false; }
     if (state === 'drawing') draw(); if (state !== 'building') return state === 'ready';
-    const name = ADVISORS[figures.size], start = performance.now(); steps ??= advisorInSteps(name, /** @type {any} */ (parts[figures.size]), picturesOf(name, still), { light: still });
+    const name = ADVISORS[figures.size], start = performance.now(); const source = parts[figures.size];
+    steps ??= advisorInSteps(name, source.parts, picturesOf(name, still), source.options);
     let made = steps.next(); while (!made.done && performance.now() - start < WORK) made = steps.next(); if (!made.done) return false; steps = null;
     const model = made.value, dust = still ? null : createDust(name), cushion = still || name !== 'flaum' ? null : createDust(name, true);
     if (dust) model.object.add(dust.object); if (cushion) model.object.add(cushion.object); model.object.traverse((o) => { o.renderOrder = 9; }); root.add(model.object);
@@ -98,7 +82,10 @@ export function createAdvisors(ctx) {
   /** The own creature with its helpers, as long as it is near enough */
   function pupil(sim) {
     const god = selfOf(ctx), { bodies } = ctx.world ?? {}; if (!bodies) return null;
-    for (const c of sim.all('creature')) if (c.god === god && c.helper) { const body = bodies.get(c.id); return body && body.trunk.distanceTo(ctx.camera.position) < FAR ? { c, body, list: helpersOf(c.helper) } : null; }
+    for (const c of sim.all('creature')) if (c.god === god && c.helper) {
+      const body = bodies.get(c.id), list = helpersOf(c.helper).filter(n => !ctx.advisorRoles?.has(n));
+      return list.length && body && body.trunk.distanceTo(ctx.camera.position) < FAR ? { c, body, list } : null;
+    }
     return null;
   }
 
@@ -108,7 +95,7 @@ export function createAdvisors(ctx) {
     const stands = Math.abs(body.along.y); // upright they sit on the shoulders, on four legs beside the back, where head and mane do not hide them
     aim.copy(body.L).add(body.R).multiplyScalar(0.5).add(way.set(Math.cos(body.yaw), 0, -Math.sin(body.yaw)).multiplyScalar(sign * (body.size * lerp(0.2, 0.14, stands) + high * lerp(0.25, 0.1, stands)))); aim.y = Math.max(aim.y, body.trunk.y) + body.wide * lerp(0.9, 0.35, stands) + sway.y * high * lerp(slow ? 1.1 : 0.5, 0.15, stands); aim.x += sway.x * high * 0.3;
     if (!(f.seat.distanceTo(aim) < body.size * 3 + 4)) f.seat.copy(aim); else f.seat.lerp(aim, 1 - Math.exp(-dt * (slow ? 3.5 : 9)));
-    const talk = remark && list.includes(remark.who) ? remark : list.length > 1 ? quarrel(both) : { who: '', tone: '', since: 0 }, mine = talk.who === name, other = list.length > 1 ? figures.get(slow ? 'russ' : 'flaum') : null;
+    const talk = remark && list.includes(remark.who) ? remark : list.length > 1 ? quarrel(both) : { who: '', tone: '', since: 0 }, mine = talk.who === name, peer = list.length > 1 ? figures.get(slow ? 'russ' : 'flaum') : null, other = Number.isFinite(peer?.seat.x) ? peer : null;
     // half towards the viewer, so that the face can be read, half where the creature looks
     const eye = Math.atan2(camera.position.x - f.seat.x, camera.position.z - f.seat.z); let turn = eye - body.yaw; turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2;
     const yaw = body.yaw + clamp(turn, -1.6, 1.6) * 0.55; let d = yaw - f.turn; d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2; f.turn += d * (Number.isNaN(f.x) ? 1 : 1 - Math.exp(-dt * 3)); f.x = 0;
@@ -125,14 +112,16 @@ export function createAdvisors(ctx) {
 
   return {
     update({ dt, sim }) {
-      const pet = pupil(sim);
-      const speaks = voice.figures && ADVISORS.includes(voice.who) ? voice.who : ''; if (!voice.figures && !pet && state === 'none') return;
+      const pet = pupil(sim), inWorld = ctx.advisorRoles;
+      const speaks = voice.figures && !inWorld?.has(voice.who) && ADVISORS.includes(voice.who) ? voice.who : '';
+      if (state === 'none' && (inWorld?.size === ADVISORS.length || (!voice.figures && !pet))) return;
       if (!prepare()) return;
       const now = ctx.world?.voice?.id ?? null; if (speaks && (speaks !== who || now !== line)) { since = 0; line = now; } if (speaks) who = speaks; else if (rest <= 0) who = '';
       rest = speaks ? TIMES.stay : voice.figures ? rest - dt : 0; since += dt; time += dt;
       if (remark && (remark.since += dt) > REMARK) remark = null; both = pet?.list.length === 2 ? both + dt : 0;
       const here = rest > 0; let any = false;
       for (const [name, f] of figures) {
+        if (inWorld?.has(name)) { f.shown = 0; f.x = NaN; f.model.object.visible = false; continue; }
         const place = here ? 'hand' : pet?.list.includes(name) ? 'seat' : ''; // where they should be; they fade out before they turn up somewhere else
         if (f.shown <= 0 && place && f.at !== place) { f.at = place; f.x = f.seat.x = NaN; }
         const wanted = place === f.at; f.shown = clamp(f.shown + (wanted ? dt / TIMES.come[name] : -dt / (place ? 0.35 : TIMES.go))); if (f.at === 'seat' && !pet) f.shown = 0;
@@ -147,7 +136,7 @@ export function createAdvisors(ctx) {
       const spots = placesFor({ w, h, size, hand, ...strips(box, h, size) }), depth = Math.max(camera.near * 4, 0.8), unit = (2 * Math.tan((camera.fov * Math.PI) / 360) * depth) / h;
       camera.updateMatrixWorld(); let i = 0;
       for (const [name, f] of figures) {
-        const spot = spots[i++]; if (f.at !== 'hand') continue; const slow = name === 'flaum', side = slow ? -1 : 1, first = Number.isNaN(f.x), pull = first ? 1 : 1 - Math.exp(-dt * (slow ? 3 : 8)), x0 = f.x, y0 = f.y;
+        const spot = spots[i++]; if (f.at !== 'hand' || !f.shown) continue; const slow = name === 'flaum', side = slow ? -1 : 1, first = Number.isNaN(f.x), pull = first ? 1 : 1 - Math.exp(-dt * (slow ? 3 : 8)), x0 = f.x, y0 = f.y;
         // she drifts in from above, he shoots up from below
         f.x = first ? spot.x + side * size * 0.8 : f.x + (spot.x - f.x) * pull; f.y = first ? spot.y + (slow ? -0.7 : 0.9) * size : f.y + (spot.y - f.y) * pull;
         if (!first && f.shown > 0.6) [f.x, f.y] = keepOff(f, hand, size * 0.42, w);
