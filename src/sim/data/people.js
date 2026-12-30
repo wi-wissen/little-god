@@ -139,7 +139,7 @@ export const JOBS = {
 
 /** Figures of the story, 1 woman, 0 man, as their models are (render/near/speakers.js). For everybody whose land says nothing else. @type {Record<string, 0|1>} */
 export const NAMED_SEX = {
-  mira: 1, oda: 1, bero: 0, lotte: 1, hein: 0, pim: 0, cousin: 0,
+  flaum: 1, russ: 1, mira: 1, oda: 1, bero: 0, lotte: 1, hein: 0, pim: 0, cousin: 0,
   icenose: 1, grit: 1, ulf: 0, hromm: 0, jorun: 1, enna: 1, bathkeeper: 0,
   kio: 0, principal: 1, cherrylady: 1, herald: 0, anju: 1, rako: 0, nuri: 1, umi: 0, bo: 0,
   ixa: 1, sefa: 1, kolm: 0, pok: 0, teo: 0,

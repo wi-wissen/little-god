@@ -16,6 +16,11 @@ const EDGE = 0.5, OUTSIDE = 2.5;
 /** Who plays in a scene keeps the middle level up to here */
 const PLAYS = 24;
 
+export function personLevel(d, previous, role) {
+  const within = (r, level) => d < r * (previous <= level ? KEEP : 1);
+  return within(RANGE.near, 0) ? 0 : within(role ? PLAYS : RANGE.middle, 1) ? 1 : 2;
+}
+
 /**
  * @param {{ id: number, person: string, set: number, soldier?: boolean, d: number, reach: number, x: number, z: number, level: number, a?: number, close?: boolean, off?: number, role?: boolean }[]} list
  *   d: metres from the camera; a: direction from there; reach: the least of d and the distance from where the camera will be soon; level: shown now; close: has the largest pictures now; off: 0 middle of the picture … 1 its edge, above: outside; role: plays in a small scene: comes first
@@ -26,8 +31,7 @@ export function plan(list, limits) {
   const out = [], twins = new Map(), copies = []; let near = 0, arms = 0, faces = 0, closest = 0;
   const weight = (c) => Math.min(c.d, c.reach) * (c.level < 2 ? 0.8 : 1) * (c.role ? 0.1 : 1) * ((c.off ?? 0) > 1 ? OUTSIDE : 1 + EDGE * (c.off ?? 0));
   const take = (c, same) => {
-    const within = (r, level) => c.d < r * (c.level <= level ? KEEP : 1);
-    let level = within(RANGE.near, 0) ? 0 : within(c.role ? PLAYS : RANGE.middle, 1) ? 1 : 2;
+    let level = personLevel(c.d, c.level, c.role);
     if (same) same.push(c); else twins.set(c.person, [c]);
     if (level === 0 && (near >= limits.near || (c.soldier && arms >= limits.arms))) level = 1;
     if (level === 0) { near++; if (c.soldier) arms++; }

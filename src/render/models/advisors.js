@@ -251,15 +251,33 @@ const POINT = `#include <begin_vertex>
  * Sitting (uSit 0 … 1): the front of the gown goes over the thighs and falls from the knees, the back hangs down shorter. The place is moved in the drawn pose,
  * before the bones, and then only the hips lead it. x: height of the hips, y: length of a thigh, z: what the back keeps of its length
  */
-const SEATED = `vec3 lap=transformed;float seated=uSit*step(skinIndex.x,.5)*step(fx.z,.5)*step(.5,skinWeight.x)*step(position.y,uLap.x);
-if(seated>0.){float d=uLap.x-position.y,f=smoothstep(-.06,.09,position.z),over=min(d,uLap.y),h=max(0.,d-uLap.y);vec3 a=vec3(position.x*mix(1.,.86,smoothstep(0.,uLap.y,d)),uLap.x+max(0.,position.z)*.55*(1.-smoothstep(uLap.y*.7,uLap.y*1.5,d))-h*1.02,over+max(0.,position.z)*(.25+.3*smoothstep(uLap.y,uLap.y*2.,d))),b=vec3(position.x,uLap.x-d*uLap.z,position.z*.8);
+export const LAP = `if(seated>0.){float d=uLap.x-position.y,f=smoothstep(-.06,.09,position.z),over=min(d,uLap.y),h=max(0.,d-uLap.y);vec3 a=vec3(position.x*mix(1.,.86,smoothstep(0.,uLap.y,d)),uLap.x+max(0.,position.z)*.55*(1.-smoothstep(uLap.y*.7,uLap.y*1.5,d))-h*1.02,over+max(0.,position.z)*(.25+.3*smoothstep(uLap.y,uLap.y*2.,d))),b=vec3(position.x,uLap.x-d*uLap.z,position.z*.8);
+if(uGround){
+  // On the ground the hem spreads around the hips. The front follows the
+  // raised knees and the ribbons keep their distance from the layers below.
+  float k=clamp(d/.78,0.,1.);
+  a=vec3(position.x*(1.+.32*k),uLap.x+.122*sin(3.14159*k)-.235*k+max(0.,position.z-.09)*(.64-.32*smoothstep(.35,.8,d)),d+position.z*.63);
+  b=vec3(position.x*(1.+.8*k),uLap.x-.24*smoothstep(0.,.36,d)+.026*k,position.z*(1.+.7*k));
+  a=mix(position,a,smoothstep(0.,.105,d));
+  a.y-=.07*smoothstep(.10,.22,abs(position.x))*smoothstep(.07,.22,d);
+}
 lap=mix(b,a,f);vec3 over3=vec3(objectNormal.x,objectNormal.z,-objectNormal.y);objectNormal=normalize(mix(objectNormal,over3,seated*f*(1.-smoothstep(uLap.y*.8,uLap.y*1.2,d))));}
+`;
+const SEATED = `vec3 lap=transformed;
+#ifdef FLAUM_LAYERS
+// All four panels, the ribbons and the pompons below the waist move together.
+// A panel may also carry a small leg weight. The sleeve hems follow the arms.
+float seated=uSit*step(skinIndex.x,.5)*step(position.y,uLap.x);
+#else
+float seated=uSit*step(skinIndex.x,.5)*step(position.y,uLap.x)*(uGround?1.:step(fx.z,.5)*step(.5,skinWeight.x));
+#endif
+${LAP}
 `;
 const VERTEX = `
 #ifdef COSTUME
 varying vec3 vRest;
 #endif
-uniform float uSit;uniform vec3 uLap;attribute vec3 fx;attribute vec3 color;varying vec3 vC,vF,vE;uniform vec3 uWind;uniform float uTime,uSwing;
+uniform bool uGround;uniform float uSit;uniform vec3 uLap;attribute vec3 fx;attribute vec3 color;varying vec3 vC,vF,vE;uniform vec3 uWind;uniform float uTime,uSwing;
 ${HEAD}void main(){vC=color;vF=fx;vUv2=uv;
 #ifdef COSTUME
 vRest=position;
@@ -276,7 +294,7 @@ if(fx.z>5.5){
 #endif
 vN=normalize(normalMatrix*objectNormal);gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`;
 /** Fading in without sorting */
-const GRID = 'uniform float uShown;float grid(){ivec2 q=ivec2(gl_FragCoord.xy)&3;int a=q.x^q.y;return(float(((a&1)<<3)|((q.y&1)<<2)|(a&2)|((q.y&2)>>1))+.5)/16.;}\n';
+export const GRID = 'uniform float uShown,uReverse;float grid(){ivec2 q=ivec2(gl_FragCoord.xy)&3;int a=q.x^q.y;float g=(float(((a&1)<<3)|((q.y&1)<<2)|(a&2)|((q.y&2)>>1))+.5)/16.;return uReverse>.5?1.-g:g;}\n';
 /** Light from above left in front of the viewer, a cool one from below, an edge that lifts the figure off the ground */
 const FRAGMENT = `varying vec3 vC,vN,vF,vE;varying vec2 vUv2;uniform float uTime,uFlame,uIris;uniform vec3 uRim,uLook,uEye;uniform sampler2D tDress;uniform float uPainted;
 ${GRID}void main(){if(grid()>=uShown)discard;vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.),c=vC;float glow=vF.x;
@@ -388,9 +406,9 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
   shapes.push(baked ? baked.body : body.geometry(0)); yield;
   shapes.push(baked ? baked.veil : veil.geometry(0)); yield;
   const hair = hairOf(parts, J.head.at); yield;
-  const P = pictures ?? {}, uniforms = { tSkin: { value: P.skin ?? null }, tFolds: { value: P.folds ?? null }, tHair: { value: P.hair ?? null }, tLoops: { value: P.loops ?? null }, tDress: { value: P.dress ?? null }, uPainted: { value: pictures ? 1 : 0 }, uShown: { value: 1 }, uTime: { value: 0 }, uSwing: { value: 0.012 }, uSit: { value: 0 }, uLap: { value: V(J.legL.at[1], Math.hypot(...J.legL.at.map((x, i) => x - J.shinL.at[i])), 0.72) }, uFlame: { value: light ? 0 : 1 }, uGlow: { value: light ? 0 : 1 }, uWind: { value: V() }, uLook: { value: V(0, 0, 1) }, uIris: { value: 0.46 }, uEye: { value: new T.Color(D.eye) }, uFold: { value: new T.Vector2() }, uShut: { value: 0 }, uRim: { value: new T.Color(light ? '#8f7444' : '#a8704c') } };
+  const P = pictures ?? {}, uniforms = { tSkin: { value: P.skin ?? null }, tFolds: { value: P.folds ?? null }, tHair: { value: P.hair ?? null }, tLoops: { value: P.loops ?? null }, tDress: { value: P.dress ?? null }, uPainted: { value: pictures ? 1 : 0 }, uReverse: { value: 0 }, uShown: { value: 1 }, uTime: { value: 0 }, uSwing: { value: 0.012 }, uSit: { value: 0 }, uGround: { value: false }, uLap: { value: V(J.legL.at[1], Math.hypot(...J.legL.at.map((x, i) => x - J.shinL.at[i])), 0.72) }, uFlame: { value: light ? 0 : 1 }, uGlow: { value: light ? 0 : 1 }, uWind: { value: V() }, uLook: { value: V(0, 0, 1) }, uIris: { value: 0.46 }, uEye: { value: new T.Color(D.eye) }, uFold: { value: new T.Vector2() }, uShut: { value: 0 }, uRim: { value: new T.Color(light ? '#8f7444' : '#a8704c') } };
   const own = (h) => ({ ...uniforms, uPlain: { value: new T.Color(h) } });
-  const root = new T.Group(), B = {}, material = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: T.DoubleSide }), soft = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: closeUp ? film.embers : VEIL, side: T.DoubleSide, transparent: true, depthWrite: false });
+  const root = new T.Group(), B = {}, material = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: T.DoubleSide }), soft = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: closeUp ? film.embers : VEIL, side: T.DoubleSide, transparent: true, depthWrite: false, defines: closeUp && light ? { FLAUM_LAYERS: 1 } : {} });
   const costume = closeUp ? new T.ShaderMaterial({ uniforms, defines: light ? { COSTUME: 1, FLAUM_LAYERS: 1 } : { COSTUME: 1 }, vertexShader: VERTEX, fragmentShader: GRID + film.fragment, side: T.DoubleSide }) : material;
   const face = new T.ShaderMaterial({ uniforms: own(D.skin), vertexShader: FACE_V, fragmentShader: FACE_F, side: T.DoubleSide }), locks = new T.ShaderMaterial({ uniforms: own(D.hair), vertexShader: HAIR_V, fragmentShader: HAIR_F, side: T.DoubleSide, alphaToCoverage: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor });
   for (const n of names) { B[n] = new T.Bone(); B[n].name = n; }
@@ -422,7 +440,7 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
       rot('hips', lean * 0.2, twist * 0.2, side * 0.2); rot('spine', lean * 0.4, twist * 0.35, side * 0.4); rot('chest', lean * 0.4, twist * 0.45, side * 0.4);
       const y = clamp(look[0], -TURN, TURN), x = clamp(look[1], -NOD, NOD); rot('neck', x * 0.4, y * 0.45, tilt * 0.45); rot('head', x * 0.6, y * 0.55, tilt * 0.55); holder.updateMatrixWorld(true);
       for (const [s, q] of SIDES) {
-        const l = legs[s]; reach(`leg${s}`, `leg${s}`, `shin${s}`, V(...l.p), V(q * 0.15, 0, 1)); turn(`foot${s}`, new T.Quaternion().setFromEuler(E.set(l.pitch ?? 0, q * 0.15, 0)));
+        const l = legs[s]; reach(`leg${s}`, `leg${s}`, `shin${s}`, V(...l.p), V(q * 0.15, l.knee ?? 0, 1)); turn(`foot${s}`, new T.Quaternion().setFromEuler(E.set(l.pitch ?? 0, q * 0.15, 0)));
         const h = closeUp ? film.fitHand(hands[s], q) : hands[s], K = H[s], qh = basis(V(...h.f), V(...h.n)).multiply(K.inv), off = K.f.clone().multiplyScalar(K.len * 0.75).addScaledVector(K.n, 0.02).applyQuaternion(qh); reach(`arm${s}`, `arm${s}`, `fore${s}`, V(...h.p).sub(off), V(...h.pole)); turn(`hand${s}`, qh);
         const c = h.curl; for (let i = 0; i < 4; i++) { const k = Array.isArray(c) ? c[i + 1] : c * (0.8 + 0.14 * i); B[`f${i}a${s}`].quaternion.setFromAxisAngle(K.axis, k * 0.75); B[`f${i}b${s}`].quaternion.setFromAxisAngle(K.axis, k * 1.15); B[`f${i}c${s}`].quaternion.setFromAxisAngle(K.axis, k * 0.75); }
         const t = Array.isArray(c) ? c[0] : c * 0.5; B[`thb${s}`].quaternion.setFromAxisAngle(K.axis, t * 0.5); B[`thc${s}`].quaternion.setFromAxisAngle(K.axis, t * 0.7);

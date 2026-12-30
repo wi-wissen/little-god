@@ -2,7 +2,7 @@
 // of the costume once in the bind pose for this study.
 import * as T from 'three';
 import { TRIANGLES } from '../../../src/render/near/farFile.js';
-function paint(renderer, m) {
+export function paint(renderer, m) {
   const canvas = document.createElement('canvas');
   canvas.width = 640;
   canvas.height = 512;
@@ -19,9 +19,7 @@ function paint(renderer, m) {
     ctx.drawImage(renderer.domElement, side === 1 ? 0 : 320, 0);
   }
   scene.remove(m.object);
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  return map;
+  return canvas;
 }
 export function geometry(m, tiny) {
   const pale = m.name === 'flaum',
@@ -216,48 +214,4 @@ export function geometry(m, tiny) {
   g.computeVertexNormals();
   if (indices.length / 3 > TRIANGLES[tiny ? 1 : 0] || bones.includes(-1)) throw Error('Invalid distant rig ' + indices.length / 3);
   return g;
-}
-export function distant(renderer, m, tiny) {
-  const map = paint(renderer, m),
-    g = geometry(m, tiny);
-  const mat = new T.ShaderMaterial({
-    side: T.DoubleSide,
-    uniforms: { atlas: { value: map } },
-    vertexColors: true,
-    vertexShader: `
- #include <common>
- #include <skinning_pars_vertex>
- varying vec2 coord;
- varying vec3 tint;
- void main(){
-  coord=uv;tint=color;
-  #include <skinbase_vertex>
-  #include <begin_vertex>
-  #include <skinning_vertex>
-  #include <project_vertex>
- }`,
-    fragmentShader: `uniform sampler2D atlas;
- varying vec2 coord;
- varying vec3 tint;
- void main(){
-   vec4 paint=texture2D(atlas,coord);
-   gl_FragColor=vec4(mix(tint,paint.rgb,step(.0,coord.x)*paint.a),1.);
-   #include <colorspace_fragment>
- }`,
-  });
-  const mesh = new T.SkinnedMesh(g, mat);
-  for (const part of m.meshes) part.visible = false;
-  m.meshes[0].parent.add(mesh);
-  mesh.bind(m.meshes[0].skeleton, new T.Matrix4());
-  mesh.frustumCulled = false;
-  return {
-    ...m,
-    triangles: g.index.count / 3,
-    dispose() {
-      g.dispose();
-      mat.dispose();
-      map.dispose();
-      m.dispose();
-    },
-  };
 }

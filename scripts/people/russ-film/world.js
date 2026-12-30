@@ -8,13 +8,15 @@ import { YEAR } from '/src/sim/data/people.js';
 import { DAY } from '/src/sim/fixed.js';
 import { unpack, load } from '/src/render/models/folk/scene/pack.js';
 import { createAdvisor } from '/src/render/models/advisors.js';
-import { STANCES, posture } from '/src/render/near/advisorActs.js';
 import { plan, LIMITS } from '/src/render/near/levels.js';
 import { REACH } from '/src/render/near/far.js';
 import * as flaum from '/src/render/models/flaumFilm.js';
 import * as russ from '/src/render/models/russFilm.js';
 import { pictures, speak } from './game.js';
-import { distant } from './worldFar.js';
+import { addNamed } from '/src/sim/systems/people.js';
+import { picturesOf } from '/src/render/near/advisorAssets.js';
+import { texture } from '/src/render/models/folk/scene/stuff.js';
+export { T };
 
 const W = 3840,
   H = 2160;
@@ -23,7 +25,7 @@ async function asset(key) {
   if (!r.ok) throw Error(key);
   return unpack(await r.arrayBuffer());
 }
-async function model(n, level) {
+export async function model(n, level) {
   const light = level === 'mid',
     tier = light ? 'low' : 'high';
   const src = level === 'dialogue' ? await load('advisor-' + n) : await asset('world/' + n + '-' + level);
@@ -92,6 +94,12 @@ export async function setup() {
       sim = new Sim({ land: 'empty' }),
       town = addTown(sim, { god: 0, x: 256000, z: 256000 });
     const mira = Object.assign(addPerson(sim, town, 256000, 256000, { days: (18 * YEAR) / DAY, sex: 1 }), { named: 'mira', rot: 0, anim: 'stand' });
+    const names = ['flaum', 'russ'], pair = [];
+    for (const [i, name] of names.entries()) {
+      const p = addNamed(sim, town.id, name, { x: 256000 + (i ? 775 : -775), z: 256000 });
+      p.rot = i ? -98 : 98;
+      pair.push(p);
+    }
     const rig = new CameraRig(
       camera,
       () => sim.terrain,
@@ -157,20 +165,19 @@ export async function setup() {
       }
       for (let i = 0; i < 25; i++) tick();
       if (!ready()) throw Error('Mira missing at ' + d + ' ' + near.stats.known.get(mira.id)?.change?.to + ' ' + far.pools.map((p) => p?.count));
-      const actors = [],
-        stats = [d, key];
-      for (const [i, n] of ['flaum', 'russ'].entries()) {
-        const m = models[n][key] ?? (await distant(renderer, await model(n, 'mid'), key === 'tiny'));
-        m.object.scale.setScalar(1);
-        m.bones.head.scale.setScalar(1.13);
-        const p = posture(n)(STANCES[n].calm, 1);
-        const legs = { L: { p: [0.112, 0.078, 0.038] }, R: { p: [-0.112, 0.078, -0.01] } };
-        m.pose({ ...p, legs, look: [i ? 0.1 : -0.1, -0.09], time: 2.2, wind: [-0.07, 0.013, -0.08] });
-        m.object.position.set(256 + (i ? 1 : -1) * 0.775, ground, 256);
-        m.object.rotation.y = i ? -0.15 : 0.15;
-        scene.add(m.object);
-        actors.push(m);
-        stats.push(m.triangles);
+      const stats = [d, key];
+      for (const n of names) {
+        const a = view.stats.advisors.get(n);
+        await Promise.all([a.ready, a.closeReady]);
+        const pics = [...Object.values(picturesOf(n, false)), ...Object.values(picturesOf(n, true)), texture('../advisors/' + n + '-far', true)];
+        for (let j = 0; j < 500 && pics.some(t => !t.image?.width); j++) await new Promise(r => setTimeout(r, 10));
+        if (pics.some(t => !t.image?.width)) throw Error('Missing pictures for ' + n);
+      }
+      for (let i = 0; i < 15; i++) tick();
+      for (const n of names) {
+        const a = view.stats.advisors.get(n);
+        if (a.change.share(['near','mid','far','tiny'].indexOf(key)) !== 16) throw Error(n + ' wrong level ' + a.change.to);
+        stats.push(a.levels[a.change.to].triangles);
       }
       renderer.setSize(w, h);
       const centre = new T.Vector3(256, ground + 0.91, 256).project(camera);
@@ -182,11 +189,45 @@ export async function setup() {
       counts.push(stats);
       console.log(JSON.stringify(stats));
       camera.clearViewOffset();
-      for (const m of actors) scene.remove(m.object);
     }
     board.rule(2180, 232, 2, 1730);
     board.label('Kamerazoom auf Hoch    ·    Testaufstellung mit Mira (18)    ·    3.840 × 2.160', 1920, 2070, 36);
     screens.push(board.jpg());
+    // Same projection as above. Walk an actual path, then sit at its end.
+    const actions = sheet();
+    actions.label('Flaum und Ruß   ·   5 m in der Spielwelt', 1920, 115, 58, true);
+    rig.dist = 5;
+    mira.x += 12000;
+    for (const [i, p] of pair.entries()) {
+      p.x = 256000 + (i ? 665 : -665) - 880;
+      p.z = 255340;
+      p.rot = 605;
+      p.anim = 'walk';
+    }
+    for (const [i, action] of ['Gehen', 'Sitzen'].entries()) {
+      for (let j = 0; j < 22; j++) {
+        for (const p of pair) {
+          if (i) { p.anim = 'sit'; p.rot = p === pair[0] ? 176 : -212; }
+          else { p.x += 40; p.z += 30; }
+        }
+        sim.tick++;
+        tick();
+      }
+      for (const a of view.stats.advisors.values()) {
+        if (a.change.share(0) !== 16 || (i ? a.sit : a.stride) < 0.95) throw Error(a.name + ' ' + action);
+      }
+      const c = new T.Vector3(256, ground + (i ? 0.53 : 0.91), 256).project(camera);
+      renderer.setSize(1900, 1680);
+      camera.setViewOffset(W, H, 970, Math.round((1 - c.y) * H / 2 - 840), 1900, 1680);
+      renderer.render(scene, camera);
+      actions.ctx.drawImage(renderer.domElement, i * 1920 + 10, 200);
+      camera.clearViewOffset();
+      actions.label(action, i * 1920 + 960, 1940, 48, true);
+    }
+    actions.rule(1919, 240, 2, 1750);
+    actions.label('Kamerazoom auf Hoch    ·    3.840 × 2.160', 1920, 2070, 36);
+    screens.push(actions.jpg());
+    view.dispose();
     return { shots: screens, counts };
   };
 }

@@ -25,6 +25,13 @@ describe('@build', () => {
     expect(who('umi')).toMatchObject({ sex: 0, town: 0, x: 240 * M, z: 262 * M });
     expect(bad(['person("a", "home", (250, 260), sex="x")'])).toBe('choice');
   });
+  it('keeps both advisor roles and their town assignments across a save', () => {
+    const sim = build(['person("flaum", "home", (250, 260))', 'person("russ", None, (248, 260))']);
+    const restored = loadGame(saveGame(sim));
+    const role = name => [...restored.all('person')].find(p => p.named === name);
+    expect(role('flaum')).toMatchObject({ sex: 1, town: [...restored.all('town')][0].id });
+    expect(role('russ')).toMatchObject({ sex: 1, town: 0 });
+  });
   it('villagers(at=) spreads people over places', () => {
     const sim = build(['villagers("home", 4, at=[(230, 240), (280, 270)])', 'villagers("home", 1, at=(200, 256))']), last = [...sim.all('person')].slice(-5);
     expect(last.map((p) => [p.x / M, p.z / M])).toEqual([[230, 240], [280, 270], [231, 240], [281, 270], [200, 256]]);
