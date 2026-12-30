@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
-const [dir, file, previous] = process.argv.slice(2);
+const [dir, file, previous, reference] = process.argv.slice(2);
 const records = (path, k) =>
   JSON.parse(readFileSync(path + '/' + k + '.json', 'utf8')).map((counts, i) => ({
     counts,
@@ -8,6 +8,7 @@ const records = (path, k) =>
   }));
 const data = previous ? [...records(previous, 1).filter((_, i) => i === 0 || i === 2), records(dir, 4)[0]] : records(dir, 1);
 const series = previous ? data : [0, 2, 1, 3].map((i) => data[i]);
+if (reference) series.push(records(reference, 7)[0]);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
 try {
   const page = await browser.newPage();
@@ -26,7 +27,14 @@ try {
         c.font = (b ? '600 ' : '') + sz + 'px "DejaVu Sans"';
         c.fillText(s, x, y);
       };
-      if (revision) label(name + '   ·   Stofflagen und Falten', 1920, 330, 66, true);
+      const pair = revision && list.length === 4;
+      const captions = pair
+        ? ['Flaum im Spiel', 'Bisherige Filmfassung', 'Flaum überarbeitet', 'Ruß zum Vergleich']
+        : revision
+          ? ['Bisher im Spiel', 'Erste Filmversion', 'Neue Filmversion']
+          : ['Bisher', 'Filmversion', 'Bisher', 'Filmversion'];
+      if (pair) label('Flaum und Ruß   ·   Dieselbe Figur in zwei Gestalten', 1920, 330, 64, true);
+      else if (revision) label(name + '   ·   Stofflagen und Falten', 1920, 330, 66, true);
       else {
         label(name + '   ·   Ruhig', 960, 340, 64, true);
         label(name + '   ·   Fröhlich', 2880, 340, 64, true);
@@ -51,9 +59,9 @@ try {
             lo = Math.min(lo, y);
           }
         if (hi - lo + 1 !== 1080) throw new Error('size');
-        const x = revision ? 800 + i * 1120 : 480 + i * 960;
+        const x = revision && !pair ? 800 + i * 1120 : 480 + i * 960;
         c.drawImage(im, x - im.width / 2, 540 - lo);
-        label(revision ? ['Bisher im Spiel', 'Erste Filmversion', 'Neue Filmversion'][i] : i % 2 ? 'Filmversion' : 'Bisher', x, 1720, 46, true);
+        label(captions[i], x, 1720, 46, true);
         label(counts[i][4].toLocaleString('de-DE') + ' Dreiecke', x, 1790, 35);
       }
       c.fillStyle = '#81937e';

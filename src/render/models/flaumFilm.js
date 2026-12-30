@@ -1,6 +1,6 @@
 // Flaum keeps the regular face and curls. Only her clothing, arms and ornaments change.
-import { ss, clamp, lerp } from '../kit/random.js';
-import { arm, dye, mix, shade, bone, join, trunk, rows, waist, chest, profile } from './advisorHands.js';
+import { ss, lerp } from '../kit/random.js';
+import { arm, dye, mix, shade, bone, join, trunk, rows, waist, chest, profile, torso, skin, hide } from './advisorHands.js';
 export { hands } from './advisorHands.js';
 export const character = 'flaum';
 export const fitHand = (h) => h;
@@ -135,35 +135,40 @@ function pom(s, veil, p, r, w, sway) {
   s.ball(p, r * 0.81, (t) => mix(chalk, silk, t * t), w, { kind: 5, sway }, 14);
   tuft(veil, [p[0], p[1], p[2] + r * 0.54], r * 1.47, w, sway);
 }
-function atChest(a, y, out = 0) {
-  const t = clamp((1.355 - y) / 0.404);
-  return [
-    (profile([0.064, 0.128, 0.145, 0.145, 0.121, 0.11, 0.102, 0.107, 0.136], t) + out) * sin(a),
-    y,
-    0.029 + (profile([0.046, 0.078, 0.099, 0.107, 0.099, 0.088, 0.085, 0.089, 0.101], t) + out) * cos(a),
-  ];
-}
 function jacket(s, veil) {
   s.sheet(56, 24, (u, t) => {
-    const y = 1.317 - 0.357 * t,
-      a = u * tau;
-    return [atChest(a, y, 0.009 + 0.003 * cos(33 * a + 5 * t)), shade(silk, 0.83 + 0.14 * cos(a * 14 + t * 4)), trunk(y), cloth];
+    const a = u * tau,
+      y = lerp(1.319 - 0.167 * ss(0.39, 1, cos(a)), 0.995, t);
+    return [torso(a, y, 0.009 + 0.003 * cos(33 * a + 5 * t)), shade(silk, 0.83 + 0.14 * cos(a * 14 + t * 4)), trunk(y), cloth];
+  });
+  // The head includes the neck. Continue it behind the open wrap, tapering
+  // inside the original skin near the throat so the neck can turn freely.
+  s.sheet(32, 10, (u, t) => {
+    const a = u * tau,
+      y = 1.349 - 0.204 * t;
+    const p = torso(a, y, -0.004);
+    p[2] -= 0.034 * ss(1.206, 1.339, y);
+    p[0] *= 1 - 0.39 * ss(1.259, 1.349, y);
+    return [p, shade(skin, 0.94 + 0.06 * cos(a)), trunk(y), hide];
   });
   for (const q of [-1, 1]) {
     s.sheet(
       14,
       18,
-      (u, t) => [[q * (0.053 + 0.077 * u), 1.261 + (0.085 - 0.024 * u) * sin(t * PI), 0.02 + 0.094 * cos(t * PI)], pearl, chest, cloth],
+      (u, t) => [[q * (0.068 + 0.063 * u), 1.261 + (0.085 - 0.024 * u) * sin(t * PI), 0.02 + 0.094 * cos(t * PI)], pearl, chest, cloth],
       false,
     );
     const wrap = (u, t) => {
-      const a = q * (t * 2.35 - 1.23 + (u - 0.5) * (0.96 - 0.26 * t)),
-        y = 1.012 + 0.33 * t - (u - 0.5) * 0.079 - 0.014 * sin(PI * t);
-      const p = atChest(a, y, 0.016 + 0.004 * cos(31 * u + 3 * t) + 0.002 * cos(53 * u - t * 5) + (q === 1 ? 0.013 : 0));
+      const a = q * (t * 2.35 - 1.075 + (u - 0.5) * (0.96 - 0.26 * t)),
+        y = 1.019 + 0.311 * t - (u - 0.5) * 0.065 - 0.023 * sin(PI * t);
+      const p = torso(a, y, 0.011 + ss(1.06, 1.16, y) * (0.005 + 0.004 * cos(31 * u + 3 * t) + 0.002 * cos(53 * u - t * 5) + (q === 1 ? 0.013 : 0)));
       const top = ss(0.78, 1, t);
-      p[0] = lerp(p[0], q * (0.053 + 0.082 * u), top);
+      p[0] = lerp(p[0], q * (0.068 + 0.069 * u), top);
       p[1] = lerp(p[1], 1.348 - 0.024 * u, top);
-      p[2] = lerp(p[2], 0.013, top) + 0.019 * sin(PI * t) - 0.081 * ss(0.38, 0, t);
+      p[2] = lerp(p[2], 0.013, top) + 0.019 * sin(PI * t) - 0.075 * ss(0.38, 0, t);
+      // Tuck the inner edge under the overlapping front panel.
+      if (q < 0) p[2] -= 0.032 * ss(0.68, 0.47, t) * ss(0.52, 0, u);
+      p[2] -= 0.02 * ss(1.115, 1.074, y);
       return p;
     };
     s.sheet(22, 28, (u, t) => [wrap(u, t), shade(pearl, 0.88 + 0.12 * cos(31 * u + 3 * t)), trunk(wrap(u, t)[1]), cloth], false);
@@ -178,31 +183,32 @@ function jacket(s, veil) {
         6,
       );
   }
-  // Short feathered mantle, with a higher back and a low V at the throat.
+  // Leave the front of the mantle open, with its fringes falling over the sleeves.
   const cape = (u, t) => {
-    const a = tau * u,
+    const gap = 1.04 + 0.22 * t,
+      a = lerp(gap, tau - gap, u),
       front = max(0, cos(a)),
       x = abs(sin(a)),
       r = 0.073 + 0.134 * t;
     const y = 1.36 - 0.106 * t - 0.066 * front * front - 0.054 * t * t + 0.014 * cos(17 * a) * t * t;
     return [
-      [r * sin(a), y, 0.014 + (0.076 + 0.139 * t) * cos(a) - 0.017 * front],
+      [r * sin(a), y, 0.014 + (0.076 + 0.139 * t) * cos(a) - 0.037 * front],
       shade(pearl, 0.95 + 0.11 * cos(a * 27 + 2 * t)),
       join('chest', sin(a) > 0 ? 'armL' : 'armR', 0.44 * x * t),
       mist,
     ];
   };
-  s.sheet(96, 14, cape);
+  s.sheet(96, 14, cape, false);
   for (let i = 0; i < 54; i++) {
     const [p, , w] = cape(i / 54, 0.99);
     tuft(veil, p, 0.023 + 0.008 * cos(i * 7), w, 0.04);
   }
   // Two fine necklaces, with a small amber drop at centre front.
   for (let k = 0; k < 2; k++) {
-    const y = 1.264 - 0.03 * k;
+    const y = 1.287 - 0.034 * k;
     const necklace = (t) => {
       const a = (t - 0.5) * 2.65;
-      return [0.095 * sin(a), y + 0.079 * (1 - cos(a)), 0.044 + (0.108 + k * 0.025) * cos(a)];
+      return [0.075 * sin(a), y + 0.076 * (1 - cos(a)), 0.021 + (0.089 + k * 0.017) * cos(a)];
     };
     cord(s, rows(30, necklace), 0.0024, honey, chest);
     s.ball(necklace(0.5), 0.008, straw, chest, metal, 12, [0.86, 1.28, 1]);
@@ -234,11 +240,11 @@ function sleeve(s, veil, J, S) {
       c = cos(a),
       low = 0.5 - 0.5 * c;
     const center = t < 0.67 ? mix(A, E, t / 0.67) : mix(E, W, (t - 0.67) * 1.24);
-    const r = 0.071 + 0.02 * t + 0.008 * cos(a * 6 + t * 3),
+    const r = 0.066 + 0.018 * t + 0.008 * cos(a * 6 + t * 3),
       drop = low * low * (0.035 + 0.273 * pow(t, 1.42));
     const w = join('arm' + S, 'fore' + S, ss(0.49, 0.81, t));
     return [
-      [center[0] + q * 0.7 * r * sin(a), center[1] + 0.052 * c, center[2] + r * cos(a - 0.4) + 0.019 * sin(6 * a + t * 3)],
+      [center[0] + q * (0.7 * r * sin(a) + 0.047 * t * low), center[1] + 0.052 * c, center[2] + r * cos(a - 0.4) + 0.019 * sin(6 * a + t * 3)],
       shade(pearl, 0.9 + 0.14 * cos(a * 6 + t * 3)),
       w,
       { kind: -drop, sway: low * t * 0.16 },
@@ -249,13 +255,13 @@ function sleeve(s, veil, J, S) {
     const [p, c, w, o] = drape(i / 40, 1);
     s.ball(p, 0.0045, i % 3 ? pearl : straw, w, o, 7);
   }
-  for (const t of [0.38, 0.414, 0.89, 0.937]) {
-    const r = t > 0.55 ? 0.029 : 0.039;
+  for (const t of [0.47, 0.504, 0.89, 0.937]) {
+    const r = t > 0.55 ? 0.029 : 0.036;
     s.tube(
       rows(5, (u) => mix(E, W, t + 0.032 * u)),
       20,
       (u) => r + 0.0025 * sin(PI * u),
-      () => (t === 0.414 ? straw : honey),
+      () => (t === 0.504 ? straw : honey),
       () => fore,
       () => metal,
     );
@@ -286,7 +292,7 @@ function skirts(s) {
       const fold = sin(phase) + 0.44 * sin(phase * 2 + 0.6) + 0.52 * cos(11 * a + 2.7 * t);
       const spread = ss(0.026, 0.21, drop);
       const out =
-        0.127 +
+        0.127 - 0.04 * ss(0.145, 0.022, drop) +
         spread * (0.03 + 0.018 * layer) +
         0.202 * pow(drop, 1.24) +
         0.007 * layer +
@@ -305,8 +311,8 @@ function sash(s, veil) {
   // Folded golden sash, bow, and three independently hanging pompons.
   const belt = (u, t) => {
     const a = tau * u,
-      y = 1.102 - 0.131 * t + 0.014 * sin(a + 0.3) + 0.008 * cos(a * 3 + 2 * t);
-    const p = atChest(a, y, 0.052 + 0.021 * t + 0.005 * sin(15 * t + 3 * a) + 0.004 * sin(26 * t));
+      y = 1.084 - 0.095 * t + 0.01 * sin(a + 0.3) + 0.008 * cos(a * 3 + 2 * t);
+    const p = torso(a, y, 0.026 + 0.006 * t + 0.003 * sin(15 * t + 3 * a) + 0.002 * sin(26 * t));
     return [p, shade(honey, 0.86 + 0.23 * sin(15 * t + 3 * a)), trunk(y), trim];
   };
   s.sheet(68, 18, belt);
@@ -325,13 +331,13 @@ function sash(s, veil) {
     s.ball(p, 0.007, pearl, w, metal, 9);
   }
   const w = trunk(1.01);
-  const knot = [0.068, 1.034, 0.209];
+  const knot = [0.068, 1.023, 0.162];
   for (const q of [-1, 1]) {
     const at = (u, t) => {
       const a = 2 * PI * t;
-      const r = 0.048 + 0.015 * (u - 0.5),
+      const r = 0.036 + 0.011 * (u - 0.5),
         x = q * r * (1 - cos(a)),
-        y = 0.033 * sin(a) + q * 0.32 * x;
+        y = 0.024 * sin(a) + q * 0.32 * x;
       return [knot[0] + x, knot[1] + y, knot[2] + 0.051 * (u - 0.5) + 0.011 * sin(2 * a) - 0.017 * cos(a)];
     };
     s.sheet(9, 36, (u, t) => [at(u, t), shade(honey, 0.9 + 0.2 * sin(12 * u)), w, trim], false);
@@ -346,12 +352,12 @@ function sash(s, veil) {
         6,
       );
   }
-  s.ball(knot, 0.029, straw, w, metal, 16, [0.88, 1.21, 0.84]);
+  s.ball(knot, 0.023, straw, w, metal, 16, [0.88, 1.21, 0.84]);
   for (const q of [-1, 1]) {
     const ribbon = (u, t) => [
       0.069 + q * 0.087 * t + 0.016 * sin(7 * t + q) + (0.045 + 0.028 * t + 0.009 * sin(25 * t)) * (u - 0.5),
       1.019 - (q > 0 ? 0.498 : 0.733) * t + 0.074 * t * abs(u - 0.5) + 0.008 * sin(19 * u) * t,
-      0.203 + 0.19 * t + 0.011 * cos(14 * u + 4 * t) - 0.03 * t * q,
+      0.157 + 0.046 * ss(0, 0.25, t) + 0.19 * t + 0.011 * cos(14 * u + 4 * t) - 0.03 * t * q,
     ];
     s.sheet(12, 33, (u, t) => [ribbon(u, t), shade(honey, 0.94 + 0.15 * cos(14 * u + 4 * t)), waist, { kind: 4, sway: 0.225 * t * t }], false);
     for (const u of [0.04, 0.96])
@@ -370,7 +376,7 @@ function sash(s, veil) {
     [0.067, 0.728, 0.037],
     [0.139, 0.593, 0.042],
   ]) {
-    const curve = (t) => [lerp(0.071, x, t) + 0.012 * sin(t * 4.8), lerp(1.021, y, t), 0.212 + (0.025 + (1 - y) * 0.31) * t];
+    const curve = (t) => [lerp(0.071, x, t) + 0.012 * sin(t * 4.8), lerp(1.021, y, t), 0.164 + 0.048 * ss(0, 0.15, (1.021 - y) * t) + (0.025 + (1 - y) * 0.31) * t];
     cord(s, rows(16, curve), 0.0035, straw, waist, (t) => ({ kind: 2, sway: 0.08 * t }), 6);
     pom(s, veil, curve(1), size, waist, 0.08);
   }

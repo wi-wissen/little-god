@@ -31,7 +31,7 @@ blender -b -t 4 --factory-startup --python-exit-code 1 -P scripts/people/russ-fi
 node scripts/people/russ-film/mesh.mjs pack
 ```
 
-Der Blender-Faktor 0,54 gilt nur für den Körper. Die frühere Filmfassung hatte 110.883 Dreiecke, das überarbeitete Ausgangsmodell mit Funken 111.603. Die reduzierte Variante hat 75.292 einschließlich Kopf und Haaren. Flaum kommt von 112.147 auf 75.679 Dreiecke. Bei Faktor 0,46 gingen an den Armreifen und Flügelspitzen sichtbare Details verloren. Die niedrigere Dreieckszahl allein erlaubt keine Aussage zur Bildrate, da die neuen Materialien zusätzliche Berechnungen benötigen.
+Der Blender-Faktor 0,54 gilt nur für den Körper. Die frühere Filmfassung hatte 110.883 Dreiecke, das überarbeitete Ausgangsmodell mit Funken 111.603. Die reduzierte Variante hat 75.292 einschließlich Kopf und Haaren. Flaum kommt von 112.787 auf 76.023 Dreiecke. Bei Faktor 0,46 gingen an den Armreifen und Flügelspitzen sichtbare Details verloren. Die niedrigere Dreieckszahl allein erlaubt keine Aussage zur Bildrate, da die neuen Materialien zusätzliche Berechnungen benötigen.
 
 ## Reproduzierbarer Vergleich
 
@@ -80,7 +80,7 @@ Vor dem Austausch im Spiel beide Figuren auf der Kreatur testen. Die bisherige S
 
 | Figur | Hoch und Mittel bisher | Hoch und Mittel neu | Niedrig bisher | Niedrig neu | Film |
 |---|---:|---:|---:|---:|---:|
-| Flaum | 39.172 | 39.819 | 11.140 | 11.227 | 75.679 |
+| Flaum | 39.172 | 39.449 | 11.140 | 11.023 | 76.023 |
 | Ruß | 39.097 | 39.935 | 10.757 | 11.907 | 75.292 |
 
 Bei der Sichtprüfung auch auf die Verbindung von Fingern und Handgelenk achten. Handfläche und Schulterkugel haben bei beiden Modellen dieselbe Gittergröße. Die Reduktion unterscheidet sie am Pol der Kugel. Der Test prüft deshalb zusätzlich, ob zwischen Handgelenk und Fingeransatz weiterhin Punkte der Handfläche liegen.
@@ -102,7 +102,19 @@ ffmpeg -framerate 20 -i /tmp/vergleich/cloth-%d.jpg \
 
 - `world.jpg` zeigt die Kamerastufen auf Hoch bei 4, 10, 26 und 50 m. Mira wird vom Spiel dargestellt. Flaum und Ruß stehen für die Probe als eigene bewegliche Modelle in derselben Szene. 26 m liegt außerhalb der verlängerten Mittelstufe beim Herauszoomen.
 - `dialogue.jpg` vergleicht dieselben Gesichter in drei Auflösungen. Der Bildausschnitt und der Sprechmaßstab sind fest.
-- `kleid.mp4` zeigt bei gleicher Bewegung links das bisherige Spielmodell und rechts die neue Dialogprobe mit 39.819 Dreiecken. Der Hintergrund füllt das 4K-Bild ohne Vergrößerung der gerenderten Pixel.
+- `kleid.mp4` zeigt bei gleicher Bewegung links das bisherige Spielmodell und rechts die neue Dialogprobe mit 39.449 Dreiecken. Der Hintergrund füllt das 4K-Bild ohne Vergrößerung der gerenderten Pixel.
 - Für den Vergleich mit einer früheren Filmfassung haben wir deren Serie 1 in einem eigenen Ordner gesichert und im aktuellen Stand Serie 4 berechnet. Mit `ADVISOR=flaum node scripts/people/russ-film/board.mjs /tmp/neu /tmp/vergleich/kleid.jpg /tmp/alt` entstehen die drei Ansichten nebeneinander.
 
 Die Weltprobe testet die Optik und das Dreiecksbudget. Das Testprogramm hält für die Fernmodelle das Skelett der Mittelstufe vor und erzeugt die Textur vor der Aufnahme. Für die Spielversion wären vorberechnete Texturen, die Anbindung an die Missionsrollen, die Übergänge der Stufen sowie Geh- und Sitzproben nötig. Die gemessenen Dreieckszahlen sagen daher noch nichts über Speicherverbrauch oder Bildrate in einer Mission aus.
+
+### Zwei Gestalten derselben Person
+
+Beim zweiten Kleidentwurf haben die breite Schärpe und der geschlossene Schulterumhang Flaums Taille und Ausschnitt verdeckt. Für den nächsten Vergleich haben wir Ruß’ Rumpfprofil in die gemeinsame Funktion `torso` in `advisorHands.js` verschoben. Die Stoffzugabe bleibt je nach Kleidungsstück unterschiedlich. Bei Flaum laufen die vier Rocklagen unter der schmaleren Schärpe zusammen. Der Umhang ist vorne offen und die beiden Ketten liegen im V des Wickeloberteils. Die Ärmel fallen weiter außen, damit sie beim Gestikulieren den Umriss der Taille freigeben.
+
+Für den Vergleich haben wir vor der Änderung Serie 1 von Flaum aus `e525f25` in einem separaten Verzeichnis gesichert. Für Ruß verwendet Serie 7 dieselbe Armhaltung wie Flaum. Mimik, Beine und Wind bleiben für jede Figur individuell. Die Bildhöhe schließt bei Ruß die Hörner ein. Den Sitz der Kleidung konnten wir zusätzlich in der neutralen Haltung am Modell messen. Der Test in `russFilm.test.js` vergleicht dazu die seitliche Ausdehnung auf Taillenhöhe ohne Schleife und Schlüssel.
+
+```sh
+ADVISOR=flaum node scripts/people/russ-film/body.mjs /tmp/neu 4 5
+ADVISOR=russ node scripts/people/russ-film/body.mjs /tmp/referenz 7
+node scripts/people/russ-film/board.mjs /tmp/neu /tmp/taille.jpg /tmp/alt /tmp/referenz
+```

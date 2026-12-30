@@ -1,8 +1,8 @@
 // Optional close-up costume for Ruß. All dimensions in the advisor's bind space.
-import { ss, clamp, lerp } from '../kit/random.js';
+import { ss, lerp } from '../kit/random.js';
 const { PI, sin, cos, abs, pow, max } = Math,
   tau = 2 * PI;
-import { arm, dye, mix, shade, bone, join, trunk, rows, waist, chest, profile, skin, hide } from './advisorHands.js';
+import { arm, dye, mix, shade, bone, join, trunk, rows, waist, chest, profile, torso as shape, skin, hide } from './advisorHands.js';
 export { hands } from './advisorHands.js';
 export const character = 'russ';
 const leather = dye('683529'),
@@ -267,12 +267,6 @@ function limbs(s, J, S) {
 
 // Wrapped bodice. Bands follow an oval section, with a folded selvedge on both sides.
 function bodice(s) {
-  const shape = (a, y, d = 0) => {
-    const t = clamp((1.36 - y) / 0.44);
-    const x = profile([0.055, 0.128, 0.145, 0.145, 0.128, 0.111, 0.099, 0.098, 0.115, 0.14], t);
-    const z = profile([0.056, 0.079, 0.095, 0.105, 0.106, 0.094, 0.084, 0.085, 0.098, 0.109], t);
-    return [(x + d) * sin(a), y, 0.029 + (z + d) * cos(a)];
-  };
   s.sheet(48, 22, (u, t) => {
     const a = tau * u,
       y = 1.319 - 0.418 * t;

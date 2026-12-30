@@ -23,6 +23,13 @@ const profile = (r, t) => {
     i = min(r.length - 2, Math.floor(a));
   return lerp(r[i], r[i + 1], a - i);
 };
+// Both costumes follow the same torso in bind space. d is the allowance for fabric.
+export const torso = (a, y, d = 0) => {
+  const t = clamp((1.36 - y) / 0.44);
+  const x = profile([0.055, 0.128, 0.145, 0.145, 0.128, 0.111, 0.099, 0.098, 0.115, 0.14], t);
+  const z = profile([0.056, 0.079, 0.095, 0.105, 0.106, 0.094, 0.084, 0.085, 0.098, 0.109], t);
+  return [(x + d) * sin(a), y, 0.029 + (z + d) * cos(a)];
+};
 // Retarget both bind hands in their own palm basis. Millimetres from the wrist,
 // with separate proximal, middle and distal lengths, and the thumb in opposition.
 const digits = [

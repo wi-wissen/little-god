@@ -188,3 +188,22 @@ for (const n of ['flaum', 'russ'])
     }
     m.dispose();
   });
+
+it('keeps the two film waists close in width under the sash and belt', () => {
+  function halfWidth(name) {
+    const { names } = parts(name).extra;
+    const { body } = unpack(new Uint8Array(readFileSync('public/folk/' + name + '-film.bin')).buffer);
+    const { position, skinIndex } = body.attributes;
+    let width = 0;
+    for (let i = 0; i < position.count; i++) {
+      // Only the side seams at the waist. Ignore the bow, key, arms and wings.
+      if (Math.abs(position.getY(i) - 1.046) > 0.022) continue;
+      if (Math.abs(position.getZ(i) - 0.029) > 0.06) continue;
+      if (!['spine', 'chest', 'hips'].includes(names[skinIndex.getX(i)])) continue;
+      width = Math.max(width, Math.abs(position.getX(i)));
+    }
+    expect(width).toBeGreaterThan(0.1);
+    return width;
+  }
+  expect(Math.abs(halfWidth('flaum') - halfWidth('russ'))).toBeLessThan(0.012);
+});

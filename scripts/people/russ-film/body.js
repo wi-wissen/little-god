@@ -36,8 +36,10 @@ export async function setup(n) {
       const m = models[key];
       m.object.visible = true;
       const draw = (mood, t, angle = 0) => {
-        const stance = STANCES[n][mood],
-          p = posture(n)(stance, 1),
+        // Series 7 puts both costumes in the same gesture for a silhouette check.
+        const poseName = d === 7 ? 'flaum' : n;
+        const stance = STANCES[poseName][mood],
+          p = posture(poseName)(stance, 1),
           f = actor(n === 'flaum' ? 3 : 8)(t, stance.mood, { hold: true, talk: 1 });
         if (n === 'russ') f.grin *= 0.79;
         const w = 1050,
@@ -84,6 +86,7 @@ export async function setup(n) {
         draw('calm', 2.2, 0);
         draw('happy', 2.7, 0.1);
       }
+      if (d === 7) draw('calm', 2.2);
       if (d === 5) {
         draw('against', 1.31, -0.15);
         draw('worried', 20.57, -0.6);
