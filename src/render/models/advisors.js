@@ -171,6 +171,14 @@ function* flaum(s, light, J, C, rr) {
   for (let i = 0; i < 9; i++) { const a = rr(-0.4, 3.5), d = V(cos(a), 0.6 + 0.5 * sin(a), -0.35).normalize(), at = [d.x * 0.15, C[1] + 0.06 + d.y * 0.12, C[2] - 0.05]; seed(light, at, d, 0.05, [['head', 1]], down, 0.8, 0.05); }
 }
 
+function horns(s, light, C) {
+  // Horns of charred twigs: out of the curls, outwards, then up, in and back; knots on the way, embers in the cracks
+  for (const [, q] of SIDES) {
+    const c = new T.CatmullRomCurve3([[0.066, 0.092, 0.012], [0.086, 0.125, -0.030], [0.104, 0.152, -0.064], [0.103, 0.177, -0.076], [0.080, 0.197, -0.069], [0.060, 0.212, -0.064], [0.060, 0.225, -0.071], [0.070, 0.238, -0.088]].map(([x, y, z]) => V(q * x, C[1] + y, z))), n = light.few ? 9 : 18, knot = (v) => sin(v * 17 + q) * 0.5 + sin(v * 41) * 0.3, crack = (v, u) => ss(0.62, 0.95, sin(v * 23 + q + 1.6 * sin(u * TAU)) * (0.65 + 0.35 * sin(u * TAU * 2 + v * 40 + q))) * (1 - ss(0.6, 0.9, v));
+    s.tube(Array.from({ length: n + 1 }, (_, i) => c.getPoint(i / n).toArray()), light.few ? 6 : 10, (v) => 0.021 * (1 - 0.82 * v) * (1 + 0.1 * knot(v)), (v, u) => blend(blend(hex('#2a1812'), hex('#5e3a26'), clamp(0.5 + 0.5 * knot(v) + 0.25 * sin(u * TAU * 3 + v * 9))), hex('#f08a30'), 0.8 * crack(v, u)), () => [['head', 1]], (v, u) => ({ glow: 0.7 * crack(v, u) }));
+  }
+}
+
 function* russ(s, light, J, C, rr) {
   const D = DYES.russ, skin = hex(D.skin), [deep, grey] = D.cloth.map(hex), ember = hex(D.ember), belt = hex(D.belt), leather = hex(D.leather), gold = hex(D.gold);
   arms(s, J, skin, light.few ? 7 : 14);
@@ -211,11 +219,7 @@ function* russ(s, light, J, C, rr) {
     const gap = 0.075, w = part ? part * lerp(gap, 0.25, part > 0 ? u : 1 - u) : lerp(0.25, 0.75, u), a = w * TAU, y = lerp(top, hem, v), fold = 0.5 + 0.5 * sin(a * 9 + i), p = around(w < 0 ? w + 1 : w, max(0.76, y), 0.022 + 0.012 * i + wide * v ** 1.1 + (fold - 0.5) * 0.045 * v), row = table(K.row, y), side = part ? part * lerp(table(K.gap, row), table(K.half, row), (abs(w) - gap) / (0.25 - gap)) : -sin(a) * table(K.half, row), d = drawn(K, side, row, !part); p[1] = y;
     return [p, d.colour, [['hips', 1 - 0.3 * v], [sin(a) > 0 ? 'legL' : 'legR', 0.3 * v]], { sway: v * v * 0.6, uv: d.uv }];
   }, false); yield;
-  // Horns of charred twigs: out of the curls, outwards, then up, in and back; knots on the way, embers in the cracks
-  for (const [, q] of SIDES) {
-    const c = new T.CatmullRomCurve3([[0.066, 0.092, 0.012], [0.086, 0.125, -0.030], [0.104, 0.152, -0.064], [0.103, 0.177, -0.076], [0.080, 0.197, -0.069], [0.060, 0.212, -0.064], [0.060, 0.225, -0.071], [0.070, 0.238, -0.088]].map(([x, y, z]) => V(q * x, C[1] + y, z))), n = light.few ? 9 : 18, knot = (v) => sin(v * 17 + q) * 0.5 + sin(v * 41) * 0.3, crack = (v, u) => ss(0.62, 0.95, sin(v * 23 + q + 1.6 * sin(u * TAU)) * (0.65 + 0.35 * sin(u * TAU * 2 + v * 40 + q))) * (1 - ss(0.6, 0.9, v));
-    s.tube(Array.from({ length: n + 1 }, (_, i) => c.getPoint(i / n).toArray()), light.few ? 6 : 10, (v) => 0.021 * (1 - 0.82 * v) * (1 + 0.1 * knot(v)), (v, u) => blend(blend(hex('#2a1812'), hex('#5e3a26'), clamp(0.5 + 0.5 * knot(v) + 0.25 * sin(u * TAU * 3 + v * 9))), hex('#f08a30'), 0.8 * crack(v, u)), () => [['head', 1]], (v, u) => ({ glow: 0.7 * crack(v, u) }));
-  } yield;
+  horns(s, light, C); yield;
   // Wings of burnt leaves, cut out of the drawing from behind (which shows them whole); they lie on a bone each through the shares of the shoulder blades
   const over = [[36, 132], [82, 124], [104, 108], [130, 66], [160, 28], [236, 2]], under = [[36, 178], [82, 184], [100, 204], [236, 214]];
   for (const [S, q] of SIDES) {
@@ -333,11 +337,11 @@ function hairOf(parts, [cx, cy, cz]) {
 
 /**
  * @param {'flaum' | 'russ'} name @param {Record<string, T.BufferGeometry> & { extra: any }} parts of advisor-<name>.bin (light: -1), not changed
- * @param {Record<string, T.Texture> | null} pictures skin, folds, hair, dress @param {{ light?: boolean }} [o] light: the version for the low level
+ * @param {Record<string, T.Texture> | null} pictures skin, folds, hair, dress @param {{ light?: boolean, film?: typeof import('./russFilm.js') }} [o] light: low level, film: optional high-detail costume for Ruß
  */
 export function createAdvisor(name, parts, pictures = null, o = {}) { const g = advisorInSteps(name, parts, pictures, o); for (;;) { const n = g.next(); if (n.done) return n.value; } }
 /** The same in small steps, so that no picture has to wait: next() until done. */
-export function* advisorInSteps(name, parts, pictures = null, { light: few = false } = {}) {
+export function* advisorInSteps(name, parts, pictures = null, { light: few = false, film = null } = {}) {
   const { joints: J, names, moves, eyes, head: C, height } = parts.extra, light = name === 'flaum', D = DYES[name], small = new Shape(names), body = new Shape(names), veil = new Shape(names), { rr } = seeded(light ? 11 : 23), skin = hex(D.skin);
   veil.few = few;
   small.part(parts.lashes, names, () => [0.02, 0.012, 0.01], {}, moves.length); yield;
@@ -355,19 +359,26 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
     const z = light ? 0.088 - 7 * x * x : 0.116 - 10 * x * x;
     return [[x, C[1] - lerp(0.045, 0.114, v), z], blend([0.030, 0.005, 0.005], [0.17, 0.032, 0.028], ss(0.55, 0.95, v) * ss(0.040, 0.012, abs(x))), [['head', 1]], { glow: 1 }];
   }, false);
-  yield; body.part(parts.hands, names, () => skin, { kind: SKIN });
+  yield;
+  const closeUp = film && !light && !few;
+  if (!closeUp) body.part(parts.hands, names, () => skin, { kind: SKIN });
   yield; halo(veil, light ? '#ffe9b8' : '#ffb27a', light ? 0.2 : 0.14);
-  yield* (light ? flaum : russ)(body, veil, J, C, rr); yield;
+  if (closeUp) {
+    horns(body, veil, C);
+    yield* film.tailor(body, J, C, rr);
+  } else yield* (light ? flaum : russ)(body, veil, J, C, rr);
+  yield;
   const shapes = []; for (const [g, n] of /** @type {[Shape, number][]} */ ([[small, moves.length], [body, 0], [veil, 0]])) { shapes.push(g.geometry(n)); yield; }
   const hair = hairOf(parts, J.head.at); yield;
   const P = pictures ?? {}, uniforms = { tSkin: { value: P.skin ?? null }, tFolds: { value: P.folds ?? null }, tHair: { value: P.hair ?? null }, tLoops: { value: P.loops ?? null }, tDress: { value: P.dress ?? null }, uPainted: { value: pictures ? 1 : 0 }, uShown: { value: 1 }, uTime: { value: 0 }, uSwing: { value: 0.012 }, uSit: { value: 0 }, uLap: { value: V(J.legL.at[1], Math.hypot(...J.legL.at.map((x, i) => x - J.shinL.at[i])), 0.72) }, uFlame: { value: light ? 0 : 1 }, uGlow: { value: light ? 0 : 1 }, uWind: { value: V() }, uLook: { value: V(0, 0, 1) }, uIris: { value: 0.46 }, uEye: { value: new T.Color(D.eye) }, uFold: { value: new T.Vector2() }, uShut: { value: 0 }, uRim: { value: new T.Color(light ? '#8f7444' : '#a8704c') } };
   const own = (h) => ({ ...uniforms, uPlain: { value: new T.Color(h) } });
   const root = new T.Group(), B = {}, material = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: T.DoubleSide }), soft = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: VEIL, side: T.DoubleSide, transparent: true, depthWrite: false });
+  const costume = closeUp ? new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: GRID + film.fragment, side: T.DoubleSide }) : material;
   const face = new T.ShaderMaterial({ uniforms: own(D.skin), vertexShader: FACE_V, fragmentShader: FACE_F, side: T.DoubleSide }), locks = new T.ShaderMaterial({ uniforms: own(D.hair), vertexShader: HAIR_V, fragmentShader: HAIR_F, side: T.DoubleSide, alphaToCoverage: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor });
   for (const n of names) { B[n] = new T.Bone(); B[n].name = n; }
   for (const n of names) { const a = J[n].at, c = PARENT[n] ? J[PARENT[n]].at : [0, 0, 0]; B[n].position.set(a[0] - c[0], a[1] - c[1], a[2] - c[2]); (PARENT[n] ? B[PARENT[n]] : root).add(B[n]); }
   root.updateMatrixWorld(true);
-  const skeleton = new T.Skeleton(names.map((n) => B[n])), meshes = [[parts.face, face], [shapes[0], material], [shapes[1], material], [shapes[2], soft]].map(([g, m]) => { const o = new T.SkinnedMesh(/** @type {any} */ (g), /** @type {any} */ (m)); o.bind(skeleton, new T.Matrix4()); o.frustumCulled = false; root.add(o); return o; });
+  const skeleton = new T.Skeleton(names.map((n) => B[n])), meshes = [[parts.face, face], [shapes[0], material], [shapes[1], costume], [shapes[2], soft]].map(([g, m]) => { const o = new T.SkinnedMesh(/** @type {any} */ (g), /** @type {any} */ (m)); o.bind(skeleton, new T.Matrix4()); o.frustumCulled = false; root.add(o); return o; });
   { const o = new T.Mesh(hair, locks); o.frustumCulled = false; B.head.add(o); meshes.push(/** @type {any} */ (o)); }
   // The eye balls look with their own round normals
   { const g = meshes[1].geometry, f = g.attributes.fx, p = g.attributes.position; for (let i = 0; i < f.count; i++) if (f.getZ(i) === EYE) { const e = eyes[p.getX(i) > 0 ? 0 : 1], v = V(p.getX(i), p.getY(i), p.getZ(i)).sub(V(...e.at)).normalize(); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); } }
@@ -394,7 +405,7 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
       const y = clamp(look[0], -TURN, TURN), x = clamp(look[1], -NOD, NOD); rot('neck', x * 0.4, y * 0.45, tilt * 0.45); rot('head', x * 0.6, y * 0.55, tilt * 0.55); holder.updateMatrixWorld(true);
       for (const [s, q] of SIDES) {
         const l = legs[s]; reach(`leg${s}`, `leg${s}`, `shin${s}`, V(...l.p), V(q * 0.15, 0, 1)); turn(`foot${s}`, new T.Quaternion().setFromEuler(E.set(l.pitch ?? 0, q * 0.15, 0)));
-        const h = hands[s], K = H[s], qh = basis(V(...h.f), V(...h.n)).multiply(K.inv), off = K.f.clone().multiplyScalar(K.len * 0.75).addScaledVector(K.n, 0.02).applyQuaternion(qh); reach(`arm${s}`, `arm${s}`, `fore${s}`, V(...h.p).sub(off), V(...h.pole)); turn(`hand${s}`, qh);
+        const h = closeUp ? film.fitHand(hands[s], q) : hands[s], K = H[s], qh = basis(V(...h.f), V(...h.n)).multiply(K.inv), off = K.f.clone().multiplyScalar(K.len * 0.75).addScaledVector(K.n, 0.02).applyQuaternion(qh); reach(`arm${s}`, `arm${s}`, `fore${s}`, V(...h.p).sub(off), V(...h.pole)); turn(`hand${s}`, qh);
         const c = h.curl; for (let i = 0; i < 4; i++) { const k = Array.isArray(c) ? c[i + 1] : c * (0.8 + 0.14 * i); B[`f${i}a${s}`].quaternion.setFromAxisAngle(K.axis, k * 0.75); B[`f${i}b${s}`].quaternion.setFromAxisAngle(K.axis, k * 1.15); B[`f${i}c${s}`].quaternion.setFromAxisAngle(K.axis, k * 0.75); }
         const t = Array.isArray(c) ? c[0] : c * 0.5; B[`thb${s}`].quaternion.setFromAxisAngle(K.axis, t * 0.5); B[`thc${s}`].quaternion.setFromAxisAngle(K.axis, t * 0.7);
       }
@@ -415,7 +426,7 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
       uniforms.uTime.value = time; uniforms.uWind.value.set(wind[0], wind[1], wind[2]);
       holder.position.copy(p0); holder.quaternion.copy(r0); holder.scale.copy(s0); parent?.add(holder);
     },
-    dispose() { for (const m of meshes) { m.geometry.dispose(); } for (const m of [material, soft, face, locks]) m.dispose(); skeleton.dispose(); holder.removeFromParent(); },
+    dispose() { if (closeUp) costume.dispose(); for (const m of meshes) { m.geometry.dispose(); } for (const m of [material, soft, face, locks]) m.dispose(); skeleton.dispose(); holder.removeFromParent(); },
   };
 }
 
