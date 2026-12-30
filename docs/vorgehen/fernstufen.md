@@ -163,3 +163,39 @@ bash scripts/people/upper/movie.sh
 ```
 
 Die beiden kurzen MP4-Dateien zeigen unskalierte Ausschnitte der Spielkamera. Die erste vergleicht die bisherige und die leichtere Stufe bei 2 und 6 m. Die zweite zeigt bei 2 m links die leichtere Stufe und rechts die Korrektur an Händen und Gesicht. Unten bleibt der Moment des Blinzelns zum Vergleich stehen. Die Clips auf einem 4K-Bildschirm im Vollbild abspielen. Vor dem Teilen Dateigröße und vollständige Wiedergabe prüfen.
+
+## Ein Versuch mit Flaum und Ruß als Missionsfiguren
+
+Für die Berater haben wir dieselbe Figur in drei Situationen verglichen. In einer Filmaufnahme war sie auf einem 4K-Bild 1.080 Pixel hoch, im normalen Gespräch galt die Kameraskala an der Hand. Für die dritte Aufnahme stellten wir beide neben die 18-jährige Mira in die Spielwelt. Die Spielkamera und Miras reguläre Entfernungsstufen blieben aktiv. Für die Berater haben wir im Versuchsaufbau die Kopfvergrößerung von 1,5 auf 1,13 zurückgenommen. So ließ sich prüfen, ob sie neben den Menschen der Welt noch zu erkennen sind. Für die letzte Aufnahme haben wir die Platzhalter durch zwei benannte Figuren aus der Simulation ersetzt.
+
+| Einsatz im Versuch auf Hoch | Flaum | Ruß |
+|---|---:|---:|
+| Film bei halber Bildhöhe | 76.048 | 75.292 |
+| Zusätzliche Dialogfassung zum Vergleich | 39.473 | 39.935 |
+| Nahstufe unter 6 m, auch in Sprechgröße geprüft | 24.863 | 25.236 |
+| Mittelstufe von 6 bis unter 17 m | 8.923 | 9.785 |
+| Fernstufe von 17 bis unter 45 m | 768 | 908 |
+| Ab 45 m | 156 | 220 |
+
+Gezählt wurden die tatsächlich gezeichneten Dreiecke pro Figur. Bei der üblichen Sprechgröße sahen wir zwischen der zusätzlichen Dialogfassung und der Nahstufe kaum Unterschiede. Beide verwenden dasselbe Kostüm. Der Unterschied liegt vor allem in der Dichte der Netze für Gesicht und Haare. Die gesonderte Dialogfassung bot für diesen Bildausschnitt wenig zusätzlichen Nutzen.
+
+Bei Flaum hatten wir zuerst die Gewandkanten begradigt. Damit verschwand ein Teil ihres Charakters. Für den zweiten Versuch haben wir vier unterschiedlich lange Stofflagen mit weichen, unregelmäßigen Kanten aufgebaut. Die weiten Falten waren modelliert, für die kleinen haben wir die ursprüngliche Kleidtextur und zusätzliche Schattierung genutzt. Erst in einer Bewegung mit Drehung und wechselnden Handstellungen ließ sich erkennen, wie sich die Lagen gegeneinander verschieben. Auch die frühere Fassung bewegte schon mehrere Stofflagen.
+
+Flaum und Ruß sind zwei Gestalten derselben Person. Nachdem die Schärpe Flaums Taille verdeckt hatte, haben wir für beide die Rumpfform von Ruß verwendet und die Kleidung bei gleicher Armhaltung verglichen. Die drei Bommeln an der Schärpe bekamen danach einen matten Kern und unterschiedlich lange Fasern. Die Werte in der Tabelle schließen diese Änderung ein.
+
+Die [Werkstattnotizen mit den Skripten für diese Aufnahmen](../../scripts/people/russ-film/README.md) halten die Varianten und die offenen Punkte fest. Die Zahlen beschreiben diesen Vergleich. Andere Figuren können schon wegen ihrer Haare oder Ausrüstung andere Stufen brauchen.
+
+## Flaum und Ruß in einer Mission
+
+Im `@build` einer `world.py` haben wir nach der Gründung von `home` dieselbe Funktion wie für Mira benutzt.
+
+```python
+    person("flaum", "home", (250, 260))
+    person("russ", None, (248, 260))
+```
+
+Flaum gehört so zum Ort, Ruß ist Gast. Beide Namen funktionieren auch einzeln. Eine in der Mission angelegte Figur spricht dort, wo sie steht. Sie erscheint dann auch außerhalb des Bildes kein zweites Mal bei der Hand oder auf der Schulter der Kreatur. Das Skript kann die Kamera zum Sprecher führen. Ohne diese Einträge bleibt der gewohnte Beraterauftritt erhalten.
+
+Für die Hand und die Schulter haben wir auf Hoch und Mittel die Nahstufe gewählt, auf Niedrig die Mittelstufe. In der Welt gelten die Entfernungen der Tabelle beim Heranzoomen auf Hoch. Beim Herauszoomen behalten die Figuren die ersten beiden Stufen 18 % länger, damit sie an der Grenze ruhig bleiben. Sprechende Figuren behalten die Mimik der Mittelstufe bis 24 m, beim Herauszoomen entsprechend länger. Auf Mittel beginnt die kleinste Stufe bei 34 m, auf Niedrig folgt sie direkt auf die Mittelstufe. Der Wechsel dauert 0,3 Sekunden. In der Ferne bleiben die Gesichter gemalt.
+
+Für die Gehprobe haben wir die Schritte an den zurückgelegten Weg gekoppelt. Eine Schrittlänge entspricht hier 54 cm. Beim Sitzen auf dem Boden müssen sich die Knie nach oben richten. In der Seitenansicht sahen wir, dass der Stoff sonst durch die Beine ging. Die Säume breiten sich nun am Boden aus. Auf der Schulter hängt Flaums Kleid weiterhin über die Knie. Die beiden Posen sind gesteuerte Verformungen. Für spezielle Arbeiten und Kämpfe gibt es bei diesen beiden Rollen keine eigenen Werkzeug- oder Waffenanimationen.

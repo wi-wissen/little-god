@@ -22,7 +22,7 @@ function renew(sim, m, e) {
   const amount = Math.min(top - e.hp, human ? w.heal : w.creature);
   if (amount <= 0) return;
   e.hp += amount;
-  sim.emit('healed', { id: e.id, god: m.god, amount, x: e.x, z: e.z });
+  sim.emit('healed', { id: e.id, wonder: m.type, god: m.god, amount, x: e.x, z: e.z });
 }
 
 /** Leave an ordinary harvestable oak, with no extra wood. Search the nearest free ground first. */

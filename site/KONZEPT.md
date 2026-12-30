@@ -18,7 +18,7 @@ Startseite, Kreaturen, Welt und der Anfang der Anleitung sind **Seiten zum Umbl�
 | Bauer, Wildwuchs, Weltenbaum, Stadt | Vier Dinge, die man tun kann, jedes auf einer Seite. |
 | Die Kreatur | Das echte Tier aus dem Spiel. Sechs Taten zum Anklicken, es verändert sich sofort, Flaum oder Ruß sagt etwas dazu. |
 | Fünf Kreaturen, acht Länder | Je eine Seite mit Namen zur Auswahl, Bild und Worte wechseln. |
-| Drei Götter | Die Gegner. |
+| Vier Gottheiten | Die drei Gegner der Kampagne und ein Ausblick auf Nara. |
 | **Der Platz ist noch frei.** | Der Löwe am Meer, noch einmal der Knopf. |
 
 ## Regeln

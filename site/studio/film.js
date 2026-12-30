@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { lens } from './scenes.js';
 import { createCreature } from '../../src/render/models/creature/index.js';
+import { playerSkin } from '../../src/render/models/playerSkin.js';
 import { createHand } from '../../src/render/models/hand.js';
 import { createHands } from '../../src/render/ending/hands.js';
 import { doing } from '../../src/render/models/folk/scene/doing.js';
@@ -52,7 +53,7 @@ export async function take(s) {
   if (s.can) { const o = await once('can', async () => { const it = (await import('./can.js')).wateringCan(); world.scene.add(it.object); return it; }), { c } = beasts[0]; o.object.visible = true; o.object.scale.setScalar(s.can.size * c.height); c.object.updateMatrixWorld(true); c.grip(o.object.position).add(new T.Vector3(...(s.can.off ?? [0, 0, 0]))); o.object.rotation.set(0, s.can.turn ?? 0, s.can.tip ?? 0, 'YXZ'); }
   const folk = await Promise.all((s.folk ?? []).map(async (f, i) => { const p = await once(`${f.id}${i}`, async () => { const it = await loadHuman(f.id); world.scene.add(it.object); it.object.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); return it; }); p.object.visible = true; p.setAlignment(f.good ?? s.good); return { p, f, t: f.time ?? 1 }; }));
   let hand = null;
-  if (s.hand) { hand = await once('hand', async () => { const it = createHand(); world.scene.add(it.object); return it; }); hand.object.visible = true; hand.setAlignment(s.hand.good ?? s.good); hand.object.traverse((o) => { if (o.isPoints) o.visible = false; }); hand.object.scale.setScalar(s.hand.scale ?? 1); hand.object.rotation.set(...(s.hand.turn ?? [0, 0, 0]), 'YXZ'); hand.setPose(s.hand.pose ?? 'open'); for (let i = 0; i < 120; i++) hand.update(1 / 60); (await once('light', async () => { const it = light(); hand.object.add(it); return { object: it }; })).object.visible = true; { const { object } = made.get('light'); object.scale.setScalar(s.hand.light ?? 4.6); object.material.depthTest = !!s.hand.behind; } }
+  if (s.hand) { hand = await once('hand', async () => { const it = createHand(playerSkin); world.scene.add(it.object); return it; }); hand.object.visible = true; hand.setAlignment(s.hand.good ?? s.good); hand.look.update(s.hand.good ?? s.good); hand.object.traverse((o) => { if (o.isPoints) o.visible = false; }); hand.object.scale.setScalar(s.hand.scale ?? 1); hand.object.rotation.set(...(s.hand.turn ?? [0, 0, 0]), 'YXZ'); hand.setPose(s.hand.pose ?? 'open'); for (let i = 0; i < 120; i++) hand.update(1 / 60); (await once('light', async () => { const it = light(); hand.object.add(it); return { object: it }; })).object.visible = true; { const { object } = made.get('light'); object.scale.setScalar((s.hand.light ?? 4.6) * 0.4); object.material.depthTest = !!s.hand.behind; } }
   if (s.hands) await crowd(s, world, place);
   now = { g, s, cam, place, beasts, folk, hand, steps: 0, t: 0 };
   view(0); live(0);
@@ -77,7 +78,19 @@ function light() {
 }
 /** Hands of several gods, each with the skin and the sleeve of the game: hands [{ god: own | hromm | ioshi | tezca, at, turn, scale, pose }] */
 async function crowd(s, world, place) {
-  const h = await once('hands', async () => { const it = createHands(world.scene, null, s.good); it.object = world.scene; while (!it.make(s.hands.map((q) => q.god))); return it; });
+  const h = await once('hands', async () => {
+    const it = createHands(world.scene, null, s.good);
+    it.object = world.scene;
+    while (!it.make(s.hands.map((q) => q.god)));
+    // Match the player's in-game glove. Other gods keep their own hands and sleeves.
+    const own = it.all.get('own');
+    if (own) {
+      own.group.remove(own.model.object); own.model.dispose();
+      own.model = createHand(playerSkin); own.group.add(own.model.object);
+      own.model.setAlignment(s.good); own.model.look.update(s.good);
+    }
+    return it;
+  });
   for (const q of s.hands) { const { group, model } = h.all.get(q.god); group.visible = true; group.traverse((o) => { if (o.isPoints) o.visible = false; }); group.scale.setScalar(q.scale ?? 1); group.position.copy(place(q.at)); group.rotation.set(...(q.turn ?? [0, 0, 0]), 'YXZ'); model.setPose(q.pose ?? 'open'); for (let i = 0; i < 120; i++) model.update(1 / 60); }
 }
 function view(k) {

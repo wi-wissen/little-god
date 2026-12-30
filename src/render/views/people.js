@@ -9,6 +9,8 @@ import { isOpenType } from '../../sim/navgrid.js';
 import { airOf, letGo } from '../inHand.js';
 import { clamp, lerp, seeded, ss } from '../kit/random.js';
 import { person, source } from '../modelSource.js';
+import { ADVISORS } from '../near/advisorActs.js';
+import { missionAdvisors } from '../near/advisorRoles.js';
 import { CAST } from '../near/cast.js';
 import { createFar } from '../near/far.js';
 import { Apart } from '../near/apart.js';
@@ -51,6 +53,7 @@ const NEAR = { low: 24, medium: 32, high: 42 }, SHADOW = { low: 0, medium: 60, h
 export const FIGURES = {
   // speakers: from afar the same sex and age as the person they are near (near/speakers.js)
   ...Object.fromEntries(Object.entries(FIXED).map(([name, person]) => { const [, sex, stage] = CAST[person], old = stage === 'elder'; return [name, { type: old ? 'elder' : sex ? 'woman' : 'man', variant: old ? sex : 2, scale: sex ? 0.97 : 1 }]; })),
+  flaum: { type: 'woman', variant: 0, scale: 1 }, russ: { type: 'woman', variant: 1, scale: 1 },
   mira: { variant: 3, scale: 1.04 }, oda: { type: 'elder', variant: 1, scale: 0.94 }, bero: { type: 'man', variant: 2, scale: 1.13 }
 };
 const BATTLE = new Set(['fight', 'shoot']);
@@ -121,6 +124,7 @@ export function createPeople(ctx, models = source, people = createNear, distant 
     for (const t of S.near(X, Z, 8000, 'tree')) if (t.size > 550 && t.heldBy === undefined && !t.fly) out.push(...underTree({ x: t.x / 1000, z: t.z / 1000, size: t.size / 1000 }, sun));
     return out.filter((s) => walkable(S, Math.round(s.x * 1000), Math.round(s.z * 1000)));
   }
+  const advisors = missionAdvisors(ctx, root);
   root.name = 'people';
   ctx.scene.add(root);
   const groundAt = (x, z) => ctx.sim.terrain.heightAt(Math.round(x * 1000), Math.round(z * 1000)) / 1000, recs = new Map();
@@ -136,6 +140,7 @@ export function createPeople(ctx, models = source, people = createNear, distant 
   function sync(first) {
     const S = ctx.sim;
     stamp++; list = [];
+    const present = new Set();
     const child = PEOPLE.adultAt, old = PEOPLE.oldAt, home = S.gods[ctx.god ?? 0]?.people ?? 'lindra';
     for (const kind of ['person', 'corpse']) for (const p of S.all(kind)) {
       let r = recs.get(p.id);
@@ -147,6 +152,8 @@ export function createPeople(ctx, models = source, people = createNear, distant 
         recs.set(p.id, r);
       }
       r.p = p; r.stamp = stamp;
+      r.advisor = !r.dead && !p.extra && ADVISORS.includes(p.named) ? p.named : '';
+      if (r.advisor) { present.add(r.advisor); advisors.add(r.advisor); }
       if (r.dead) { r.size = 1; r.age = 0; r.sash = 0; } else {
         const age = Math.max(0, S.tick - (p.born ?? 0)), young = clamp(1 - age / child);
         r.years = age / YEAR; r.size = lerp(1, 0.44, young ** 0.8) * (0.95 + 0.1 * r.k) * (p.sex ? 0.955 : 1); r.age = young > 0 ? -young : ss(old - 12 * (child / 18), old, age);
@@ -159,6 +166,7 @@ export function createPeople(ctx, models = source, people = createNear, distant 
       r.hidden = !!p.door && (first || r.inside === true); r.inside = !!p.door;
       list.push(r);
     }
+    advisors.clear(present);
     apart?.step(list.filter((r) => !r.dead && !r.p.door).map((r) => asideOf(r.p)), first);
     if (recs.size > list.length) for (const r of recs.values()) if (r.stamp !== stamp) recs.delete(r.id);
   }
@@ -178,7 +186,7 @@ export function createPeople(ctx, models = source, people = createNear, distant 
   function write(r, pos, frame) {
     const { p } = r, { dt } = frame, air = airOf(ctx.hand, p), held = !r.dead && air === 'held', fly = r.dead ? !!p.fly : air === 'fly';
     // In a small scene the picture stands a few steps beside its citizen
-    const role = near?.place(r, pos, held || fly || !!r.up || !!p.on) ?? null;
+    const role = r.advisor ? null : near?.place(r, pos, held || fly || !!r.up || !!p.on) ?? null;
     const aside = !role && !held && !fly && !r.up && !p.on ? near?.aside?.(r, pos) : null;
     if (role) pos = { x: role.x, y: groundAt(role.x, role.z), z: role.z }; else if (aside) { const x = pos.x + aside[0], z = pos.z + aside[1]; pos = { x, y: groundAt(x, z), z }; }
     const off = role || held || fly || r.dead ? null : apart?.at(p.id, dt); if (off && !r.up && !p.on) { const x = pos.x + off.x, z = pos.z + off.z; pos = { x, y: groundAt(x, z), z }; apart.show(p.id, x, z); } else if (apart && !r.dead) { apart.hide(p.id); if (role || held || fly) apart.drop(p.id); }
@@ -200,6 +208,15 @@ export function createPeople(ctx, models = source, people = createNear, distant 
 
     ball.center.set(pos.x, pos.y + 0.9, pos.z);
     const seen = frustum.intersectsSphere(ball);
+    if (r.advisor) {
+      if (!seen) return;
+      const d = fade ? fade.distance(pos.x, pos.y, pos.z) : ball.center.distanceTo(ctx.camera.position);
+      const action = actionOf(p, ANIMS[anim], true, clock);
+      if (advisors.roles.get(r.advisor).show(r, pos, action, way, d, dt, clock, held, fly)) {
+        if (badges && r.sash && !held && !fly) badges.add(pos.x, pos.y + (action === 'sit' ? 1.64 : 2.12), pos.z, r.sash, r.k, ctx.camera.position);
+        return;
+      }
+    }
     if (many) { crowded(r, pos, way, anim, held, fly, seen, role); return; }
     if (!seen) return;
     const pool = pools[ball.center.distanceToSquared(ctx.camera.position) < far2 ? 0 : 1];
@@ -289,7 +306,7 @@ export function createPeople(ctx, models = source, people = createNear, distant 
   warm();
 
   return {
-    stats: { pools, recs, crowd: many?.folk ?? null, badges, near, far },
+    stats: { pools, recs, advisors: advisors.roles, crowd: many?.folk ?? null, badges, near, far },
     update(frame) {
       const { dt } = frame, { camera } = ctx;
       if (sim !== ctx.sim || tick !== ctx.sim.tick) { const first = sim !== ctx.sim; sim = ctx.sim; tick = sim.tick; still = 0; sync(first); } else still += dt;
@@ -297,6 +314,7 @@ export function createPeople(ctx, models = source, people = createNear, distant 
       folkUniforms.uClock.value = clock % 3600;
       far2 = (FAR[ctx.quality.tier] ?? 60) ** 2;
       frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, v0(camera)));
+      for (const a of advisors.roles.values()) a.hide();
       for (const p of pools) p.begin();
       if (many) { waiting = 0; sights(frame); many.folk.begin(clock % 3600, camera); badges.begin(); near?.begin(dt, clock); far?.begin(); }
       for (const r of list) { if (r.hidden && !near?.playing?.(r.id)) { r.x = NaN; continue; } const pos = frame.pos(r.id); if (pos) write(r, pos, frame); }
@@ -315,8 +333,8 @@ export function createPeople(ctx, models = source, people = createNear, distant 
       else if (e.type === 'born') particles.emit({ x, y: y + 1, z, count: 10, colour: ['#ffd6e0', '#fff6ea'], spread: 0.5, speed: 0.5, up: 1.1, size: 0.18, life: 1.6, gravity: -0.1, glow: 0.7, soft: 0.8 });
       else particles.emit({ x, y: y + 0.4, z, count: 5, colour: ['#dfe9ff', '#ffffff'], spread: 0.25, speed: 0.1, up: 1.1, size: 0.4, grow: 1.8, life: 2.6, gravity: -0.15, glow: 0.8, soft: 1, alpha: 0.35 });
     },
-    rebuild() { near?.clear(); apart?.clear(); recs.clear(); list = []; sim = null; tick = -1; warm(); },
-    dispose() { near?.dispose(); far?.dispose(); apart?.clear(); for (const p of pools) p.dispose(); many?.folk.dispose(); badges?.dispose(); ctx.scene.remove(root); recs.clear(); list = []; },
+    rebuild() { advisors.clear(); near?.clear(); apart?.clear(); recs.clear(); list = []; sim = null; tick = -1; warm(); },
+    dispose() { advisors.clear(); near?.dispose(); far?.dispose(); apart?.clear(); for (const p of pools) p.dispose(); many?.folk.dispose(); badges?.dispose(); ctx.scene.remove(root); recs.clear(); list = []; },
   };
 }
 const view = new T.Matrix4();

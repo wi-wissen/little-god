@@ -1,4 +1,8 @@
 // Named cues, not simulation ticks. Position comes from the hit, even when the object has since moved.
+import { WONDERS } from '../sim/data/wonders.js';
+import { audio } from './bus.js';
+
+const wonderBanks = { earthquake: 'fault', hailstorm: 'hail', worldtree: 'canopy' };
 const personal = {
   chime: 'discover',
   questNew: 'paper', questDone: 'discover', trifle: 'coins', unlocked: 'coins', tribute: 'coins',
@@ -15,9 +19,9 @@ const cues = {
   merged: 'banner', fell: 'bash', clash: 'blade', blow: 'bash', duel: 'horn', duelEnd: 'cheer', duelBlow: 'bash',
   lost: 'splash', wasted: 'sift', dazed: 'gasp', animalDied: 'bash', fetched: 'wood', gift: 'coins', stolen: 'lift', yielded: 'banner', groupJoins: 'cheer', groupHunted: 'panic',
   townTaken: 'cheer', townEmpty: 'gate', defected: 'banner', relicHome: 'wood', born: 'laugh',
-  fireOut: 'forge', hail: 'gravel', sprout: 'lift', shieldHit: 'shield', sacrifice: 'prepare',
+  fireOut: 'forge', shieldHit: 'shield', sacrifice: 'prepare',
   watered: 'water', washed: 'splash', pushed: 'wave', caught: 'bash', toy: 'wood', linked: 'banner',
-  arrived: 'boat', landed: 'boat', ashFall: 'hurricane', rift: 'rubble', swallowed: 'gravel',
+  arrived: 'boat', landed: 'boat', ashFall: 'hurricane', swallowed: 'gravel',
   lava: 'eruption', lavaCooled: 'forge', vent: 'fireCast',
   lightning: 'thunder', quake: 'quake',
 };
@@ -30,7 +34,6 @@ const voices = {
   creatureHeld: 'Call', creatureWake: 'Call', creatureOops: 'Call', creatureChose: 'Happy',
 };
 const deedSounds = {
-  'quirk.listen': 'Call', 'quirk.snack': 'chew', 'quirk.clap': 'Happy',
   'quirk.howl': 'Roar', 'quirk.mane': 'Happy', 'quirk.mimic': 'Happy', 'quirk.chew': 'chew',
   'quirk.inspect': 'Call', 'quirk.stalk': 'Call', 'help.build': 'hammer', 'help.repair': 'hammer',
   'help.food': 'food', 'help.wood': 'wood', 'help.ore': 'stone', 'help.water': 'water',
@@ -40,7 +43,7 @@ const deedSounds = {
 
 export function vocal(c, mood) {
   const injury = mood === 'Hurt';
-  const suffix = injury && !['tiger', 'lion'].includes(c.species) ? 'Call' : mood;
+  const suffix = injury && !['tiger', 'lion', 'deer', 'panda', 'penguin'].includes(c.species) ? 'Call' : mood;
   return { key: c.species + suffix, rate: (1.14 - .19 * c.grow / 1000) * (injury ? 1.11 : 1) };
 }
 
@@ -114,6 +117,7 @@ export class Events {
         play('wood', .65, 75);
         return play('cheer', .35, 75, 4);
       case 'prepared':
+        if (own && e.miracle === 'overgrowth' && audio.volume && audio.levels.effects) this.mix.load('roots');
         if (own) this.mix.play(e.miracle === 'lightning' ? 'charge' : 'prepare', null, .58, { priority: 3 });
         return;
       case 'miracle':
@@ -127,19 +131,32 @@ export class Events {
           this.bounces.set(id, n + 1);
           return play(n ? 'skip' : 'fireHit', .95 * .79 ** n, 98, .075, { priority: 3 });
         }
-        if (e.miracle === 'overgrowth') {
-          play('wood', .52, 72);
-          return play('tree', .7, 95, .4, main);
-        }
+        if (e.miracle === 'overgrowth') return play(e.mode === 'pour' ? 'bloom' : 'bind', .7, 95, .4, main);
         return play(e.miracle, .82, 85, .4, main);
       case 'miracleEnd': this.bounces.delete(id); return;
       case 'strike':
         return e.n ? play('arc', .78 - .045 * e.n, 105, .052, { priority: 3 })
           : play('judgement', 1, 175, .38, main);
-      case 'wonder': return play('charge', .69, 190, 1);
+      case 'sprout': return e.miracle === 'overgrowth' ? play('leaf', .26, 42, .65) : play('lift', .55, 65, .34);
+      case 'vinesCut': return play('sever', .64, 56);
+      case 'wonder':
+        if (wonderBanks[e.wonder] && audio.volume && audio.levels.effects) this.mix.load(wonderBanks[e.wonder]);
+        return play('charge', .69, 190, 1);
       case 'wonderBegins':
-        if (e.wonder === 'worldtree') play('wood', .88, 145, .48, main);
-        return play(({ earthquake: 'quake', hailstorm: 'thunder', worldtree: 'heal' })[e.wonder] ?? e.wonder, .88, 230, .85, main);
+        return play(({ earthquake: 'quake', hailstorm: 'thunder', worldtree: 'treeRise' })[e.wonder] ?? e.wonder, .88, 230, .85, main);
+      case 'wonderEnd':
+        if (e.wonder === 'worldtree') return e.destroyed ? play('treeFall', .85, 140, .5, main) : play('treeFade', .4, 82, .5);
+        return;
+      case 'healed':
+        // A whole group can heal on the same tick. Leave space between pulses.
+        if (e.wonder === 'worldtree') play('renew', .18, 46, 9);
+        return;
+      case 'hail': {
+        const { first, last } = WONDERS.hailstorm;
+        const strength = (e.hit - first) / (last - first);
+        return play(strength < .5 ? 'sleet' : 'hailHit', .28 + .36 * strength, 78, .3, { rate: 1.08 - .21 * strength });
+      }
+      case 'rift': return play('fissure', .55, 98, .26);
       default: {
         const key = Object.hasOwn(cues, type) && cues[type];
         if (key) play(key, .55, key === 'thunder' ? 240 : 65, key === 'cheer' || key === 'collapse' ? 2.8 : .34);

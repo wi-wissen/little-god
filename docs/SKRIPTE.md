@@ -241,7 +241,7 @@ In `@build`:
 | `building(town, type, where, angle=, width=, depth=, tag=)` | Ein einzelnes Gebäude; tag gibt ihm einen Namen |
 | `wall(town, points, gate=, type=)` | Mauer entlang von Punkten |
 | `villagers(town, number, at=, age=)` | Leute vor dem Zentrum oder an den Orten at=[…]; dort auch mit age= in Jahren, für Kinder |
-| `person(name, town, where, age=, sex=)` | Jemand mit Namen; stirbt nie. Mit town=None gehört er zu niemandem |
+| `person(name, town, where, age=, sex=)` | Eine benannte Figur stirbt nie. Mit `town=None` bleibt sie Gast. Für `"flaum"` und `"russ"` hat der [Auftritt in der Welt](vorgehen/fernstufen.md#flaum-und-ruß-in-einer-mission) Vorrang vor Hand und Schulter. |
 | `creature(where, growth=, tied=, god=, species=, name=, muscle=, stay=)` | Die Kreatur des Spielers, Wachstum in Prozent; mit god= die eines Gegners |
 | `army(town, arm, number, where, level=, angle=)` | Ein Zug Krieger |
 | `road(points)` | Gepflasterte Straße entlang von Punkten, von Anfang an da; erst nach den Orten aufrufen. Bäume und Felsen darauf verschwinden |

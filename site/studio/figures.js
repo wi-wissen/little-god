@@ -3,6 +3,8 @@
 
 import * as T from 'three';
 import { createCreature } from '../../src/render/models/creature/index.js';
+import * as flaumFilm from '../../src/render/models/flaumFilm.js';
+import * as russFilm from '../../src/render/models/russFilm.js';
 import { createHand } from '../../src/render/models/hand.js';
 import { advisorInSteps } from '../../src/render/models/advisors.js';
 import { FolkInstances } from '../../src/render/models/folk.js';
@@ -45,7 +47,7 @@ const KINDS = {
     return { object: h.object, size: 5, set({ good = 1, act = 'open', time = 1 }) { h.setAlignment(good); h.object.traverse((o) => { if (o.isPoints) o.visible = false; }); h.setPose('open'); for (let i = 0; i < 120; i++) h.update(1 / 60); h.setPose(act); for (let i = 0; i < time * 60; i++) h.update(1 / 60); } };
   },
   advisor: async ({ id }) => {
-    const m = await once(id, async () => { const it = advisorInSteps(id, await load(`advisor-${id}`), Object.fromEntries(['skin', 'folds', 'hair', 'loops', 'dress'].map((k) => [k, texture(`../advisors/${id}-${k}`, k !== 'folds')])), {}); for (;;) { const n = it.next(); if (n.done) return n.value; } });
+    const m = await once(id, async () => { const film = { ...(id === 'flaum' ? flaumFilm : russFilm), baked: await load(`${id}-film`) }, it = advisorInSteps(id, await load(`advisor-${id}`), Object.fromEntries(['skin', 'folds', 'hair', 'loops', 'dress'].map((k) => [k, texture(`../advisors/${id}-${k}`, k !== 'folds')])), { film }); for (;;) { const n = it.next(); if (n.done) return n.value; } });
     return { object: m.object, size: m.height, own: true, set({ mood = 'calm', time = 1.5, look = [0, 0] }) {
       const stance = stanceOf(id, id, mood, 0.5), p = posture(id)(stance, 1), f = actor(id === 'flaum' ? 3 : 8)(time, stance.mood, { hold: true });
       if (m.uniforms.uShown) m.uniforms.uShown.value = 1;

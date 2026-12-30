@@ -109,7 +109,7 @@ export class Mixer {
     if (!Number.isFinite(gain) || !data || this.closed || !audio.volume || !audio.levels[group] || this.ctx.state !== 'running') return;
     const pos = perspective(this.rig, at, reach, opts.blocked);
     if (gain * pos.gain < .008 || this.until.get(tag) > t) return;
-    const existing = loop && this.loops.get(key);
+    const existing = loop && this.loops.get(tag);
     if (existing) {
       existing.at = at;
       existing.reach = reach;
@@ -142,7 +142,7 @@ export class Mixer {
     this.previous.set(key, idx);
     const [offset, duration] = data.clips[idx];
     const source = this.ctx.createBufferSource(), low = this.ctx.createBiquadFilter(), pan = this.ctx.createStereoPanner(), level = this.ctx.createGain();
-    const v = { source, low, pan, level, gain, at, reach, priority, key, loop, seen: true, blocked: opts.blocked };
+    const v = { source, low, pan, level, gain, at, reach, priority, key, tag, loop, seen: true, blocked: opts.blocked };
     source.buffer = buffer;
     source.playbackRate.value = (opts.rate ?? 1) * (loop ? 1 : .965 + Math.random() * .07);
     low.type = 'lowpass';
@@ -157,7 +157,7 @@ export class Mixer {
       source.loopStart = offset;
       source.loopEnd = offset + duration;
       source.start(t, offset + Math.random() * duration);
-      this.loops.set(key, v);
+      this.loops.set(tag, v);
     } else {
       this.until.set(tag, t + gap);
       source.start(t, offset, duration);
@@ -184,7 +184,7 @@ export class Mixer {
 
   stop(v, fade = .035) {
     this.active.delete(v);
-    if (v.loop) this.loops.delete(v.key);
+    if (v.loop) this.loops.delete(v.tag);
     follow(v.level.gain, 0, this.ctx.currentTime, fade / 5);
     v.source.stop(this.ctx.currentTime + fade);
   }

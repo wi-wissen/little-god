@@ -15,13 +15,13 @@ Auf dem Markt nennen beide Seiten den Preis ein letztes Mal laut. Wer zuhört, d
 
 ## Nara, Göttin der Versprechen · Goddess of Promises
 
-[Porträt](../scripts/drawings/kambara/nara.webp) · Nara merkt sich jedes Wort, das in ihrem Namen gegeben wurde. Sie ist eine großzügige Gastgeberin und eine gefährlich genaue Zuhörerin. Ihre größte Schwäche ist das eigene Wort. Wenn sie verspricht, bis morgen niemanden gehen zu lassen, stellt sie beim Frühstück fest, dass sie selbst noch hier ist.
+[Porträt](../scripts/drawings/kambara/nara.webp) · Nara ist charismatisch, großzügig und außergewöhnlich wortgewandt. Sie erinnert sich an jedes Versprechen, das je in ihrem Namen gegeben wurde. Vereinbarungen legt sie gelegentlich ausgesprochen wörtlich aus. Ihre größte Schwäche ist ihr eigenes Wort. Wenn sie verspricht, bis morgen niemanden gehen zu lassen, stellt sie beim Frühstück fest, dass sie selbst noch hier ist.
 
 **Spielidee für später** · Nara hat versprochen, dass jedes Kind das andere Ufer erreicht. Nun weigert sich ein Kind, sein Zuhause zu verlassen. Die Händlerin schlägt eine Brücke vor. Nara liest ihr Versprechen noch einmal laut. Der Spieler hat Zeit, selbst eine Lösung zu finden.
 
 **Stimme** · Ruhig, einladend, mit einer kleinen Pause vor dem entscheidenden Wort. „Ich sagte, du bekommst das letzte Wort. Ich sagte nicht, wann.“ / “I said you could have the last word. I didn’t say when.”
 
-**Bild** · Erwachsene Frau, dunkle Haut, kunstvoll geflochtenes Haar, Indigo, Gold und ein Faden zwischen den Fingern. Zwei Bögen tragen eine Sonne. Die vorhandene Schildkröte wäre als geduldige Zeugin denkbar. Art, Name und Zuordnung bleiben offen.
+**Bild** · Erwachsene Frau, dunkle Haut, kunstvoll geflochtenes Haar, Indigo, Gold und ein Faden zwischen den Fingern. Zwei Bögen tragen eine Sonne. Als mögliche Begleiterin ist die Schildkröte vorgesehen. Eine endgültige Zuordnung steht noch aus.
 
 ## Anschlüsse
 

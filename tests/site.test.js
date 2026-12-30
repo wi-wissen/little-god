@@ -107,6 +107,19 @@ describe('website', () => {
     const made = [...SHEETS.flatMap((s) => s.one ? [s.name] : Object.keys(s.pair).map((k) => `${s.name}-${k}`)), ...FIGURES.flatMap((f) => (f.frames ? f.frames.map((_, i) => `${f.name}-${i}`) : [f.name])), ...SCREENS.map((s) => s.name), ...SHOTS.filter((s) => !s.film || s.melt).map((s) => s.name), ...[...SCENES, ...STAGED, ...SPLASH, ...MAPS].flatMap((s) => s.sides.map((k) => [s.name, k.side].filter(Boolean).join('-')))];
     expect(Object.keys(PICTURES).sort()).toEqual(made.sort());
   });
+  it('ships each listed image size and the WebP fallback for every web picture', () => {
+    const paper = new Set([...STAGED, ...SCENES].filter((s) => s.paper).flatMap((s) => s.sides.map(({ side }) => s.name + (side ? '-' + side : ''))));
+    const missing = [];
+    for (const [name, { widths, thin }] of Object.entries(PICTURES)) {
+      const check = (width, ext) => {
+        const file = name + '-' + width + '.' + ext;
+        if (!existsSync(ROOT + '/public/site/' + file)) missing.push(file);
+      };
+      for (const w of widths) check(w, 'avif');
+      if (!paper.has(name)) for (const w of thin ? [thin] : widths) check(w, 'webp');
+    }
+    expect(missing).toEqual([]);
+  });
   it('poses a moment for every staged picture, and none for nothing', () => {
     const posesOf = (file) => [...readFileSync(`${ROOT}/site/studio/${file}.js`, 'utf8').matchAll(/^ {2}'?([a-z-]+)'?\(k?\) \{/gm)].map((m) => m[1]), views = posesOf('views');
     for (const land of new Set(STAGED.map((s) => s.land))) {
@@ -114,6 +127,18 @@ describe('website', () => {
       expect(own.sort()).toEqual(all.filter((s) => !views.includes(s)).sort()); expect(new Set(all).size).toBe(all.length);
     }
     for (const v of views) expect(STAGED.some((s) => s.stage === v), v).toBe(true);
+  });
+  it('shows all four portraits and the same five creatures at every age and alignment', () => {
+    for (const lang of LANGS) {
+      const section = /<section [^>]*id="gods"[^>]*>([^]*?)<\/section>/.exec(render('home', lang, FULL))[1];
+      expect([...section.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['Hromm', 'Ioshi', 'Tezca', 'Nara']);
+      expect(section).toContain(lang === 'de' ? 'Ich sagte nicht, wann.' : 'I didn’t say when.');
+      for (const id of ['hromm', 'ioshi', 'tezca', 'nara']) expect(section).toContain(`god-${id}-good-`);
+    }
+    for (const name of ['p-cubs', 'p-five', 'p-spoiled', 'cubs', 'giants', 'spoiled']) for (const suffix of ['', '-tall']) {
+      const shot = SHOTS.find((s) => s.name === name + suffix);
+      expect(shot.beasts.map((b) => b.kind), shot.name).toEqual(['lion', 'deer', 'panda', 'penguin', 'ape']);
+    }
   });
   it('has a picture of the creature for every step between evil and good, for devices without WebGL', () => {
     for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true);

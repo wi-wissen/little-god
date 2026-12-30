@@ -43,12 +43,12 @@ export const STAGES = {
   /** The rocks come off the old market */
   market(k) {
     const r = [...k.sim.all('rock')].filter((e) => Math.hypot(e.x - mm(MARKET[0]), e.z - mm(MARKET[1])) < 16000).sort((a, b) => b.z - a.z)[0] ?? k.rock(MARKET, 1200);
-    k.hold(r, [MARKET[0] + 1, MARKET[1] + 2], 3.4, -0.55, { turn: 1.15, big: 1.5 }); return { at: MARKET, from: [-5, 4.2, 12], to: [1, 3.2, 0], fov: 46, effect: { key: 'scene.paving', at: [0, 0] } };
+    k.hold(r, [MARKET[0] + 1, MARKET[1] + 2], 3.4, -0.55, { turn: 1.15, big: 3.85 }); return { at: MARKET, from: [-4.2, 5.1, 11.8], to: [1, 3.2, 1.45], fov: 39, effect: { key: 'scene.paving', at: [0, 0] } };
   },
   /** … and around the own altar */
   'market-evil'(k) { k.clear(ALTAR, 23); for (const [i, a] of [-2.0, -1.0, 0, 0.95, 1.9].entries()) k.rock([ALTAR[0] + Math.sin(a) * 9.4, ALTAR[1] + Math.cos(a) * 9.4], 1050 + (i % 3) * 130); k.pray(ALTAR, 6, -0.7, 0.8, 13); return { at: ALTAR, from: [-11, 8.5, 18], to: [-0.6, 1.6, 0], fov: 48 }; },
   /** The hand of the player holds what somebody else has held for forty years */
-  key(k) { k.clear(KEY, 12); k.fell(KEY, 16, ['rock']); const r = addRelic(k.sim, 'keystone', mm(KEY[0]), mm(KEY[1])); k.hold(r, KEY, 0.9, 1, { turn: 1.15, big: 1.4 }); return { at: KEY, from: [-3.6, 2.6, 8.2], to: [0.8, 2, 0], fov: 46 }; },
+  key(k) { k.clear(KEY, 12); k.fell(KEY, 16, ['rock']); const r = addRelic(k.sim, 'keystone', mm(KEY[0]), mm(KEY[1])); k.hold(r, KEY, 0.9, 1, { turn: 1.15, big: 3.7 }); return { at: KEY, from: [-3.3, 2.8, 7.6], to: [0.36, 1.78, 0], fov: 38 }; },
   /** Without it the mountain runs into the ring wall */
   'key-evil'(k) { lava(k.sim, 'forge', { ticks: 9000 }); return { at: WALL, from: [21, 13, 25], to: [-2, 3, -3], fov: 48 }; },
   /** Forty years late, and a rung short */
