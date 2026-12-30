@@ -3,11 +3,11 @@ import bpy, json, os, math
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
-name=os.getenv('ADVISOR','russ')
-assert name in ('flaum','russ')
+advisor=os.getenv('ADVISOR','russ')
+assert advisor in ('flaum','russ')
 tier=os.getenv('TIER','film')
 assert tier in ('film','high','low')
-path=Path('scripts/people/work')/(name+'-'+tier)
+path=Path('scripts/people/work')/(advisor+'-'+tier)
 src=json.loads((path/'mesh.json').read_text())
 def groups(a,n=3):
     return [a[i:i+n] for i in range(0,len(a),n)]
@@ -20,6 +20,9 @@ bpy.context.view_layer.objects.active=ob
 for name in ['normal','fx','color']:
     attr=mesh.attributes.new('bind_'+name,'FLOAT_VECTOR','POINT')
     attr.data.foreach_set('vector',src[name])
+# Keep local pattern coordinates across decimation for Flaum's panels.
+pattern=mesh.attributes.new('pattern','FLOAT_VECTOR','POINT')
+pattern.data.foreach_set('vector',[f for u,v in groups(src['uv'],2) for f in (u,v,0.)])
 weights=[ob.vertex_groups.new(name='bone%d'%j) for j in range(1+max(src['skinIndex']))]
 for i,(idx,weight) in enumerate(zip(groups(src['skinIndex'],4),groups(src['skinWeight'],4))):
     for k,w in zip(idx,weight):
@@ -29,7 +32,12 @@ if tier=='film':
     # boot lacing, jewellery and outermost wing and garment contours intact.
     free=ob.vertex_groups.new(name="simplifiable")
     for i,((x,y,z),(t,_,mat)) in enumerate(zip(groups(src['position']),groups(src['fx']))):
-        pin=(mat==1 and (abs(x)>.235 or abs(y-.466)<.062)) or (mat==2) or (mat==4 and abs(x)>.267 and y>.905) or (mat==3 and y>1.25) or (mat>=5 and t>.91)
+        panel=advisor=='flaum' and mat>=6
+        u,v=src['uv'][2*i:2*i+2]
+        pin=((mat==1 and (abs(x)>.235 or abs(y-.466)<.062))
+             or mat==2 or (mat==4 and abs(x)>.267 and y>.905)
+             or (mat==3 and y>1.25) or (not panel and mat>=5 and t>.91)
+             or (panel and (v>.95 or u in (0,1))))
         if not pin:free.add([i],1.0,'REPLACE')
     mod=ob.modifiers.new('reduce','DECIMATE')
     mod.ratio=float(os.getenv('RATIO','.54'))
@@ -44,7 +52,8 @@ for tri in m.loop_triangles: out['indices'].extend(tri.vertices)
 for v in m.vertices:
     out['position'].extend(v.co)
     x,y,z=v.co
-    out['uv'].extend([x+.42*z,y-.53*z])
+    panel=advisor=='flaum' and m.attributes['bind_fx'].data[v.index].vector.z>5.5
+    out['uv'].extend(m.attributes['pattern'].data[v.index].vector[:2] if panel else [x+.42*z,y-.53*z])
     for key in ['color','fx','normal']:
         a=m.attributes['bind_'+key].data[v.index].vector.copy()
         if key=='normal': a.normalize()

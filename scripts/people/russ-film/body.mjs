@@ -29,16 +29,29 @@ try {
   });
   await page.route('**/review.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
   await page.goto(server.resolvedUrls.local[0] + 'review.html');
-  const game = sets[0] === 'game';
-  const draw = game
-    ? await page.evaluateHandle(async () => (await import('/scripts/people/russ-film/game.js')).setup())
-    : await page.evaluateHandle(async (name) => (await import('/scripts/people/russ-film/body.js')).setup(name), process.env.ADVISOR || 'russ');
-  for (const d of sets.length ? sets : [1]) {
+  const world = sets[0] === 'world',
+    game = sets[0] === 'game',
+    cloth = sets[0] === 'cloth';
+  const draw = world
+    ? await page.evaluateHandle(async () => (await import('/scripts/people/russ-film/world.js')).setup())
+    : cloth
+      ? await page.evaluateHandle(async () => (await import('/scripts/people/russ-film/cloth.js')).setup())
+      : game
+        ? await page.evaluateHandle(async () => (await import('/scripts/people/russ-film/game.js')).setup())
+        : await page.evaluateHandle(async (name) => (await import('/scripts/people/russ-film/body.js')).setup(name), process.env.ADVISOR || 'russ');
+  for (const d of cloth ? Array.from({ length: 90 }, (_, i) => i) : sets.length ? sets : [1]) {
     const { shots, counts } = await draw.evaluate((f, d) => f(Number(d)), d);
+    if (cloth) {
+      writeFileSync(out + '/cloth-' + d + '.jpg', Buffer.from(shots[0].split(',')[1], 'base64'));
+      continue;
+    }
     console.log(d, counts);
     writeFileSync(out + '/' + d + '.json', JSON.stringify(counts));
     for (const [i, v] of shots.entries())
-      writeFileSync(game ? out + '/spiel.jpg' : out + '/' + d + '-' + i + '.png', Buffer.from(v.split(',')[1], 'base64'));
+      writeFileSync(
+        world ? out + '/' + ['dialogue', 'world'][i] + '.jpg' : game ? out + '/spiel.jpg' : out + '/' + d + '-' + i + '.png',
+        Buffer.from(v.split(',')[1], 'base64'),
+      );
   }
   if (errors.length) throw Error(errors.join('\n').slice(0, 1500));
 } finally {

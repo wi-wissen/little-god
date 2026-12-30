@@ -5,6 +5,8 @@ import { createAdvisor } from '../../src/render/models/advisors.js';
 import * as film from '../../src/render/models/russFilm.js';
 import * as flaum from '../../src/render/models/flaumFilm.js';
 import { sample } from '../../scripts/people/russ-film/lod.mjs';
+import { geometry as distantGeometry } from '../../scripts/people/russ-film/worldFar.js';
+import { TRIANGLES } from '../../src/render/near/farFile.js';
 import { STANCES, legsOf, posture } from '../../src/render/near/advisorActs.js';
 import { actor } from '../../src/render/models/folk/scene/acting.js';
 
@@ -139,3 +141,50 @@ for (const costume of [film, flaum]) {
     source.dispose();
   });
 }
+
+it('retains the four independently moving panels and their own UVs through the Blender export', () => {
+  const baked = unpack(new Uint8Array(readFileSync('public/folk/flaum-film.bin')).buffer);
+  const g = baked.body;
+  const { fx, uv } = g.attributes;
+  const panels = new Map();
+  for (let i = 0; i < fx.count; i++) {
+    const k = Math.round(fx.getZ(i));
+    if (k < 6) continue;
+    if (!panels.has(k)) panels.set(k, { waist: 0, hem: 0, sway: 0, lo: 1, hi: 0 });
+    const p = panels.get(k),
+      v = uv.getY(i),
+      u = uv.getX(i);
+    p.lo = Math.min(p.lo, u, v);
+    p.hi = Math.max(p.hi, u, v);
+    if (v < 0.002 && fx.getY(i) < 0.001) p.waist++;
+    if (v > 0.998) p.hem++;
+    p.sway = Math.max(p.sway, fx.getY(i));
+  }
+  expect(panels.size).toBe(4);
+  let last = 0;
+  for (const k of [6, 7, 8, 9]) {
+    const p = panels.get(k);
+    expect(p.lo).toBeGreaterThan(-0.001);
+    expect(p.hi).toBeLessThan(1.001);
+    expect(p.waist).toBeGreaterThan(0);
+    expect(p.hem).toBeGreaterThan(20);
+    expect(p.sway).toBeGreaterThan(last + 0.05);
+    last = p.sway;
+  }
+});
+
+for (const n of ['flaum', 'russ'])
+  it('binds both distance meshes for ' + n + ' within the crowd limits', () => {
+    const m = createAdvisor(n, parts(n + '-1'), null, { light: true });
+    for (const tiny of [false, true]) {
+      const g = distantGeometry(m, tiny);
+      expect(g.index.count / 3).toBeLessThanOrEqual(TRIANGLES[tiny ? 1 : 0]);
+      const { position, skinIndex } = g.attributes;
+      expect(g.index.array.every((i) => i < position.count)).toBe(true);
+      for (const a of Object.values(g.attributes)) expect(a.array.every(Number.isFinite)).toBe(true);
+      expect(skinIndex.array.every((i) => i >= 0 && i < m.meshes[0].skeleton.bones.length)).toBe(true);
+      for (const side of ['L', 'R']) expect(skinIndex.array.includes(m.meshes[0].skeleton.bones.indexOf(m.bones['hand' + side]))).toBe(true);
+      g.dispose();
+    }
+    m.dispose();
+  });

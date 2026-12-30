@@ -14,17 +14,16 @@ const W = 3840,
   w = 620,
   h = 680;
 const speaking = tall(W, H) * (1 + NEARER);
-function speak(m, n, camera) {
+export function speak(m, n, camera, time = 2.2, gesture = posture(n), animate = actor(n === 'flaum' ? 3 : 8), tone = 'calm', dt = 1, yaw = 0) {
   const slow = n === 'flaum',
-    side = slow ? -1 : 1,
-    time = 2.2;
-  const stance = STANCES[n].calm,
-    p = posture(n)(stance, 1),
-    face = actor(slow ? 3 : 8)(time, stance.mood, { hold: true, talk: 1 });
+    side = slow ? -1 : 1;
+  const stance = STANCES[n][tone],
+    p = gesture(stance, dt),
+    face = animate(time, stance.mood, { hold: true, talk: 1 });
   if (!slow) face.grin *= 0.79;
   const beat = Math.sin(time * (slow ? 2.1 : 5.3)) * 0.02;
   const lift = (hand, amount) => ({ ...hand, p: [hand.p[0], hand.p[1] + beat * amount, hand.p[2]] });
-  const turn = facing(-side);
+  const turn = facing(-side) + yaw;
   m.pose({
     lean: p.lean + Math.sin(time * 1.6 + (slow ? 1 : 2)) * 0.012,
     tilt: p.tilt + face.tilt,
@@ -44,7 +43,7 @@ function speak(m, n, camera) {
   o.scale.setScalar(scale);
   o.position.set(0, 0, -depth).sub(new T.Vector3(0, m.height * 0.5, 0).multiplyScalar(scale).applyQuaternion(o.quaternion));
 }
-async function pictures(n, low) {
+export async function pictures(n, low) {
   const pics = {};
   for (const k of ['skin', 'folds', 'hair', 'loops', 'dress']) {
     const t = await new T.TextureLoader().loadAsync('/textures/advisors/' + n + '-' + k + (low ? '-1' : '') + '.webp');

@@ -9,7 +9,6 @@ const { sin, cos, PI, abs, max, pow } = Math,
 const pearl = dye('ffecdb'),
   honey = dye('d79839'),
   straw = dye('ffd580'),
-  oat = dye('c18149'),
   silk = dye('efc59c'),
   chalk = dye('fff9ef');
 const metal = { kind: 2 },
@@ -50,6 +49,44 @@ void main(){
  }else if(mat>1.5&&mat<2.5){
    float reflection=.32+.55*max(d,0.)+.47*pow(.5+.5*n.y,8.)+.16*sin(12.*n.y+5.*n.x);
    o=c*reflection*(.94+.08*noise)+vec3(1.,.81,.49)*(.86*pow(h,38.)+.08*pow(h,6.)+.19*r);
+ }else if(mat>5.5){
+   // Pleats travel down the panel in rest UVs. Sample the painted gauze of
+   // the original back view, avoiding the painted bow, hands and hem.
+   float layer=mat-6.,u=p.x,t=p.y;
+   float x=vF.x+.085*sin(t*9.+u*93.)+.045*field(vec2(u*148.,t*7.));
+   float ridge=sin(6.283*x);
+   float thread=field(vec2(x*12.,t*5.));
+   float ripple=sin(18.85*x+t*3.1)+.52*sin(37.7*x-t*8.);
+   vec2 swatch=abs(fract(vec2(x*.36+.23*layer,t*.81+layer*.13))-.5);
+   vec3 cloth=texture2D(tDress,vec2(.694-.075*t+swatch.x*.115,.622-.406*swatch.y)).rgb;
+   float silk=mix(1.,clamp(dot(cloth,vec3(.29,.6,.11))/.54,.33,1.68),.68*uPainted);
+   float rim=1.-t;
+   float side=layer<.5?1.:min(u,1.-u)*2.65;
+   float seam=min(rim,side);
+   float along=rim<side?u*2.7:t;
+   float feather=field(vec2(along*53.,layer+seam*15.));
+   float filaments=field(vec2((along+seam*.36)*310.,layer+seam*17.));
+   float micro=field(vec2((along+seam*.36)*600.,layer+seam*22.));
+   float edge=seam-(.004+.014*feather+.034*filaments+.016*micro);
+   if(edge<0.)discard;
+   float relief=.92+.14*ridge+.126*ripple+.4*(thread-.5);
+   float light=.61+.34*max(0.,d)+.075*n.y;
+   o=c*light*silk*relief*vec3(1.08,1.01,1.03);
+   o+=vec3(1.,.79,.65)*(.14*r+.09*pow(h,9.));
+   // Pale silky nap, with interrupted warm threads on the inside of the fringe.
+   float lace=(1.-smoothstep(.019,.102,seam))*(.56+.42*filaments);
+   o=mix(o,vec3(1.,.886,.8),lace);
+   float braid=seam-.071-.005*sin(along*115.);
+   float stitch=(1.-smoothstep(.0008,.003,abs(braid)))*smoothstep(.38,.76,feather);
+   vec2 sprig=vec2(fract(18.*along+.4*layer)-.5,braid*25.);
+   float bud=length(sprig*vec2(1.8,1.));
+   o+=vec3(.87,.52,.18)*(1.-smoothstep(.05,.20,bud));
+   float leaf=abs(sprig.y+1.6*abs(sprig.x)-.6);
+   o+=vec3(.46,.29,.12)*(1.-smoothstep(.0,.13,leaf))*smoothstep(.02,.16,sprig.y);
+   float threadlight=smoothstep(.57,.84,thread+.11*ripple);
+   o+=vec3(.26,.205,.168)*threadlight*(.28+(1.-smoothstep(.04,.31,seam)));
+   o=mix(o,vec3(1.25,.78,.28),stitch);
+   o*=1.+noise*.124;
  }else{
    vec2 folded=abs(2.*fract((p*vec2(5.,2.8)+.09*field(25.*p))*.5)-1.)-.5;
    vec3 textureColour=texture2D(tDress,vec2(.673,.40)+vec2(.048,.21)*folded).rgb;
@@ -225,64 +262,43 @@ function sleeve(s, veil, J, S) {
   }
 }
 
-// The inner skirt closes the silhouette. Gathered panels reveal the next
-// layer along a curved, asymmetrical opening.
-function skirts(s, veil) {
-  for (let layer = 0; layer < 3; layer++) {
+// Four separate hems, from an opaque underskirt to the floating top layer.
+// Keep the cut edges at u=0 and u=1. The underskirt's seam closes at the back.
+function skirts(s) {
+  const tones = ['e9b880', 'eec79e', 'f7d7bb', 'ffe9dc'].map(dye);
+  for (let layer = 0; layer < 4; layer++) {
     const panel = (u, t) => {
-      const start = layer === 0 ? 0 : layer === 1 ? 0.12 + 0.45 * t : 0.22 + 0.96 * t;
-      const a = lerp(start, tau - start, u) + 0.075 * sin(PI * t) * (layer - 1);
+      const front = layer === 0 ? PI : 0.39 - 0.12 * t;
+      const gap = layer === 0 ? 0 : 0.012 + 0.028 * layer + t * (0.07 + 0.065 * layer);
+      const sweep = layer === 0 ? 0 : pow(t, 1.52) * (0.095 + 0.16 * layer);
+      const a = front + lerp(gap, tau - gap, u) - sweep * ss(0.5, 1, u) + 0.038 * sin(PI * t) * sin(tau * 3 * u + layer);
+      const left = max(0, -sin(a)),
+        right = max(0, sin(a));
+      const edge = sin(a * 7 + layer * 2.7) + 0.62 * cos(a * 13 + layer) + 0.32 * sin(a * 29 + layer);
       const hem =
-        [0.049, 0.101, 0.24][layer] +
-        0.017 * sin(7 * a + 0.7 * layer) +
-        layer * 0.058 * sin(a + 2.7) +
-        0.073 * layer * max(0, -sin(a)) +
-        0.024 * layer * cos(4 * a);
-      const y = lerp(1.027, hem, t);
-      const folds = sin(12 * a + 2.7 * t + 0.7 * layer) + 0.38 * cos(19 * a - 2.7 * t) + 0.18 * sin(39 * a + 2 * t);
-      const width = 0.109 + 0.057 * ss(0.07, 0.19, t) + 0.209 * pow(t, 1.14) + layer * 0.018 + t * 0.029 * folds;
-      const depth = width * 0.84 + 0.007 * layer * ss(0.03, 0.16, t);
-      const left = max(0, -sin(a));
-      const flare = layer === 0 ? 0 : pow(t, 1.8) * left;
-      const x = width * sin(a) - flare * (0.058 + 0.042 * layer),
-        z = 0.02 + depth * cos(a) + 0.082 * flare - 0.116 * t * t * max(0, -cos(a));
-      const tint = layer === 0 ? mix(oat, silk, 0.59) : layer === 1 ? silk : pearl;
-      const w = t < 0.15 ? trunk(y) : join('hips', x > 0 ? 'legL' : 'legR', t * 0.135 * max(0, cos(a)));
-      return [[x, y, z], shade(tint, (0.87 + 0.15 * folds) * (0.71 + 0.29 * ss(0, 0.16, t))), w, { kind: 3, sway: 0.31 * t * t }];
+        [0.049, 0.135, 0.29, 0.492][layer] +
+        [0.012, 0.022, 0.028, 0.031][layer] * edge +
+        layer * (0.018 * left - 0.034 * right) -
+        0.02 * cos(3 * a + layer);
+      const y = lerp(1.025, hem, t),
+        drop = 1.025 - y;
+      const phase = tau * u * (24 - 2 * layer) + 2.5 * sin(2 * t + layer) + 0.86 * sin(tau * 5 * u + 3 * t);
+      const fold = sin(phase) + 0.44 * sin(phase * 2 + 0.6) + 0.52 * cos(11 * a + 2.7 * t);
+      const spread = ss(0.026, 0.21, drop);
+      const out =
+        0.127 +
+        spread * (0.03 + 0.018 * layer) +
+        0.202 * pow(drop, 1.24) +
+        0.007 * layer +
+        (0.003 + 0.015 * t) * fold +
+        0.028 * t * t * sin(5 * a + layer * 1.1);
+      const x = out * sin(a) - left * pow(t, 2.4) * layer * 0.032;
+      const z = 0.02 + out * 0.82 * cos(a) + 0.071 * t * t * left - 0.121 * t * t * max(0, -cos(a));
+      const w = drop < 0.15 ? trunk(y) : join('hips', x > 0 ? 'legL' : 'legR', drop * 0.16 * max(0, cos(a)));
+      const c = shade(tones[layer], (0.89 + 0.099 * fold) * (0.57 + 0.43 * ss(0, 0.14, drop)));
+      return [[x, y, z], c, w, { kind: 6 + layer, uv: [u, t], glow: phase / tau, sway: (0.27 + 0.093 * layer) * t * t }];
     };
-    s.sheet(124, 29, panel, layer === 0);
-    for (const t of [0.966, 0.996])
-      cord(
-        s,
-        rows(124, (u) => panel(u, t)[0]),
-        t > 0.99 ? 0.004 : 0.0026,
-        t > 0.99 ? pearl : straw,
-        (u) => panel(u, t)[2],
-        { kind: 4, sway: t * t * 0.31 },
-        5,
-      );
-    if (layer) {
-      for (const u of [0, 1]) {
-        cord(
-          s,
-          rows(36, (t) => panel(u, t)[0]),
-          0.005,
-          pearl,
-          (t) => panel(u, t)[2],
-          (t) => ({ kind: 4, sway: t * t * 0.31 }),
-          7,
-        );
-        for (let j = 0; j < 39; j++) {
-          const [p, , w, fx] = panel(u, j / 38);
-          tuft(veil, p, 0.019 + 0.005 * cos(j * 2.7), w, fx.sway);
-          if (j % 3 === 0) s.ball(p, 0.006, straw, w, { ...fx, kind: 2 }, 8);
-        }
-      }
-    }
-    for (let j = 0; j < 48; j++) {
-      const [p, , w, fx] = panel(j / 48, 1);
-      tuft(veil, p, 0.022, w, fx.sway);
-    }
+    s.sheet(156, 25, panel, false);
   }
 }
 function sash(s, veil) {
@@ -333,11 +349,11 @@ function sash(s, veil) {
   s.ball(knot, 0.029, straw, w, metal, 16, [0.88, 1.21, 0.84]);
   for (const q of [-1, 1]) {
     const ribbon = (u, t) => [
-      0.069 + q * 0.087 * t + 0.016 * sin(7 * t + q) + (0.047 + 0.021 * t) * (u - 0.5),
-      1.019 - (q > 0 ? 0.498 : 0.733) * t + 0.041 * t * abs(u - 0.5),
+      0.069 + q * 0.087 * t + 0.016 * sin(7 * t + q) + (0.045 + 0.028 * t + 0.009 * sin(25 * t)) * (u - 0.5),
+      1.019 - (q > 0 ? 0.498 : 0.733) * t + 0.074 * t * abs(u - 0.5) + 0.008 * sin(19 * u) * t,
       0.203 + 0.19 * t + 0.011 * cos(14 * u + 4 * t) - 0.03 * t * q,
     ];
-    s.sheet(12, 33, (u, t) => [ribbon(u, t), shade(honey, 0.94 + 0.15 * cos(14 * u + 4 * t)), waist, { kind: 4, sway: 0.16 * t * t }], false);
+    s.sheet(12, 33, (u, t) => [ribbon(u, t), shade(honey, 0.94 + 0.15 * cos(14 * u + 4 * t)), waist, { kind: 4, sway: 0.225 * t * t }], false);
     for (const u of [0.04, 0.96])
       cord(
         s,
@@ -345,7 +361,7 @@ function sash(s, veil) {
         0.0025,
         straw,
         waist,
-        (t) => ({ kind: 4, sway: 0.16 * t * t }),
+        (t) => ({ kind: 4, sway: 0.225 * t * t }),
         5,
       );
   }
@@ -398,12 +414,13 @@ export function* tailor(s, J, C, rr, veil) {
   }
   jacket(s, veil);
   yield;
-  skirts(s, veil);
+  skirts(s);
   yield;
   sash(s, veil);
   seeds(s, veil, C);
   yield;
   for (let i = 0; i < s.count; i++) {
+    if (s.f[i * 3 + 2] >= 6) continue;
     const [x, y, z] = s.p.slice(3 * i, 3 * i + 3);
     s.u[i * 2] = x + 0.42 * z;
     s.u[i * 2 + 1] = y - 0.53 * z;

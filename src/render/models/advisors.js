@@ -266,6 +266,14 @@ vRest=position;
 #endif
 ${POINT.replace('//LAP', `${SEATED}transformed=mix(transformed,lap,seated);`).replace('#include <skinning_vertex>', '#include <skinning_vertex>\nif(seated>0.){vec3 q=(bindMatrixInverse*boneMatX*bindMatrix*vec4(mix(position,lap,seated),1.)).xyz;transformed=mix(transformed,q,seated);}')}vE=normal;
 transformed.y+=min(0.,fx.z);float sw=fx.y;transformed+=uWind*sw+vec3(sin(uTime*1.7+position.y*7.+position.x*4.),0.,cos(uTime*1.3+position.x*8.+position.y*5.))*uSwing*sw;
+#ifdef FLAUM_LAYERS
+// Offset the free edges with a phase lag. The gathered waist stays fixed.
+if(fx.z>5.5){
+ float lag=uv.y*3.4+fx.z*.95;
+ float gust=sin(uTime*2.7-lag)+.38*sin(uTime*4.3+position.x*11.-lag);
+ transformed+=vec3(.043*gust,.019*sin(uTime*3.15+position.x*13.-lag),.021*gust)*sw;
+}
+#endif
 vN=normalize(normalMatrix*objectNormal);gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`;
 /** Fading in without sorting */
 const GRID = 'uniform float uShown;float grid(){ivec2 q=ivec2(gl_FragCoord.xy)&3;int a=q.x^q.y;return(float(((a&1)<<3)|((q.y&1)<<2)|(a&2)|((q.y&2)>>1))+.5)/16.;}\n';
@@ -383,7 +391,7 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
   const P = pictures ?? {}, uniforms = { tSkin: { value: P.skin ?? null }, tFolds: { value: P.folds ?? null }, tHair: { value: P.hair ?? null }, tLoops: { value: P.loops ?? null }, tDress: { value: P.dress ?? null }, uPainted: { value: pictures ? 1 : 0 }, uShown: { value: 1 }, uTime: { value: 0 }, uSwing: { value: 0.012 }, uSit: { value: 0 }, uLap: { value: V(J.legL.at[1], Math.hypot(...J.legL.at.map((x, i) => x - J.shinL.at[i])), 0.72) }, uFlame: { value: light ? 0 : 1 }, uGlow: { value: light ? 0 : 1 }, uWind: { value: V() }, uLook: { value: V(0, 0, 1) }, uIris: { value: 0.46 }, uEye: { value: new T.Color(D.eye) }, uFold: { value: new T.Vector2() }, uShut: { value: 0 }, uRim: { value: new T.Color(light ? '#8f7444' : '#a8704c') } };
   const own = (h) => ({ ...uniforms, uPlain: { value: new T.Color(h) } });
   const root = new T.Group(), B = {}, material = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: T.DoubleSide }), soft = new T.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: closeUp ? film.embers : VEIL, side: T.DoubleSide, transparent: true, depthWrite: false });
-  const costume = closeUp ? new T.ShaderMaterial({ uniforms, defines: { COSTUME: 1 }, vertexShader: VERTEX, fragmentShader: GRID + film.fragment, side: T.DoubleSide }) : material;
+  const costume = closeUp ? new T.ShaderMaterial({ uniforms, defines: light ? { COSTUME: 1, FLAUM_LAYERS: 1 } : { COSTUME: 1 }, vertexShader: VERTEX, fragmentShader: GRID + film.fragment, side: T.DoubleSide }) : material;
   const face = new T.ShaderMaterial({ uniforms: own(D.skin), vertexShader: FACE_V, fragmentShader: FACE_F, side: T.DoubleSide }), locks = new T.ShaderMaterial({ uniforms: own(D.hair), vertexShader: HAIR_V, fragmentShader: HAIR_F, side: T.DoubleSide, alphaToCoverage: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor });
   for (const n of names) { B[n] = new T.Bone(); B[n].name = n; }
   for (const n of names) { const a = J[n].at, c = PARENT[n] ? J[PARENT[n]].at : [0, 0, 0]; B[n].position.set(a[0] - c[0], a[1] - c[1], a[2] - c[2]); (PARENT[n] ? B[PARENT[n]] : root).add(B[n]); }

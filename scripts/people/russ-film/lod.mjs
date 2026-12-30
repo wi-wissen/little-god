@@ -21,6 +21,7 @@ function resolution(U, V, wrapped, mat, low) {
   }
   if (mat === 5 && !wrapped) return size(2, 4); // pointed wing leaves
   if (U === 5 && V === 8) return null;
+  if (U === 156 && mat >= 6) return size(low ? 26 : 39, low ? 5 : 6);
   if (U >= 96) return size(low ? 26 : 38, low ? 5 : 6);
   if (U <= 7 && V >= 15) {
     if (mat !== 2 || V >= 36) return null;

@@ -19,7 +19,7 @@ const model = createAdvisor('russ', parts, pictures, { film: { ...film, baked } 
 
 ## Besonderheiten bei Flaum
 
-Kopf, Mimik und Locken stammen aus dem Spielmodell. Der gemeinsame Handaufbau in `advisorHands.js` arbeitet im lokalen Koordinatensystem der jeweiligen Hand. Die Ärmel haben ein enges Futter und eine äußere Lage, die nach der Armbewegung nach unten fällt. So klappt der Saum bei erhobenen Händen nicht über den Unterarm. Die drei Rocklagen öffnen sich unterschiedlich weit. Die Taille muss in den Bewegungen unter der Schärpe bleiben. Der Stoff übernimmt Helligkeitsunterschiede aus Flaums vorhandener Kleidtextur. Die feinen Härchen an den Samen und Bommeln entstehen im Material.
+Kopf, Mimik und Locken stammen aus dem Spielmodell. Der gemeinsame Handaufbau in `advisorHands.js` arbeitet im lokalen Koordinatensystem der jeweiligen Hand. Die Ärmel haben ein enges Futter und eine äußere Lage, die nach der Armbewegung nach unten fällt. So klappt der Saum bei erhobenen Händen nicht über den Unterarm. Die vier Rocklagen öffnen sich unterschiedlich weit. Die Taille muss in den Bewegungen unter der Schärpe bleiben. Der Stoff übernimmt Helligkeitsunterschiede aus Flaums vorhandener Kleidtextur. Die feinen Härchen an den Samen und Bommeln entstehen im Material.
 
 ## Modell neu erzeugen
 
@@ -31,7 +31,7 @@ blender -b -t 4 --factory-startup --python-exit-code 1 -P scripts/people/russ-fi
 node scripts/people/russ-film/mesh.mjs pack
 ```
 
-Der Blender-Faktor 0,54 gilt nur für den Körper. Die frühere Filmfassung hatte 110.883 Dreiecke, das überarbeitete Ausgangsmodell mit Funken 111.603. Die reduzierte Variante hat 75.292 einschließlich Kopf und Haaren. Flaum kommt von 115.907 auf 77.984 Dreiecke. Bei Faktor 0,46 gingen an den Armreifen und Flügelspitzen sichtbare Details verloren. Die niedrigere Dreieckszahl allein erlaubt keine Aussage zur Bildrate, da die neuen Materialien zusätzliche Berechnungen benötigen.
+Der Blender-Faktor 0,54 gilt nur für den Körper. Die frühere Filmfassung hatte 110.883 Dreiecke, das überarbeitete Ausgangsmodell mit Funken 111.603. Die reduzierte Variante hat 75.292 einschließlich Kopf und Haaren. Flaum kommt von 112.147 auf 75.679 Dreiecke. Bei Faktor 0,46 gingen an den Armreifen und Flügelspitzen sichtbare Details verloren. Die niedrigere Dreieckszahl allein erlaubt keine Aussage zur Bildrate, da die neuen Materialien zusätzliche Berechnungen benötigen.
 
 ## Reproduzierbarer Vergleich
 
@@ -80,7 +80,29 @@ Vor dem Austausch im Spiel beide Figuren auf der Kreatur testen. Die bisherige S
 
 | Figur | Hoch und Mittel bisher | Hoch und Mittel neu | Niedrig bisher | Niedrig neu | Film |
 |---|---:|---:|---:|---:|---:|
-| Flaum | 39.172 | 39.915 | 11.140 | 11.567 | 77.984 |
+| Flaum | 39.172 | 39.819 | 11.140 | 11.227 | 75.679 |
 | Ruß | 39.097 | 39.935 | 10.757 | 11.907 | 75.292 |
 
 Bei der Sichtprüfung auch auf die Verbindung von Fingern und Handgelenk achten. Handfläche und Schulterkugel haben bei beiden Modellen dieselbe Gittergröße. Die Reduktion unterscheidet sie am Pol der Kugel. Der Test prüft deshalb zusätzlich, ob zwischen Handgelenk und Fingeransatz weiterhin Punkte der Handfläche liegen.
+
+## Versuch mit vier Rocklagen und Figuren in der Welt
+
+Im ersten Entwurf wirkten die glatten Goldkanten und der weite, ruhige Faltenwurf sehr ordentlich. Flaums verspielter Umriss ging dabei verloren. Der nächste Entwurf erhielt vier gegeneinander versetzte, an der Taille zusammengeraffte Lagen. Die großen Falten und die Form der Säume liegen im Netz. Für die feinen Fältchen haben wir die Struktur der ursprünglichen Bemalung mit längs verlaufenden Licht- und Schattenstreifen kombiniert. Jede Lage hat eigene Texturkoordinaten, die Blender beim Vereinfachen erhält. Der Wind bewegt die Säume mit unterschiedlicher Verzögerung und Stärke. Auch das ursprüngliche Kleid hatte drei bewegte Lagen. Beide Fassungen verwenden gesteuerte Verformungen ohne Stoffsimulation.
+
+Die folgenden Aufnahmen entstanden mit den zuvor erzeugten Körperdateien und den beiden Filmdateien. `world.mjs` verwendet dieselbe Vereinfachung für Gesicht und Haare wie bei Mira. Die bereits reduzierten Körper werden wiederverwendet. `world.js` setzt für den Test die Kopfskalierung der Berater in der Welt auf 1,13, im Dialog bleibt sie bei 1,5. Die beiden vereinfachten Fernmodelle erhalten die Farben von Kopf und Rumpf aus Vorder- und Rückansichten der Mittelstufe. Arme und bei Ruß auch Beine bewegen sich über das Beraterskelett. Die gemalten Gesichtszüge der Fernstufen bleiben fest.
+
+```sh
+node scripts/people/russ-film/world.mjs
+node scripts/people/russ-film/body.mjs /tmp/vergleich world
+node scripts/people/russ-film/body.mjs /tmp/vergleich cloth
+ffmpeg -framerate 20 -i /tmp/vergleich/cloth-%d.jpg \
+  -vf 'pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=0xb8c3a8,format=yuv420p' \
+  -c:v libx264 -preset veryfast -crf 18 -movflags +faststart /tmp/vergleich/kleid.mp4
+```
+
+- `world.jpg` zeigt die Kamerastufen auf Hoch bei 4, 10, 26 und 50 m. Mira wird vom Spiel dargestellt. Flaum und Ruß stehen für die Probe als eigene bewegliche Modelle in derselben Szene. 26 m liegt außerhalb der verlängerten Mittelstufe beim Herauszoomen.
+- `dialogue.jpg` vergleicht dieselben Gesichter in drei Auflösungen. Der Bildausschnitt und der Sprechmaßstab sind fest.
+- `kleid.mp4` zeigt bei gleicher Bewegung links das bisherige Spielmodell und rechts die neue Dialogprobe mit 39.819 Dreiecken. Der Hintergrund füllt das 4K-Bild ohne Vergrößerung der gerenderten Pixel.
+- Für den Vergleich mit einer früheren Filmfassung haben wir deren Serie 1 in einem eigenen Ordner gesichert und im aktuellen Stand Serie 4 berechnet. Mit `ADVISOR=flaum node scripts/people/russ-film/board.mjs /tmp/neu /tmp/vergleich/kleid.jpg /tmp/alt` entstehen die drei Ansichten nebeneinander.
+
+Die Weltprobe testet die Optik und das Dreiecksbudget. Das Testprogramm hält für die Fernmodelle das Skelett der Mittelstufe vor und erzeugt die Textur vor der Aufnahme. Für die Spielversion wären vorberechnete Texturen, die Anbindung an die Missionsrollen, die Übergänge der Stufen sowie Geh- und Sitzproben nötig. Die gemessenen Dreieckszahlen sagen daher noch nichts über Speicherverbrauch oder Bildrate in einer Mission aus.
