@@ -268,7 +268,8 @@ function sleeve(s, veil, J, S) {
   const fore = bone('fore' + S),
     upper = bone('arm' + S);
   s.ball(A, 0.073, pearl, upper, mist, 22);
-  s.ball(E, 0.061, silk, fore, cloth, 18);
+  // The outside of the bend exposes this joint between the two sleeve sections.
+  s.ball(E, 0.061, pearl, fore, cloth, 18);
   const path = [...rows(12, (t) => mix(A, E, t)), ...rows(6, (t) => mix(E, W, t * 0.36)).slice(1)];
   s.tube(
     path,
