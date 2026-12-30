@@ -33,6 +33,7 @@ export class Scene {
   constructor(mix) {
     this.mix = mix;
     this.next = new Map();
+    this.motion = new WeakMap();
   }
 
   // Local wall clock, independent of simulation speed and deterministic random streams.
@@ -74,22 +75,33 @@ export class Scene {
     else if (shower) loop('rain', shower, .29, 40);
     if (sim.sys.ash?.flows.some(f => f.on && sim.tick < f.until)) loop('magma', sim.def.volcano, .42, 110, 'effects');
     for (const m of sim.all('wonder')) {
-      if (sim.tick < m.from) continue;
-      if (m.type === 'earthquake') loop('magma', m, .52, 140, 'effects');
-      if (m.type === 'hailstorm') { loop('gale', m, .53, 140); loop('rain', m, .33, 85); }
-      if (m.type === 'worldtree') { loop('grove', m, .38, 95); loop('air', m, .14, 70); }
+      if (sim.tick < m.from || sim.tick >= m.until) continue;
+      const bed = (key, gain, reach) => this.mix.play(key, m, gain,
+        { loop: true, tag: 'wonder' + m.id, group: 'effects', reach, priority: 3 });
+      if (m.type === 'earthquake') bed('fault', .2, 110);
+      if (m.type === 'hailstorm') bed('ice', .17 + .14 * (sim.tick - m.from) / (m.until - m.from), 68);
+      if (m.type === 'worldtree') bed('canopy', .13, 60);
     }
     if (held) return;
     if (player?.hand.scoop || player?.hand.pouring) this.mix.play('sift', player.hand, .43, { gap: .81, reach: 74 });
-    this.village(sim, x, z, rig.dist, night);
+    this.village(sim, x, z, rig.dist, night, !cold && wet < .32);
     const animal = sim.nearest(x,z,37000,'animal', a => a.anim !== 'sleep' && !a.fly);
     if (animal && this.due('herd', 14)) this.mix.play(animal.species, animal, .32, { group: 'nature', reach: 24 });
     for (const c of sim.all('creature')) {
       const group = 'creatures', tag = 'voice' + c.id;
+      const changed = this.motion.get(c) !== c.anim;
+      this.motion.set(c, c.anim);
       if (c.grip || c.fly) continue;
+      // Follow the gesture itself. The deed event arrives only after it finishes.
+      const gesture = (key, gain, gap) => this.mix.play(key, c, gain, { group, tag: key + c.id, gap, reach: 34 });
+      if (changed && c.anim === 'listen' && c.species === 'deer') gesture('snort', .42, 2);
+      if (changed && c.anim === 'sit' && c.species === 'panda') gesture('sit', .29, 1);
+      if (c.anim === 'snack' && c.species === 'panda') gesture('bamboo', .33, 1.16);
+      if (c.anim === 'clap' && c.species === 'penguin') gesture('flap', .35, .73);
       if (['walk', 'run', 'carry', 'dance'].includes(c.anim)) {
         const run = c.anim === 'run';
-        this.mix.play('paw', c, run ? .42 : .28, { group, tag: 'paw' + c.id, gap: run ? .35 : .57, rate: 1.15 - .28 * c.grow / 1000 });
+        const foot = c.species === 'deer' ? 'hoof' : c.species === 'penguin' ? 'waddle' : 'paw';
+        this.mix.play(foot, c, run ? .42 : .28, { group, tag: 'paw' + c.id, gap: run ? .35 : .57, rate: 1.15 - .28 * c.grow / 1000 });
       } else if (c.anim === 'sleep') this.mix.play('snore', c, .36, { group, tag, gap: 4.7, reach: 25 });
       else if (['idle', 'sit'].includes(c.anim) && this.due(tag, 23)) {
         const voice = vocal(c, 'Call');
@@ -98,7 +110,7 @@ export class Scene {
     }
   }
 
-  village(sim, x, z, dist, night) {
+  village(sim, x, z, dist, night, mild) {
     // At most one emitter per activity, even for an entire army.
     const near = {}, distance = {}, count = {};
     const add = (key, e, d) => {
@@ -125,10 +137,23 @@ export class Scene {
       if (!p || !this.due(k, gap)) continue;
       this.mix.play(k, p, k === 'step' ? .13 : .34, { reach: k === 'step' ? 11 : 24, blocked: behind(sim,x,z,p,dist) });
     }
-    sim.grid.scan(x,z,27000,'building', (b,d) => { if (!b.site) add(shops[b.type],b,d); });
+    sim.grid.scan(x,z,27000,'building', (b,d) => {
+      if (b.site) return;
+      if (sim.get(b.town)?.people === 'kambara') {
+        add('terrace', b, d);
+        if (b.type === 'potteryMarket') return add('jug', b, d);
+        if (b.type === 'granary') return add('wicker', b, d);
+      }
+      add(shops[b.type], b, d);
+    });
+    if (near.terrace && mild) {
+      const dusk = dayTick(sim) >= PEOPLE.eveningAt;
+      this.mix.play(dusk ? 'crickets' : 'dryGrass', near.terrace, dusk ? .055 : .074, { loop: true, reach: 23, group: 'nature' });
+      if (!dusk && this.due('hornbill', 34)) this.mix.play('hornbill', near.terrace, .16, { reach: 36, group: 'nature' });
+    }
     if (near.stream) this.mix.play('stream', near.stream, .19, { loop: true, reach: 15, group: 'nature' });
     if (!night && near.square && this.due('shop', 7)) {
-      const keys = ['saw', 'forge', 'hen', 'clay', 'sift', 'laugh', 'gate'].filter(k => near[k]);
+      const keys = ['saw', 'forge', 'hen', 'clay', 'sift', 'jug', 'wicker', 'laugh', 'gate'].filter(k => near[k]);
       const k = keys[Math.floor(Math.random() * keys.length)];
       if (k) this.mix.play(k, near[k], .25, { reach: 18 });
     }

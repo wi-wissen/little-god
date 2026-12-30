@@ -28,7 +28,7 @@ function sow(sim, m) {
     const t = plantTree(sim, x, z, { size: w.size });
     m.n++;
     m.seen.push(t.id);
-    sim.emit('sprout', { id: t.id, x, z, god: m.god });
+    sim.emit('sprout', { id: t.id, miracle: m.type, x, z, god: m.god });
     deed(sim, m.god, 'treePlanted');
     break;
   }
@@ -118,7 +118,11 @@ export const cutVines = {
     const e = sim.get(target);
     return e?.vines && owner(sim, e) === god && divineRange(sim, god, e.x, e.z) ? null : 'err.influence';
   },
-  run(sim, { target }) { release(sim, sim.get(target)); },
+  run(sim, { god, target }) {
+    const e = sim.get(target);
+    release(sim, e);
+    sim.emit('vinesCut', { god, id: target, x: e.x, z: e.z });
+  },
 };
 
 export const overgrowth = {

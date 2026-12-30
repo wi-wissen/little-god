@@ -21,9 +21,7 @@ rate = 32000
 for bank in sorted({v["bank"] for v in index.values()}):
     if args.banks and bank not in args.banks:
         continue
-    cuts = here / "creatures" / bank
-    if not cuts.is_dir():
-        cuts = root / bank
+    cuts = root / bank
     clips = sorted(
         (a, k, i) for k, v in index.items() if v["bank"] == bank for i, (a, b) in enumerate(v["clips"])
     )
@@ -33,6 +31,10 @@ for bank in sorted({v["bank"] for v in index.values()}):
             channels = None
             for _, key, i in clips:
                 p = cuts / f"{key}-{i+1:02}.wav"
+                # First takes from the original three companions live next to this script.
+                original = here / "creatures" / bank / p.name
+                if original.is_file():
+                    p = original
                 with wave.open(str(p)) as f:
                     if f.getnframes() == 0:
                         raise ValueError(f"{p} is empty")

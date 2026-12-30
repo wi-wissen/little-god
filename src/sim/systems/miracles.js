@@ -68,7 +68,7 @@ function open(sim, m) {
   m.from = sim.tick; m.until = sim.tick + fx.ticks(m); m.n = 0;
   const area = MIRACLES[m.type][m.mode];
   m.r = Array.isArray(area.r) ? area.r[0] : area.r ?? area.jump;
-  sim.emit('miracleHit', { id: m.id, miracle: m.type, god: m.god, x: m.x, z: m.z, y, r: m.r });
+  sim.emit('miracleHit', { id: m.id, miracle: m.type, mode: m.mode, god: m.god, x: m.x, z: m.z, y, r: m.r });
   fx.land?.(sim, m);
 }
 function end(sim, m) { EFFECTS[m.type].end?.(sim, m); sim.remove(m); sim.emit('miracleEnd', { id: m.id, miracle: m.type, god: m.god, x: m.x, z: m.z }); }
