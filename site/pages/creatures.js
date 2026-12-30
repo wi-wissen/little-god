@@ -2,7 +2,7 @@
 import text from '../text/creatures.js';
 import { aside, page, play } from './parts.js';
 
-const SPECIES = ['lion', 'wolf', 'cow', 'tiger', 'ape'], FACES = { lion: 'happy', wolf: 'calm', cow: 'happy', tiger: 'worried', ape: 'against' };
+const SPECIES = ['lion', 'deer', 'panda', 'penguin', 'ape'], FACES = { lion: 'happy', deer: 'calm', panda: 'happy', penguin: 'worried', ape: 'against' };
 
 export default {
   text,

@@ -25,6 +25,7 @@ import { LANDS } from '../sim/lands/index.js';
 import { isShared } from '../sim/systems/seats.js';
 import { impressOf } from '../sim/systems/impress.js';
 import { aweOf, claimOf, favourOf, fearOf } from '../sim/systems/convert.js';
+import { WONDERS } from '../sim/data/wonders.js';
 import { wondersOf } from '../sim/systems/wonders.js';
 import { duelOf } from '../sim/systems/duel.js';
 import { ARMS } from '../sim/data/army.js';
@@ -175,7 +176,7 @@ function personCard(sim, p, god) {
   const a = ageOf(sim, p), needs = {};
   for (const n of NEEDS) needs[n] = percent(p.needs[n] / 10);
   return {
-    id: p.id, kind: 'person', mine: sim.get(p.town)?.god === god, sex: p.sex, years: Math.floor(a / YEAR), stage: a < PEOPLE.adultAt ? 'child' : a < PEOPLE.oldAt ? 'adult' : 'old',
+    id: p.id, kind: 'person', people: sim.get(p.town)?.people ?? p.folk, mine: sim.get(p.town)?.god === god, sex: p.sex, years: Math.floor(a / YEAR), stage: a < PEOPLE.adultAt ? 'child' : a < PEOPLE.oldAt ? 'adult' : 'old',
     named: p.named ?? '', spared: p.spared > sim.tick && sim.get(p.town)?.god !== p.sparedBy, job: p.job, disciple: !!p.disciple, act: p.act, mood: p.mood, hp: percent(p.hp), needs, home: sim.get(p.home)?.type ?? '',
     carry: p.carry ? { res: p.carry.res, amount: p.carry.amount } : null,
   };
@@ -190,7 +191,7 @@ function buildingCard(sim, b, god) {
   for (const p of sim.all('person')) { if (p.home === b.id) out.residents++; if (p.place === b.id && p.job) out.workers++; }
   // Why a field or a workshop is quick or slow
   if (out.mine && !b.site && kindOf(b)) { const { sum, parts } = workAround(sim, b.town, kindOf(b), b.x, b.z); if (parts.length) out.zeal = { sum: Math.round(sum / 10), parts: parts.map(({ type, n }) => ({ type, n: Math.round(n / 10) })), limit: parts.reduce((a, e) => a + e.n, 0) !== sum }; }
-  if (out.mine && !b.site && ARM_OF[b.type]) { const { platoons, free, most, room } = musterInfo(sim, b.town, ARM_OF[b.type]); out.muster = { arm: ARM_OF[b.type], town: b.town, platoons, free, most, room }; }
+  if (out.mine && !b.vines && !b.site && ARM_OF[b.type]) { const { platoons, free, most, room } = musterInfo(sim, b.town, ARM_OF[b.type]); out.muster = { arm: ARM_OF[b.type], town: b.town, platoons, free, most, room }; }
   // a new building, or one that gets another storey
   const s = b.site ?? b.grow;
   if (s) out.site = { wood: s.wood, ore: s.ore, needWood: t.wood, needOre: t.ore, work: percent((s.work * 100) / workOf(b.type)) };
@@ -413,6 +414,7 @@ const stillSaid = (text) => typeof text !== 'string' || !/^(l\d|end|after|any)\.
 // ---------- every refresh ----------
 
 function cardOf(engine, e, own) {
+  if (e?.kind === 'wonder' && e.type === 'worldtree' && e.hp > 0) return { id: e.id, kind: e.kind, hp: e.hp, max: WONDERS.worldtree.hp, seconds: seconds(e.until - engine.sim.tick) };
   const { sim, god } = engine;
   if (e?.kind === 'person') return personCard(sim, e, god);
   if (e?.kind === 'creature') return own?.id === e.id ? own : creatureCard(sim, e, god);
@@ -544,6 +546,7 @@ const EVENTS = {
   wallBroken: (g, e) => { const own = ours(g, e); if (own || e.by === g.god) message(g, 'msg.wallBroken', {}, own ? 'bad' : 'good', undefined, { at: spot(e) }); },
   born: town('msg.born', 'good'),
   died: (g, e) => { if (ours(g, e)) message(g, ['age', 'hunger'].includes(e.cause) ? `msg.died.${e.cause}` : 'msg.died', {}, e.cause === 'age' ? '' : 'bad'); },
+  overgrown: news('msg.overgrown', 'bad', (e) => ({ n: seconds(e.ticks) })),
   built: town('msg.built', 'good', (e) => ({ building: e.building })),
   blaze: (g, e) => { if (!ours(g, e)) return; message(g, 'msg.blaze', { building: e.building, in: seconds(e.in) }, 'bad', undefined, { at: spot(e), topic: `blaze ${e.id}` }); slowDown(g, { town: `blaze ${e.id}` }); },
   blazeOut: (g, e) => { if (ours(g, e)) message(g, 'msg.blazeOut', { building: e.building }, 'good', undefined, { at: spot(e), topic: `blaze ${e.id}` }); },

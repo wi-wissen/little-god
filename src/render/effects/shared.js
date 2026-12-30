@@ -14,7 +14,7 @@ export const WHITE = new T.Color('#ffffff');
 export const STEP_S = 0.1;
 
 /** Colours of the peoples (docs/KAMPAGNE.md) */
-export const PEOPLE_TONE = { lindra: '#4f86c6', fjell: '#5f9f58', seidin: '#e0597d', ash: '#e2702c' };
+export const PEOPLE_TONE = { lindra: '#4f86c6', fjell: '#5f9f58', seidin: '#e0597d', ash: '#e2702c', kambara: '#9582e0' };
 
 const TONES = Object.fromEntries(Object.entries(PEOPLE_TONE).map(([k, c]) => [k, new T.Color(c)])), SEAT_TONES = SEATS.map((c) => new T.Color(c)), OTHER = new T.Color('#e8dcc0');
 export const peopleTone = (people) => TONES[people] ?? OTHER;

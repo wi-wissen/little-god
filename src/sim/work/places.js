@@ -48,7 +48,7 @@ export const fits = (sim, town, job, e) => !!e && sim.get(e.id) === e && serves(
 /** The same for something that surely exists */
 export function serves(town, job, e) {
   if (e.kind === 'building') {
-    if (e.town !== town.id) return false;
+    if (e.vines || e.town !== town.id) return false;
     if (job === 'builder') return !!e.site || !!e.grow || isDamaged(e);
     if (e.site) return false;
     if (job === 'farmer') return e.type === 'field';

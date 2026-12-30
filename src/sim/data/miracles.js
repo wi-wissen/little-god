@@ -19,8 +19,12 @@ export const MIRACLES = {
   fire: { mana: 2000, tribute: 60000, sign: 'scribble', every: 10, damage: 40, ticks: 80, gap: 6 * M, throw: { r: 5 * M, touches: 4, up: 480, on: 780, least: 180 }, pour: { r: 4500, ticks: 40 }, lights: 6 },
   /** jump: way from one target to the next; onSame: strikes on the same target when poured */
   lightning: { mana: 5000, tribute: 90000, sign: 'gate', damage: 120, targets: 8, every: 2, throw: { jump: 14 * M, onSame: 1 }, pour: { jump: 8 * M, onSame: 3 }, first: 4 * M, lights: 350 },
-  /** damage in the middle, falling to `rim` permille at r; felled trees within half of r; poured it drops straight from the sky */
-  meteor: { mana: 7500, tribute: 150000, sign: 'bracket', ticks: 30, throw: { r: 12 * M, damage: 600 }, pour: { r: 9 * M, damage: 800 }, rim: 150, height: 60 * M, lights: 10, push: 500 },
+  /** Four seconds of growth, shared between a limited number of saplings. Roots hold for 18 seconds. */
+  overgrowth: {
+    mana: 4000, tribute: 150000, sign: 'sprout',
+    pour: { r: 10 * M, ticks: 40, every: 5, trees: 4, tries: 12, size: 250, growth: 80, field: 100 },
+    throw: { r: 12 * M, ticks: 180, delay: 30, every: 10, damage: 10, buildingDamage: 600, buildingRim: 90 },
+  },
 };
 export const MIRACLE_KEYS = Object.keys(MIRACLES);
 
@@ -43,6 +47,7 @@ export const FIRE = {
    *  A building left alone loses less than half of its life */
   ground: { fuel: 8 },
   tree: { fuel: 22 },
+  wonder: { fuel: 40, damage: 85 },
   building: { fuel: 28, permille: 15 },
   field: { fuel: 18, damage: 45 },
   person: { fuel: 4, damage: 6 },
@@ -57,7 +62,7 @@ export const FIRE = {
   spread: 800, reach: 8 * M, catch: 2500, decay: 850,
   /** Dryness in permille by height above the sea (from … to over `high` mm) and by what should catch fire */
   dry: { low: 550, top: 1100, high: 14 * M },
-  catches: { pine: 1200, cypress: 1100, olive: 900, oak: 800, building: 300, field: 900, pile: 900, person: 300, animal: 200, soldier: 200 },
+  catches: { wonder: 1000, pine: 1200, cypress: 1100, olive: 900, oak: 800, acacia: 900, baobab: 800, building: 300, field: 900, pile: 900, person: 300, animal: 200, soldier: 200 },
   /** After burning or being watered a thing does not catch fire for this long (ticks) */
   spent: 3000, wet: 900,
   /** Damage a dome catches per spark */

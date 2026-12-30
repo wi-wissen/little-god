@@ -69,6 +69,26 @@ test.describe('with the real server', () => {
   });
   test.afterAll(() => { server?.kill(); });
 
+  test('five peoples fit on the screen and a change of mind keeps the Kambari', async ({ page }) => {
+    await page.goto(at(rooms));
+    await id(page, 'together').click();
+    await expect(id(page, 'ready')).toBeVisible({ timeout: 60_000 });
+    const mine = id(page, 'people-kambara');
+    await expect(page.locator('.pick.peoples button')).toHaveCount(5);
+    await mine.click();
+    await expect(mine).toHaveAttribute('aria-pressed', 'true');
+    expect(await mine.evaluate((e) => e.getBoundingClientRect().right <= innerWidth && e.scrollWidth <= e.clientWidth)).toBe(true);
+    await id(page, 'computer-add').click();
+    const bot = id(page, 'computer-people-0');
+    await bot.selectOption('kambara');
+    await expect(bot).toHaveValue('kambara');
+    await id(page, 'computer-mind-0').selectOption('cunning');
+    await expect(id(page, 'computer-mind-0')).toHaveValue('cunning');
+    await expect(bot).toHaveValue('kambara');
+    await expect(id(page, 'seat-1')).toContainText('Kambari');
+    await id(page, 'lobby-leave').click();
+  });
+
   test('a room that does not exist', async ({ page }) => {
     await page.goto(at(rooms, '&room=000000000000'));
     await expect(id(page, 'net-error-room')).toBeVisible();
@@ -159,12 +179,12 @@ test.describe('with the real server', () => {
     await named('region', 'Play together');
     await expect(id(page, 'ready')).toBeVisible(slow);
     expect(await focus()).toBe('H2');
-    await named('region', 'Your god'); await named('group', 'Colour'); await named('button', 'Blue'); await named('button', 'Wolf');
+    await named('region', 'Your god'); await named('group', 'Colour'); await named('button', 'Blue'); await named('button', 'Red deer');
     // Leaving gives the focus back to the entry one came from
     await go('lobby-leave');
     await expect.poll(focus).toBe('together');
     await go('together'); await expect(id(page, 'ready')).toBeVisible(slow);
-    await go('species-wolf'); await expect(id(page, 'species-wolf')).toHaveAttribute('aria-pressed', 'true');
+    await go('species-deer'); await expect(id(page, 'species-deer')).toHaveAttribute('aria-pressed', 'true');
     await go('computer-add'); await expect(id(page, 'seat-1')).toBeVisible();
     await go('ready', 'Space');
     await page.waitForFunction(() => /** @type {any} */ (window).game?.sim.tick > 5, null, slow);

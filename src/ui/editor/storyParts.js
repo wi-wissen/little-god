@@ -158,7 +158,7 @@ export function choices(kind, { world, rows }) {
     case 'stance': return list(['war', 'truce', 'friend', 'vassal'], (v) => t(`story.stance.${v}`));
     case 'weather': return list(Object.keys(WEATHER.kinds), (v) => t(`editor.weather.${v}`));
     case 'metal': return list(['silver', 'bronze'], (v) => t(`story.metal.${v}`));
-    case 'miracle': return list(['water', 'heal', 'shield', 'fire', 'lightning', 'meteor'], (v) => label(`miracle.${v}`, v));
+    case 'miracle': return list(['water', 'heal', 'shield', 'fire', 'lightning', 'overgrowth'], (v) => label(`miracle.${v}`, v));
     case 'types': return [{ value: 'home', label: t('story.anyHome') }, ...list(Object.keys(BUILDINGS).filter((k) => has(`building.${k}`)), (v) => t(`building.${v}`))];
     case 'item': return list(Object.keys(PRICES), itemName);
     case 'row': return rows.flatMap((r) => { const name = r.title && r.title !== '…' ? `${r.id}: ${r.title}` : rowName(r.id); return r.kind === 'quest' || r.kind === 'trifle' ? [{ value: r.id, label: name }, { value: `${r.id}.g`, label: `${r.id}: ${t('story.good')}` }, { value: `${r.id}.b`, label: `${r.id}: ${t('story.evil')}` }] : [{ value: r.id, label: name }]; });

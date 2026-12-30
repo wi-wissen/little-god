@@ -1,4 +1,4 @@
-// The miracles as things: prepared in the hand, in flight, and the rock of the meteor. One draw call, the kind is a number per
+// The miracles as things: prepared in the hand, in flight, stones and hail. One draw call, the kind is a number per
 // instance. Evil ones have another body: star of black water, spindle, crown, thorns, jagged shard.
 
 import { glsl } from './tones.js';
@@ -6,7 +6,7 @@ import * as T from 'three';
 import { Batch, END, PLACE, fxMaterial } from './shared.js';
 
 /** Order of the kinds in the shader */
-export const ORB = { water: 0, heal: 1, shield: 2, fire: 3, lightning: 4, meteor: 5, stone: 6 };
+export const ORB = { water: 0, heal: 1, shield: 2, fire: 3, lightning: 4, stone: 5, overgrowth: 6, ice: 7 };
 
 const varyings = 'varying vec3 vDir;\nvarying vec3 vPlace;\nvarying vec3 vState;'; // kind, evil, seed
 const vertex = `
@@ -33,6 +33,12 @@ void main() {
     float lick = 0.5 + 0.5 * sin( n.x * 6.0 + t * 7.0 + s ) * sin( n.z * 6.0 - t * 6.0 );
     p.y += pow2( max( n.y, 0.0 ) ) * mix( 0.25 + 0.5 * lick, 0.95, evil );
     p *= mix( 1.0, 0.8 + spikes * 0.7, evil );
+  } else if ( kind > 6.5 ) {
+    p *= vec3( .79, 1.04, .86 ) * (.77 + spikes * .48);
+  } else if ( kind > 5.5 ) {
+    float fold = sin(atan(n.z,n.x+1e-5)*5.0 + n.y*3.0 + t);
+    p.xz *= (0.82 + 0.13*fold) * (1.0 - n.y*0.45);
+    p.y *= 1.28;
   } else if ( kind > 4.5 ) {
     p *= mix( 0.86 + 0.3 * spikes + 0.08 * sin( n.x * 9.0 + s ) * sin( n.y * 8.0 ), 0.62 + spikes * 1.25, evil );
   }
@@ -40,7 +46,7 @@ void main() {
   if ( kind < 1.5 || kind > 3.5 ) {
     float c = cos( iState.w ), q = sin( iState.w );
     p.xz = mat2( c, q, - q, c ) * p.xz;
-    if ( kind > 4.5 ) p.yz = mat2( c, q, - q, c ) * p.yz;
+    if ( kind > 6.5 || ( kind > 4.5 && kind < 5.5 ) ) p.yz = mat2( c, q, - q, c ) * p.yz;
   }
   vec3 wp = iPlace.xyz + p * iPlace.w;
   vPlace = wp;
@@ -81,12 +87,16 @@ void main() {
     float arc = mix( wave, net, evil );
     col = mix( vec3( 1.0, 0.72, 0.3 ), vec3( 0.14, 0.1, 0.16 ), evil ) * ( 0.6 + rim ) + arc * mix( 1.1, 0.3, evil );
     a = 0.14 + 0.5 * rim + arc * 0.85; glow = 0.85;
+  } else if ( kind > 6.5 ) {
+    col = mix( vec3( 0.14, 0.44, 0.72 ), vec3( 0.84, 1.1, 1.35 ), sun ) + rim;
+    a = 1.0;
+  } else if ( kind > 5.5 ) {
+    float fold = sin(atan(dir.z,dir.x+1e-5)*5.0 + dir.y*3.0 + uTime);
+    col = mix(vec3(0.06,0.45,0.035),vec3(0.068,0.038,0.023),evil) * (0.6 + sun);
+    col += mix(vec3(0.84,1.,0.17),vec3(0.65,0.52,0.36),evil) * (rim + 0.6*smoothstep(0.7,1.,fold));
+    a = 1.0; glow = 0.25;
   } else {
-    float vein = 1.0 - smoothstep( 0.0, 0.14, texture2D( uNoise, skin * 0.42 ).b );
-    vec3 stone = mix( vec3( 0.2, 0.13, 0.09 ), vec3( 0.075, 0.065, 0.05 ), evil ) * ( 0.35 + sun ) * mix( 0.5, 1.2, uDay );
-    if ( kind > 5.5 ) stone = mix( ${glsl('stone')}, ${glsl('stoneLight')}, slow.r ) * ( 0.3 + sun ) * mix( 0.45, 1.15, uDay );
-    vec3 heat = mix( vec3( 1.0, 0.32, 0.05 ), vec3( 0.2, 0.055, 0.02 ), evil );
-    col = stone + ( kind > 5.5 ? vec3( 0.0 ) : heat * ( vein * 1.9 + rim * 0.55 + 0.12 ) );
+    col = mix( ${glsl('stone')}, ${glsl('stoneLight')}, slow.r ) * ( 0.3 + sun ) * mix( 0.45, 1.15, uDay );
     a = 1.0;
   }
   ${END}

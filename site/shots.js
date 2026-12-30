@@ -4,7 +4,7 @@
 const LYING = { size: [1920, 1080], widths: [960, 1920], quality: 50 }, UPRIGHT = { size: [1080, 1920], widths: [540, 1080], quality: 48 }, BOTH = { '': LYING, '-tall': UPRIGHT };
 /** The same scene for lying and for upright windows: `tall` changes what the upright one needs */
 const both = ({ tall = {}, ...s }) => Object.entries(BOTH).map(([form, frame]) => ({ ...frame, ...s, ...(form ? tall : {}), name: s.name + form }));
-const VILLAGE = { land: 'village', good: 1, ticks: 300 }, KINDS = ['lion', 'wolf', 'cow', 'tiger', 'ape'];
+const VILLAGE = { land: 'village', good: 1, ticks: 300 }, KINDS = ['lion', 'deer', 'panda', 'penguin', 'ape'];
 
 /** Five cubs in a meadow. In the first film they grow while the camera steps back, in the second one they take after their god */
 const MEADOW = { ...VILLAGE, rel: [-33, 25], level: 1, day: 0.16 };
@@ -26,12 +26,12 @@ const SQUARE = { ...VILLAGE, fov: 40 }, UP = [4, 6, 14], AT = [3.4, 0, 14.5];
 const POSES = [
   ...both({ ...SQUARE, name: 'pose-lion', day: 0.27, from: [-7, 1.6, 33], to: [-1.5, 6.4, 12], beasts: [{ kind: 'lion', grow: 0.75, at: AT, turn: -0.35, act: 'pose', time: 2, look: [-8, 6, 34] }], folk: crowd([['fisher', -2.4, 20, 2.6, 'cheer', 1], ['girl', -0.8, 21.5, 2.8, 'cheer', 2], ['boy', -4.4, 21, 2.3, 'dance', 0.5], ['weaver', 7.4, 19, -2.6, 'clap', 1]], UP),
     tall: { fov: 52, from: [-1.5, 1.5, 33], to: [2.8, 7.4, 14.5], folk: crowd([['fisher', 0.2, 20, 2.8, 'cheer', 1], ['girl', 1.6, 22, 3, 'cheer', 2], ['weaver', 5.2, 20, -2.6, 'clap', 1]], UP) } }),
-  ...both({ land: 'highfjell', good: 1, ticks: 120, name: 'pose-wolf', at: [256, 256], level: 1, day: 0.97, stars: 0.4, fov: 40, from: [2, 1.6, 17], to: [3, 5, 0], beasts: [{ kind: 'wolf', grow: 0.75, at: [-3, 0, 0], turn: 0.5, act: 'roar', time: 1.7, look: [6, 40, 20] }], tall: { fov: 52, from: [0, 1.6, 17.5], to: [-2.6, 6.6, 0] } }),
-  { ...LYING, size: [1600, 1100], widths: [800, 1600], ...VILLAGE, ticks: 320, name: 'pose-cow', at: [242, 332], day: 0.4, fov: 36, from: [-9, 2.2, 17], to: [0, 3.9, 0], effect: { key: 'water', at: [3, -5] }, beasts: [{ kind: 'cow', grow: 0.6, at: [0.5, 0, 0], turn: -0.4, act: 'happy', time: 0.8, look: [-9, 4, 17] }] },
-  ...both({ land: 'blossom', good: 1, ticks: 120, size: [1920, 820], name: 'pose-tiger', at: [226, 270], level: 1, day: 0.2, fov: 25, from: [0, 1.7, 24], to: [-0.4, 3.3, 0], beasts: [{ kind: 'tiger', grow: 0.55, at: [3.5, 0, 0], turn: -0.7, act: 'curious', time: 1.6, look: [-5, 0.5, 6] }], tall: { size: [1080, 1080], fov: 24, to: [2.2, 3.2, 0] } }),
+  ...both({ land: 'highfjell', good: 1, ticks: 120, name: 'pose-deer', at: [256, 256], level: 1, day: 0.77, stars: 0.4, fov: 40, from: [2, 1.6, 17], to: [3, 5, 0], beasts: [{ kind: 'deer', grow: 0.75, at: [-3, 0, 0], turn: 0.5, act: 'listen', time: 1.7, look: [6, 40, 20] }], tall: { fov: 52, from: [0, 1.6, 17.5], to: [-2.6, 6.6, 0] } }),
+  { ...LYING, size: [1600, 1100], widths: [800, 1600], ...VILLAGE, ticks: 320, name: 'pose-panda', at: [242, 332], day: 0.4, fov: 40, from: [-9, 2.2, 17], to: [0, 4.4, 0], effect: { key: 'water', at: [3, -5] }, beasts: [{ kind: 'panda', grow: 0.6, at: [0.5, 0, 0], turn: -0.4, act: 'happy', time: 0.8, look: [-9, 4, 17] }] },
+  ...both({ land: 'blossom', good: 1, ticks: 120, size: [1920, 820], name: 'pose-penguin', at: [226, 270], level: 1, day: 0.2, fov: 25, from: [0, 1.7, 24], to: [-0.4, 3.3, 0], beasts: [{ kind: 'penguin', grow: 0.55, at: [3.5, 0, 0], turn: -0.5, act: 'clap', time: 1.6, look: [-5, 0.5, 6] }], tall: { size: [1080, 1080], fov: 24, to: [2.2, 3.2, 0] } }),
   ...both({ ...SQUARE, name: 'pose-ape', day: 0.72, from: [-6, 1.6, 34], to: [-1, 6, 12], beasts: [{ kind: 'ape', grow: 0.7, at: AT, turn: -0.2, act: 'dance', time: 2.2, look: [-6, 4, 34] }], folk: crowd([['landlady', -1.6, 20, -0.4, 'dance', 1], ['girl', -4, 21.5, 0.4, 'dance', 2], ['boy', 0.4, 22, 0.1, 'dance', 0.5], ['porter', 7.8, 20, -0.6, 'dance', 1.4]], [-4, 2, 34]),
     tall: { fov: 52, from: [-1, 1.5, 34], to: [3, 7.4, 14.5], folk: crowd([['landlady', 0, 21, -0.2, 'dance', 1], ['girl', 1.9, 23, 0.1, 'dance', 2], ['porter', 6, 20.5, -0.4, 'dance', 1.4]], [0, 2, 34]) } }),
-  { ...UPRIGHT, size: [1200, 1350], widths: [600, 1200], ...MEADOW, name: 'learn', fov: 34, from: [1.6, 1.3, 7.5], to: [0, 2.2, 0], beasts: [{ kind: 'tiger', grow: 0.08, at: [0, 0, 0], turn: 0.25, petted: true, time: 2 }], hand: { at: [0.5, 3.35, -0.2], pose: 'stroke', scale: 0.62, turn: [0.75, -1.1, 0.1], light: 3 } },
+  { ...UPRIGHT, size: [1200, 1350], widths: [600, 1200], ...MEADOW, name: 'learn', fov: 34, from: [1.6, 1.3, 7.5], to: [0, 1.65, 0], beasts: [{ kind: 'penguin', grow: 0.08, at: [0, 0, 0], turn: 0.25, petted: true, time: 2 }], hand: { at: [0.66, 2.15, 0.47], pose: 'stroke', scale: 0.62, turn: [0.75, -1.1, 0.1], light: 3 } },
 ];
 
 /** The voyage: every land from the sea, always from the same height and with the same lens, so that all have one horizon; the day goes by meanwhile */
@@ -48,7 +48,7 @@ const DEEDS = [
 ];
 /** One sky over one field for all signs, only the miracle changes; each has its own page, because what falls from the sky stays there. Below there is room for the buttons */
 const SKY = { ...VILLAGE, fov: 38, from: [-15, 5, 54], to: [3, 6, 26] }, SKY_TALL = { fov: 56, from: [-12, 5, 56], to: [1, 4, 24] };
-const MIRACLES = { none: {}, water: { effect: { key: 'water', at: [2, 24] } }, heal: { effect: { key: 'heal.pour', at: [1, 27], ticks: 12 } }, shield: { effect: { key: 'shield', at: [2, 22] } }, fire: { effect: { key: 'fire', at: [1, 25], ticks: 25 } }, lightning: { strikes: [[-3, 24], [5, 27], [11, 16]] }, meteor: { effect: { key: 'meteor', at: [1, 28], ticks: 10 } } };
+const MIRACLES = { none: {}, water: { effect: { key: 'water', at: [2, 24] } }, heal: { effect: { key: 'heal.pour', at: [1, 27], ticks: 12 } }, shield: { effect: { key: 'shield', at: [2, 22] } }, fire: { effect: { key: 'fire', at: [1, 25], ticks: 25 } }, lightning: { strikes: [[-3, 24], [5, 27], [11, 16]] }, overgrowth: { effect: { key: 'overgrowth.pour', at: [1, 28], ticks: 26 } } };
 const SIGNS = Object.entries(MIRACLES).flatMap(([k, more], i) => both({ ...SKY, ...more, ticks: 330 + i, name: `sign-${k}`, tall: SKY_TALL }));
 
 /** Four gods over one village, each hand from its own side; and the open sea for whoever got lost */
@@ -72,7 +72,7 @@ export const WALLS = [
   ...wall({ name: 'evening', land: 'city', good: 1, ticks: 202, without: ['highrise'], day: 0.72, fov: 40, from: [36.4, 2.6, 36.4], to: [6.9, 7.1, 27.2], beasts: [{ kind: 'lion', grow: 1, at: [14, 0, 20], turn: 0.95, act: 'idle', time: 2, petted: true, look: [28, 1.2, 33] }], folk: [{ id: 'mira-9', at: [25.4, 0, 32.4], turn: -2.1, act: 'wave', look: [14, 10, 20], time: 1.2 }], hand: { at: [15.4, 12.4, 19], turn: [0.6, -1, 0.3], scale: 1.5, pose: 'stroke' }, tall: { fov: 60, to: [12.4, 8.4, 21] } }),
   ...wall({ ...MEADOW, ...FAR, name: 'five', beasts: BIG, tall: { ...FAR_TALL, fov: 70, beasts: BIG_TALL } }),
   ...wall({ ...SEA, name: 'sea', land: 'lindra', day: 0.05, fov: 34, from: [30, 7, 322], to: [-6, 15, 0], tall: { fov: 46, from: [0, 7, 322], to: [-36, 24, 0] } }),
-  ...wall({ name: 'wonder', land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'volcano', at: [14, -6], ticks: 110 }, fov: 44, from: [62, 14, 40], to: [4, 14, -4], tall: { fov: 60, to: [10, 14, -4] } }),
+  ...wall({ name: 'wonder', land: 'city', good: 0.8, ticks: 201, without: ['highrise'], day: 0.86, effect: { key: 'worldtree', at: [14, -6], ticks: 95 }, fov: 44, from: [58, 22, 66], to: [12, 24, -4], tall: { fov: 60, to: [14, 24, -6] } }),
 ];
 /** Pictures for the special issue on paper: large, kept beside the site in site/extras/paper/, never served */
 export const PAPER = [

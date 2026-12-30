@@ -7,6 +7,7 @@ import { clamp, seeded, ss } from '../kit/random.js';
 import { reducedMotion } from '../nature/material.js';
 import { handScale } from './hand.js';
 import { STEP_S, commonUniforms, evilOf, evilness, selfOf } from '../effects/shared.js';
+import { createVines, drawVines } from '../effects/overgrowth.js';
 import { createFlames } from '../effects/flames.js';
 import { CLOUD, GLOW, SMOKE, createPuffs } from '../effects/puffs.js';
 import { Streaks, bolt, gust } from '../effects/streaks.js';
@@ -35,18 +36,18 @@ const LEVEL = {
   high: { flames: 1500, puffs: 520, streaks: 800, drops: 900, patch: 20, sparks: 45, ash: 2600, lights: 2 },
 };
 /** Seconds a miracle is still seen after its entity is gone */
-const LINGER = { water: 3, heal: 1.8, shield: 0.8, fire: 0.6, lightning: 0.9, meteor: 2.2 };
+const LINGER = { water: 3, heal: 1.8, shield: 0.8, fire: 0.6, lightning: 0.9, overgrowth: 0.65 };
 /** Colours per kind: [good, evil] */
 const TONE = {
-  water: ['#a9dcf2', '#d4e8f7'], heal: ['#ffd97a', '#a8dcff'], shield: ['#ffe2a6', '#8fb4ff'], fire: ['#ff8a2e', '#4f9bff'], lightning: ['#ffd78a', '#8f8bff'], meteor: ['#ff7a2a', '#58b0ff'],
+  water: ['#a9dcf2', '#d4e8f7'], heal: ['#ffd97a', '#a8dcff'], shield: ['#ffe2a6', '#8fb4ff'], fire: ['#ff8a2e', '#4f9bff'], lightning: ['#ffd78a', '#8f8bff'], overgrowth: ['#b2ff59', '#cbb9a5'],
 };
 const GLINT = {
   water: [['#dff3ff', '#a8d4e8'], ['#eef7ff', '#b7d2ea']], heal: [['#ffe08a', '#b9ec7a', '#fff3cf'], ['#cfeaff', '#8fd0ff']], shield: [['#ffe9b8', '#fff7e0'], ['#a9c4ff', '#e2ecff']],
-  fire: [['#ff7a1c', '#ffa838', '#ec4010'], ['#6fb8ff', '#d6f0ff', '#3f7dff']], lightning: [['#ffe6a8', '#fff7e0'], ['#b8b4ff', '#e4ecff']], meteor: [['#ff7a1c', '#ffa838', '#ec4010'], ['#7cc4ff', '#dff2ff', '#4f9bff']],
+  fire: [['#ff7a1c', '#ffa838', '#ec4010'], ['#6fb8ff', '#d6f0ff', '#3f7dff']], lightning: [['#ffe6a8', '#fff7e0'], ['#b8b4ff', '#e4ecff']], overgrowth: [['#deff68', '#98ee65', '#ffdf81'], ['#998171', '#e3d4bd', '#8b7668']],
 };
 const CLOUDS = [new T.Color('#f6f1e6'), new T.Color('#4a5160')], DARK = [new T.Color('#84796d'), new T.Color('#474b58')];
 const EARTH = [['#6b4f36', '#8a6f50', '#5d7434'], ['#2c2a2e', '#3f3a40', '#8296a8']], DUST = [['#cdb88f', '#b9a27c'], ['#7f8794', '#5c606c']];
-const CRATER_S = 30, SHOWN = Object.keys(ORB), tone = new T.Color();
+const SHOWN = Object.keys(ORB), tone = new T.Color();
 const side = (evil) => (evil > 0.5 ? 1 : 0);
 
 export function createMiracles(ctx) {
@@ -57,8 +58,8 @@ export function createMiracles(ctx) {
   // The number of lights never changes: three would compile all materials anew
   const lights = Array.from({ length: tier.lights }, () => { const l = new T.PointLight('#ffffff', 0, 45, 2); l.name = 'miracle'; scene.add(l); return l; });
   const flashing = { x: 0, y: 0, z: 0, goal: 0, now: 0, evil: 0 }, glowing = { now: 0 };
-  /** Miracles by id; craters that stay for a while */
-  const recs = new Map(), craters = [];
+  /** Miracles by id */
+  const recs = new Map(), vines = createVines(scene, common);
   let tick = -1, sim = null, inHand = 0, handKey = '', carried = 0;
 
   const ground = (x, z) => Math.max(0, ctx.sim.terrain.heightAt(Math.round(x * 1000), Math.round(z * 1000)) / 1000);
@@ -98,15 +99,11 @@ export function createMiracles(ctx) {
     },
     fire() {},
     lightning(r) { flash(r.x, r.y + 5, r.z, 1, r.evil); },
-    meteor(r) {
-      const bad = side(r.evil);
-      flash(r.x, r.y + 4, r.z, 1.5, r.evil); shake(r.x, r.z, 0.7);
-      scorch.burn(r.x, r.z, r.r * 0.75, 1);
-      puff(r, 46, r.r * 0.28);
-      emit({ x: r.x, y: r.y + 0.4, z: r.z, count: 60, colour: EARTH[bad], spread: 2, speed: 9, up: bad ? 13 : 10, size: 0.24, grow: 0.4, life: 2.2, gravity: 9.8, bounce: 0.3 });
-      emit({ x: r.x, y: r.y + 0.4, z: r.z, count: 40, colour: GLINT.meteor[bad], spread: 1.5, speed: 7, up: 9, size: 0.24, life: 1.8, gravity: 7, soft: 0.4, glow: 1 });
-      // Evil rock throws up a wreath of spikes
-      if (bad && !calm) for (let i = 0; i < 11; i++) { const t = (i / 11) * 6.283 + rr(-0.15, 0.15), l = rr(4, 8); streaks.line([r.x + Math.sin(t) * 1.5, r.y, r.z + Math.cos(t) * 1.5], [r.x + Math.sin(t) * (1.5 + l * 0.6), r.y + l, r.z + Math.cos(t) * (1.5 + l * 0.6)], { w: 0.5, w2: 0.02, colour: '#7cbcff', alpha: 0.75, life: 0.9, core: 0.5 }); }
+    overgrowth(r) {
+      if (r.mode !== 'throw') return;
+      if (!calm) shake(r.x, r.z, 0.18);
+      puff(r, 18, r.r * 0.28);
+      emit({ x: r.x, y: r.y + 0.4, z: r.z, count: 40, colour: EARTH[side(r.evil)], spread: 3, speed: 6, up: 6, size: 0.22, life: 1.4, gravity: 9.8, bounce: 0.2 });
     },
   };
   function splash(r, count, up) {
@@ -122,7 +119,7 @@ export function createMiracles(ctx) {
       let r = recs.get(e.id);
       const age = Math.max(0, (ctx.sim.tick - e.from) * STEP_S);
       if (!r) {
-        r = { id: e.id, type: e.type, mode: e.mode, god: e.god, evil: evilOf(ctx.sim, e.god), seed: (e.id * 0.618034) % 1, air: !!e.air, x: e.x / 1000, z: e.z / 1000, y: 0, r: e.r / 1000, age, gone: -1, left: 1, hits: Array.from({ length: HITS }, () => [0, 1, 0, 0]), hit: 0, washed: 0 };
+        r = { id: e.id, type: e.type, mode: e.mode, god: e.god, evil: e.type === 'overgrowth' && e.mode === 'pour' ? 0 : evilOf(ctx.sim, e.god), seed: (e.id * 0.618034) % 1, air: !!e.air, x: e.x / 1000, z: e.z / 1000, y: 0, r: e.r / 1000, age, gone: -1, left: 1, hits: Array.from({ length: HITS }, () => [0, 1, 0, 0]), hit: 0, washed: 0 };
         recs.set(e.id, r);
         if (e.mode === 'patch') { r.places = patchPlaces(r); scorch.burn(r.x, r.z, r.r * 1.05); }
         // After loading only what lasts is shown, not the moment of its beginning
@@ -131,6 +128,7 @@ export function createMiracles(ctx) {
       r.seen = true;
       if (r.air && !e.air) { r.air = false; r.age = 0; landed(r, e, true); }
       if (Math.abs(age - r.age) > 0.25) r.age = age;
+      if (e.type === 'overgrowth') r.stepAge = age;
       r.r = e.r / 1000; r.end = e.until ? (e.until - ctx.sim.tick) * STEP_S : Infinity;
       if (e.hp !== undefined) { r.full = Math.max(r.full ?? 1, e.hp); r.left = clamp(e.hp / r.full); }
     }
@@ -141,7 +139,6 @@ export function createMiracles(ctx) {
   }
   function landed(r, e, now) {
     r.x = e.x / 1000; r.z = e.z / 1000; r.y = ground(r.x, r.z); r.r = e.r / 1000;
-    if (r.type === 'meteor') { craters.push({ x: r.x, z: r.z, r: r.r * 0.62, t: r.age, evil: r.evil, seed: r.seed }); if (craters.length > 3) craters.shift(); }
     if (now) LAND[r.type](r);
   }
   /** Flames on burning ground: high ones in the middle */
@@ -193,32 +190,29 @@ export function createMiracles(ctx) {
       decals.put(MARK.glow, r.x, r.z, 4.5, r.age, r.evil, 0.8 * k, r.seed);
       glow(r.x, r.y + (r.high ?? 1), r.z, 2.2, TONE.lightning[bad], 0.7 * k);
     },
-    meteor(r, k, dt) {
-      const bad = side(r.evil), c = DARK[bad], cool = Math.exp(-r.age * 0.5);
-      decals.put(MARK.shock, r.x, r.z, r.r * 1.5, r.age, r.evil, 1, r.seed);
-      orbs.add(r.x, r.y + 0.35 - (1 - k) * 2.6, r.z, 1.9, ORB.meteor, r.evil, r.seed, r.seed * 6);
-      glow(r.x, r.y + 1.5, r.z, 6, TONE.meteor[bad], 0.8 * k * cool);
-      for (let i = 0; i < 7; i++) puffs.add(r.x, r.y + 0.6, r.z, 4.4, (i / 7 + r.seed) % 1, 0.4 * k, r.evil, SMOKE, c.r, c.g, c.b, 24);
-      const n = often(14 * k, dt);
-      if (n) emit({ x: r.x, y: r.y + 1, z: r.z, count: n, colour: GLINT.meteor[bad], spread: 2, speed: 1, up: 4, size: 0.16, life: 1.6, gravity: -0.4, soft: 0.5, glow: 1 });
+    overgrowth(r, k, dt) {
+      drawVines(vines, r, sim, ground, calm);
+      const bad = side(r.evil), strength = k * (r.mode === 'pour' ? 1 : 0.25 + 0.75 * Math.exp(-r.age * 0.6));
+      decals.put(MARK.meadow, r.x, r.z, r.r, r.age, r.evil, strength, r.seed);
+      const count = often((calm ? 4 : 26) * strength, dt);
+      if (count) emit({ x: r.x, y: r.y + 0.4, z: r.z, count, colour: GLINT.overgrowth[bad], spread: r.r * 0.68, speed: 0.8, up: 2.4, size: 0.19, life: 2.2, gravity: 1.1, glow: 0.7 });
     },
   };
 
   function fly(r, frame) {
     const p = frame.pos(r.id);
     if (!p) return;
-    const bad = side(r.evil), rock = r.type === 'meteor', size = (rock ? 2 : 0.85) * Math.min(1, 0.5 + r.age * 3), colour = TONE[r.type][bad];
+    const bad = side(r.evil), size = 0.85 * Math.min(1, 0.5 + r.age * 3), colour = TONE[r.type][bad];
     orbs.add(p.x, p.y, p.z, size, ORB[r.type], r.evil, r.seed, frame.time * (calm ? 0.6 : 3.2));
-    glow(p.x, p.y, p.z, size * 3.4, colour, rock || r.type === 'fire' || r.type === 'lightning' ? 0.75 : 0.45);
+    glow(p.x, p.y, p.z, size * 3.4, colour, r.type === 'fire' || r.type === 'lightning' ? 0.75 : 0.45);
     if (r.px === undefined) { r.px = p.x; r.py = p.y; r.pz = p.z; }
     const way = Math.hypot(p.x - r.px, p.y - r.py, p.z - r.pz);
     if (way > 0.35) {
       // Good: one broad soft tail; evil: three thin ones like claws
-      const from = [r.px, r.py, r.pz], to = [p.x, p.y, p.z], life = rock ? 0.9 : 0.55;
+      const from = [r.px, r.py, r.pz], to = [p.x, p.y, p.z], life = 0.55;
       if (!bad) streaks.line(from, to, { w: size * 0.75, w2: size * 0.8, colour, alpha: 0.55, life });
       else for (let i = 0; i < 3; i++) { const t = frame.time * 2 + i * 2.09, o = [Math.sin(t) * size * 0.6, Math.cos(t) * size * 0.6, Math.sin(t + 1.5) * size * 0.6]; streaks.line(from.map((v, j) => v + o[j]), to.map((v, j) => v + o[j]), { w: size * 0.16, colour, alpha: 0.85, life: life * 1.2, core: 0.5 }); }
-      emit({ x: p.x, y: p.y, z: p.z, count: rock ? 5 : 2, colour: GLINT[r.type][bad], spread: size * 0.6, speed: 0.8, up: 0.4, size: rock ? 0.4 : 0.2, life: rock ? 1.3 : 0.9, gravity: r.type === 'water' ? 6 : 0.8, drag: 1, soft: 0.5, glow: r.type === 'water' ? 0.2 : 1 });
-      if (rock) emit({ x: p.x, y: p.y, z: p.z, count: 1, colour: DUST[bad], spread: 0.8, speed: 0.6, up: 0.3, size: 1.6, grow: 2.4, life: 1.8, gravity: -0.2, soft: 1, alpha: 0.4 });
+      emit({ x: p.x, y: p.y, z: p.z, count: 2, colour: GLINT[r.type][bad], spread: size * 0.6, speed: 0.8, up: 0.4, size: 0.2, life: 0.9, gravity: r.type === 'water' ? 6 : 0.8, drag: 1, soft: 0.5, glow: r.type === 'water' ? 0.2 : 1 });
       r.px = p.x; r.py = p.y; r.pz = p.z;
     }
     r.x = p.x; r.y = p.y; r.z = p.z;
@@ -238,7 +232,7 @@ export function createMiracles(ctx) {
     glow(at.x, y, at.z, r * 3, TONE[handKey][bad], 0.4 * born);
     const n = often(calm ? 2 : 9, frame.dt);
     if (n && hand.visible) emit({ x: at.x, y, z: at.z, count: n, colour: GLINT[handKey][bad], spread: r, speed: 0.4 * size, up: handKey === 'water' ? 0.2 : 0.8 * size, size: 0.07 * size, life: 0.9, gravity: handKey === 'water' ? 7 : -0.3, soft: 0.5, glow: handKey === 'water' ? 0.2 : 1 });
-    return { x: at.x, y, z: at.z, evil, hot: handKey === 'fire' || handKey === 'meteor' ? 0.7 : 0.35 };
+    return { x: at.x, y, z: at.z, evil, hot: handKey === 'fire' ? 0.7 : 0.35 };
   }
 
   function light(dt, held, fire) {
@@ -249,7 +243,7 @@ export function createMiracles(ctx) {
     a.position.set(flashing.x, flashing.y, flashing.z); a.color.set(flashing.evil > 0.5 ? '#8fa0ff' : '#ffc36a'); a.intensity = flashing.now < 0.01 ? 0 : flashing.now * 520;
     let to = null, power = 0;
     for (const r of recs.values()) if (r.gone < 0 && (r.air || r.places || r.type === 'heal')) { to = r; power = r.places ? 1 : 0.6; }
-    for (const r of wonders.recs.values()) if (r.age > 0 && r.gone < 0 && (r.type === 'volcano' || r.type === 'siren')) { to = r; power = r.type === 'volcano' ? 2.4 * (1 - r.cool) : 1.6; }
+    for (const r of wonders.recs.values()) if (r.age > 0 && r.gone < 0 && (r.type === 'worldtree' || r.type === 'siren')) { to = r; power = r.type === 'worldtree' ? 2.4 : 1.6; }
     const flow = tale.lamp(); if (!to && flow) { to = flow; power = 1.6 * (1 - flow.cold); }
     if (!to && fire && fire.heat > 0.1) { to = fire; power = fire.heat * Math.min(1, fire.size * 0.5); }
     if (!to && held) { to = held; power = held.hot; }
@@ -260,7 +254,7 @@ export function createMiracles(ctx) {
 
   // ---------- events ----------
   const EVENTS = {
-    miracle(e) { const r = { x: e.x / 1000, y: e.y / 1000, z: e.z / 1000, evil: evilOf(ctx.sim, e.god) }; if (GLINT[e.miracle]) emit({ x: r.x, y: r.y, z: r.z, count: 14, colour: GLINT[e.miracle][side(r.evil)], spread: 0.6, speed: 3, up: 2, size: 0.2, life: 0.8, gravity: 1, drag: 1.5, soft: 0.5, glow: e.miracle === 'water' ? 0.2 : 1 }); },
+    miracle(e) { const r = { x: e.x / 1000, y: e.y / 1000, z: e.z / 1000, evil: e.miracle === 'overgrowth' && e.mode === 'pour' ? 0 : evilOf(ctx.sim, e.god) }; if (GLINT[e.miracle]) emit({ x: r.x, y: r.y, z: r.z, count: 14, colour: GLINT[e.miracle][side(r.evil)], spread: 0.6, speed: 3, up: 2, size: 0.2, life: 0.8, gravity: 1, drag: 1.5, soft: 0.5, glow: e.miracle === 'water' ? 0.2 : 1 }); },
     miracleHit(e) {
       const bad = side(evilOf(ctx.sim, e.god)), at = { x: e.x / 1000, y: e.y / 1000 + 0.3, z: e.z / 1000 };
       if (e.miracle === 'fire') { emit({ ...at, count: 30, colour: GLINT.fire[bad], spread: 1.2, speed: 5, up: bad ? 9 : 6, size: 0.3, life: 1.1, gravity: 6, soft: 0.5, glow: 1 }); flash(at.x, at.y + 2, at.z, 0.45, bad); }
@@ -315,10 +309,10 @@ export function createMiracles(ctx) {
     },
   };
 
-  const batches = [flames, puffs, streaks, showers, bows, domes, orbs, decals, lumps, veils, scars, air.flakes, lava, sheets, haze];
+  const batches = [vines, flames, puffs, streaks, showers, bows, domes, orbs, decals, lumps, veils, scars, air.flakes, lava, sheets, haze];
   return {
     /** For tests and the diagnosis. */
-    get stats() { return { calls: batches.reduce((n, b) => n + (b.mesh.visible ? 1 : 0), 0), miracles: recs, fires: burning.recs, craters, lights, flames, puffs, streaks, showers, bows, domes, orbs, decals, lumps, veils, scars, wonders: wonders.recs, army, air, lava, sheets, haze, tale, quiver, flash: flashing }; },
+    get stats() { return { calls: batches.reduce((n, b) => n + (b.mesh.visible ? 1 : 0), 0), miracles: recs, fires: burning.recs, vines, lights, flames, puffs, streaks, showers, bows, domes, orbs, decals, lumps, veils, scars, wonders: wonders.recs, army, air, lava, sheets, haze, tale, quiver, flash: flashing }; },
 
     update(frame) {
       const { dt, time } = frame;
@@ -326,28 +320,28 @@ export function createMiracles(ctx) {
       common.uTime.value = time;
       common.uDay.value = ctx.world.daylight ?? 1;
       if (sim.tick !== tick) { tick = sim.tick; sync(); }
-      flames.begin(); puffs.begin(); showers.begin(); bows.begin(); domes.begin(); orbs.begin(); decals.begin(); lumps.begin(); veils.begin(); scars.begin(); lava.begin(); sheets.begin();
+      vines.begin(); flames.begin(); puffs.begin(); showers.begin(); bows.begin(); domes.begin(); orbs.begin(); decals.begin(); lumps.begin(); veils.begin(); scars.begin(); lava.begin(); sheets.begin();
       for (const r of recs.values()) {
         r.age += dt;
+        if (r.type === 'overgrowth') r.age = Math.min(r.age, r.stepAge + STEP_S);
         if (r.gone >= 0 && (r.gone += dt) > LINGER[r.type]) { recs.delete(r.id); continue; }
         if (r.air) { fly(r, frame); continue; }
         // Poured ones follow the hand; lightning is moved by its strikes
         if (r.gone < 0 && r.mode === 'pour' && r.type !== 'lightning') { const p = frame.pos(r.id); if (p) { r.x = p.x; r.z = p.z; r.y = ground(p.x, p.z); } }
         WORK[r.type](r, r.gone < 0 ? 1 : clamp(1 - r.gone / LINGER[r.type]), dt);
       }
-      for (let i = craters.length - 1; i >= 0; i--) { const c = craters[i]; c.t += dt; if (c.t > CRATER_S) craters.splice(i, 1); else decals.put(MARK.crater, c.x, c.z, c.r, c.t, c.evil, Math.min(1, (CRATER_S - c.t) / 8), c.seed); }
       wonders.draw(frame); army.draw(frame); air.draw(frame); tale.draw(frame);
       const held = hold(frame), fire = burning.draw(frame);
       burning.spark(dt, tier.sparks);
       light(dt, held, fire);
       scorch.update(dt);
-      flames.end(); puffs.end(); streaks.flush(); showers.finish(); bows.end(); domes.end(); orbs.end(); decals.end(); lumps.end(); veils.end(); scars.end(); lava.end(); sheets.end();
+      vines.end(); flames.end(); puffs.end(); streaks.flush(); showers.finish(); bows.end(); domes.end(); orbs.end(); decals.end(); lumps.end(); veils.end(); scars.end(); lava.end(); sheets.end();
       quiver.update(frame);
     },
 
     event(e) { EVENTS[e.type]?.(e); if (Number.isFinite(e.x)) { wonders.event(e); army.event(e); } tale.event(e); },
 
-    rebuild() { recs.clear(); craters.length = 0; burning.clear(); wonders.clear(); army.clear(); tale.clear(); air.load(); streaks.clear(); decals.clear(); flashing.goal = flashing.now = 0; tick = -1; handKey = ''; carried = 0; },
+    rebuild() { recs.clear(); burning.clear(); wonders.clear(); army.clear(); tale.clear(); air.load(); streaks.clear(); decals.clear(); flashing.goal = flashing.now = 0; tick = -1; handKey = ''; carried = 0; },
 
     dispose() { for (const b of batches) b.dispose(); for (const l of lights) { scene.remove(l); l.dispose(); } recs.clear(); burning.clear(); wonders.clear(); army.clear(); tale.clear(); delete ctx.world.atmosphere; delete ctx.world.showEnding; },
   };

@@ -51,7 +51,7 @@ async function makeCover() {
 /** Everything a magazine needs in one file: logos, pictures, facts */
 async function makePress() {
   const files = {}, jpg = async (name, w, h, html) => { await draw(`press-${name}`, w, h, html, RAW, 90); files[`pictures/${name}.jpg`] = readFileSync(join(RAW, `press-${name}.jpg`)); };
-  for (const n of ['do-lift', 'do-rain', 'do-city', 'do-meteor', 'sail-blossom', 'sail-black', 'pose-wolf', 'night']) await jpg(n, 1920, 1080, `<img src="${url(`public/site/${n}-1920.webp`)}" style="width:1920px;height:1080px;object-fit:cover">`);
+  for (const n of ['do-lift', 'do-rain', 'do-city', 'do-overgrowth', 'sail-blossom', 'sail-black', 'pose-deer', 'night']) await jpg(n, 1920, 1080, `<img src="${url(`public/site/${n}-1920.webp`)}" style="width:1920px;height:1080px;object-fit:cover">`);
   for (const n of ['evening', 'five', 'sea', 'wonder']) files[`pictures/${n}.jpg`] = readFileSync(join(OUT, `${n}-wide.jpg`));
   for (const n of ['logo', 'logo-light', 'logo-mono', 'lion']) {
     const p = await browser.newPage({ viewport: { width: 2000, height: 2000 } }); const svg = readFileSync(join(ROOT, `public/brand/${n}.svg`), 'utf8'); await p.setContent(`<style>*{margin:0}svg{width:2000px;height:auto;display:block}</style>${svg}`);

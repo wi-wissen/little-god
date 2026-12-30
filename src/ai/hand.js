@@ -2,7 +2,7 @@
 // Saved: s.hand = { q: steps, i, wait, busy: 1 }. Steps (plain JSON):
 //   { go: [x, z] } move there · { to: id } follow a thing · { do: command } send · { held: id } does it hold it now?
 //   { put: [x, z] } let go gently (beyond the border with a toss) · { hurl: [x, z] } throw so that it comes down there
-//   { cast: [x, z] } the prepared miracle: poured here, thrown when the place lies outside · { wait: ticks } · { wall: id } to the wall of a building
+//   { cast: [x, z], throwOnly } the prepared miracle: poured here, thrown when the place lies outside · { wait: ticks } · { wall: id } to the wall of a building
 
 import { RIVAL as R } from '../sim/data/rival.js';
 import { PHYSICS } from '../sim/data/hand.js';
@@ -26,7 +26,7 @@ export function wallOf(b) {
 export const carry = (e, x, z) => [{ to: e.id }, { do: { type: 'grab', target: e.id } }, { held: e.id }, { go: [x, z] }, { put: [x, z] }];
 export const throwAt = (e, from, x, z) => [{ to: e.id }, { do: { type: 'grab', target: e.id } }, { held: e.id }, { go: [from.x, from.z] }, { hurl: [x, z] }];
 /** Cast a miracle on a place inside the border, or across it from the point `from`. */
-export const conjure = (key, from, x, z) => [{ go: [from.x, from.z] }, { do: { type: 'prepare', miracle: key } }, { wait: 6 }, { cast: [x, z] }, { wait: 20 }];
+export const conjure = (key, from, x, z, throwOnly = false) => [{ go: [from.x, from.z] }, { do: { type: 'prepare', miracle: key } }, { wait: 6 }, { cast: [x, z], throwOnly }, { wait: 20 }];
 
 /** Last point of the own land on the way from the town towards a place. */
 export function borderTowards(sim, god, town, x, z) {
@@ -93,7 +93,7 @@ export function driveHand(sim, god, s, send) {
   const [tx, tz] = step.hurl ?? step.cast, m = R.miss[s.skill], x = onLand(tx + sim.rng.range(-m, m)), z = onLand(tz + sim.rng.range(-m, m));
   if (step.hurl) send({ type: 'release', ...arc(sim, me.x, me.z, x, z) });
   else {
-    const near = inInfluence(sim, god, tx, tz), c = near ? { type: 'miracle', mode: 'pour', x: onLand(tx), y: Math.max(0, groundOf(sim, tx, tz)), z: onLand(tz), vx: 0, vy: 0, vz: 0 } : { type: 'miracle', mode: 'throw', ...arc(sim, me.x, me.z, x, z) };
+    const near = !step.throwOnly && inInfluence(sim, god, tx, tz), c = near ? { type: 'miracle', mode: 'pour', x: onLand(tx), y: Math.max(0, groundOf(sim, tx, tz)), z: onLand(tz), vx: 0, vy: 0, vz: 0 } : { type: 'miracle', mode: 'throw', ...arc(sim, me.x, me.z, x, z) };
     if (sim.check({ ...c, god })) { stop(); return; }
     send(c);
   }

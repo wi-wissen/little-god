@@ -15,7 +15,7 @@ mkdirSync(dir, { recursive: true });
 const { people } = read(gunzipSync(readFileSync('public/folk/far.bin')));
 const { max, min, round } = Math;
 const srgb = (x) => min(255, max(0, round(255 * (x < 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055))));
-const hair = 'mane tress strands topcord helmet crest crestFar crestTufts plume plumes headband';
+const hair = 'mane tress strands topcord helmet crest crestFar crestTufts plume plumes headband headwear finial sun';
 const partsOf = new Set(['face', 'eye', ...hair.split(' ')]);
 function bake(p) {
   const start = performance.now();

@@ -9,7 +9,7 @@ import { SMOKE } from './puffs.js';
 
 const TURN = Math.PI / 2048, SPRUCE = [1.5, 9.8, 1.9];
 /** Foot, top and radius of the crown in metres for every kind that is drawn (nature/trees.js) */
-export const CROWN = { oak: [3.4, 7.8, 3], pine: [8, 10, 3.6], olive: [2, 4.4, 2], cypress: [1, 10.4, 1], spruce: SPRUCE, spruceSnow: SPRUCE, birch: [3.4, 8.9, 1.7], cherry: [3.2, 6.9, 3.2], willow: [2.7, 7.6, 2.9], char: [1.2, 8, 0.9] };
+export const CROWN = { oak: [3.4, 7.8, 3], pine: [8, 10, 3.6], olive: [2, 4.4, 2], cypress: [1, 10.4, 1], spruce: SPRUCE, spruceSnow: SPRUCE, birch: [3.4, 8.9, 1.7], cherry: [3.2, 6.9, 3.2], willow: [2.7, 7.6, 2.9], char: [1.2, 8, 0.9], acacia: [4, 6, 3.8], baobab: [7, 10.4, 4] };
 const ASH = [new T.Color('#84796d'), new T.Color('#474b58')];
 const EMBER = [['#ff9a3c', '#ffd27a', '#ff5a1e'], ['#6fb8ff', '#d6f0ff', '#3f7dff']];
 /** Seconds until flames are gone after the fire went out */

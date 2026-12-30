@@ -5,7 +5,7 @@ const make = (type, cards, far = false) => packed({ type, people: 'lindra', leve
 
 describe('plants of the buildings', () => {
   it('have one set of attributes on every leaf part, so that a town can batch them', () => {
-    const sets = ['manor', 'planter', 'graveyard', 'market_plants', 'temple', 'altar', 'wonder_siren'].map((type) => {
+    const sets = ['manor', 'planter', 'graveyard', 'market_plants', 'temple', 'altar', 'wonder_worldtree'].map((type) => {
       const leaf = make(type, true).filter((p) => p.material === 'leaf'); expect(leaf, type).toHaveLength(1);
       return leaf[0].attributes.map(([k, a]) => `${k}${a.size}${a.norm}${a.array.constructor.name}`).sort().join();
     });

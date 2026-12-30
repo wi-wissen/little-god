@@ -11,7 +11,7 @@ const SHORE = { land: 75, sea: 95, step: 250, reach: 11 };
 /** New land: [distance from the middle in permille of the radius, height]: meadow, beach, water line, sea bed */
 const COAST = [[0, 3600], [400, 3000], [860, 0], [920, -1500], [1000, -12000]];
 /** River: depth of its bed, steepness of the banks (permille), so far from the bed they may reach */
-const RIVER = { depth: 2200, bank: 420, reach: 44 * M };
+const RIVER = { wet: -2200, dry: 600, bank: 420, reach: 44 * M };
 export const PAINTS = { none: 0, path: 1, road: 2 };
 
 const smooth = (t) => idiv(t * t * (3000 - 2 * t), 1000000);
@@ -80,11 +80,11 @@ export class Stroke {
     for (let q = 0; q < next.length; q += 2) this.height(next[q], next[q + 1]);
   }
 
-  /** A bed below the sea along a line, with banks that are as wide as the land is high. Water always lies at sea level. */
-  river({ points, r }) {
-    const wide = Math.max(idiv(r, 2), 2 * M);
+  /** The dry bed stops in the sand, above the waves. Neither brush fills existing channels. */
+  river({ points, r, dry = false }) {
+    const floor = dry ? RIVER.dry : RIVER.wet, wide = Math.max(idiv(r, 2), 2 * M);
     this.under({ points }, wide + RIVER.reach, (k, d, h) => {
-      const out = Math.max(0, d - wide), top = -RIVER.depth + idiv(out * RIVER.bank, 1000);
+      const out = Math.max(0, d - wide), top = floor + idiv(out * RIVER.bank, 1000);
       if (h > top) this.height(k, d <= wide ? top : top + idiv((h - top) * smooth(idiv(out * 1000, RIVER.reach)), 1000));
     });
   }

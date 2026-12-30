@@ -24,11 +24,11 @@ const NEAR_TREES = { low: 30, medium: 160, high: 420 };
 const HOLD = 4, SWAP = 0.5, WALK = 5, JUMP = 40;
 const TURN = Math.PI / 2048, UP = new T.Vector3(0, 1, 0), LEAN = new T.Vector3(1, 0, 0), WHITE = new T.Color('#ffffff');
 /** Every tree has its own hue between two tints */
-const TINTS = Object.fromEntries(Object.entries({ oak: ['#ffeb9c', '#c2efae'], pine: ['#f2f7cf', '#c2e4f2'], olive: ['#fff3d2', '#d5ecee'], cypress: ['#f7f7bd', '#bfe9d6'], spruce: ['#f4f2cf', '#bfe0ea'], spruceSnow: ['#fdf8f0', '#dfeefa'], birch: ['#fff2c0', '#d8efc4'], cherry: ['#ffffff', '#ffc9da'], willow: ['#fff8d8', '#d8eed2'], char: ['#ffd9a8', '#c9c0a0'], rock: ['#fff0dc', '#e6eef2'] }).map(([k, v]) => [k, v.map((c) => new T.Color(c))]));
+const TINTS = Object.fromEntries(Object.entries({ oak: ['#ffeb9c', '#c2efae'], pine: ['#f2f7cf', '#c2e4f2'], olive: ['#fff3d2', '#d5ecee'], cypress: ['#f7f7bd', '#bfe9d6'], spruce: ['#f4f2cf', '#bfe0ea'], spruceSnow: ['#fdf8f0', '#dfeefa'], birch: ['#fff2c0', '#d8efc4'], cherry: ['#ffffff', '#ffc9da'], willow: ['#fff8d8', '#d8eed2'], char: ['#ffd9a8', '#c9c0a0'], acacia: ['#ffeb99', '#d0f0b2'], baobab: ['#ffe6ac', '#d9f7b7'], rock: ['#fff0dc', '#e6eef2'] }).map(([k, v]) => [k, v.map((c) => new T.Color(c))]));
 const DRY = new T.Color('#d3caa4');
 const GRAIN = { food: ['#f0cb5c', '#e2b545', '#d8bd8c'], wood: ['#8a6242', '#6a4a32', '#deb67c'], ore: ['#9a9ca6', '#7d7a80', '#e0a35a'] };
 const DUST = ['#cdb88f', '#b9a27c'], CLOD = ['#6b4f36', '#5d7434', '#7d6248'], STONE = ['#8f8274', '#a79a88'], DROP = ['#dff3ff', '#a8d4e8'];
-const LEAF = { oak: ['#8db547', '#a5c25a'], pine: ['#4c8a68', '#62a07a'], olive: ['#b6c3a4', '#9dab86'], cypress: ['#3f7140', '#558a50'], spruce: ['#3f6b48', '#5b8a5c'], spruceSnow: ['#e6eef6', '#3f6b48'], birch: ['#a8bd58', '#d8c860'], cherry: ['#f6b3c8', '#ffe3ea'], willow: ['#9bb45c', '#c3cf80'], char: ['#8c8148', '#4a4038'] };
+const LEAF = { oak: ['#8db547', '#a5c25a'], pine: ['#4c8a68', '#62a07a'], olive: ['#b6c3a4', '#9dab86'], cypress: ['#3f7140', '#558a50'], spruce: ['#3f6b48', '#5b8a5c'], spruceSnow: ['#e6eef6', '#3f6b48'], birch: ['#a8bd58', '#d8c860'], cherry: ['#f6b3c8', '#ffe3ea'], willow: ['#9bb45c', '#c3cf80'], char: ['#8c8148', '#4a4038'], acacia: ['#7f963c', '#9eae47'], baobab: ['#618643', '#98b34f'] };
 const m4 = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), sc = new T.Vector3(), tone = new T.Color();
 
 /** Stable number 0 … 1 from an id. */
@@ -74,7 +74,7 @@ export function createNature(ctx) {
   let look = lookOf(ctx.sim.def);
   /** A tree keeps the kind it had when it was first seen, wherever it is carried. */
   const typeOf = (e, r) => (e.kind === 'tree' ? r?.type ?? drawnKind(ctx.sim, e, look) : e.kind === 'rock' ? 'rock' : RESOURCES.includes(e.res) ? e.res : 'food');
-  const scaleOf = (r) => (r.kind === 'pile' ? pileSize(Math.max(1, r.shown)).scale * (r.born ?? 1) : (r.shown / 1000) * (r.born ?? 1));
+  const scaleOf = (r) => (r.kind === 'pile' ? pileSize(Math.max(1, r.shown)).scale * (r.born ?? 1) : (r.shown / 1000) * (r.e.elder !== undefined ? 1.65 : 1) * (r.born ?? 1));
   const setYaw = (r, e) => { r.rot = e.rot; r.yaw = r.kind === 'pile' ? share(r.id) * 6.28 : e.rot * TURN; };
 
   /** Pose at rest: c = height of the turning point in the model, lift = its height above the place, both times the scale. */
@@ -115,6 +115,7 @@ export function createNature(ctx) {
   function toneOf(r, x, z) {
     if (r.kind === 'pile') return WHITE;
     tone.copy(TINTS[r.type][0]).lerp(TINTS[r.type][1], share(r.id * 3 + 1)).lerp(DRY, (r.kind === 'tree' ? 0.7 : 0.2) * (1 - ss(0.45, 0.8, ctx.align.at(x, z))));
+    if (r.kind === 'rock' && look.style === 'savanna') tone.multiply(look.rock);
     return tone.multiplyScalar(0.88 + share(r.id * 7) * 0.3);
   }
   /** Turn about a point c above the origin of the model, which floats lift above the place. */

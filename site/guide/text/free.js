@@ -11,6 +11,7 @@ export const de = {
     glance: [[f.tribute, 'Tribut hat jeder am Anfang'], [f.people, 'Leute, vier Villen, zwei Felder, ein Altar'], [`${f.lasts} Tage`, 'reicht die Nahrung, dann muss geerntet werden'], [`${f.late} Minuten`, 'dann beginnt das Endspiel']],
     s: [
       ['Die Einstellungen', '', `${p.table('Einstellungen im freien Spiel', ['Einstellung', 'Was sie ändert', 'Unsere Empfehlung'], [
+    [p.game('net.people'), 'Wie deine Leute und ihre Häuser aussehen', 'Probier die Kambari. Auf den flachen Dächern ist Platz für eine ganze Festgesellschaft. Auch für jeden Gegner kannst du das Volk frei wählen.'],
     [p.game('menu.free.size'), `Abstand zweier Götter: ${f.sizes.map(([n, d]) => `${n} ${d}`).join(', ')}`, 'Mittel. Klein wird hektisch, groß wird lang.'], [p.game('menu.free.resources'), 'Bäume, Felsen und Erz rings um jede Stadt', 'Normal. Karg verlangt Voraussicht, üppig verzeiht alles.'], [p.game('menu.free.villages'), 'Orte, die noch niemandem gehören', 'Zwei. Ohne Dörfer entscheiden nur Soldaten.'], [p.game('menu.free.rivals'), `Einer bis drei, jeder mit Haltung und Stärke`, `Fang mit einem an. Mehr dazu ${p.ch('gods', 'im Kapitel davor')}.`], [p.game('menu.free.seed'), 'Welche Insel es wird', 'Würfeln. Und die Nummer notieren, wenn sie dir gefällt.'],
   ])}
 <p class="first">Dieselbe Landnummer mit denselben Einstellungen ergibt immer dieselbe Insel. Du kannst sie also weitergeben und vergleichen, wer schneller war. Gerecht ist sie in jedem Fall: Wälder, Felsen und Hügel sind für alle gleich angeordnet, nur gedreht.</p>
@@ -27,7 +28,7 @@ ${p.screen('free', 'Das Menü für ein freies Spiel', 'Das Menü vor dem Spiel. 
   ])}
 ${p.beside(`<p>Deine Berater schauen mit. Im Buch der Aufträge steht unter „${p.game('rival.next')}“ immer genau ein Satz, und zwar zum dringendsten Problem: Feinde in der Stadt, Hunger, fehlende Betten, fehlende Soldaten, das nächste Dorf. „${p.game('ui.quest.show')}“ fliegt hin. Wer nur diesen Rat befolgt, spielt schon besser als die meisten.</p>`, p.tip(`Auch hier gibt es die kleinen Ziele mit Extra-Tribut. Zehn gleiche Lampen (${f.aim('decor')}), eine geschlossene Mauer (${f.aim('ring')}) und ein erster Wunderbau (${f.aim('wonder')}) bezahlen den nächsten großen Plan.`))}`],
       ['Was anders ist als auf der Reise', '', `${p.list([
-    'Alles ist von Anfang an käuflich, sogar der Vulkan, wenn du lange genug sparst.', `Deine Kreatur beginnt mit ${f.creature} Metern und wächst doppelt so schnell.`, 'Das Wetter ist zufällig, und Regen kommt nicht, weil ihn jemand braucht.', 'Nichts wird mitgenommen: weder Tribut noch Pläne, noch die Kreatur.',
+    'Alles ist von Anfang an käuflich, sogar der Sonnendom, wenn du lange genug sparst.', `Deine Kreatur beginnt mit ${f.creature} Metern und wächst doppelt so schnell.`, 'Das Wetter ist zufällig, und Regen kommt nicht, weil ihn jemand braucht.', 'Nichts wird mitgenommen: weder Tribut noch Pläne, noch die Kreatur.',
   ])}
 ${p.mistake('Reise und freies Spiel teilen sich den automatischen Speicherplatz. Leg den Stand deiner Reise auf einen der drei Plätze, bevor du hier anfängst.')}`],
       ...(p.has.rooms ? [['Zusammen spielen', `${f.seats[0]} bis ${f.seats[1]} Götter, Freunde und Computer gemischt.`, `<p>Einer öffnet einen Raum und verschickt den Link, den Code oder das Bild zum Abfotografieren. Ein Konto braucht niemand. Jeder wählt Volk, Farbe und Kreatur, und wer dasselbe Zeichen wählt, Sonne oder Mond, spielt zusammen. Verbündete können einander nichts tun und gewinnen oder verlieren gemeinsam.</p>
@@ -36,6 +37,7 @@ ${p.list([
   ])}
 <p>Speichern kann man ein gemeinsames Spiel nicht, also plant eine Stunde ein.</p>`]] : []),
       ['Eigene Welten', '', `${p.beside(`<p>Unter „${p.game('menu.build')}“ im Hauptmenü formst du selbst eine Insel. Du beginnst mit einer runden, einer zufälligen, einem Beispiel oder leerem Meer. „${p.game('editor.tool.land')}“ lässt unter deiner Hand flaches Land mit Strand aus dem Wasser steigen, andere Werkzeuge ziehen Berge hoch und graben Seen.</p>
+<p>Für die Savanne wählst du den Landschaftsstil, für jede Stadt das Volk. So können die Kambari auch im Schnee wohnen. Pflanze Akazien und Baobabs und zieh ein trockenes Flussbett zwischen ihnen hindurch.</p>
 <p>Darauf kommen Wälder, Felsen, Tiere, bis zu ${f.towns} Städte und ${f.rivals} Gegner. Wer mag, schreibt eine Geschichte dazu, mit Aufträgen, guten und bösen Wegen und einem Ziel, ganz ohne zu programmieren. „Ausprobieren“ startet die Welt sofort, und als Datei kannst du sie jemandem schicken, der sich beschweren darf.</p>`, p.aside('Bevor du anfängst', '<p>Am Handy ist es zu eng, nimm ein Tablet oder einen Rechner. Deine Welten liegen im Browser. Eine Sicherung als Datei kostet einen Klick und erspart dir viel Ärger.</p>'))}`],
     ],
   }),
@@ -51,6 +53,7 @@ export const en = {
     glance: [[f.tribute, 'tribute for everybody at the start'], [f.people, 'people, four villas, two fields, one altar'], [`${f.lasts} days`, 'is how long the food lasts, then you need a harvest'], [`${f.late} minutes`, 'and the endgame begins']],
     s: [
       ['The settings', '', `${p.table('Settings of free play', ['Setting', 'What it changes', 'What we suggest'], [
+    [p.game('net.people'), 'The look of your people and their homes', 'Try the Kambari. Their flat rooftops have room for a whole wedding party. You can pick a people for each rival too.'],
     [p.game('menu.free.size'), `Distance between two gods: ${f.sizes.map(([n, d]) => `${n} ${d}`).join(', ')}`, 'Medium. Small gets hectic, large gets long.'], [p.game('menu.free.resources'), 'Trees, rocks and ore around every town', 'Normal. Scarce calls for foresight, plenty forgives everything.'], [p.game('menu.free.villages'), 'Places that belong to nobody yet', 'Two. Without villages it is all down to soldiers.'], [p.game('menu.free.rivals'), 'One to three, each with a mind and a skill', `Begin with one. There is more ${p.ch('gods', 'in the previous chapter')}.`], [p.game('menu.free.seed'), 'Which island it will be', 'Roll the dice. And write the number down if you like what you get.'],
   ])}
 <p class="first">The same land number with the same settings always gives the same island. So you can pass it on and see who was faster. It is fair in any case: woods, rocks and hills are laid out alike for everybody, only turned.</p>
@@ -67,7 +70,7 @@ ${p.screen('free', 'The menu of a free game', 'The menu before the game. After t
   ])}
 ${p.beside(`<p>Your counsellors are watching too. Under “${p.game('rival.next')}” the quest book always holds exactly one sentence, about the most pressing problem: enemies in town, hunger, too few beds, no soldiers, the next village. “${p.game('ui.quest.show')}” takes you there. Follow nothing but this advice and you are already playing better than most.</p>`, p.tip(`The small goals with extra tribute exist here as well. Ten equal lamps (${f.aim('decor')}), a closed wall (${f.aim('ring')}) and a first wonder (${f.aim('wonder')}) pay for your next large plan.`))}`],
       ['What is different from the journey', '', `${p.list([
-    'Everything is for sale from the beginning, even the volcano, if you save long enough.', `Your creature begins at ${f.creature} metres and grows twice as fast.`, 'The weather is up to chance, and rain does not come because somebody needs it.', 'Nothing is carried over: no tribute, no plans, and no creature either.',
+    'Everything is for sale from the beginning, even the Sun Dome, if you save long enough.', `Your creature begins at ${f.creature} metres and grows twice as fast.`, 'The weather is up to chance, and rain does not come because somebody needs it.', 'Nothing is carried over: no tribute, no plans, and no creature either.',
   ])}
 ${p.mistake('The journey and free play share the automatic save. Put your journey into one of the three slots before you begin here.')}`],
       ...(p.has.rooms ? [['Playing together', `${f.seats[0]} to ${f.seats[1]} gods, friends and computers mixed.`, `<p>One of you opens a room and sends round the link, the code or the picture to scan. Nobody needs an account. Everybody chooses people, colour and creature, and those who choose the same sign, sun or moon, play together. Allies cannot harm each other, and win or lose as one.</p>
@@ -76,6 +79,7 @@ ${p.list([
   ])}
 <p>A shared game cannot be saved, so set an hour aside.</p>`]] : []),
       ['Worlds of your own', '', `${p.beside(`<p>Under “${p.game('menu.build')}” in the main menu you shape an island yourself. You begin with a round one, a random one, an example or empty sea. “${p.game('editor.tool.land')}” raises flat land with a beach out of the water beneath your hand, and other tools pull up mountains and dig lakes.</p>
+<p>Choose the savanna as a landscape and choose a people for each town. The Kambari are just as happy in the snow. Plant acacias and baobabs and draw a dry riverbed between them.</p>
 <p>Then come woods, rocks, animals, up to ${f.towns} towns and ${f.rivals} rivals. If you like you can write a story for it, with quests, good and evil ways and a goal, without any programming. “Try it” starts the world on the spot, and you can send it as a file to somebody who is allowed to complain.</p>`, p.aside('Before you begin', '<p>A phone is too small for this; take a tablet or a computer. Your worlds are kept in the browser. A copy as a file takes one click and saves you a lot of grief.</p>'))}`],
     ],
   }),

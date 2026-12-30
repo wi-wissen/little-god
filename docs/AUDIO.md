@@ -9,9 +9,9 @@ Zum Probehören im lokalen Build `/spielen/?land=village&quality=low` öffnen un
 | Blick auf die Insel | Wind, Brandung nach Wasseranteil im Umkreis, Bäume, Vögel, Tiere, Nacht, Regen und Sturm |
 | Dorf | Gedämpftes Stimmengewirr, Gebete im Freien, Schritte, Werkzeuge, Brunnen, Werkstätten und Baufortschritt |
 | Hand | Greifen, Ausreißen, Schöpfen, Werfen, Ablegen, material- und geschwindigkeitsabhängiger Aufprall, Wasser |
-| Löwe, Tiger, Wolf, Affe und Kuh | Eigene Laute für Zuwendung, Rufe und Drohen. Das Wachstum verändert die Tonhöhe. Pfoten, Fressen und Schlafen ergänzen die Bewegung. |
+| Löwe, Affe, Rothirsch, Panda, Pinguin sowie Tiger, Wolf und Kuh | Eigene Laute für Zuwendung, Rufe und Drohen. Das Wachstum verändert die Tonhöhe. Pfoten, Fressen und Schlafen ergänzen die Bewegung. |
 | Wunder | Aufnehmen, Wurf und Wirkung der sechs Handwunder. Der Feuerball prallt leiser weiter. Beim Blitz folgen dem ersten Donnerschlag kurze Entladungen an den nächsten Zielen. |
-| Große Wunder | Sirene, Erdbeben, Wirbelsturm, Vulkanausbruch, Lavageräusche und Brände |
+| Große Wunder | Gesang der Sirene, Beben und Magma im Höllenschlund, Donner, Wind, Regen und Einschläge beim Hagelsturm, Wind, Blätterrauschen, tiefes Holz und Heilklang beim Weltenbaum. Der natürliche Vulkan behält seine eigenen Ausbrüche. |
 | Truppen | Marsch, Bogen, Katapult, Treffer, Kampf, Einsturz und Rückzug |
 | Bedienung | Schaltflächen, Meldungen, Aufgaben, Tribut, Warnungen und Abschluss |
 

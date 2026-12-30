@@ -215,7 +215,7 @@ export function fill(sim, god, res, amount, x, z) {
   for (const b of sim.near(x, z, FAR + WORK.pourReach, 'building')) {
     if (sim.get(b.town)?.god !== god) continue;
     const d = edgeDist(b, x, z);
-    if (d <= WORK.pourReach) close.push({ b, d });
+    if (!b.vines && d <= WORK.pourReach) close.push({ b, d });
   }
   close.sort((p, q) => p.d - q.d || p.b.id - q.b.id);
   let left = amount;
@@ -279,7 +279,7 @@ export default {
         const most = BUILDINGS[b.type].storeys;
         if (!most) return 'err.build.storey';
         if (!unlocked(sim, cmd.god, b.type)) return 'err.build.locked';
-        if (b.site || b.grow || isDamaged(b)) return 'err.build.unfinished';
+        if (b.vines || b.site || b.grow || isDamaged(b)) return 'err.build.unfinished';
         return b.storeys >= most ? 'err.build.highest' : null;
       },
       run(sim, cmd) { const b = sim.get(cmd.target); b.grow = newSite(); b.repair = undefined; touch(sim); sim.emit('storeyStart', { id: b.id, town: b.town, god: cmd.god }); },

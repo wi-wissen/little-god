@@ -1,3 +1,4 @@
+import { PEOPLES } from '../../src/sim/data/peoples.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
@@ -28,7 +29,7 @@ const pick = (name) => { const taken = new Set(); return Object.values(ALL_SCENE
 
 describe('scenes of the peoples: the table', () => {
   it('two for each people, played by its own people', () => {
-    for (const people of ['lindra', 'fjell', 'seidin', 'ash']) { const own = Object.values(VILLAGE).filter((s) => s.people === people); expect(own).toHaveLength(2); for (const s of own) { expect(s.roles[s.lead]).toBeTruthy(); for (const n of s.roles[s.lead].who) expect(CAST[n][0]).toBe(people); } }
+    for (const people of PEOPLES) { const own = Object.values(VILLAGE).filter((s) => s.people === people); expect(own).toHaveLength(2); for (const s of own) { expect(s.roles[s.lead]).toBeTruthy(); for (const n of s.roles[s.lead].who) expect(CAST[n][0]).toBe(people); } }
     expect(folk('lindra', 'adult', 1)).toContain('weaver'); expect(folk('lindra', 'adult', 1)).not.toContain('priestess'); expect(folk('lindra', 'adult', 1)).not.toContain('mira-21');
   });
   it('is complete, and the evil version is the same story in another tone', () => {

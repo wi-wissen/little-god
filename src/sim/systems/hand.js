@@ -13,7 +13,7 @@ import { deed } from './alignment.js';
 import { launch, massOf, stopFlight, limitSpeed, groundOf, onLand } from './physics.js';
 import { eachHook } from './hooks.js';
 import * as flora from './flora.js';
-import { reach } from './influence.js';
+import { divineRange, reach } from './influence.js';
 
 /** May the god act at this place? Everywhere until the influence map exists. */
 export function mayAct(sim, god, x, z) {
@@ -60,7 +60,7 @@ function scoopError(sim, god, e) {
   if (e.kind === 'building' ? edgeDist(e, h.x, h.z) > HAND.scoopReach : !within(h, e, HAND.scoopReach)) return 'err.hand.far';
   if (e.kind === 'pile') return reach(sim, god.id, e.x, e.z) ? null : 'err.influence';
   // Harvesting needs the own land, without the moment of grace; fields also the own town
-  return mayAct(sim, god.id, e.x, e.z) && (e.kind !== 'building' || sim.get(e.town)?.god === god.id) ? null : 'err.influence';
+  return divineRange(sim, god.id, e.x, e.z) && (e.kind !== 'building' || sim.get(e.town)?.god === god.id) ? null : 'err.influence';
 }
 
 /** Lay down resources: they join piles nearby or form new ones; in water they are lost. */
@@ -172,7 +172,7 @@ export default {
       check(sim, cmd) {
         const e = sim.get(cmd.target), god = sim.gods[cmd.god];
         if (!e || !HAND.grabs.includes(e.kind)) return 'err.hand.target';
-        if (e.heldBy !== undefined) return 'err.hand.held';
+        if (e.vines || e.heldBy !== undefined) return 'err.hand.held';
         if (e.moored || e.sail) return 'err.hand.target';
         if (ofAlly(sim, god.id, e)) return 'err.hand.ally';
         if (god.hand.amount || god.hand.miracle) return 'err.hand.full';
@@ -224,7 +224,7 @@ export default {
         if (!whole(cmd, 'vx', 'vz') || (!cmd.vx && !cmd.vz)) return 'err.number';
         // rooted trees stand firm
         if (!e || !G.kinds.includes(e.kind) || e.door || (e.kind === 'tree' && !e.uprooted)) return 'err.hand.target';
-        if (e.heldBy !== undefined) return 'err.hand.held';
+        if (e.vines || e.heldBy !== undefined) return 'err.hand.held';
         if (ofAlly(sim, god.id, e)) return 'err.hand.ally';
         if (h.amount || h.miracle || heldBy(sim, god)) return 'err.hand.full';
         if (!within(h, e, G.reach)) return 'err.hand.far';

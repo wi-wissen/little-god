@@ -18,7 +18,7 @@ const FULL = 1000000;
 export const centreOf = (sim, town) => { for (const b of sim.all('building')) if (b.type === 'centre' && b.town === town) return b; return null; };
 
 /** Own platoons that stand at the centre with the order to take it, not outside in front of a wall. */
-const takers = (sim, b, god) => [...sim.all('platoon')].filter((q) => q.order === 'conquer' && q.next && !q.short && q.target === b.id && (god < 0 || q.god === god) && edgeDist(b, q.x, q.z) <= S.near && menOf(sim, q).length > 0);
+const takers = (sim, b, god) => [...sim.all('platoon')].filter((q) => q.order === 'conquer' && q.next && !q.short && q.target === b.id && (god < 0 || q.god === god) && edgeDist(b, q.x, q.z) <= S.near && menOf(sim, q).some((p) => !p.vines));
 
 /** Time a conquest takes: impress of the town against the army and creature there. */
 export function siegeTime(sim, town, god, force) { return clamp(idiv(S.middle * bareOf(sim, town), Math.max(1, force * S.force)), S.least, S.most); }

@@ -12,7 +12,7 @@ import { chapterOf } from './kit.js';
 import { de, en } from './text/sides.js';
 
 /** The deeds of the table, by what they are about */
-export const ROWS = [['groupFast', 'groupRefused', 'groupStarved'], ['happy', 'neglected', 'spacious', 'slum', 'starved'], ['healed', 'sacrificed', 'sacrificedAnimal', 'killed'], ['buildGood', 'buildEvil'], ['treePlanted', 'treeWatered', 'treeUprooted'], ['siren', 'cityTaken', 'villageRuined']];
+export const ROWS = [['groupFast', 'groupRefused', 'groupStarved'], ['happy', 'neglected', 'spacious', 'slum', 'starved'], ['healed', 'sacrificed', 'sacrificedAnimal', 'killed'], ['buildGood', 'buildEvil'], ['treePlanted', 'treeWatered', 'treeUprooted'], ['cultivated', 'entangled', 'blockaded'], ['siren', 'cityTaken', 'villageRuined']];
 const numbers = (p) => ({
   D, rows: ROWS.flat(), points: (k) => { const x = D[k] / 1000; return { v: x, s: `${x > 0 ? '+' : '−'}${p.n(Math.abs(x), 2)}` }; },
   side: GOALS.side / 10, cruel: -CREATURE.cruelAt / 10, evil: -P.evilAlign / 10, joy: P.joyAbove, joyWork: P.joyWork / 10, riot: P.riotBelow, limit: P.surround.limit, fast: p.said(CONVERT.fast), young: p.n(SACRIFICE.ages[0][1]), old: p.n(SACRIFICE.ages.at(-1)[1]), from: SACRIFICE.ages.at(-1)[0], fame: IMPRESS.fame, fameMost: p.n(IMPRESS.fame * 100), infamy: IMPRESS.infamy, fear: FEELING.mostFear / 10, favour: FEELING.most / 10, animal: p.n(SACRIFICE.animal), flight: 14, praying: p.n(SACRIFICE.ages[0][1] / (600 / WORK.manaTicks), 0),

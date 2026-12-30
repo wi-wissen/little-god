@@ -3,7 +3,7 @@ export default {
   'menu.together': 'Zusammen spielen', 'menu.code': 'Code eingeben', 'menu.rejoin': 'Zurück in eure Partie', 'menu.together.none': 'Der Link führt in eine gemeinsame Partie, aber diese Ausgabe des Spiels ist für dich allein gedacht. Viel Freude damit!',
   'net.title': 'Zusammen spielen', 'net.leave': 'Verlassen',
   'net.who': '{people} in {colour}', 'net.who.none': 'Jemand', 'net.you': 'du', 'net.you.start': 'Du',
-  'net.people': 'Volk', 'net.people.lindra': 'Lindra', 'net.people.fjell': 'Fjell', 'net.people.seidin': 'Seidin', 'net.people.ash': 'Asche',
+  'net.people': 'Volk', 'net.people.lindra': 'Lindra', 'net.people.fjell': 'Fjell', 'net.people.seidin': 'Seidin', 'net.people.kambara': 'Kambari', 'net.people.ash': 'Asche',
   'net.colour': 'Farbe', 'net.colour.0': 'Gold', 'net.colour.1': 'Blau', 'net.colour.2': 'Rot', 'net.colour.3': 'Grün', 'net.colour.4': 'Lila', 'net.colour.5': 'Weiß',
   'net.team': 'Seite', 'net.team.0': 'Für mich', 'net.team.1': 'Sonne', 'net.team.2': 'Mond', 'net.team.text': 'Wer dasselbe Zeichen wählt, spielt zusammen.',
   'net.team.short.0': 'für sich', 'net.team.short.1': 'Sonne', 'net.team.short.2': 'Mond', 'net.creature': 'Kreatur',

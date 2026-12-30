@@ -7,15 +7,16 @@ import { addPerson, addTown } from '../../src/sim/town.js';
 import { YEAR } from '../../src/sim/data/people.js';
 import { DAY } from '../../src/sim/fixed.js';
 
-export async function review(tier, mode) {
+export async function review(tier, mode, people) {
+  const village = mode === 'village';
   const quality = pickQuality(new URLSearchParams('quality=' + tier)),
     renderer = new T.WebGLRenderer({ antialias: quality.antialias, preserveDrawingBuffer: true }),
     scene = new T.Scene(),
     camera = new T.PerspectiveCamera(40, 16 / 9, 0.2, 400),
     sim = new Sim({ land: 'empty' }),
-    town = addTown(sim, { god: 0, x: 256000, z: 256000 });
-  const width = mode === 'zoom' ? 520 : 720,
-    height = mode === 'zoom' ? 440 : 400;
+    town = addTown(sim, { god: 0, x: 256000, z: 256000, people: village ? people : undefined });
+  const width = village ? 1580 : mode === 'zoom' ? 520 : 720,
+    height = village ? 720 : mode === 'zoom' ? 440 : 400;
   renderer.setSize(width, height);
   const crop = () => camera.setViewOffset(1920, 1080, (1920 - width) / 2, (1080 - height) / 2, width, height);
   scene.background = new T.Color('#667068');
@@ -23,14 +24,23 @@ export async function review(tier, mode) {
   sun.position.set(-4, 7, 4);
   scene.add(sun, new T.HemisphereLight(0xfffaff, 0xffdbbb, 1.8));
   const group = [],
-    add = (x, z, rot) => {
-      const p = addPerson(sim, town, 256000 + x * 1000, 256000 + z * 1000, { days: (78 * YEAR) / DAY, sex: 1 });
-      Object.assign(p, { named: 'oda', rot: Math.round(((mode === 'walk' ? 0 : rot) * 2048) / Math.PI), anim: 'stand' });
+    add = (x, z, rot, years = 78, sex = 1, role = { named: 'oda' }) => {
+      const p = addPerson(sim, town, 256000 + x * 1000, 256000 + z * 1000, { days: (years * YEAR) / DAY, sex });
+      Object.assign(p, { ...role, rot: Math.round(((mode === 'walk' ? 0 : rot) * 2048) / Math.PI), anim: 'stand' });
       group.push(p);
     };
-  add(-1.25, 0, -0.65);
-  add(0, 0, 0.14);
-  add(1.25, 0, 2.65);
+  if (village) {
+    // Same positions, ages, jobs and camera across peoples, using their normal in-game casting.
+    add(-2.2, 0, 0.28, 32, 1, {});
+    add(-1.1, 0, -0.5, 32, 0, { job: 'soldier' });
+    add(0, 0, 0.14, 9, 0, {});
+    add(1.1, 0, 0.58, 81, 1, {});
+    add(2.2, 0, 0.04, 32, 0, {});
+  } else {
+    add(-1.25, 0, -0.65);
+    add(0, 0, 0.14);
+    add(1.25, 0, 2.65);
+  }
   const align = { at: () => 1 },
     view = createPeople({
       scene,
@@ -50,7 +60,7 @@ export async function review(tier, mode) {
   const y = sim.terrain.heightAt(256000, 256000) / 1000;
   let time = 0, travelled = 0;
   function frame(d, dt = 0.05) {
-    const a = 0.32;
+    const a = village ? 0.09 : 0.32;
     camera.position.set(256, y + 0.8 + d * Math.sin(a), 256 + travelled + d * Math.cos(a));
     camera.lookAt(256, y + 0.8, 256 + travelled);
     camera.updateMatrixWorld();
@@ -81,14 +91,14 @@ export async function review(tier, mode) {
       frame(d, 1 / 30);
     } else {
       for (let i = 0; i < 32; i++) frame(d);
-      for (let i = 0; i < 500 && (near.stats.steps.jobs.length || !far.stats.faces || (d === 10 && near.stats.middle < 3)); i++) {
+      for (let i = 0; i < 500 && (near.stats.steps.jobs.length || !far.stats.faces || (d === 10 && near.stats.middle < group.length)); i++) {
         await new Promise((r) => setTimeout(r, 10));
         frame(d, 0.02);
       }
       for (let i = 0; i < 25; i++) frame(d);
     }
     // The projection matrix sets LOD. Crop only after the people view has selected it.
-    if (!far.stats.faces || !far.stats.ready || (!zoom && d === 10 && near.stats.middle !== 3))
+    if (!far.stats.faces || !far.stats.ready || (!zoom && d === 10 && near.stats.middle !== group.length))
       throw new Error('People or face atlas failed to load');
     crop();
     renderer.render(scene, camera);

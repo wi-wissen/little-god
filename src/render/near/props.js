@@ -1,4 +1,4 @@
-// Things of the scenes of the four peoples (villageActs.js), made of simple shapes. Unlike the tools of loads.js most say themselves where they
+// Things of the scenes of the peoples (villageActs.js), made of simple shapes. Unlike the tools of loads.js most say themselves where they
 // are: `at`, in metres of the person's own space. createProp(kind) → group, placeProp(g, it, pose, person) after the pose is taken.
 
 import * as T from 'three';

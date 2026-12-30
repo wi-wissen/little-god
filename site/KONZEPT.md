@@ -15,7 +15,7 @@ Startseite, Kreaturen, Welt und der Anfang der Anleitung sind **Seiten zum Umbl�
 | Seite | Was man sieht |
 |---|---|
 | **Du bist jetzt Gott.** | Abend in der Stadt, der Löwe überragt die Dächer, die Hand streichelt ihn. Der Knopf zum Spielen. |
-| Bauer, Meteor, Vulkan, Stadt | Vier Dinge, die man tun kann, jedes auf einer Seite. |
+| Bauer, Wildwuchs, Weltenbaum, Stadt | Vier Dinge, die man tun kann, jedes auf einer Seite. |
 | Die Kreatur | Das echte Tier aus dem Spiel. Sechs Taten zum Anklicken, es verändert sich sofort, Flaum oder Ruß sagt etwas dazu. |
 | Fünf Kreaturen, acht Länder | Je eine Seite mit Namen zur Auswahl, Bild und Worte wechseln. |
 | Drei Götter | Die Gegner. |

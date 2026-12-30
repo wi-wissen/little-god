@@ -7,10 +7,13 @@ FROM, TO, SIZE = ROOT / 'raw/heldentiere/creature-heads.webp', ROOT / 'public/br
 # species: [left, upper edge good, upper edge evil, width] in shares of the sheet; the height follows from SIZE
 BOXES = {'lion': [.008, .018, .512, .222], 'wolf': [.2385, .046, .531, .1625], 'cow': [.4035, .052, .507, .196], 'tiger': [.605, .078, .552, .18], 'ape': [.791, .012, .51, .206]}
 
-if __name__ == '__main__':
-    TO.mkdir(parents=True, exist_ok=True)
-    sheet = Image.open(FROM).convert('RGB')
-    for name, (x, good, evil, w) in BOXES.items():
+# The newer sheet is kept beside the model drawings so these portraits also build without Git LFS.
+NEW = ROOT / 'scripts/drawings/tiere/creature-portraits.webp'
+CROPS = {'deer': [.022, .008, .55, .307], 'panda': [.375, .036, .569, .294], 'penguin': [.706, .032, .567, .291]}
+
+def portraits(source, boxes):
+    sheet = Image.open(source).convert('RGB')
+    for name, (x, good, evil, w) in boxes.items():
         for side, y, tone in (('good', good, '#fff3e2'), ('evil', evil, '#b98f7c')):
             box = [round(v * sheet.width) for v in (x, y, x + w, y + w * SIZE[1] / SIZE[0])]
             im = sheet.crop(box).resize(SIZE, Image.LANCZOS)
@@ -18,3 +21,11 @@ if __name__ == '__main__':
             im.save(TO / f'{name}-{side}.avif', quality=52, speed=2)
             im.save(TO / f'{name}-{side}.webp', quality=68, method=6)
         print(name, (TO / f'{name}-good.avif').stat().st_size // 1000, (TO / f'{name}-evil.avif').stat().st_size // 1000, 'kB')
+
+if __name__ == '__main__':
+    TO.mkdir(parents=True, exist_ok=True)
+    portraits(NEW, CROPS)
+    if FROM.stat().st_size > 1024:
+        portraits(FROM, BOXES)
+    else:
+        print('Original five unchanged (Git LFS originals not checked out)')

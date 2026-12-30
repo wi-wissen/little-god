@@ -20,7 +20,7 @@ createHand()                                 → { object, setPose, setAlignment
 - Near versions are built with `buildings/fine.js` switched on: round forms made with `Fine.drum, turned, globe, hoop …` get their sides from their real size, boxes carry `aEdge` (place on the face, metres) for worn edges in `surfaces.js`. Far versions come from the plain form. Extra near pieces go into `b.quiet(…)`, which has dice of its own, so that near and far stay alike.
 - Plants (`buildings/plants.js`: `crown, tuft, hedge, plume, climbing, sprig, grass, bloom`) are cards with real leaves from `public/textures/foliage/good.webp` and `evil.webp`: one atlas in two forms, drawn by `scripts/textures/foliage.py`, material `buildings/leaf.js`. A crown is a closed dark heart with twigs around it, normals are those of the crown. On `low` and in far versions only the closed volume remains, in the normal material. Leaf parts have no `aEdge`.
 - `fires`: torches and hearths (warm when good, pale when evil), drawn by the game. `spots`: places where people sit, pray or work.
-- `people`: `lindra` plaster, tiles, blue · `fjell` dark timber, turf roofs, green · `seidin` curved roofs, red posts, blossom · `ash` stepped black stone, feathers.
+- `people`: `lindra` plaster, tiles, blue · `fjell` dark timber, turf roofs, green · `seidin` curved roofs, red posts, blossom · `ash` stepped black stone, feathers · `kambara` earthen terraces, indigo and gold, a chain of painted diamonds (see `buildings/adobe.js`).
 
 | File | Types |
 |---|---|
@@ -28,12 +28,14 @@ createHand()                                 → { object, setPose, setAlignment
 | `buildings/homes.js` | villa, house, hut, cottage, manor, tower (level = storeys), centre (level 0–4 = height of the pedestal, 0.66–1.98 m, same ground) |
 | `buildings/civic.js` | tavern, graveyard, prison, nursery, retirement, university, baths, amphitheatre, pen |
 | `buildings/economy.js` | field_tile (level 0–3 = growth), field_scarecrow (free sizes: `fieldLayout(w, d, seed)`), storehouse, market_pottery, market_plants, market_statues, granary, sawmill, smelter, mine |
-| `buildings/sacred.js` | altar, temple, wonder_siren, wonder_quake, wonder_storm, wonder_volcano |
+| `buildings/sacred.js`, `buildings/siren.js` | altar, temple, wonder_siren, wonder_quake, wonder_storm, wonder_worldtree |
 | `buildings/decor.js` | lamp, spike, meadow, fountain, fertility, column, name_fountain, torture, well |
 | `buildings/war.js` | armoury, archery, siegeworks, wall, wall_strong (10 m pieces), wall_corner, gate, gatehouse, tent, catapult, banner |
-| `props.js` with `props/*.js` | pile_food, pile_wood, pile_ore (0–4), handful_food, handful_wood, handful_ore, waterdrop, toy_ball, toy_teddy, toy_doll, flag_migrants, flag_role (0–4), flag_site, scaffold (0–3), blueprint_post, rubble (0–2), orb_water, orb_heal, orb_shield, orb_fire, orb_lightning, orb_meteor, scroll_gold, scroll_silver, scroll_bronze, chest, crate, barrel, amphora, basket, cart, boat, ship (0, 1 grey), jetty, fence, signpost, campfire, beehive, bucket, laundry, driftwood, shells, step, stage, lane, mouth, tomato, cat, dove, crow, chicken |
+| `props.js` with `props/*.js` | pile_food, pile_wood, pile_ore (0–4), handful_food, handful_wood, handful_ore, waterdrop, toy_ball, toy_teddy, toy_doll, flag_migrants, flag_role (0–4), flag_site, scaffold (0–3), blueprint_post, rubble (0–2), orb_water, orb_heal, orb_shield, orb_fire, orb_lightning, orb_overgrowth, scroll_gold, scroll_silver, scroll_bronze, chest, crate, barrel, amphora, basket, cart, boat, ship (0, 1 grey), jetty, fence, signpost, campfire, beehive, bucket, laundry, driftwood, shells, step, stage, lane, mouth, tomato, cat, dove, crow, chicken |
 | `props/relics.js` | story pieces for the hand: relic_table (0–3 = peoples who joined), relic_bowl, relic_spoon, relic_bench, relic_sign, relic_drum, relic_snowman, relic_letter, relic_mirror, relic_plan_a and relic_plan_b (b fits to a when it stands 1.9 m further along +z), relic_boat, relic_pillows, relic_pot, relic_ladder, relic_keystone |
 | `folk.js`, `hand.js` | people and soldiers · hand of the god |
+
+The Siren's head is a still pose of the adult campaign character, baked with `node scripts/people/siren.mjs` into `buildings/siren.data.js`. The two channels in its face UVs carry lip and brow weights. The building needs no rig or additional texture at runtime.
 
 Each building file exports `TYPES` (type → builder `(people, level, rnd) => model`). `buildings/index.js` finds and caches them.
 A type without a model yet gives a plain labelled block so that the game keeps running.

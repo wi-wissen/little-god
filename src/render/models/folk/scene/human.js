@@ -6,6 +6,7 @@ import { actor, CHEEKY, COLD_REST, underlay } from './acting.js';
 import { armsMaterial, createArms } from './arms.js';
 import { bend, freePose, gripOf, handOf, heldBy, holdAt, turn } from './grip.js';
 import { load } from './pack.js';
+import { fitKambari } from './headwear.js';
 import { VARIANTS } from './variants.js';
 import { dyedCloth } from './dress.js';
 import { uniforms } from './stuff.js';
@@ -20,7 +21,8 @@ for (const [s] of SIDES) { Object.assign(PARENT, { [`clav${s}`]: 'chest', [`arm$
 export async function loadHuman(name, level) { const other = VARIANTS[name], file = other?.from ?? name, parts = await load(`human-${file}${level ? `-${level}` : ''}`); if (!parts) throw new Error(`no person ${name}`); return createHuman(other ? vary(parts, other) : parts); }
 
 /** The same person with another height, look and set of the face; see variants.js. Changes the given parts. */
-export function vary(parts, { height, look, face = {} }) {
+export function vary(parts, { height, look, face = {}, style }) {
+  if (style) look = fitKambari(parts, style, look);
   const X = parts.extra, k = (height ?? X.height) / X.height, big = (v) => v.map((x) => x * k);
   for (const g of Object.values(parts)) if (g.isBufferGeometry) {
     const p = g.attributes.position, M = g.morphAttributes.position; if (M) X.moves.forEach((n, i) => { if (face[n]) for (let j = 0; j < p.array.length; j++) p.array[j] += M[i].array[j] * face[n]; });

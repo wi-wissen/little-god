@@ -5,7 +5,7 @@ import { BUILDINGS } from '../src/sim/data/buildings.js';
 //   FIGURES out of the models (site/studio/figures.js) · SCENES out of the running game (site/studio/scenes.js) · SHEETS out of our own paintings
 export const FIGURES = [
   // each people: three who live there, [who, metres to the side, turn, what they do]
-  ...Object.entries({ lindra: [['landlady', -0.8, 0.35], ['fisher', 0.05, 0], ['weaver', 0.9, -0.35]], fjell: [['fjell-knitter', -0.8, 0.35], ['fjell-carpenter', 0.05, 0], ['fjell-shepherdess', 0.9, -0.35]], seidin: [['seidin-gardener', -0.8, 0.35], ['seidin-calligrapher', 0.05, 0], ['seidin-teamaster', 0.9, -0.35]], ash: [['ash-potter', -0.8, 0.35], ['ash-stargazer', 0.05, 0], ['ash-storyteller', 0.9, -0.35]] }).map(([people, who]) => ({ name: `folk-${people}`, kind: 'group', who, good: 1, high: 0.03, width: 900, widths: [450, 900] })),
+  ...Object.entries({ lindra: [['landlady', -0.8, 0.35], ['fisher', 0.05, 0], ['weaver', 0.9, -0.35]], fjell: [['fjell-knitter', -0.8, 0.35], ['fjell-carpenter', 0.05, 0], ['fjell-shepherdess', 0.9, -0.35]], seidin: [['seidin-gardener', -0.8, 0.35], ['seidin-calligrapher', 0.05, 0], ['seidin-teamaster', 0.9, -0.35]], ash: [['ash-potter', -0.8, 0.35], ['ash-stargazer', 0.05, 0], ['ash-storyteller', 0.9, -0.35]], kambara: [['kambara-weaver', -0.85, 0.35], ['kambara-mason', 0, 0], ['kambara-trader', 0.88, -0.35]] }).map(([people, who]) => ({ name: `folk-${people}`, kind: 'group', who, time: people === 'kambara' ? 2.15 : 1.5, good: 1, high: 0.03, width: 900, widths: [450, 900] })),
   // the two advisors as they hover in the game, each whole and for herself
   { name: 'flaum-figure', kind: 'advisor', id: 'flaum', angle: 0.32, high: 0.02, lens: 18, mood: 'happy', time: 2.1, look: [-0.25, 0], width: 1000, widths: [420, 1000], quality: 60 },
   { name: 'russ-figure', kind: 'advisor', id: 'russ', angle: -0.3, high: 0.02, lens: 18, mood: 'calm', time: 2.4, look: [0.2, 0], width: 1000, widths: [420, 1000], quality: 60 },
@@ -62,10 +62,10 @@ const STAND = { land: 'empty', sides: BOTH, size: [1280, 960], widths: [320, 640
 const WALLS = (type, x) => [[type, -x, 0, 0], [type, x, 0, 0]], SPECIAL = {
   highrise: { storeys: 5 }, house: { far: 3.9 }, hut: { far: 4.3 }, smelter: { far: 3.25 }, manor: { far: 3.4 }, tavern: { far: 3.4 }, well: { far: 4.6 }, nameWell: { far: 3.4 }, archery: { far: 3.3 }, prison: { far: 3.2 }, field: { far: 2.3 }, lamp: { day: 0.78, men: 2, far: 3.1 }, column: { men: 2 }, fertility: { men: 2 }, pillory: { men: 2 },
   wall: { ring: WALLS('wall', 9.4), far: 5.6, turn: 0.5, men: 2 }, strongWall: { ring: WALLS('strongWall', 9.4), far: 4.6, turn: 0.5, men: 2 }, gate: { ring: WALLS('wall', 9.4), far: 3.9, turn: 0.5 }, granary: { far: 3.3 },
-  siren: { far: 2.8 }, earthquake: { far: 2.6 }, hurricane: { far: 2.95 }, volcano: { far: 2.95 },
+  siren: { from: [17, 38, 84], to: [0, 18, 0] }, earthquake: { far: 2.6 }, hailstorm: { far: 2.95 }, worldtree: { far: 2.1, from: [0, 17, 69], to: [0, 16, 0], fov: 34 },
 };
 /** High roofs of the evil style, and whoever stands at the door: a little more room around them */
-for (const type of ['villa', 'house', 'hut', 'cottage', 'manor', 'graveyard', 'prison', 'storehouse', 'tavern', 'nursery', 'university', 'well', 'siren', 'hurricane']) SPECIAL[type] = { ...SPECIAL[type], fov: 35 };
+for (const type of ['villa', 'house', 'hut', 'cottage', 'manor', 'graveyard', 'prison', 'storehouse', 'tavern', 'nursery', 'university', 'well', 'siren', 'hailstorm']) SPECIAL[type] = { ...SPECIAL[type], fov: 35 };
 const GOOD = [{ good: 1 }], TOP = { size: [2000, 1000], widths: [640, 1200, 2000], quality: 56, thin: true, sides: GOOD, day: 0.3 }, WIDE = { ...TOP, size: [1600, 800], widths: [640, 1200] }, CARD = { ...TOP, size: [1200, 900], widths: [320, 640], quality: 48 };
 const VIL = { land: 'village' }, TOWN = { land: 'city', named: 'Lindra' }, FIELD = { thing: { kind: 'building', type: 'field' }, act: 'crew' };
 /** Farmers in the field: metres from its middle, turn */
@@ -95,14 +95,16 @@ const ACTED = [
   // 9: soldiers
   { ...TOP, land: 'arena', name: 'heft-battle', at: [234, 352], act: 'battle', run: 58, from: [-3, 3.8, 13], to: [1, 1.2, 0], fov: 38 },
   // 10: miracles and wonders. The small ones good and evil, the great ones once
-  ...[['water', [266, 332], [9, 8, 23], [0, 3, 0]], ['heal', [262, 314], [4, 4.6, 13], [0, 1.6, 0], { act: 'folk', folk: { n: 12, r: 3.2, from: 300, to: 4100 } }], ['shield', [252, 298], [12, 12, 36], [0, 5, 0]], ['fire', [210, 332], [9, 6, 21], [0, 2.4, 0]], ['lightning', [182, 300], [20, 6, 13], [0.6, 6, -3.7], { effect: { key: 'lightning', at: [0, 0], ticks: 1, late: 6 } }], ['meteor', [228, 292], [-23, 7, 33], [1, 12.6, 0], { effect: { key: 'meteor', at: [0, 0], ticks: 7 } }]].map(([k, at, from, to, more = {}]) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-cast-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 42, ...more })),
-  { ...TOP, ...TOWN, sides: [{ good: 0 }], name: 'heft-meteor', day: 0.79, at: [256, 262], effect: { key: 'meteor', at: [4, 14], ticks: 7 }, from: [-24, 10, 44], to: [6, 14, 10], fov: 38 },
-  ...[['siren', 'arena', [234, 352], [-9, 6, 27], [0, 5, 0], { act: 'battle', run: 25 }], ['earthquake', 'city', [256, 262], [20, 26, 44], [0, 0, 0]], ['hurricane', 'village', [236, 300], [18, 8, 58], [9, 17, 0]], ['volcano', 'village', [252, 372], [14, 9, 48], [0, 9, 0]]].map(([k, land, at, from, to, more = {}]) => ({ ...CARD, land, ...more, name: `heft-great-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 46 })),
+  ...[['water', [266, 332], [9, 8, 23], [0, 3, 0]], ['heal', [262, 314], [4, 4.6, 13], [0, 1.6, 0], { act: 'folk', folk: { n: 12, r: 3.2, from: 300, to: 4100 } }], ['shield', [252, 298], [12, 12, 36], [0, 5, 0]], ['fire', [210, 332], [9, 6, 21], [0, 2.4, 0]], ['lightning', [182, 300], [20, 6, 13], [0.6, 6, -3.7], { effect: { key: 'lightning', at: [0, 0], ticks: 1, late: 6 } }], ['overgrowth', [228, 292], [-14, 8, 19], [1, 2.4, 0], { effect: { key: 'overgrowth', at: [0, 0], ticks: 24 } }]].map(([k, at, from, to, more = {}]) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-cast-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 42, ...more })),
+  { ...TOP, ...TOWN, sides: [{ good: 0 }], name: 'heft-overgrowth', day: 0.68, at: [256, 262], effect: { key: 'overgrowth', at: [4, 14], ticks: 26 }, from: [-18, 12, 39], to: [6, 3, 10], fov: 38 },
+  ...[['siren', 'arena', [234, 352], [-9, 6, 27], [0, 5, 0], { act: 'battle', run: 25 }], ['earthquake', 'city', [256, 262], [20, 26, 44], [0, 0, 0]], ['worldtree', 'city', [256, 262], [40, 31, 69], [0, 24, 0]]].map(([k, land, at, from, to, more = {}]) => ({ ...CARD, land, ...more, name: `heft-great-${k}`, at, effect: { key: k, at: [0, 0] }, from, to, fov: 46 })),
+  // The travelling storm late in its course, lit by the grey sky above the city.
+  { ...CARD, name: 'heft-great-hailstorm', land: 'city', sides: [{ good: 0 }], day: 0.31, size: [1440, 960], at: [190, 262], effect: { key: 'hailstorm', at: [0, 0], ticks: 250 }, from: [100, 24, 52], to: [72, 12, 0], fov: 48 },
   // 8: the creature
   { ...WIDE, land: 'arena', name: 'heft-duel', creature: 1, at: [256, 345], act: 'duel', run: 50, folk: { n: 14, r: 10 }, from: [0, 4.4, 21], to: [0, 3.8, 0], fov: 42 },
   { ...TOP, ...VIL, name: 'heft-creature', creature: 1, at: [252, 358], act: 'creature', grow: 560, anim: 'idle', turn: 250, folk: { n: 14, r: 5.2 }, from: [-4.5, 2.4, 16.5], to: [0, 3.7, 0], fov: 40 },
   { ...WIDE, ...VIL, name: 'heft-ages', creature: 1, at: [206, 325.5], act: 'ages', turn: 120, folk: { n: 2, r: 8.4, from: 3700, to: 3900 }, wait: 6, from: [-3, 4.6, 27], to: [-0.4, 5, 0], fov: 34 },
-  ...['ape', 'lion', 'wolf', 'cow', 'tiger'].map((species) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-${species}`, species, creature: 1, at: [206, 325.5], act: 'creature', grow: 400, anim: 'idle', turn: 60, wait: 6, from: [-2.4, 3, 13.6], to: [0, 3.2, 0], fov: 35, ...(species === 'cow' ? { from: [-2.8, 3.6, 17], to: [0, 4, 0] } : {}) })),
+  ...['ape', 'lion', 'deer', 'panda', 'penguin'].map((species) => ({ ...CARD, ...VIL, sides: BOTH, name: `heft-${species}`, species, creature: 1, at: [206, 325.5], act: 'creature', grow: 400, anim: 'idle', turn: 60, wait: 6, from: [-2.4, 3, 13.6], to: [0, 3.2, 0], fov: 35 })),
 ];
 SCENES.push(
   ...Object.keys(BUILDINGS).map((build) => ({ ...STAND, name: shot(build), build, ...SPECIAL[build] })),
@@ -111,8 +113,8 @@ SCENES.push(
   ...[{ name: 'heft-town', sides: [BOTH[0]], from: [-52, 34, 74], to: [4, 2, -6], fov: 34 }, { name: 'heft-street', crowd: 0, from: [6, 4.2, 13], to: [0, 1.4, 0], fov: 40 }].map((s) => ({ land: 'city', named: 'Lindra', sides: BOTH, day: 0.3, ticks: 200, size: [2000, 1000], widths: [640, 1200, 2000], quality: 50, thin: true, ...s })),
   // something happens: acts of site/studio/acts.js. TOP: the picture above a chapter, WIDE: across the page, CARD: a small one
   ...ACTED,
-  // the villa as the other three peoples build it
-  ...['fjell', 'seidin', 'ash'].map((people) => ({ ...STAND, sides: [{ good: 1 }], name: `heft-villa-${people}`, build: 'villa', people, fov: 35 })),
+  // the villa as the other peoples build it
+  ...['fjell', 'seidin', 'ash', 'kambara'].map((people) => ({ ...STAND, sides: [{ good: 1 }], name: `heft-villa-${people}`, build: 'villa', people, fov: 35 })),
 );
 
 /** More for the chapters of the handbook in the special issue: each shows what its page talks about. For paper only, like the views of the lands */

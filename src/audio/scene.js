@@ -75,8 +75,9 @@ export class Scene {
     if (sim.sys.ash?.flows.some(f => f.on && sim.tick < f.until)) loop('magma', sim.def.volcano, .42, 110, 'effects');
     for (const m of sim.all('wonder')) {
       if (sim.tick < m.from) continue;
-      if (m.type === 'volcano') loop('magma', m, .52, 140, 'effects');
-      if (m.type === 'hurricane') loop('gale', m, .53, 140);
+      if (m.type === 'earthquake') loop('magma', m, .52, 140, 'effects');
+      if (m.type === 'hailstorm') { loop('gale', m, .53, 140); loop('rain', m, .33, 85); }
+      if (m.type === 'worldtree') { loop('grove', m, .38, 95); loop('air', m, .14, 70); }
     }
     if (held) return;
     if (player?.hand.scoop || player?.hand.pouring) this.mix.play('sift', player.hand, .43, { gap: .81, reach: 74 });

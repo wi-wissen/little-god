@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CHARGE } from '../../src/sim/data/wonders.js';
 import { M } from '../../src/sim/fixed.js';
 import { addPlatoon } from '../../src/sim/systems/army.js';
+import { cast } from '../../src/sim/systems/miracles.js';
 import { startDuel } from '../../src/sim/systems/duel.js';
 import { addBuilding, addPerson } from '../../src/sim/town.js';
 import { Rng } from '../../src/sim/rng.js';
@@ -13,12 +14,12 @@ import { SYSTEMS } from '../../src/sim/systems/index.js';
 import { nonIntegers } from './integerGuard.js';
 
 const TYPES = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
-const NAMES = ['', 'constructor', '__proto__', 'toString', 'hasOwnProperty', 'length', 'food', 'wood', 'ore', 'water', 'fire', 'meteor', 'temple', 'villa', 'field', 'wall', 'gate', 'strongWall', 'centre', 'armoury', 'sword', 'bow', 'catapult',
+const NAMES = ['', 'constructor', '__proto__', 'toString', 'hasOwnProperty', 'length', 'food', 'wood', 'ore', 'water', 'fire', 'overgrowth', 'temple', 'villa', 'field', 'wall', 'gate', 'strongWall', 'centre', 'armoury', 'sword', 'bow', 'catapult',
   'throw', 'pour', 'computer', 'human', 'fight', 'free', 'blow', 'eat.person', 'attack.house', 'dance', 'hand.several', 'creature.fire', '7', '-1', 'x'.repeat(2000)];
 const ODD = [undefined, null, true, false, NaN, Infinity, 0.5, -0, -1, 0, 1, 2, 3, 95, 1e9, -1e9, 2 ** 31, 2 ** 53 - 1, -(2 ** 53) + 1, 2 ** 60, [], [1], {}, { x: 1 }];
 /** Values that mean something, by the name of the field */
 const FIELDS = ['to', 'res', 'amount', 'on', 'target', 'add', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'x0', 'z0', 'x1', 'z1', 'r', 'building', 'rot', 'w', 'd', 'item', 'miracle', 'mode', 'dir', 'town', 'arm', 'size', 'at', 'with', 'move', 'who', 'deed', 'value', 'role', 'off', 'line'];
-const WORDS = { line: ['l1.in1'], who: ['', 'flaum', 'russ', 'both'], res: ['food', 'wood', 'ore'], on: [0, 1, 'computer', 'human'], building: ['villa', 'field', 'wall', 'gate', 'well', 'armoury'], miracle: ['water', '', 'heal', 'meteor'], mode: ['throw', 'pour'], arm: ['sword', 'bow', 'catapult'], role: ['free', 'fight', 'build'],
+const WORDS = { line: ['l1.in1'], who: ['', 'flaum', 'russ', 'both'], res: ['food', 'wood', 'ore'], on: [0, 1, 'computer', 'human'], building: ['villa', 'field', 'wall', 'gate', 'well', 'armoury'], miracle: ['water', '', 'heal', 'overgrowth'], mode: ['throw', 'pour'], arm: ['sword', 'bow', 'catapult'], role: ['free', 'fight', 'build'],
   deed: ['dance', 'eat.food', 'attack.house', 'attack.creature', 'greet'], move: ['blow', 'block'], dir: [0, 700], item: ['temple', 'armoury', 'well'], add: [1], off: [1], rot: [0, 1024, 4095], amount: [50, 100, 2000, -100], size: [5, 12, 20], r: [2000, 5000], w: [8000, 20000], d: [8000, 14000], to: [0, 1, 2, 40] };
 
 /** Targets that suit a command, now and then */
@@ -76,6 +77,18 @@ describe('commands with any flat values', () => {
     }
     expect(taken).toBeGreaterThan(300);
   }, 240000);
+
+  it('can only clear a bound target by its id and owner', () => {
+    const sim = world(5), centre = sim.list('building').find((b) => b.type === 'centre' && sim.get(b.town).god === 0);
+    cast(sim, 0, 'overgrowth', { x: centre.x, z: centre.z, mode: 'throw' });
+    sim.step();
+    const cmd = { type: 'cutVines', god: 0, target: centre.id };
+    for (const target of [...ODD, ...NAMES]) if (target !== centre.id) expect(sim.check({ ...cmd, target })).toBeTruthy();
+    expect(sim.check(cmd)).toBeNull();
+    sim.command(cmd); sim.step(); all.add(cmd.type);
+    expect(centre.vines).toBeUndefined();
+    expect(sim.check(cmd)).toBeTruthy();
+  });
 
   it('every command was among them', () => expect(TYPES.filter((t) => !all.has(t))).toEqual([]));
 

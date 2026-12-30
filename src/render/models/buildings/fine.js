@@ -12,7 +12,7 @@ const { abs, acos, cos, hypot, max, min, PI, round, sin, sqrt } = Math, TAU = PI
 /** on: build the fine form now · error: how far a chord may lie inside its circle, in metres · cards: plants get leaves with a cut-out shape, not on low quality */
 export const fine = { on: false, error: 0.006, cards: true };
 /** Buildings with very many round things get by with coarser ones (error in metres), so that no near model grows without bound. */
-const COARSER = { tower: 0.009, well: 0.003, fountain: 0.0045, wonder_volcano: 0.0105, pen: 0.0138, villa: 0.028, tavern: 0.02, cottage: 0.0125, manor: 0.02, altar: 0.0075, temple: 0.0092, hut: 0.007, university: 0.0125, house: 0.014, wonder_storm: 0.0073, graveyard: 0.009, retirement: 0.009, market_plants: 0.02, amphitheatre: 0.007 };
+const COARSER = { tower: 0.009, well: 0.003, fountain: 0.0045, wonder_worldtree: 0.0105, pen: 0.0138, villa: 0.028, tavern: 0.02, cottage: 0.0125, manor: 0.02, altar: 0.0075, temple: 0.0092, hut: 0.007, university: 0.0125, house: 0.014, wonder_storm: 0.0073, graveyard: 0.009, retirement: 0.009, market_plants: 0.02, amphitheatre: 0.007 };
 export const errorOf = (type) => COARSER[type] ?? 0.006;
 /** Run fn with or without fine forms. */
 export function withFine(on, fn) { const was = fine.on; fine.on = on; try { return fn(); } finally { fine.on = was; } }

@@ -42,6 +42,11 @@ describe('panels', () => {
         expect(html.includes('ed-width')).toBe(!!t.r);
         expect(['brush', 'put', 'sow', 'clear']).toContain(tool.kind);
         if (t.r) expect(tool.r).toBe(t.r[2]);
+        if (t.id === 'river') {
+          expect(html).toContain('ed-bed-dry');
+          expect(tool.dry).toBe(false);
+          expect(t.make({ ...settingsOf(t), bed: 'dry' }).dry).toBe(true);
+        }
       }
     }
     for (const p of PARTS) expect(has(`editor.part.${p}`)).toBe(true);

@@ -374,3 +374,22 @@ Nobody bakes a grip. `scene/grip.js` bends every finger until its flesh lies on 
 ## Portraits of the speakers
 
 `browser.sh node scripts/people/portraits.mjs [ids|all] [calm,happy,worried|all] [folder]` → `public/portraits/people/<id>-<tone>.webp` (512 × 512, 2 s each). Light, camera and the crown of spoons are in `portrait-scene.js`, one line per speaker in `SITTERS`. Who sits for whom is `src/render/near/speakers.js`; the game shows the same person in town. A new speaker: a line there, then run the script for that id. A model name instead of an id shows a candidate; give a folder of your own then. After a bake of a person run it again for whoever wears it.
+
+## Kambari
+
+The [population](../drawings/kambara/people.webp) and [army](../drawings/kambara/army.webp) sheets guide the sixteen fitted variants in `src/render/models/folk/scene/kambari.js`. They share the original body rigs, head paintings and facial movements. A variant fits a new dress, complexion and hair to the dialogue, near and middle models. `headwear.js` attaches the curls, beadwork, head cloths and fluted helmets to the head bone. `arms.js` supplies the round sun shield, sword and wrapped bow. Building the two smaller crowd levels uses these same fittings.
+
+Run from the root after changing a source garment, its UV boxes or a Kambari variant. The first command weaves the warm and cold textures in their final size. The second bakes both distance meshes and the face atlas. The third rebuilds the shared clothing and head atlas.
+
+```sh
+python3 -I scripts/people/kambara.py
+node scripts/people/far.mjs "$(node --input-type=module -e "import { KAMBARI } from './src/render/models/folk/scene/kambari.js'; console.log(Object.keys(KAMBARI).join(','))")"
+bash scripts/people/far-atlas.sh
+node scripts/people/far-review.mjs shots/people/kambara high village kambara
+WHO=kambara-weaver,kambara-mason,kambara-trader node scripts/people/shot.mjs kambara-mason row
+node scripts/people/shot.mjs soldier-kambara-sword far
+```
+
+For a single garment, the first two commands accept a name such as `kambara-trader`. Only the new dress textures need the strip of eight swatches at the bottom. The variant maps the original UVs into the remaining seven eighths before attaching the new ornaments.
+
+The `village` review uses the game's casting and camera with five citizens at 52, 24, 10 and 5.25 m, for good, neutral and evil alignment. Change the final argument to another people to compare them in the same light and at the same scale.

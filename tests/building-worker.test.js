@@ -21,7 +21,7 @@ vi.stubGlobal('Worker', BrowserWorker);
 const other = await (async () => { vi.resetModules(); return import('../src/render/models/buildings/index.js'); })(); // a page of its own: nothing cached
 
 describe('buildings made in a worker', () => {
-  const list = [['well', 'lindra', 0], ['house', 'fjell', 0], ['market_plants', 'seidin', 0], ['temple', 'lindra', 0], ['tower', 'ash', 8], ['field', 'lindra', 2], ['wonder_volcano', 'lindra', 0], ['field_tile', 'ash', 1]].flatMap((q) => [[...q, false], [...q, true]]);
+  const list = [['well', 'lindra', 0], ['house', 'fjell', 0], ['market_plants', 'seidin', 0], ['temple', 'lindra', 0], ['tower', 'ash', 8], ['centre', 'kambara', 3], ['field', 'lindra', 2], ['wonder_worldtree', 'lindra', 0], ['field_tile', 'ash', 1]].flatMap((q) => [[...q, false], [...q, true]]);
   it('are the same bit for bit as those of building(), in any order', async () => {
     const made = await Promise.all([...list].reverse().map(([t, p, l, far]) => other.buildingAsync(t, p, l, { far }))); made.reverse();
     expect(BrowserWorker.made).toBe(1);

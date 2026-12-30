@@ -6,6 +6,7 @@ import { Sim } from '../../src/sim/sim.js';
 import { DAY } from '../../src/sim/fixed.js';
 import { BUILDINGS, workOf } from '../../src/sim/data/buildings.js';
 import { DEEDS } from '../../src/sim/data/creature.js';
+import { PEOPLES } from '../../src/sim/data/peoples.js';
 import { YEAR } from '../../src/sim/data/people.js';
 import { roadCells } from '../../src/sim/nav.js';
 import { addBuilding, addPerson, addTown } from '../../src/sim/town.js';
@@ -47,7 +48,6 @@ import { provide } from '../../src/render/models/creature/hero/index.js';
 provide('lion', readFileSync('public/creatures/lion.bin')); // the real figure, as in the game
 
 const OWN = createSource({}); // placeholders only
-const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'];
 const geo = (m) => m.parts[0].geometry;
 function bounds(g, evil) {
   const b = new T.Box3(), v = new T.Vector3(), e = new T.Vector3(), { position: p, aEvil } = g.attributes;
@@ -226,7 +226,7 @@ describe('buildings view', () => {
     w.good(-1000); wait(); expect(form()).toBe(0); expect(view.stats.flames.count).toBeGreaterThan(fires);
   });
   it('flames stay small: torches below a metre, bowls up to two', () => {
-    for (const type of KEYS) for (const [x, y, z, , only = 0] of building(type).fires) { const s = sizeOf({ type }, { x, y, z, only }), bowl = only < 0 || (type === 'altar' && !x) || (type === 'volcano' && y > 10); expect(s, type).toBeGreaterThanOrEqual(bowl ? 1.5 : 0.5); expect(s, type).toBeLessThanOrEqual(bowl ? 2 : 0.8); }
+    for (const type of KEYS) for (const [x, y, z, , only = 0] of building(type).fires) { const s = sizeOf({ type }, { x, y, z, only }), bowl = only < 0 || (type === 'altar' && !x); expect(s, type).toBeGreaterThanOrEqual(bowl ? 1.5 : 0.5); expect(s, type).toBeLessThanOrEqual(bowl ? 2 : 0.8); }
   });
   it('walls fit their pieces; towers close corners and ends, not straight joints; the gate leaves a way', () => {
     const add = (x0, z0, x1, z1) => wallPieces('wall', x0, z0, x1, z1).map((p) => addBuilding(w.sim, town, 'wall', p.x, p.z, p.rot, { w: p.w, d: p.d }));

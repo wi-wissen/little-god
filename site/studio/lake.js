@@ -35,7 +35,7 @@ export const STAGES = {
   },
   /** They lay down their swords before the wonder */
   siren(k) {
-    k.fell([310, 426], 34); k.build('siren', 322, 426, 1024); const { men } = k.platoon(k.at('ash'), 'sword', 18, MUSTER, [322, 426], { act: 'march', anim: 'stand' });
+    k.fell([310, 426], 34); k.build('siren', 322, 426, 3072); const { men } = k.platoon(k.at('ash'), 'sword', 18, MUSTER, [322, 426], { act: 'march', anim: 'stand' });
     men.forEach((p, i) => { if (i % 3) p.anim = 'pray'; }); return { at: MUSTER, from: [-18, 4.2, 17], to: [7, 9.6, -3], fov: 58 };
   },
   /** Two platoons and the creature wait for whoever comes along the shore */

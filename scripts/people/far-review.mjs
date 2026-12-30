@@ -1,10 +1,12 @@
 // Repeatable distance and draw-call check using the game's people view in isolation.
-// node scripts/people/far-review.mjs [output folder] [high,medium,low] [shots|zoom|walk]
+// node scripts/people/far-review.mjs [output folder] [high,medium,low] [shots|zoom|walk|village] [people]
 // BASE points at a second folk folder, e.g. the unmodified build, for comparison.
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [out = 'shots/people/oda', tiers = 'high,medium,low', mode = 'shots'] = process.argv.slice(2);
+import { PEOPLES } from '../../src/sim/data/peoples.js';
+const [out = 'shots/people/oda', tiers = 'high,medium,low', mode = 'shots', people = 'lindra'] = process.argv.slice(2);
+if (mode === 'village' && !PEOPLES.includes(people)) throw Error('Unknown people: ' + people);
 mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { host: '127.0.0.1', port: 5193, hmr: false }, optimizeDeps: { include: ['three'] } });
 await server.listen();
@@ -24,16 +26,18 @@ try {
     if (process.env.BASE)
       await page.route('**/folk/far*.bin', (r) => r.fulfill({ path: process.env.BASE + '/' + r.request().url().split('/').pop() }));
     await page.goto(server.resolvedUrls.local[0] + 'review.html');
-    const show = await page.evaluateHandle(async ([tier, mode]) => {
+    const show = await page.evaluateHandle(async ([tier, mode, people]) => {
       const { review } = await import('/scripts/people/far-stage.js');
-      return review(tier, mode);
-    }, [tier, mode]);
+      return review(tier, mode, people);
+    }, [tier, mode, people]);
     const shoot = async (d, good, file, zoom = false) => {
       const { data, metrics } = await show.evaluate((draw, args) => draw(...args), [d, good, zoom]);
       writeFileSync(out + '/' + tier + '-' + file + '.png', Buffer.from(data.split(',')[1], 'base64'));
       console.log(JSON.stringify(metrics));
     };
-    if (mode === 'zoom') {
+    if (mode === 'village') {
+      for (const good of [1, 0.5, 0]) for (const d of [52, 24, 10, 5.25]) await shoot(d, good, people + '-' + good + '-' + d);
+    } else if (mode === 'zoom') {
       await shoot(10, 1, 'warm');
       await shoot(52, 1, 'start');
       for (let i = 0; i <= 168; i++) await shoot(52 - i / 4, 1, String(i).padStart(3, '0'), true);

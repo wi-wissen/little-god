@@ -10,13 +10,13 @@ const [PW, PH] = SIZE.page, [W, H] = SIZE.cut, B = SIZE.bleed, X = (PW - W) / 2,
 const TEXT = {
   de: {
     h: 'Was für ein Gott wirst du?', story: 'Bring dein Volk nach Hause', s: 'Vor vierzig Jahren verschwand der Gott von Lindra, und der Vulkan über der Stadt begann zu rauchen. Die Menschen flohen mit ihren Booten übers Meer. Jetzt haben sie einen neuen Gott: dich. Führe das Mädchen Mira und ihr Volk durch acht Länder zurück in ihre Heimat.', p: 'Hilf den Menschen oder mach ihnen Angst. Neben dir wächst ein Tier heran, das alles von dir hat.',
-    list: ['Acht Länder, vier Völker, drei schlecht gelaunte Götter', 'Fünf Kreaturen, die lernen, was du ihnen durchgehen lässt', 'Wunder, die du mit der Hand in die Luft malst', 'Zwei Ratgeber, die sich nie einig sind'],
+    list: ['Acht Länder, fünf Völker, drei schlecht gelaunte Götter', 'Fünf Kreaturen, die lernen, was du ihnen durchgehen lässt', 'Wunder, die du mit der Hand in die Luft malst', 'Zwei Ratgeber, die sich nie einig sind'],
     need: 'Systemanforderungen', needs: 'Ein Browser und ein Gewissen. Das Gewissen darf auch fehlen.', made: 'Hülle zum Selberdrucken. Nicht zum Verkauf.', pics: 'Alle Bilder: aus dem Spiel, mit Hilfe von KI entstanden.',
     print: (n) => `Auf A4 quer drucken, Größe 100 % („Tatsächliche Größe“). An den Strichen schneiden, an den gestrichelten falten. Seite ${n} von 2`, out: 'außen', in: 'innen',
   },
   en: {
     h: 'What kind of god will you be?', story: 'Bring your people home', s: 'Forty years ago the god of Lindra disappeared, and the volcano above the city began to smoke. The people fled across the sea in their boats. Now they have a new god: you. Lead the girl Mira and her people through eight lands, back to their home.', p: 'Help the people or frighten them. Beside you an animal grows up that takes after you in everything.',
-    list: ['Eight lands, four peoples, three grumpy gods', 'Five creatures that learn what you let them get away with', 'Miracles you draw in the air by hand', 'Two advisors who never agree'],
+    list: ['Eight lands, five peoples, three grumpy gods', 'Five creatures that learn what you let them get away with', 'Miracles you draw in the air by hand', 'Two advisors who never agree'],
     need: 'System requirements', needs: 'A browser and a conscience. The conscience is optional.', made: 'A cover to print yourself. Not for sale.', pics: 'All pictures: from the game, made with the help of AI.',
     print: (n) => `Print on A4 landscape at 100% (“actual size”). Cut along the solid marks, fold at the dashed ones. Page ${n} of 2`, out: 'outside', in: 'inside',
   },

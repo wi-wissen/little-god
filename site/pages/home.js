@@ -6,7 +6,7 @@ import { gods, FULL, shore } from './parts.js';
 
 /** Four corners of the world side by side, without a name: nobody wants to know beforehand what comes when */
 const SLICES = ['fjell', 'blossom', 'city', 'lake'];
-const KINDS = ['lion', 'wolf', 'cow', 'tiger', 'ape'];
+const KINDS = ['lion', 'deer', 'panda', 'penguin', 'ape'];
 
 export default {
   text, entry: '/site/home/home.js',
@@ -19,8 +19,8 @@ export default {
     return `<div class="deck">
 <section class="page hero" id="hero">${shot('p-hero', { alt: t('hero.alt'), eager: true })}<div class="say"><h1>${t('hero.h')}</h1><p>${t('hero.lead')}</p><div class="acts">${play}<a class="second" href="${root}site/trailer-${lang}.mp4" data-trailer>${t('hero.trailer')}</a></div></div></section>
 <section class="page advice" id="advice"><div class="shot">${[1, 0].map((n) => pic(root, `soul-${n}`, { tall: `soul-${n}-tall`, sizes: FULL })).join('')}</div>${['flaum', 'russ'].map((n) => pic(root, `${n}-half`, { cls: n, alt: t(`${n}.alt`), sizes: '(max-aspect-ratio: 4/5) 62vw, min(42vw, 80vh)' })).join('')}<div class="say"><h2>${t('advice.h')}</h2><p>${t('advice.p')}</p></div></section>
-${page('meteor', 'p-meteor')}
-${page('volcano', 'p-volcano')}
+${page('overgrowth', 'p-overgrowth')}
+${page('worldtree', 'p-worldtree')}
 ${page('city', 'p-city')}
 ${pick('five', [{ shot: 'p-five', alt: beasts['grow.alt'], h: t('five.h'), p: t('five.p'), name: t('five.all') }, ...KINDS.map((k) => ({ shot: `p-${k}`, alt: beasts[`${k}.alt`], h: beasts[k], p: beasts[`${k}.p`], name: beasts[k].replace(/^\S+ /, '') }))])}
 <section class="page soul" id="soul"><div class="pin"><div class="soul-stage" role="img" aria-label="${esc(t('soul.alt'))}"><div class="soul-ground">${[['1', 1], ['half', 0.5], ['0', 0]] /* the wicked ones lie on top and fade in */.map(([n, a]) => pic(root, `soul-${n}`, { tall: `soul-${n}-tall`, sizes: '(max-aspect-ratio: 4/5) 240vw, 160vw' }).replace('<picture', `<picture data-soul="${a}"`)).join('')}</div>${scene('p-lion', { cls: 'soul-still' })}<div class="soul-live"></div></div>

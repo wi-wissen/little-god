@@ -1,6 +1,7 @@
 // Fields, stores, markets and workshops, see ../README.md. All forms come from ./arch.js.
 
 import * as T from 'three';
+import * as K from './adobe.js';
 import { box } from '../../kit/index.js';
 import * as Fine from './fine.js';
 import { cone, cyl, lathe } from './fine.js';
@@ -136,6 +137,11 @@ function barrow(b, fill) { for (const s of [-1, 1]) { b.at([s * 0.62, 0.45, -0.1
 
 /** Round roof over radius r with its eaves on y = 0, in the manner of the people. */
 function coneRoof(b, r, h, { over = 0.4 } = {}) {
+  if (b.people === 'kambara') {
+    K.parapet(b, r * 2);
+    b.at([0, 0.09, 0], 0, () => K.canopy(b, r * 1.32, r * 1.32, 1.45, 'accent'));
+    return;
+  }
   const S = b.S, k = b.people, n = 16, c = k === 'seidin' ? 0.5 : 0.18, R = r + over, drop = 0.28;
   b.at([0, 0, 0], 0, () => {
     if (k === 'ash') {
@@ -175,6 +181,10 @@ function cloth(b, w, d, c, drop) {
 /** Counter under a striped cloth, front +z. back: height of the posts at the back. */
 function stall(b, w, d, c, { back = 2.9, front = 2.2 } = {}) {
   for (const x of [-1, 1]) { b.beam([x * w / 2, 0, -d / 2], [x * w / 2, back, -d / 2], 0.11, 'post'); b.beam([x * w / 2, 0, d / 2], [x * w / 2, front, d / 2], 0.11, 'post'); b.add('detail', gem(), 'gold', [x * w / 2, back + 0.14, -d / 2], undefined, [0.1, 0.16, 0.1], { evil: (v) => { v.y *= 3; } }); }
+  if (b.people === 'kambara') {
+    c = ['accent', 'gold', 'accent', 'second'];
+    b.at([0, 0.64, d * 0.3 + 0.15], 0, () => K.chain(b, w - 0.25, 0.36, 'gold'));
+  }
   b.at([0, back, -d / 2 - 0.05], 0, () => cloth(b, w + 0.4, d + 0.5, c, back - front));
   b.at([0, 0, 0.1], 0, () => { b.wood(w - 0.2, 0.1, d * 0.6, [0, 0.92, 0], undefined, PLANK); b.wood(w - 0.35, 0.8, d * 0.45, [0, 0.46, 0]); b.add('detail', grid(Math.round(w * 3) * 2, 1, (u, v) => [(u - 0.5) * (w - 0.2), 0.88 - (1 - v) * (0.5 + 0.12 * (Math.round(u * Math.round(w * 3) * 2) % 2)), d * 0.3 + 0.02]), c[0]); });
 }
@@ -193,7 +203,11 @@ function scarecrow(b) {
   for (const s of [-1, 1]) { b.add('detail', cyl(0.12, 0.17, 0.62, 6), 'accent', [s * 0.5, 1.72, 0], [0, 0, s * Q]); for (let i = 0; i < 4; i++) b.beam([s * 0.78, 1.72, 0], [s * 1.05, 1.62 + i * 0.07, i % 2 ? 0.09 : -0.09], 0.03, STRAW); }
   b.add('detail', box(0.16, 0.18, 0.02), 'second', [0.12, 1.25, 0.24]); b.add('detail', ball(8), SACK, [0, 2.12, 0], undefined, [0.21, 0.25, 0.2]);
   for (const s of [-1, 1]) b.add('detail', gem(), ['#33261e', CANDLE], [s * 0.08, 2.17, 0.19], undefined, [0.035, 0.04, 0.02], { glow: 0.8 });
-  b.good(() => { b.add('detail', cyl(0.42, 0.44, 0.05, 10), STRAW, [0, 2.3, 0], [0.08, 0, 0.1]); b.add('detail', cyl(0.16, 0.23, 0.26, 8), STRAW, [0, 2.44, 0], [0.08, 0, 0.1]); b.add('detail', cyl(0.24, 0.24, 0.07, 8), ['#e8503a'], [0, 2.37, 0], [0.08, 0, 0.1]); b.at([0.7, 1.77, 0], 0.5, () => pigeon(b, ['#3f3a44'])); }, [0, 2.2, 0]);
+  if (b.people === 'kambara') b.good(() => {
+    b.add('detail', cyl(0.27, 0.23, 0.17, 8), 'accent', [0, 2.33, 0], [0.08, 0, 0.12]);
+    b.add('detail', cyl(0.16, 0.27, 0.15, 8), 'gold', [0, 2.45, 0], [0.08, 0, 0.12]);
+  }, [0, 2.3, 0]);
+  else b.good(() => { b.add('detail', cyl(0.42, 0.44, 0.05, 10), STRAW, [0, 2.3, 0], [0.08, 0, 0.1]); b.add('detail', cyl(0.16, 0.23, 0.26, 8), STRAW, [0, 2.44, 0], [0.08, 0, 0.1]); b.add('detail', cyl(0.24, 0.24, 0.07, 8), ['#e8503a'], [0, 2.37, 0], [0.08, 0, 0.1]); b.at([0.7, 1.77, 0], 0.5, () => pigeon(b, ['#3f3a44'])); }, [0, 2.2, 0]);
   b.evil(() => { for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI; b.add('detail', cone(0.05, 0.6, 4), [PEWTER, PEWTER], [sin(a) * 0.2, 2.52, cos(a) * 0.2], [cos(a) * 0.25, 0, -sin(a) * 0.25]); } }, [0, 2.2, 0]);
 }
 
@@ -235,6 +249,7 @@ function storehouse(people, level, rnd) {
     b.body(11.8, h, 3.6, { plinth: 0.4, posts: k === 'seidin' ? 3 : 0 });
     for (const s of [-1, 1]) b.at([s * 4, h, 0], 0, () => b.roof(4, 3.7, { hip: 0, rich: k !== 'fjell', h: k === 'lindra' ? 1.5 : undefined }));
   });
+  if (people === 'kambara') b.at([0, h + 2.47, zb + 0.15], 0, () => K.sail(b, 3, 2.55, 2, 'accent'));
   // The middle house is taller, with a hoist over the loft door
   b.at([0, 0.1, zb + 0.15], 0, () => {
     b.body(4.3, h + 2.1, 4, { plinth: 0.4 }); b.quoins(4.3, h + 2.1, 4);
@@ -354,7 +369,7 @@ function garden(people, level, rnd) {
     b.good(() => {
       const list = []; for (let i = 0; i < 290; i++) { const x = rr(-0.54, 0.54) * w, a = rr(0.02, 0.98) * PI, q = R + rr(0.02, 0.24), l = rr(0.2, 0.34) * (Fine.fine.on ? 0.8 : 1), t = rr(0, 6.3), p = [x, y0 + sin(a) * q, cos(a) * q], u = [cos(t) * l, sin(t) * l * cos(a), -sin(t) * l * sin(a)], o = [-sin(t) * l * 0.55, cos(t) * l * 0.55 * cos(a), -cos(t) * l * 0.55 * sin(a)]; const P = (m, n) => [0, 1, 2].map((e) => p[e] + u[e] * m + o[e] * n); list.push([P(-1, 0), P(0, 1), P(1, 0)], [P(-1, 0), P(1, 0), P(0, -1)]); }
       for (let t = 0; t < 3; t++) b.add('detail', Fine.instead(plants(list.filter((_, i) => floor(i / 2) % 3 === t)), () => Fine.climbing(list.filter((_, i) => i % 6 === t * 2).map(([p, , q]) => { const m = p.map((v, e) => (v + q[e]) / 2), l = Math.hypot(m[1] - y0, m[2]); return [m[0], m[1], m[2], [0, (m[1] - y0) / l, m[2] / l]]; }), t, 0.42)), ['#6fa53d', '#8cc152', '#5a9440'][t]);
-      const bloom = [['#d65bd0', '#ff8fd0', '#b46cf0'], ['#ffd23f', '#fff4e0', '#ff8fb1'], ['#ffb7cf', '#ff8fb1', '#fff0f4'], ['#ff7a45', '#ffd23f', '#ff5d8a']][['lindra', 'fjell', 'seidin', 'ash'].indexOf(b.people)]; for (let i = 0; i < 70; i++) { const x = rr(-0.54, 0.54) * w, a = rr(0.05, 0.95) * PI, q = R + rr(0.2, 0.3); b.add('detail', Fine.blossom(gem(), 'open'), bloom[i % 3], [x, y0 + sin(a) * q, cos(a) * q], [i, i, 0], [0.13, 0.11, 0.13]); }
+      const bloom = [['#d65bd0', '#ff8fd0', '#b46cf0'], ['#ffd23f', '#fff4e0', '#ff8fb1'], ['#ffb7cf', '#ff8fb1', '#fff0f4'], ['#ff7a45', '#ffd23f', '#ff5d8a'], b.S.flowers][['lindra', 'fjell', 'seidin', 'ash', 'kambara'].indexOf(b.people)]; for (let i = 0; i < 70; i++) { const x = rr(-0.54, 0.54) * w, a = rr(0.05, 0.95) * PI, q = R + rr(0.2, 0.3); b.add('detail', Fine.blossom(gem(), 'open'), bloom[i % 3], [x, y0 + sin(a) * q, cos(a) * q], [i, i, 0], [0.13, 0.11, 0.13]); }
       for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) b.add('detail', Fine.blossom(gem(), 'open'), bloom[j % 3], [(i / 8 - 0.5) * w, y0 + 0.35 - j * 0.12, R + 0.16], undefined, 0.12 - j * 0.02);
     }, [0, 2, 0]);
     b.evil(() => { for (let i = 0; i < 26; i++) { const x = (i % 5 / 4 - 0.5) * w, a = (0.15 + 0.7 * ((i * 7) % 10) / 10) * PI, y = y0 + sin(a) * R + 1.3 * max(0, 1 - abs(cos(a))), q = cos(a) * R; b.add('detail', cone(0.05, 0.6, 4), [PEWTER, PEWTER], [x, y + 0.2, q * 1.08], [cos(a) * 1.2, 0, 0]); } for (let i = 0; i < 4; i++) b.at([(i / 3 - 0.5) * w * 0.9, 0, R + 0.1], 0, () => b.vine(1.2, 2.6, { n: 3 })); }, [0, 1.8, 0]);
@@ -540,7 +555,7 @@ function sawmill(people, level, rnd) {
 
 /** Bottle-shaped furnace leaning on a very tall chimney, forge under a roof, bellows, ore cart, anvil. */
 function smelter(people, level, rnd) {
-  const b = new Builder(people, rnd, { evil: loom(1.16, 10, 0.02), wobble: 0.05 }), { rr } = b.r, k = people, BRICK = [{ lindra: '#d98a5f', fjell: '#b5aa9a', seidin: '#c9b9a5', ash: '#8d857c' }[b.people]], FIRE = ['#ff7a1a', CANDLE];
+  const b = new Builder(people, rnd, { evil: loom(1.16, 10, 0.02), wobble: 0.05 }), { rr } = b.r, k = people, BRICK = [{ lindra: '#d98a5f', fjell: '#b5aa9a', seidin: '#c9b9a5', ash: '#8d857c', kambara: '#b04a35' }[b.people]], FIRE = ['#ff7a1a', CANDLE];
   paving(b, 11, 9.4, 24);
   // Chimney
   b.at([-1.6, 0.09, -2.9], 0, () => { b.stoneBox(2, 1.7, 2, [0, 0, 0], 'stone', 0.92); round(b, 'stone', 0.82, 0.5, 8.6, BRICK, 1.6, 12); for (const [y, r] of [[1.7, 0.95], [4.4, 0.76], [7.2, 0.65]]) round(b, 'stone', r, r, 0.2, 'trim', y, 12); round(b, 'stone', 0.56, 0.74, 0.5, 'trim', 10, 12); round(b, 'stone', 0.74, 0.74, 0.2, BRICK, 10.5, 12); disc(b, 'stone', 0.74, 10.7, 'trim', 12); disc(b, 'detail', 0.46, 10.72, HOLE, 10); for (let i = 0; i < 16; i++) b.add('detail', tube([[-0.16, 0, -0.1], [-0.13, 0, 0.12], [0.13, 0, 0.12], [0.16, 0, -0.1]], 0.02, 3), IRON, [0, 2.3 + i * 0.46, 0.79 - i * 0.0165]); b.evil(() => ring(b, 6, 0.7, 10.5, () => b.add('detail', cyl(0, 0.07, 1.4, 4), [PEWTER, PEWTER], [0, 0.6, 0], [0.12, 0, 0])), [0, 10.3, 0]); });

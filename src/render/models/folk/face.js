@@ -215,6 +215,7 @@ vec3 folkSurface(vec3 col, inout vec3 glow) {
     if (vKind.w < 0.5) { float s = step(0.5, fract(a * 0.5)); on = max(folkIn(abs(y - mix(0.72, 0.28, s)) - 0.07, 0.04), folkIn(min(fract(a), 1.0 - fract(a)) - 0.09, w) * step(0.22, y) * step(y, 0.78)); } // running key
     else if (vKind.w < 1.5) on = max(folkIn(abs(abs(c.x) - abs(c.y)) - 0.1, w), folkIn(abs(c.y) + abs(c.x) * 0.9 - 0.13, w)) * step(abs(c.y), 0.36); // crosses
     else if (vKind.w < 2.5) { float r = length(c * vec2(1.0, 0.95)), t = atan(c.y, c.x); on = folkIn(r - 0.24 - 0.09 * cos(t * 5.0), w) * (1.0 - folkIn(r - 0.08, w)); } // blossoms
+    else if (vKind.w > 3.5) { float d = abs(c.x) + abs(c.y); on = max(folkIn(abs(d - 0.37) - 0.06, w), folkIn(length(c) - 0.11, w)); } // sun in a diamond
     else { // scales of glass in two layers, lit from within
       float level = floor(min(y, 0.999) * 2.0); vec2 g = vec2(fract(a * 0.8 + 0.5 * level) - 0.5, fract(min(y, 0.999) * 2.0));
       on = 1.0 - folkIn(length(vec2(g.x * 1.15, max(0.0, g.y - 0.5))) - 0.46, w * 0.7);

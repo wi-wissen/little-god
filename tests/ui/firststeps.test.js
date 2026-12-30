@@ -175,7 +175,7 @@ describe('second round', () => {
   it('D: unlocking tells what the building costs later, what is missing and what it brings', () => {
     const facts = (item, town) => Offer.computed.facts.call({ item, town, $t: (k, p) => `${k} ${p?.n ?? ''}`.trim() }).map((f) => [f.icon, f.text, f.lacks]);
     expect(facts('temple', { wood: 9000, ore: 200 })).toEqual([['wood', `ui.offer.wood ${full(BUILDINGS.temple.wood)}`, 0], ['ore', `ui.offer.ore ${full(BUILDINGS.temple.ore)}`, BUILDINGS.temple.ore - 200], ['star', `ui.build.impress ${full(BUILDINGS.temple.impress)}`, 0]]);
-    expect([facts('meteor', null), facts('hand.signs', null)]).toEqual([[], []]);
+    expect([facts('overgrowth', null), facts('hand.signs', null)]).toEqual([[], []]);
     for (const [item, b] of Object.entries(BUILDINGS)) if (b.tribute) expect(facts(item, null).length, item).toBeGreaterThan(0);
   });
   it('D: in both languages', async () => {
@@ -186,7 +186,7 @@ describe('second round', () => {
 
   it('E: an announced attack brings back the normal speed, once, and says so', () => {
     const { g, sim, hud } = talk(), town = [...sim.all('town')][0]?.id ?? 7, warn = (more = {}) => hudEvent(g, { type: 'warning', god: 0, town, by: 1, in: 600, ...more }), told = () => hud.messages.filter((m) => m.key === 'msg.slowed').length;
-    g.speed = 4; warn({ god: 1 }); warn({ wonder: 'volcano' }); expect([g.speed, told()]).toEqual([4, 0]);
+    g.speed = 4; warn({ god: 1 }); warn({ wonder: 'worldtree' }); expect([g.speed, told()]).toEqual([4, 0]);
     warn(); expect([g.speed, hud.speed, told()]).toEqual([1, 1, 1]);
     // the troops come close: the same attack, the player has decided already
     g.speed = 4; sim.tick += 300; warn(); expect([g.speed, hud.messages.find((m) => m.key === 'msg.slowed').count]).toEqual([4, 1]);

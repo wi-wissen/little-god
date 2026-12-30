@@ -13,7 +13,7 @@ import { formation } from './march.js';
 import { engineOf, forget, menOf, recruitsOf, topHp } from './roster.js';
 
 /** Who can be called up? */
-export const isCivil = (sim, p, town) => p.town === town && !p.platoon && !p.named && !!p.needs && !p.disciple && p.job !== 'breeder' && isFree(p) && p.act !== 'held' && p.act !== 'down' && isAdult(sim, p) && !(p.spared > sim.tick);
+export const isCivil = (sim, p, town) => p.town === town && !p.platoon && !p.named && !!p.needs && !p.disciple && p.job !== 'breeder' && !p.vines && isFree(p) && p.act !== 'held' && p.act !== 'down' && isAdult(sim, p) && !(p.spared > sim.tick);
 export const affordable = (town, arm) => { const { wood, ore } = ARMS[arm].cost; return Math.min(wood ? idiv(town.stock.wood, wood) : 9999, ore ? idiv(town.stock.ore, ore) : 9999); };
 const pay = (town, arm) => { town.stock.wood -= ARMS[arm].cost.wood; town.stock.ore -= ARMS[arm].cost.ore; };
 

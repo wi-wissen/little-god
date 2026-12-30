@@ -52,6 +52,10 @@ export default {
       // Figures of the story do not grow older, not even in the hand
       if (p.named && (sim.tick + p.id) % P.think === 0) p.born += P.think;
       if (!isFree(p)) { if (p.act !== 'held') seize(sim, p); continue; }
+      if (p.vines && !p.platoon) {
+        if ((sim.tick + p.id) % P.think === 0) live(sim, p);
+        continue;
+      }
       if (p.extra) { perform(sim, p); continue; } // plays a part in a small scene
       if (p.act === 'held') lieDown(sim, p);
       if (p.platoon) continue; // soldiers: army.js

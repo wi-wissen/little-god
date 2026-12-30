@@ -15,8 +15,8 @@ beforeEach(() => {
 });
 
 describe('great miracles', () => {
-  it('earthquake: press sets the start, pulling gives the direction, letting go unleashes it', () => {
-    g.tools.start('wonder', { building: 7, type: 'earthquake' });
+  it.each(['earthquake', 'hailstorm'])('%s: press sets the start, pulling gives the direction, letting go unleashes it', (type) => {
+    g.tools.start('wonder', { building: 7, type });
     g.fire('pointermove', ...at(250, 260)); g.fire('pointerdown', ...at(250, 260), { buttons: 1 });
     g.fire('pointermove', ...at(270, 260), { buttons: 1 }); g.fire('pointerup', ...at(270, 260));
     const [cmd] = g.sent();
@@ -26,12 +26,12 @@ describe('great miracles', () => {
     expect([cmd.x, cmd.z, cmd.dir].every(Number.isSafeInteger)).toBe(true);
     expect(g.hud.tool).toBe('');
   });
-  it('a finger confirms; the volcano has no direction', () => {
-    g.tools.start('wonder', { building: 7, type: 'volcano' });
+  it('a finger confirms; the worldtree has no direction', () => {
+    g.tools.start('wonder', { building: 7, type: 'worldtree' });
     g.fire('pointerdown', ...at(250, 260), { buttons: 1, ...T }); g.fire('pointerup', ...at(250, 260), T);
     expect(g.sent()).toEqual([]);
     g.tools.refresh();
-    expect(g.hud.toolInfo).toMatchObject({ name: 'wonder', type: 'volcano', turn: false, confirm: true, placed: true });
+    expect(g.hud.toolInfo).toMatchObject({ name: 'wonder', type: 'worldtree', turn: false, confirm: true, placed: true });
     g.tools.confirm();
     expect(g.sent()).toHaveLength(1);
   });

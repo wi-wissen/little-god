@@ -65,7 +65,7 @@ describe('lobby', () => {
     expect(ps[2].session.state).toMatchObject({ error: 'seat', phase: 'lobby', setup: { size: 1 } });
     ps[1].session.leave(); net.run(1000);
     ps[0].session.setup({ size: 0, computers: [{ mind: 'cunning', skill: 0 }] });
-    ps[3].session.mine({ people: 'ash', species: 'wolf', colour: 0, team: 0 }); net.run(1000);
+    ps[3].session.mine({ people: 'ash', species: 'deer', colour: 0, team: 0 }); net.run(1000);
     expect(ps[2].session.state.seats.map((s) => [s.god, s.seat, s.kind, s.colour])).toEqual([[0, 0, 'human', 0], [1, 2, 'human', 1], [2, 3, 'human', 2], [3, -1, 'computer', 3]]);
     const here = [ps[0], ps[2], ps[3]];
     for (const p of here) p.session.prepared(true);

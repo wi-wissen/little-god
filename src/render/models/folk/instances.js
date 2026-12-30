@@ -200,7 +200,7 @@ export class FolkInstances {
     }
     if (animal) weight = 0;
     const sin = Math.sin(rot), cos = Math.cos(rot), one = typeof scale === 'number', sx = one ? scale : scale[0], sy = one ? scale : scale[1], sz = one ? scale : scale[2];
-    const look = 1 + (kind * 4 + folk) * 4 + (variant & 3) + Math.min(0.999, seed - Math.floor(seed));
+    const look = 1 + (kind * PEOPLES.length + folk) * 4 + (variant & 3) + Math.min(0.999, seed - Math.floor(seed));
     const gap = (x - this.ex) ** 2 + (y - this.ey) ** 2 + (z - this.ez) ** 2, away = !animal && gap > this.reach;
     if (into) write(into, 1);
     else if (!animal && !away && this.zoom && gap < (this.close * this.zoom) ** 2) {

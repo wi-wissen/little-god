@@ -19,9 +19,11 @@ import { M, TICKS_PER_SECOND } from '../fixed.js';
 import { Hasher } from '../hash.js';
 import { ANIMALS, HERD } from '../data/animals.js';
 import { ARMS } from '../data/army.js';
+import { currentPlan } from '../saveVersion.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CREATURE } from '../data/creature.js';
-import { NATURE } from '../data/nature.js';
+import { NATURE, TREE_SPECIES } from '../data/nature.js';
+import { PEOPLES } from '../data/peoples.js';
 import { MINDS } from '../data/rival.js';
 import { PRICES } from '../data/tribute.js';
 import { WEATHER } from '../data/weather.js';
@@ -35,8 +37,9 @@ const MIGRATIONS = { 1: (d) => ({ ...d, v: 2, from: '', volcano: null, atmospher
 export const OURS = ['beach', 'cove', 'fjell', 'highfjell', 'blossom', 'lake', 'black', 'lindra'];
 /** Cells of 1 m per side of the painted ground */
 export const PAINT = SIZE / M;
-export const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'], STYLES = ['meadow', 'beach', 'cove', 'fjell', 'blossom', 'lake', 'black', 'lindra'];
-export const SPECIES = ['oak', 'pine', 'olive', 'cypress'], RELICS = ['table', 'bowl', 'spoon', 'bench', 'sign', 'drum', 'snowman', 'letter', 'mirror', 'boat', 'pillows', 'pot', 'ladder', 'keystone'];
+export { PEOPLES };
+export const STYLES = ['meadow', 'beach', 'cove', 'fjell', 'blossom', 'lake', 'black', 'lindra', 'savanna'];
+export const SPECIES = TREE_SPECIES, RELICS = ['table', 'bowl', 'spoon', 'bench', 'sign', 'drum', 'snowman', 'letter', 'mirror', 'boat', 'pillows', 'pot', 'ladder', 'keystone'];
 export const PROPS = ['boat'], KINDS = ['town', 'tree', 'rock', 'herd', 'relic', 'place', 'prop', 'guest'];
 export const LIMITS = { trees: NATURE.maxTrees, rocks: 300, animals: HERD.max, towns: 12, rivals: 3, people: [0, 200], places: 100, guests: 20, walls: 24, armies: 12, folk: 12, props: 40, weather: 24, seconds: [60, 3600], name: 40, about: 400, shapes: 200, points: 60, corners: 400, buildings: 80, text: 400_000, story: 200_000 };
 /** Names are keys of tables in the simulation, so words that every JavaScript object knows (constructor, toString …) are none. */
@@ -102,7 +105,7 @@ const wall = (w) => ({ type: one(w?.type, 'wall', ['wall', 'strongWall']), point
 const army = (a) => ({ arm: one(a?.arm, 'arm', Object.keys(ARMS)), n: whole(a.n, 'n', 1, 60), level: whole(a.level, 'level', 1, 10), x: place(a.x), z: place(a.z), rot: turn(a.rot) });
 const person = (p) => ({ name: name(p?.name), age: age(p.age), sex: sex(p.sex), x: place(p.x), z: place(p.z) });
 const beast = (b) => (b === 0 ? 0 : {
-  x: place(b?.x), z: place(b.z), grow: whole(b.grow, 'grow', 0, 1000), ...maybe(b, 'tied', yes), ...maybe(b, 'species', (v) => one(v, 'species', CREATURE.species)), ...maybe(b, 'name', (v) => text(v, 'name', 40)),
+  x: place(b?.x), z: place(b.z), grow: whole(b.grow, 'grow', 0, 1000), ...maybe(b, 'tied', yes), ...maybe(b, 'species', (v) => one(v, 'species', CREATURE.allSpecies)), ...maybe(b, 'name', (v) => text(v, 'name', 40)),
   ...maybe(b, 'muscle', (v) => whole(v, 'muscle', 0, 1000)), ...maybe(b, 'stay', (v) => whole(v, 'stay', 1, SIZE)),
 });
 const extras = (more) => { const { w, d, storeys, ripe, tag } = more, out = { ...maybe({ w }, 'w', (v) => whole(v, 'w', M, 60 * M)), ...maybe({ d }, 'd', (v) => whole(v, 'd', 100, 60 * M)), ...maybe({ storeys }, 'storeys', (v) => whole(v, 'storeys', 1, 12)), ...maybe({ ripe }, 'ripe', (v) => whole(v, 'ripe', 0, 1000)), ...maybe({ tag }, 'tag', name) }; if ((w === undefined) !== (d === undefined)) bad('w', w); return out; };
@@ -113,7 +116,7 @@ const READ = {
     ...maybe(t, 'threshold', (v) => whole(v, 'threshold', 0, 10_000_000)), ...maybe(t, 'stock', (v) => list(v, 'stock', 3).map((n) => whole(n, 'stock', 0, 1_000_000))),
     ...maybe(t, 'buildings', (v) => list(v, 'buildings', LIMITS.buildings).map((b) => {
       const [type, x, z, rot = 0, more] = list(b, 'building', 5), half = (n) => (whole(typeof n === 'number' ? n * 2 : n, 'building', -400, 400) / 2);
-      return [one(type, 'building', Object.keys(BUILDINGS).filter((k) => k !== 'centre')), half(x), half(z), turn(rot), ...(more ? [extras(more)] : [])];
+      return [one(currentPlan(type), 'building', Object.keys(BUILDINGS).filter((k) => k !== 'centre')), half(x), half(z), turn(rot), ...(more ? [extras(more)] : [])];
     })),
     ...maybe(t, 'walls', (v) => list(v, 'walls', LIMITS.walls).map(wall)), ...maybe(t, 'armies', (v) => list(v, 'armies', LIMITS.armies).map(army)), ...maybe(t, 'folk', (v) => list(v, 'folk', LIMITS.folk).map(person)),
     ...(t.god >= 0 ? maybe(t, 'beast', beast) : {}),

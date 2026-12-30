@@ -1,5 +1,6 @@
 // Save and load the complete state: after loading, the simulation continues as if it had never been saved.
 
+import { currentItem } from './gods.js';
 import { shaped } from './shape.js';
 import { Sim } from './sim.js';
 import { Rng } from './rng.js';
@@ -58,6 +59,32 @@ export function loadGame(input) {
   while (data.version < SAVE_VERSION) data = { ...MIGRATIONS[data.version](data), version: data.version + 1 };
   checkFrame(data);
   const s = data.state;
+  // Same v1 wire format. Keep purchases, the hand, repeat and pending actions. A past impact
+  // has already happened, while a falling orb still gets to land (including the old vertical pour).
+  for (const g of s.gods) {
+    if (g.unlocked) g.unlocked = g.unlocked.map(currentItem);
+    if (g.hand?.miracle) g.hand.miracle = currentItem(g.hand.miracle);
+  }
+  const last = s.sys.miracles?.last ?? {};
+  for (const id of Object.keys(last)) last[id] = currentItem(last[id]);
+  function update(cmd) {
+    if (cmd?.miracle) cmd.miracle = currentItem(cmd.miracle);
+    if (cmd?.item) cmd.item = currentItem(cmd.item);
+  }
+  for (const cmd of s.queue) update(cmd);
+  for (const mind of Object.values(s.sys.rival?.gods ?? {})) {
+    let falling = false;
+    for (const step of mind.hand?.q ?? []) {
+      if (step.do?.type === 'prepare') falling = currentItem(step.do.miracle) !== step.do.miracle;
+      update(step.do);
+      if (step.cast && falling) step.throwOnly = true;
+    }
+  }
+  for (const e of s.entities) if (e.kind === 'miracle' && currentItem(e.type) !== e.type) {
+    e.type = currentItem(e.type);
+    if (e.air) e.mode = 'throw';
+    else e.until = data.tick;
+  }
   /** @type {Sim} */
   const sim = Object.create(Sim.prototype);
   Object.assign(sim, { land: data.land, seed: data.seed, tick: data.tick, options: s.options, nextId: s.nextId, gods: s.gods, sys: s.sys, queue: s.queue });

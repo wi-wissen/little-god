@@ -153,22 +153,22 @@ export const RIVAL = {
  */
 export const MINDS = {
   splendid: {
-    shop: ['temple', 'well', 'cottage', 'nursery', 'armoury', 'meadow', 'university', 'potteryMarket', 'plantMarket', 'heal', 'baths', 'manor', 'granary', 'archery', 'shield', 'amphitheatre', 'nameWell', 'column', 'siegeworks'],
+    shop: ['temple', 'well', 'cottage', 'nursery', 'armoury', 'meadow', 'university', 'potteryMarket', 'plantMarket', 'heal', 'baths', 'manor', 'granary', 'archery', 'shield', 'amphitheatre', 'nameWell', 'column', 'siegeworks', 'siren', 'worldtree'],
     impress: 1000, builders: 430, pray: 120, breed: 120, trees: 1, army: [260, 260], guards: [0, 200], easy: { army: [0, 260], builders: 258, late: 18 * MINUTE, rush: 2000 }, late: 32 * MINUTE, rush: 2800, bold: 1500,
-    want: { altar: 2, temple: 5, university: 2, nursery: 2, well: 6, meadow: 9, baths: 3, amphitheatre: 3, granary: 1, storehouse: 1, pen: 2, armoury: 1, archery: 1, siegeworks: 1, nameWell: 5, column: 12, potteryMarket: 3, plantMarket: 3 },
+    want: { altar: 2, temple: 5, university: 2, nursery: 2, well: 6, meadow: 9, baths: 3, amphitheatre: 3, granary: 1, storehouse: 1, pen: 2, armoury: 1, archery: 1, siegeworks: 1, nameWell: 5, column: 12, potteryMarket: 3, plantMarket: 3, siren: 1, worldtree: 1 },
     early: ['temple'], avoid: [], role: 'entertain', strikes: [],
   },
   warlike: {
-    shop: ['armoury', 'archery', 'temple', 'siegeworks', 'well', 'heal', 'smelter', 'tavern', 'pillory', 'strongWall', 'potteryMarket', 'fire', 'nursery', 'granary', 'cottage', 'baths'],
+    shop: ['armoury', 'archery', 'temple', 'siegeworks', 'well', 'heal', 'smelter', 'tavern', 'pillory', 'strongWall', 'potteryMarket', 'fire', 'nursery', 'granary', 'cottage', 'baths', 'earthquake', 'hailstorm'],
     impress: 1000, builders: 400, pray: 60, breed: 240, trees: 0, army: [700, 650], guards: [500, 600], easy: { builders: 240 }, late: 20 * MINUTE,
-    want: { altar: 2, temple: 2, armoury: 2, archery: 1, siegeworks: 1, smelter: 1, well: 3, tavern: 1, pillory: 2, pen: 2, storehouse: 1, nursery: 1, granary: 1, baths: 1, potteryMarket: 3 },
+    want: { altar: 2, temple: 2, armoury: 2, archery: 1, siegeworks: 1, smelter: 1, well: 3, tavern: 1, pillory: 2, pen: 2, storehouse: 1, nursery: 1, granary: 1, baths: 1, potteryMarket: 3, earthquake: 1, hailstorm: 1 },
     early: ['armoury'], avoid: ['meadow'], role: 'fight', strikes: ['fire'], walls: 1, rush: 870, villages: 372, bold: 600,
   },
   cunning: {
-    shop: ['fire', 'temple', 'well', 'pillory', 'potteryMarket', 'university', 'column', 'tavern', 'nursery', 'cave', 'cottage', 'armoury', 'lightning', 'archery', 'heal', 'meteor', 'siegeworks', 'plantMarket', 'baths'],
+    shop: ['fire', 'temple', 'well', 'pillory', 'potteryMarket', 'university', 'column', 'tavern', 'nursery', 'cave', 'cottage', 'armoury', 'lightning', 'archery', 'heal', 'overgrowth', 'siegeworks', 'plantMarket', 'baths', 'hailstorm', 'siren'],
     impress: 1000, builders: 375, pray: 170, breed: 130, trees: 0, army: [0, 300], guards: [150, 300], beside: [320, 240, 0, 0], waits: [43 * MINUTE, 46 * MINUTE, 30 * MINUTE, 38 * MINUTE], easy: { builders: 180 }, late: 26 * MINUTE,
-    want: { altar: 3, temple: 3, well: 4, tavern: 2, pillory: 2, cave: 1, armoury: 1, archery: 1, siegeworks: 1, nursery: 1, pen: 2, storehouse: 1, baths: 2, potteryMarket: 4, plantMarket: 3, university: 2, column: 8 },
-    early: [], avoid: ['meadow'], role: 'fight', strikes: ['meteor', 'lightning', 'fire'], rocks: 1, sacrifice: 1, prowl: 1,
+    want: { altar: 3, temple: 3, well: 4, tavern: 2, pillory: 2, cave: 1, armoury: 1, archery: 1, siegeworks: 1, nursery: 1, pen: 2, storehouse: 1, baths: 2, potteryMarket: 4, plantMarket: 3, university: 2, column: 8, hailstorm: 1, siren: 1 },
+    early: [], avoid: ['meadow'], role: 'fight', strikes: ['overgrowth', 'lightning', 'fire'], rocks: 1, sacrifice: 1, prowl: 1,
   },
 };
 

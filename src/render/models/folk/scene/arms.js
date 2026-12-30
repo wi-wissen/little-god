@@ -9,7 +9,7 @@ const { cos, PI, sin } = Math;
 /** Half as thick as the strap of a shield, metres */
 const STRAP = 0.008, /** and how far the bar in the fist is behind the shield: sleeve and bracer lie between */ HOLD = 0.09;
 /** Stuff: colour good, colour evil (black and silver as near/cold.js, no night blue), how metallic (0 wood, 0.5 polished leather, 1 metal) */
-const STUFF = { leather: ['#5a3522', '#171619', 0.5], wood: ['#7d5232', '#1f1a1a', 0.2], backing: ['#96653d', '#382d2a', -0.2], steel: ['#b9bcc2', '#9a9eab', 1], gold: ['#c08a3a', '#8d8f98', 1], dark: ['#3d2a1f', '#111013', 0.5], bronze: ['#6f4a28', '#1d1c1f', 0.8], cord: ['#e6dcc0', '#b9bac2', 0], feather: ['#e4d9c2', '#5c5b60', 0], red: ['#6d1f2a', '#201f22', 0.4], green: ['#5b6331', '#2f2e31', 0.2], clay: ['#a8532c', '#272629', 0], teal: ['#3f7f86', '#414044', 0], cream: ['#ddc9a0', '#8d8f98', 0], moss: ['#857d3c', '#9a9eab', 0.3], plank: ['#5f422e', '#241e1c', 0.2], iron: ['#6d6f75', '#8a8d98', 0.9] };
+const STUFF = { indigo: ['#23346b', '#5b1021', 0.3], leather: ['#5a3522', '#171619', 0.5], wood: ['#7d5232', '#1f1a1a', 0.2], backing: ['#96653d', '#382d2a', -0.2], steel: ['#b9bcc2', '#9a9eab', 1], gold: ['#c08a3a', '#8d8f98', 1], dark: ['#3d2a1f', '#111013', 0.5], bronze: ['#6f4a28', '#1d1c1f', 0.8], cord: ['#e6dcc0', '#b9bac2', 0], feather: ['#e4d9c2', '#5c5b60', 0], red: ['#6d1f2a', '#201f22', 0.4], green: ['#5b6331', '#2f2e31', 0.2], clay: ['#a8532c', '#272629', 0], teal: ['#3f7f86', '#414044', 0], cream: ['#ddc9a0', '#8d8f98', 0], moss: ['#857d3c', '#9a9eab', 0.3], plank: ['#5f422e', '#241e1c', 0.2], iron: ['#6d6f75', '#8a8d98', 0.9] };
 
 /** Geometry in one stuff, ready to be merged. */
 function made(geo, stuff) {
@@ -26,7 +26,7 @@ function ribbon(line, n, wide, z, high = 0.0025) { const p = [], P = (i) => { co
 /** Flat piece on the face of the shield. points: outline against the clock, [x, y] */
 function patch(points, z, lift = 0.001) { const g = new T.ShapeGeometry(new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, z(Math.hypot(p.getX(i), p.getY(i))) + lift); g.computeVertexNormals(); return g; }
 
-/** Emblems of the shields: own signs of the four peoples. (r: radius, z(q): height of the face at a distance q, far: few triangles) → parts */
+/** Emblems of the shields: own signs of the peoples. (r: radius, z(q): height of the face at a distance q, far: few triangles) → parts */
 export const EMBLEMS = {
   // a rising star between two branches
   lindra: (r, z, far) => { const l = [], step = far ? 2 : 1; for (let i = 0; i < 12; i += step) l.push(made(at(leaf(cos(i * PI / 6) * r * 0.24, sin(i * PI / 6) * r * 0.24, i * PI / 6, r * (i % 2 ? 0.2 : 0.34), r * (i % 2 ? 0.035 : 0.055), 0.008), 0, 0, z(r * 0.32)), 'gold')); for (const s of [1, -1]) { if (!far) l.push(made(at(new T.TorusGeometry(r * 0.72, 0.0024, 3, 14, 2.2).rotateZ(-PI / 2 + (s > 0 ? 0.25 : -2.45)), 0, 0, z(r * 0.72)), 'gold')); for (let i = 0; i < 9; i += step) { const a = -PI / 2 + s * (0.3 + i * 0.26); for (const e of [0.5, -0.5]) l.push(made(at(leaf(cos(a) * r * 0.72, sin(a) * r * 0.72, a + s * (PI / 2 - e * 1.5), r * 0.19, r * 0.042, 0.006), 0, 0, z(r * 0.62)), 'gold')); } } return l; },
@@ -43,15 +43,39 @@ export const EMBLEMS = {
     l.push(made(ribbon((t) => [r * (-0.22 + 1.02 * t), r * (0.74 - 0.52 * t + 0.09 * sin(t * 6)), 0.0015], far ? 4 : 14, (t) => r * (0.012 + 0.016 * t), z), 'gold'));
     for (const [x, y, q] of [[0.0, 0.68, 0.15], [0.24, 0.42, 0.13], [0.34, 0.70, 0.13], [0.56, 0.42, 0.17], [0.76, 0.12, 0.12]]) { const m = far ? 10 : 25; l.push(made(skin(Array.from({ length: m }, (_, i) => { const a = i / m * 2 * PI, w = far ? (i % 2 ? 0.55 : 1) : 0.45 + 0.55 * Math.abs(sin(a * 2.5)) ** 0.6; return [x + cos(a + x * 5) * q * w, y + sin(a + x * 5) * q * w]; }), 0.0035, far ? 0 : 1), 'cream')); if (!far) l.push(made(at(new T.SphereGeometry(q * r * 0.22, 6, 3), x * r, y * r, z(Math.hypot(x, y) * r) + 0.004), 'gold')); } return l;
   },
+  // Kambara: two open hands holding the sun. The central boss is the sun itself.
+  kambara: (r, z, far) => {
+    const pieces = [];
+    for (const sign of [-1, 1]) {
+      pieces.push(made(ribbon((t) => {
+        const a = PI * (0.95 - 0.86 * t), q = r * 0.415;
+        return [sign * (r * 0.414 + q * cos(a)), r * -0.57 + q * sin(a) * 0.91, 0.003];
+      }, far ? 6 : 22, (t) => r * (0.018 + 0.056 * sin(PI * t)), z), 'gold'));
+      if (!far) pieces.push(made(ribbon((t) => {
+        const a = PI * (0.91 - 0.82 * t), q = r * 0.304;
+        return [sign * (r * 0.414 + q * cos(a)), r * -0.57 + q * sin(a) * 0.91, 0.002];
+      }, 12, r * 0.014, z), 'cream'));
+    }
+    const rays = far ? 6 : 10;
+    for (let i = 0; i <= rays; i++) {
+      const a = PI * i / rays, d = (i % 2 ? 0.76 : 0.54) * r;
+      const ray = leaf(cos(a) * r * 0.24, sin(a) * r * 0.24, a, d - r * 0.24, r * 0.071, 0.005);
+      const p = ray.attributes.position;
+      for (let j = 0; j < p.count; j++) p.setZ(j, p.getZ(j) + z(Math.hypot(p.getX(j), p.getY(j))) + 0.002);
+      ray.computeVertexNormals(); pieces.push(made(ray, 'gold'));
+    }
+    pieces.push(made(patch([[0, -0.78], [0.063, -0.64], [0, -0.50], [-0.063, -0.64]].map(([x, y]) => [x * r, y * r]), z, 0.003), 'gold'));
+    return pieces;
+  },
   // steps of small woven squares, rising to the right
   ash: (r, z, far) => { const l = [], n = far ? 8 : 12, s = 1.8 * r / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = -0.9 * r + i * s, y = -0.9 * r + j * s, d = (far ? i - j : Math.floor(i / 2) - Math.floor(j / 2)), e = Math.abs(d); if ([[0, 0], [s, 0], [s, s], [0, s]].some(([a, b]) => Math.hypot(x + a, y + b) > r * 0.96)) continue; const k = e < 1 ? 'teal' : e < 2 ? 'cream' : null, g = 0.06 * s; if (k || !far) l.push(made(patch([[x + g, y + g], [x + s - g, y + g], [x + s - g, y + s - g], [x + g, y + s - g]], z, 0.0014), k ?? 'clay')); } return l; },
 };
-const FACE = { lindra: ['bronze', 'gold'], fjell: ['plank', 'iron'], seidin: ['red', 'gold'], ash: ['clay', 'cream'] };
+const FACE = { kambara: ['indigo', 'gold'], lindra: ['bronze', 'gold'], fjell: ['plank', 'iron'], seidin: ['red', 'gold'], ash: ['clay', 'cream'] };
 
 /** @type {Record<string, (people?: string, far?: boolean) => T.BufferGeometry[]>} */
 export const ARMS = {
-  sword: (_, far) => [made(at(new T.CylinderGeometry(0.0135, 0.0145, 0.105, far ? 6 : 10), 0, 0, 0), 'leather'), ...(far ? [] : [-0.03, 0, 0.03]).map((y) => made(at(new T.TorusGeometry(0.0145, 0.002, 3, 8).rotateX(PI / 2), 0, y, 0), 'dark')), made(at(new T.SphereGeometry(0.023, far ? 6 : 9, far ? 4 : 6).scale(0.8, 0.8, 1), 0, -0.068, 0), 'gold'),
-    made(at(flat([[-0.075, 0.012], [-0.05, 0], [0.05, 0], [0.075, 0.012], [0.07, 0.024], [0.045, 0.015], [-0.045, 0.015], [-0.07, 0.024]], 0.012, 0.004).rotateY(PI / 2), 0, 0.055, 0), 'gold'), made(blade([[0.068, 0.025], [0.2, 0.0225], [0.4, 0.024], [0.52, 0.0225], [0.6, 0.0135], [0.65, 0.0005]], 0.0052), 'steel')],
+  sword: (people, far) => [made(at(new T.CylinderGeometry(0.0135, 0.0145, 0.105, far ? 6 : 10), 0, 0, 0), 'leather'), ...(far ? [] : [-0.03, 0, 0.03]).map((y) => made(at(new T.TorusGeometry(0.0145, 0.002, 3, 8).rotateX(PI / 2), 0, y, 0), 'dark')), made(at(new T.SphereGeometry(0.023, far ? 6 : 9, far ? 4 : 6).scale(0.8, 0.8, 1), 0, -0.068, 0), 'gold'),
+    made(at(flat([[-0.075, 0.012], [-0.05, 0], [0.05, 0], [0.075, 0.012], [0.07, 0.024], [0.045, 0.015], [-0.045, 0.015], [-0.07, 0.024]], 0.012, 0.004).rotateY(PI / 2), 0, 0.055, 0), 'gold'), made(blade(people === 'kambara' ? [[0.068, 0.026], [0.23, 0.019], [0.49, 0.026], [0.56, 0.023], [0.65, 0.0005]] : [[0.068, 0.025], [0.2, 0.0225], [0.4, 0.024], [0.52, 0.0225], [0.6, 0.0135], [0.65, 0.0005]], 0.0052), 'steel')],
   sheath: (_, far) => [made(at(new T.CylinderGeometry(0.031, 0.026, 0.56, far ? 7 : 14).scale(0.5, 1, 1), 0, -0.28, 0), 'leather'), made(at(new T.CylinderGeometry(0.034, 0.033, 0.035, far ? 7 : 14).scale(0.55, 1, 1), 0, -0.012, 0), 'gold'), made(at(new T.TorusGeometry(0.031, 0.004, far ? 3 : 5, far ? 8 : 16).rotateX(PI / 2).scale(0.55, 1, 1), 0, -0.17, 0), 'gold'), made(at(flat([[-0.031, 0.05], [0.031, 0.05], [0.034, 0], [0, -0.055], [-0.034, 0]], 0.026, 0.004).rotateY(PI / 2), 0, -0.55, 0), 'gold')],
   hilt: (_, far) => ARMS.sword(_, far).slice(0, -1).map((g) => at(g.rotateX(PI), 0, 0.075, 0)),
   shield: (people, far) => {
@@ -90,7 +114,11 @@ export const ARMS = {
       made(at(new T.CylinderGeometry(STRAP, STRAP, 0.13, far ? 4 : 8).rotateZ(PI / 2), 0, -0.1, -HOLD), 'leather'),
       ...[-0.062, 0.062].map((x) => made(at(new T.CylinderGeometry(0.006, 0.006, HOLD + 0.037, 5).rotateX(PI / 2), x, -0.1, (0.037 - HOLD) / 2), 'dark'))];
   },
-  bow: (_, far) => { const n = far ? 14 : 44, e = far ? 4 : 8, c = new T.CatmullRomCurve3([[0.15, -0.63], [0.145, -0.58], [0.09, -0.47], [0.02, -0.26], [0.012, -0.12], [0, 0], [0.012, 0.12], [0.02, 0.26], [0.09, 0.47], [0.145, 0.58], [0.15, 0.63]].map(([x, y]) => V(x, y, 0))), g = new T.TubeGeometry(c, n, 0.0125, e), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.floor(i / (e + 1)) / n, m = c.getPoint(k), w = 0.5 + 0.5 * sin(PI * k); p.setXYZ(i, m.x + (p.getX(i) - m.x) * w, m.y + (p.getY(i) - m.y) * w, m.z + (p.getZ(i) - m.z) * w * 1.3); } g.computeVertexNormals(); return [made(g, 'wood'), made(new T.CylinderGeometry(0.0165, 0.0165, 0.11, 12), 'dark'), ...[1, -1].flatMap((s) => [made(at(new T.CylinderGeometry(0.0145, 0.0145, 0.02, 10), 0.0125, s * 0.13, 0), 'gold'), made(at(new T.SphereGeometry(0.0125, 8, 6), 0.15, s * 0.63, 0), 'gold')])]; },
+  bow: (people, far) => { const wrapped = people === 'kambara', n = far ? 14 : 44, e = far ? 4 : 8, c = new T.CatmullRomCurve3([[0.15, -0.63], [0.145, -0.58], [0.09, -0.47], [0.02, -0.26], [0.012, -0.12], [0, 0], [0.012, 0.12], [0.02, 0.26], [0.09, 0.47], [0.145, 0.58], [0.15, 0.63]].map(([x, y]) => V(x + (wrapped && Math.abs(y) === 0.47 ? 0.038 : 0), y, 0))), g = new T.TubeGeometry(c, n, 0.0125, e), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.floor(i / (e + 1)) / n, m = c.getPoint(k), w = 0.5 + 0.5 * sin(PI * k); p.setXYZ(i, m.x + (p.getX(i) - m.x) * w, m.y + (p.getY(i) - m.y) * w, m.z + (p.getZ(i) - m.z) * w * 1.3); } g.computeVertexNormals(); const bands = [];
+    if (wrapped) for (const sign of [-1, 1]) {
+      for (const y of far ? [0.18] : [0.17, 0.20, 0.23]) bands.push(made(at(new T.CylinderGeometry(0.014, 0.014, 0.015, far ? 4 : 7).rotateZ(-sign * 0.06), 0.012 + (y - 0.12) * 0.06, sign * y, 0), y === 0.2 ? 'gold' : 'indigo'));
+    }
+    return [made(g, 'wood'), ...bands, made(new T.CylinderGeometry(0.0165, 0.0165, 0.11, 12), wrapped ? 'indigo' : 'dark'), ...[1, -1].flatMap((s) => [made(at(new T.CylinderGeometry(0.0145, 0.0145, 0.02, 10), 0.0125, s * 0.13, 0), 'gold'), made(at(new T.SphereGeometry(0.0125, 8, 6), 0.15, s * 0.63, 0), 'gold')])]; },
   string: () => [made(new T.CylinderGeometry(0.0022, 0.0022, 1, 5), 'cord')],
   quiver: (_, far) => [made(new T.CylinderGeometry(0.058, 0.044, 0.46, far ? 9 : 18, 1, true), 'leather'), made(at(new T.CylinderGeometry(0.044, 0.03, 0.03, far ? 9 : 18), 0, -0.24, 0), 'gold'), made(new T.CylinderGeometry(0.05, 0.05, 0.004, 14).translate(0, 0.17, 0), 'dark'), ...[0.23, 0.05, -0.2].map((y) => made(at(new T.TorusGeometry(0.046 + (y + 0.23) * 0.028, 0.005, far ? 3 : 5, far ? 9 : 20).rotateX(PI / 2), 0, y, 0), 'gold')),
     ...Array.from({ length: far ? 5 : 8 }, (_, i) => { const a = i * 2.4, q = 0.008 + 0.0045 * i, x = cos(a) * q, z = sin(a) * q, h = 0.32 + 0.02 * (i % 3); return [made(at(new T.CylinderGeometry(0.0038, 0.0038, 0.26, 5), x, h - 0.12, z), 'wood'), ...[0, 1.05, 2.1].map((r) => made(at(new T.BoxGeometry(0.036, 0.085, 0.0014).rotateY(r + i), x, h - 0.035, z), 'feather'))]; }).flat()],
@@ -130,7 +158,7 @@ function joined(list) { const g = new T.BufferGeometry(); for (const k of Object
 
 const cache = new Map();
 /** @param {string} kind one of ARMS @param {string} [people] @param {boolean} [far] with few triangles */
-export function armGeometry(kind, people = 'lindra', far = false) { const key = `${kind}-${kind === 'shield' ? people : ''}-${far}`; if (!cache.has(key)) cache.set(key, joined(ARMS[kind](people, far))); return cache.get(key).clone(); }
+export function armGeometry(kind, people = 'lindra', far = false) { const key = `${kind}-${kind === 'shield' || people === 'kambara' && ['sword', 'bow'].includes(kind) ? people : ''}-${far}`; if (!cache.has(key)) cache.set(key, joined(ARMS[kind](people, far))); return cache.get(key).clone(); }
 
 /**
  * Hangs the weapons on the bones and says what the hands do with them.

@@ -3,7 +3,7 @@ export default {
   'menu.together': 'Play together', 'menu.code': 'Enter a code', 'menu.rejoin': 'Back to your game', 'menu.together.none': 'The link leads to a game with others, but this edition of the game is made for one player. Enjoy it!',
   'net.title': 'Play together', 'net.leave': 'Leave',
   'net.who': '{people} in {colour}', 'net.who.none': 'Somebody', 'net.you': 'you', 'net.you.start': 'You',
-  'net.people': 'People', 'net.people.lindra': 'Lindra', 'net.people.fjell': 'Fjell', 'net.people.seidin': 'Seidin', 'net.people.ash': 'Ash',
+  'net.people': 'People', 'net.people.lindra': 'Lindra', 'net.people.fjell': 'Fjell', 'net.people.seidin': 'Seidin', 'net.people.kambara': 'Kambari', 'net.people.ash': 'Ash',
   'net.colour': 'Colour', 'net.colour.0': 'gold', 'net.colour.1': 'blue', 'net.colour.2': 'red', 'net.colour.3': 'green', 'net.colour.4': 'violet', 'net.colour.5': 'white',
   'net.team': 'Side', 'net.team.0': 'On my own', 'net.team.1': 'Sun', 'net.team.2': 'Moon', 'net.team.text': 'Those who pick the same sign play together.',
   'net.team.short.0': 'alone', 'net.team.short.1': 'Sun', 'net.team.short.2': 'Moon', 'net.creature': 'Creature',

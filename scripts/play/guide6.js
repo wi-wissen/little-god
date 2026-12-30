@@ -14,8 +14,8 @@ export const FROM6 = {
   evil: { land: 'blossom', tribute: 907000, unlocked: ['potteryMarket', 'nursery', 'university', 'armoury', 'baths'], alignment: -500, flags: { vassal: 1, diverted: 1 }, creature: ALONG.evil[6] },
 };
 const PLAN = {
-  good: { pray: 4, bread: 32, sites: 3, shop: ['lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], plan: ['potteryMarket', 'nursery', 'baths', 'pen', 'altar', 'plantMarket', 'university'], then: ['pen', 'potteryMarket', 'baths', 'altar', 'plantMarket', 'university', 'retirement'] },
-  evil: { late: true, pray: 4, bread: 32, shop: ['lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], plan: ['potteryMarket', 'nursery', 'altar', 'baths', 'pen', 'university', 'altar'], then: ['pen', 'potteryMarket', 'altar', 'baths', 'university'] },
+  good: { pray: 4, bread: 32, sites: 3, shop: ['lightning', 'overgrowth', 'creature.fight.1', 'creature.lightning', 'creature.heal'], plan: ['potteryMarket', 'nursery', 'baths', 'pen', 'altar', 'plantMarket', 'university'], then: ['pen', 'potteryMarket', 'baths', 'altar', 'plantMarket', 'university', 'retirement'] },
+  evil: { late: true, pray: 4, bread: 32, shop: ['lightning', 'overgrowth', 'creature.fight.1', 'creature.lightning', 'creature.heal'], plan: ['potteryMarket', 'nursery', 'altar', 'baths', 'pen', 'university', 'altar'], then: ['pen', 'potteryMarket', 'altar', 'baths', 'university'] },
 };
 
 function quests(t) {
@@ -51,8 +51,8 @@ export function playGuide6(x = {}) {
     if (b && !b.site && !t.stands) { t.stands = true; t.mark('it stands'); }
     // First hands for the building, then hands for the altar
     if ((b && !b.site) || (evil && p.minute > 26)) w.pray = o.pious ?? (b && !b.site ? 16 : 12);
-    // The minute between the horn and the landing: what is missing for a meteor lies down on the altar
-    if (evil && o.give !== 0 && p.sim.tick - t.alarm < 700 && p.minute > 30) for (let i = 0; i < 3 && p.sim.gods[0].mana < 7500 && p.numbers().total > 40 && p.buildings('altar').some((q) => !q.site) && !p.over; i++) {
+    // The minute between the horn and the landing: what is missing for a lightning bolt lies down on the altar
+    if (evil && o.give !== 0 && p.sim.tick - t.alarm < 700 && p.minute > 30) for (let i = 0; i < 3 && p.sim.gods[0].mana < 5000 && p.numbers().total > 40 && p.buildings('altar').some((q) => !q.site) && !p.over; i++) {
       const q = p.idle().sort((x, y) => p.age(y) - p.age(x))[0] ?? w.working('builder').find((e) => !e.door), a = p.buildings('altar').find((e) => !e.site);
       if (!q || !p.carry(q, a.x, a.z)) break;
       t.mark(`sacrifice, mana ${p.sim.gods[0].mana}`);

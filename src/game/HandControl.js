@@ -237,7 +237,7 @@ export class HandControl {
   }
 
   /** Could the thing under the pointer be lifted? */
-  liftable(e = this.entity?.entity) { return !!e && HAND.grabs.includes(e.kind) && (e.heldBy === undefined || !!this.ahead?.things.has(e.id)) && !this.loaded; }
+  liftable(e = this.entity?.entity) { return !!e && !e.vines && HAND.grabs.includes(e.kind) && (e.heldBy === undefined || !!this.ahead?.things.has(e.id)) && !this.loaded; }
 
   /**
    * The primary pointer goes down (after point()). What does it mean?
@@ -421,6 +421,10 @@ export class HandControl {
     if (this.loaded && this.ground && !this.scoopable(e ?? null)) { this.begin('drag'); this.end(ev, t); return false; }
     this.pointer.down = false;
     this.pointer.idle = 0;
+    if (e?.vines && !this.loaded && !this.engine.sim.check({ type: 'cutVines', target: e.id, god: this.engine.god })) {
+      this.engine.command('cutVines', { target: e.id });
+      return false;
+    }
     this.engine.select(e?.id ?? 0);
     return true;
   }

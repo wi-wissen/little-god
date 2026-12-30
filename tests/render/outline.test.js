@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from '../../src/sim/data/buildings.js';
-import { TYPES } from '../../src/render/models/buildings/index.js';
+import { TYPES, PEOPLES } from '../../src/render/models/buildings/index.js';
 import { nameOf } from '../../src/render/modelSource.js';
 import { FAR, doorAt, outline, pack, unpack } from '../../src/render/town/outline.js';
 import { OUTLINES } from '../../src/render/town/outlines.data.js';
@@ -8,7 +8,7 @@ import { STONE, pavedOf, pavingAt, stoneAt, toByte } from '../../src/render/town
 import { wallAt } from '../../src/render/nature/sward.js';
 import { outlineOf } from '../../scripts/ground/outlines.mjs';
 
-const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'], line = (type, people = 'lindra') => /** @type {NonNullable<ReturnType<typeof outline>>} */ (outline(type, people));
+const line = (type, people = 'lindra') => /** @type {NonNullable<ReturnType<typeof outline>>} */ (outline(type, people));
 
 describe('outlines of the buildings', () => {
   it('every kind with a model has one, for every people, and it fits the footprint', () => {
@@ -16,7 +16,10 @@ describe('outlines of the buildings', () => {
   });
   // Whoever changes a model runs scripts/ground/outlines.mjs again
   it('they are those of the models', () => {
-    for (const type of ['centre', 'villa', 'granary', 'highrise']) expect(OUTLINES[type][0], type).toBe(pack(outlineOf(type, 'lindra')));
+    for (const type of ['centre', 'villa', 'granary', 'highrise', 'siren']) for (const people of ['lindra', 'kambara']) {
+      const list = OUTLINES[type], value = list[PEOPLES.indexOf(people)];
+      expect(typeof value === 'number' ? list[value] : value, `${type} ${people}`).toBe(pack(outlineOf(type, people)));
+    }
   }, 60_000);
   it('packs and unpacks', () => { const o = { n: 3, cells: Uint8Array.from([1, 1, 0, 0, 1, 0, 0, 0, 1]) }; expect([...unpack(pack(o)).cells]).toEqual([...o.cells]); });
   it('knows how far the wall is: a round square has no corners', () => {

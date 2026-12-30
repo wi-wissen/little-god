@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Batch, END, PLACE, fxMaterial } from './shared.js';
 
 /** Kinds of puffs */
-export const SMOKE = 0, CLOUD = 1, GLOW = 2, STEAM = 3;
+export const SMOKE = 0, CLOUD = 1, GLOW = 2, STEAM = 3, THUNDERHEAD = 4, SLEET = 5;
 
 const varyings = 'varying vec2 vUv2;\nvarying vec4 vState;\nvarying vec4 vTint;\nvarying float vAge;'; // seed, strength, evil, kind
 const vertex = `
@@ -22,7 +22,13 @@ void main() {
   vec3 wp = iPlace.xyz;
   vec2 s = vec2( iPlace.w );
   float evil = iState.z, k = iState.x * 6.2831;
-  if ( iState.w < 0.5 || iState.w > 2.5 ) {
+  if ( iState.w > 4.5 ) {
+    // The rain shaft stays vertical even as the camera tilts down.
+    up = vec3( 0.0, 1.0, 0.0 );
+    s.y = iTint.w;
+  } else if ( iState.w > 3.5 ) {
+    s *= vec2( 1.22, 0.84 );
+  } else if ( iState.w < 0.5 || iState.w > 2.5 ) {
     // Smoke rises, spreads and leans with the wind; good smoke rolls, evil smoke stands like a pillar
     float t = fract( uTime * mix( 0.15, 0.11, evil ) + iState.x );
     vAge = t;
@@ -42,7 +48,24 @@ void main() {
   float r = length( vUv2 ), evil = vState.z;
   vec3 col = vTint.rgb;
   float a, glow = 0.0;
-  if ( vState.w > 1.5 && vState.w < 2.5 ) {
+  if ( vState.w > 4.5 ) {
+    vec2 p = vec2( vUv2.x + vUv2.y * .21, vUv2.y );
+    float curtain = texture2D( uNoise, p * vec2( .72, .07 ) + vState.x + vec2( 0., uTime * .075 ) ).r;
+    float rain = texture2D( uNoise, p * vec2( 5.2, .15 ) + vec2( vState.x, uTime * .2 ) ).r;
+    a = vState.y * sinks( 1., .50, abs( vUv2.x ) ) * sinks( 1., .63, abs( p.y ) ) * (.12 + curtain * .45 + smoothstep(.60,.78,rain) * .32);
+    col *= mix( .35, 1., uDay ) * (.45 + rain);
+  } else if ( vState.w > 3.5 ) {
+    // Roll the lit tops over a low, dark cloud base. Erode the silhouette at two scales.
+    vec2 uv = vUv2 * .18 + vState.x * vec2( 3.7, 5.3 ) + vec2( .018, -.01 ) * uTime;
+    float n = texture2D( uNoise, uv ).r - .5;
+    float grain = texture2D( uNoise, uv * 3.8 - vec2(.02, .014) * uTime ).r - .5;
+    float edge = r + .62 * n + .24 * grain;
+    float light = smoothstep( -.54, .95, vUv2.y + .47 * n + .27 * grain );
+    float rim = smoothstep( .53, .88, edge ) * light;
+    a = sinks( .94, .61, edge ) * sinks( 1., .83, r ) * vState.y;
+    col *= .40 + light * 1.36 + rim * .77 + n * .65 + grain * .42;
+    col *= mix( vec3( .71, .8, .91 ), vec3( 1.13, 1.03, .94 ), light * (1. - evil) + .36 * evil );
+  } else if ( vState.w > 1.5 && vState.w < 2.5 ) {
     a = pow( max( 1.0 - r, 0.0 ), 2.2 ) * vState.y;
     // By day added light only bleaches
     a *= mix( 1.0, 0.45, uDay );

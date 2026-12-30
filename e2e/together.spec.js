@@ -19,7 +19,7 @@ test.beforeAll(async ({}, info) => {
   server = spawn(process.execPath, ['src/index.js'], { cwd: ROOMS, env: { ...process.env, PROOF: 'off', PORT: String(port) }, stdio: 'ignore' });
   rooms = `ws://127.0.0.1:${port}/ws`;
   // A cache of its own: the shared one is built anew whenever another checkout has other packages, and then pages get modules that no longer exist
-  vite = await createVite({ cacheDir: 'test-results/vite-together', optimizeDeps: { entries: ['e2e/together.page.js', 'index.html'] }, server: { port: await freePort(), host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' });
+  vite = await createVite({ cacheDir: 'test-results/vite-together', optimizeDeps: { entries: ['e2e/together.html'] }, server: { port: await freePort(), host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' });
   await vite.listen();
   base = vite.resolvedUrls.local[0];
 });
@@ -27,8 +27,7 @@ test.afterAll(async () => { server?.kill(); await vite?.close(); });
 
 const errorsOf = (page) => { const l = []; page.on('pageerror', (e) => l.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && /shader|THREE|\[net\]|fault/i.test(m.text())) l.push(m.text().slice(0, 300)); }); return l; };
 async function sit(page) {
-  await page.goto(`${base}?rooms=${encodeURIComponent(rooms)}`);
-  await page.evaluate(() => import(/* @vite-ignore */ '/e2e/together.page.js'));
+  await page.goto(`${base}e2e/together.html?rooms=${encodeURIComponent(rooms)}`);
   await page.waitForFunction(() => window.here);
 }
 const state = (page) => page.evaluate(() => ({ ...window.net.state, tick: window.net.sim?.tick ?? -1, god: window.net.state.god }));
@@ -43,18 +42,21 @@ test('two pages, one world', async ({ browser }, info) => {
   test.setTimeout(720_000);
   const context = () => browser.newContext({ viewport: { width: 640, height: 400 } });
   const a = await (await context()).newPage(), b = await (await context()).newPage(), errors = [errorsOf(a), errorsOf(b)];
-  await sit(a); await sit(b);
+  // Greet the server before loading a second page. On a slow machine that load can exceed the server's hello deadline.
+  await sit(a);
   await a.evaluate(() => window.net.open());
   await phase(a, 'lobby');
   const { room } = await state(a);
+  await sit(b);
   await b.evaluate((r) => window.net.join(r), room);
   await phase(b, 'lobby');
   await a.evaluate(() => window.net.setup({ size: 0, villages: 1 }));
   await a.waitForFunction(() => window.net.state.seats.filter((s) => s.kind === 'human').length === 2);
-  for (const p of [a, b]) await p.evaluate(() => { window.net.mine({ colour: window.net.state.seat }); window.net.prepared(true); });
+  for (const p of [a, b]) await p.evaluate(() => { window.net.mine({ colour: window.net.state.seat, people: window.net.state.seat ? 'fjell' : 'kambara' }); window.net.prepared(true); });
   await playing(a); await playing(b);
   const gods = [(await state(a)).god, (await state(b)).god];
   expect(new Set(gods).size).toBe(2);
+  for (const p of [a, b]) expect(await p.evaluate(() => window.game.sim.gods.map((g) => g.people))).toEqual(['kambara', 'fjell']);
 
   // Everybody begins at the own town
   for (const p of [a, b]) expect(await p.evaluate(async () => { const { townOf } = await import('/src/sim/town.js'), { game } = window, t = townOf(game.sim, game.god); return Math.hypot(game.rig.x - t.x / 1000, game.rig.z - t.z / 1000); })).toBeLessThan(5);
@@ -114,8 +116,9 @@ test('two pages, one world', async ({ browser }, info) => {
   await expect.poll(async () => (await state(a)).tick, { timeout: 30_000 }).toBeGreaterThan(still + 5);
 
   // One page loads anew and is back in the same world
+  // Reload the actual test page only once within the room's reconnect window.
   await b.reload();
-  await sit(b);
+  await b.waitForFunction(() => window.here);
   await b.evaluate((r) => window.net.join(r), room);
   await playing(b);
   expect((await state(b)).god).toBe(gods[1]);

@@ -1,16 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { CAST } from '../../src/render/near/cast.js';
-import { createHuman } from '../../src/render/models/folk/scene/human.js';
+import { createHuman, vary } from '../../src/render/models/folk/scene/human.js';
 import { unpack } from '../../src/render/models/folk/scene/pack.js';
 import { isTight } from '../../src/render/models/folk/scene/tight.js';
 import { VARIANTS } from '../../src/render/models/folk/scene/variants.js';
 
-const names = new Set(
-  Object.keys(CAST)
-    .filter((n) => !CAST[n][5]?.later)
-    .map((n) => VARIANTS[n]?.from ?? n),
-);
+const names = Object.keys(CAST).filter((n) => !CAST[n][5]?.later);
 function read(file) {
   const b = readFileSync(new URL('../../public/folk/' + file + '.bin', import.meta.url));
   expect(isTight(b)).toBe(true);
@@ -28,9 +24,10 @@ function eyelids(parts) {
   return moved.sort();
 }
 
-it.each([...names])('middle model %s keeps its rig, moving details and triangle budget', (name) => {
-  const near = read('human-' + name + '-1'),
-    mid = read('mid/human-' + name);
+it.each(names)('middle model %s keeps its rig, moving details and triangle budget', (name) => {
+  const variant = VARIANTS[name], source = variant?.from ?? name;
+  const near = read('human-' + source + '-1'),
+    mid = read('mid/human-' + source);
   expect(mid.extra).toEqual({ ...near.extra, lightweight: true });
   expect(Object.keys(mid)).toEqual(Object.keys(near));
   expect(eyelids(mid)).toEqual(eyelids(near));
@@ -47,7 +44,8 @@ it.each([...names])('middle model %s keeps its rig, moving details and triangle 
     for (const a of [...Object.values(g.attributes), ...Object.values(g.morphAttributes).flat()]) expect(a.count).toBe(n);
   }
 
-  const h = createHuman(mid);
+  // The headwear and weapons of a fitted variant count towards the same limit.
+  const h = createHuman(variant ? vary(mid, variant) : mid);
   try {
     for (const rank of h.arms ? [1, 4, 10] : [4]) {
       h.setRank(rank);

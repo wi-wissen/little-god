@@ -40,7 +40,7 @@ const PAGES = [
   } },
   { query: 'land=skirmish', size: [1200, 750], shots: { rivals: { go: async (p) => { await scene(p, { live: 60, dist: 200 }); await p.keyboard.press('j'); }, box: 'quest-list' } } },
   { query: '', size: [1200, 820], menu: true, shots: {
-    free: { go: async (p) => { await tap(p, 'free-play'); await wait(1500); } },
+    free: { go: async (p) => { await tap(p, 'free-play'); await p.locator('[data-test="free-people"]').selectOption('kambara'); await p.locator('[data-test="free-seed"]').fill('7'); await wait(1500); } },
     keys: { go: async (p) => { await p.keyboard.press('Escape'); await tap(p, 'settings'); await wait(800); } },
   } },
 ];

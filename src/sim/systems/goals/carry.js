@@ -1,6 +1,7 @@
 // What a god takes along into the next land (docs/SPIELREGELN.md, sections 11 and 12): tribute, what is unlocked,
 // alignment, the flags of the story (friend, vassal, petal …), the creature.
 
+import { currentPlan } from '../../saveVersion.js';
 import { idiv } from '../../fixed.js';
 import { heedOf } from './actions.js';
 import { view } from './world.js';
@@ -20,7 +21,7 @@ export function carryOver(sim, god = 0) {
 }
 
 /** Fields of a god that comes from another land. */
-export const godFrom = (from) => (from ? structuredClone({ tribute: from.tribute ?? 0, unlocked: from.unlocked ?? [], alignment: from.alignment ?? 0, flags: from.flags ?? {} }) : {});
+export const godFrom = (from) => (from ? structuredClone({ tribute: from.tribute ?? 0, unlocked: (from.unlocked ?? []).map(currentPlan), alignment: from.alignment ?? 0, flags: from.flags ?? {} }) : {});
 
 /** Give a new creature the body and character of the old one. */
 export function creatureFrom(sim, c, from) {

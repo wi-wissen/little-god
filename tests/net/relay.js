@@ -30,7 +30,7 @@ export class Relay {
   }
 
   hello(link, { game, v, room, token, at, rules }) {
-    if (game !== 'little-god' || v !== 2) return 'version';
+    if (game !== 'little-god' || v !== 3) return 'version';
     if (!room) { if (this.rules) return 'busy'; this.rules = { ...rules, ...this.limits }; } else if (room !== 'ROOM') return 'room';
     const old = token && this.people.find((p) => p.token === token);
     if (old) return this.welcomeBack(old, link, at);

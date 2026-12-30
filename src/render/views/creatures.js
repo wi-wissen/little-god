@@ -29,7 +29,7 @@ const SOAK = 0.12, DRY = 0.022, RAIN = { rain: 0.75, storm: 1, snow: 0.3 };
 /** Resource, metres aside and ahead in shares of its height, size */
 const LOOT = [['food', 0.02, 0, 1.25], ['wood', -0.1, 0.03, 0.9], ['ore', 0.13, 0.02, 0.85]];
 /** Where a crown sits, in heights of the creature: above and before the joint of its head, its radius, how far it leans back (radians) */
-const CROWN = { lion: [0.175, 0.02, 0.1, 0.1], tiger: [0.172, 0.025, 0.088, 0.1], wolf: [0.135, 0.015, 0.08, 0.1], ape: [0.18, 0.03, 0.088, 0.1], cow: [0.165, 0.02, 0.09, 0.1], turtle: [0.2, 0.05, 0.1, 0.1] };
+const CROWN = { deer: [0.14, 0.02, 0.08, 0.1], panda: [0.18, 0.03, 0.09, 0.1], penguin: [0.145, 0.025, 0.085, 0.1], lion: [0.175, 0.02, 0.1, 0.1], tiger: [0.172, 0.025, 0.088, 0.1], wolf: [0.135, 0.015, 0.08, 0.1], ape: [0.18, 0.03, 0.088, 0.1], cow: [0.165, 0.02, 0.09, 0.1], turtle: [0.2, 0.05, 0.1, 0.1] };
 const v1 = new T.Vector3(), v2 = new T.Vector3(), look = new T.Vector3(), q1 = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), m4 = new T.Matrix4();
 
 export function createCreatures(ctx) {

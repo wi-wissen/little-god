@@ -3,12 +3,14 @@
 import { CREATURE } from '../sim/data/creature.js';
 import { MINDS, RIVAL as R } from '../sim/data/rival.js';
 import { MIRACLES } from '../sim/data/miracles.js';
+import { NATURE } from '../sim/data/nature.js';
 import { PEOPLE } from '../sim/data/people.js';
 import { M, dist, dist2, idiv } from '../sim/fixed.js';
 import { ageOf, isFree } from '../sim/town.js';
+import { edgeDist } from '../sim/work/shape.js';
 import { creatureOf } from '../sim/systems/creature.js';
 import { claimOf } from '../sim/systems/convert.js';
-import { inInfluence } from '../sim/systems/influence.js';
+import { divineRange, inInfluence } from '../sim/systems/influence.js';
 import { hasMiracle, lifeOf } from '../sim/systems/miracles.js';
 import { manaCap } from '../sim/work/crew.js';
 import { REACH, borderTowards, conjure, errand, loose, throwAt, carry } from './hand.js';
@@ -16,10 +18,18 @@ import { beastAt, centreOf, preyOf, threatsTo, townsOf } from './view.js';
 
 const ready = (sim, god, key, keep = 0) => hasMiracle(sim, god, key) && sim.gods[god].mana >= MIRACLES[key].mana + keep;
 const near = (at) => ({ x: at.x, z: at.z });
+function ownInReach(sim, god, { x, z }) {
+  const { r } = MIRACLES.overgrowth.throw;
+  return sim.nearest(x, z, r, 'person', (p) => !p.door && isFree(p) && sim.get(p.town)?.god === god)
+    || sim.nearest(x, z, r + NATURE.buildingReach, 'building', (b) => sim.get(b.town)?.god === god && edgeDist(b, x, z) <= r);
+}
 
 /** Help that cannot wait: fire, enemies, wounded. @returns {boolean} errand */
 export function rescue(sim, god, s, v) {
   const { town } = v;
+  const trapped = sim.count('miracle') && sim.nearest(town.x, town.z, 110 * M, 'person', (p) => p.vines && p.town === town.id && divineRange(sim, god, p.x, p.z));
+  const blocked = trapped || v.own.find((b) => b.vines && divineRange(sim, god, b.x, b.z));
+  if (blocked) return errand(s, [{ go: [blocked.x, blocked.z] }, { do: { type: 'cutVines', target: blocked.id } }]);
   if (sim.count('fire') && ready(sim, god, 'water')) {
     const f = sim.nearest(town.x, town.z, 110 * M, 'fire', (e) => inInfluence(sim, god, e.x, e.z) && !!sim.nearest(e.x, e.z, 14 * M, 'building', (b) => b.town === town.id));
     if (f && !(s.nowhere.fire > sim.tick)) { s.nowhere.fire = sim.tick + 60; return errand(s, conjure('water', near(f), f.x, f.z)); }
@@ -28,11 +38,12 @@ export function rescue(sim, god, s, v) {
   if (beast) foes.push(beast);
   if (foes.length && !(s.nowhere.foe > sim.tick)) {
     const foe = foes[0], from = inInfluence(sim, god, foe.x, foe.z) ? near(foe) : borderTowards(sim, god, town, foe.x, foe.z);
-    for (const key of ['lightning', 'meteor', 'fire', 'shield']) {
+    for (const key of ['overgrowth', 'lightning', 'fire', 'shield']) {
       if (!ready(sim, god, key)) continue;
+      if (key === 'overgrowth' && (foe.kind !== 'platoon' || ownInReach(sim, god, foe))) continue;
       s.nowhere.foe = sim.tick + R.strike[s.skill];
       const at = key === 'shield' ? town : foe;
-      return errand(s, conjure(key, key === 'shield' ? near(town) : from, at.x, at.z));
+      return errand(s, conjure(key, key === 'shield' ? near(town) : from, at.x, at.z, key === 'overgrowth'));
     }
   }
   if (ready(sim, god, 'heal', foes.length ? 0 : R.reserve)) {
@@ -47,7 +58,9 @@ export function rescue(sim, god, s, v) {
 export function bless(sim, god, s, v) {
   if (sim.gods[god].mana * 10 < manaCap(sim, god) * 6 || !ready(sim, god, 'water', R.reserve)) return false;
   const f = v.done.field?.[s.n % v.done.field.length], t = s.n % 3 ? null : loose(sim, god, 'tree', v.town.x, v.town.z, 90 * M, (e) => e.size < 700), at = t ?? f;
-  return at && inInfluence(sim, god, at.x, at.z) ? errand(s, conjure('water', near(at), at.x, at.z)) : false;
+  if (!at || !inInfluence(sim, god, at.x, at.z)) return false;
+  const grow = ready(sim, god, 'overgrowth', R.reserve) && (t || (!at.crop && at.ripe < 500));
+  return errand(s, conjure(grow ? 'overgrowth' : 'water', near(at), at.x, at.z));
 }
 
 /** What hurts most and is defended least: something that burns or costs much, closest to the own border. */
@@ -76,7 +89,10 @@ export function strike(sim, god, s, v) {
     // A village is to be frightened, not destroyed; whoever comes anyway is left alone
     const ratio = claimOf(sim, prey.town, god).ratio;
     if (ratio > 1000) continue;
-    if (foreign) for (const key of m.strikes) if (ready(sim, god, key, R.reserve)) return errand(s, conjure(key, from, b.x, b.z));
+    if (foreign) for (const key of m.strikes) {
+      if (!ready(sim, god, key, R.reserve) || (key === 'overgrowth' && ownInReach(sim, god, b))) continue;
+      return errand(s, conjure(key, from, b.x, b.z, key === 'overgrowth'));
+    }
     if (!m.rocks || (!foreign && ratio < 500)) continue;
     const rock = loose(sim, god, 'rock', from.x, from.z, 90 * M, (e) => e.size >= 700);
     if (rock) return errand(s, throwAt(rock, from, b.x, b.z));

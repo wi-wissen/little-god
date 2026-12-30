@@ -12,7 +12,7 @@ import beach from './beach/index.js';
 const STREET = 7, GAP = 2;
 /** Pairs of rows from north to south: the first row looks south, the second north. */
 const STREETS = [
-  [['siren', 'temple', 'volcano'], ['manor', 'column', 'altar', 'column', 'manor', 'cottage']],
+  [['siren', 'temple', 'worldtree'], ['manor', 'column', 'altar', 'column', 'manor', 'cottage']],
   [['university', 'lamp', 'tavern', 'fertility', 'baths', 'nursery'], ['house', 'house', 'well', 'villa', 'potteryMarket', 'plantMarket', 'statueMarket', 'villa', 'house']],
   [['highrise', 'highrise', 'meadow', 'nameWell', 'retirement', 'cottage', 'hut', 'hut'], ['villa', 'house', 'pillory', 'prison', 'graveyard', 'hut', 'cave', 'hut']],
   [['granary', 'sawmill', 'storehouse', 'smelter', 'armoury', 'archery'], ['siegeworks', 'pen', 'amphitheatre', 'house', 'villa']],

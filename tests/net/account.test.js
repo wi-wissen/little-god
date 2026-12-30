@@ -5,7 +5,7 @@ import { readGame, wrap } from '../../src/game/saveFile.js';
 import { Account } from '../../src/net/account.js';
 import { solve } from '../../src/net/proofSolve.js';
 import { solveProof } from '../../src/net/proof.js';
-import { saveGame } from '../../src/sim/serialize.js';
+import { SAVE_VERSION, saveGame } from '../../src/sim/serialize.js';
 import { Sim } from '../../src/sim/sim.js';
 import { Device, SaveServer } from './saveServer.js';
 
@@ -48,7 +48,7 @@ describe('account', () => {
     const rev = await a.put('1', bodyOf(box), null);
     const { games, days, keys } = await a.list();
     expect([games.length, days, keys]).toEqual([1, 180, 1]);
-    expect(games[0]).toMatchObject({ slot: '1', rev, version: 1, land: 'empty', tick: 3, at: 5000 });
+    expect(games[0]).toMatchObject({ slot: '1', rev, version: SAVE_VERSION, land: 'empty', tick: 3, at: 5000 });
     expect(games[0].expiresAt).toBeGreaterThan(Date.now());
     await a.out();
     expect([a.signed, await code(a.list())]).toEqual([false, 'signin']);

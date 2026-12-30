@@ -91,7 +91,7 @@ describe('schema of saved games', () => {
   it('refuses what is no game', () => {
     const sim = new Sim({ land: 'beach', seed: 1 }), good = sent(sim);
     expect(check(good)).toBeNull();
-    for (const spoil of [(b) => { b.version = 2; }, (b) => { delete b.data; }, (b) => { b.more = 1; }, (b) => { b.head.more = 1; }, (b) => { b.head.land = '<img src=x>'; }, (b) => { b.data.tick = 1.5; }, (b) => { b.data.state.entities[0].x = 'here'; },
+    for (const spoil of [(b) => { b.version = SAVE_VERSION + 1; }, (b) => { delete b.data; }, (b) => { b.more = 1; }, (b) => { b.head.more = 1; }, (b) => { b.head.land = '<img src=x>'; }, (b) => { b.data.tick = 1.5; }, (b) => { b.data.state.entities[0].x = 'here'; },
       (b) => { b.data.state.heights = 'AAAA'; }, (b) => { b.data.state.gods = {}; }, (b) => { b.data.state.queue = Array(2000).fill({ type: 'a' }); }]) {
       const b = structuredClone(good);
       spoil(b);

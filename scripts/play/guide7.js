@@ -9,8 +9,8 @@ import { Tour, cli } from './tour.js';
 
 /** What one brings along who has followed the walkthrough of land 6 */
 export const FROM7 = {
-  good: { land: 'lake', tribute: 1070000, unlocked: ['potteryMarket', 'nursery', 'university', 'plantMarket', 'armoury', 'baths', 'retirement', 'siren', 'lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: 900, flags: { friend: 1, petal: 1 }, creature: ALONG.good[7] },
-  evil: { land: 'lake', tribute: 938000, unlocked: ['potteryMarket', 'nursery', 'university', 'armoury', 'baths', 'earthquake', 'lightning', 'meteor', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: -990, flags: { vassal: 1 }, creature: ALONG.evil[7] },
+  good: { land: 'lake', tribute: 1070000, unlocked: ['potteryMarket', 'nursery', 'university', 'plantMarket', 'armoury', 'baths', 'retirement', 'siren', 'lightning', 'overgrowth', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: 900, flags: { friend: 1, petal: 1 }, creature: ALONG.good[7] },
+  evil: { land: 'lake', tribute: 938000, unlocked: ['potteryMarket', 'nursery', 'university', 'armoury', 'baths', 'earthquake', 'lightning', 'overgrowth', 'creature.fight.1', 'creature.lightning', 'creature.heal'], alignment: -990, flags: { vassal: 1 }, creature: ALONG.evil[7] },
 };
 const PLAN = {
   good: { pray: 8, bread: 30, plan: ['potteryMarket', 'nursery', 'baths', 'pen', 'altar', 'plantMarket', 'university'], then: ['pen', 'potteryMarket', 'baths', 'altar', 'plantMarket', 'university', 'retirement'] },

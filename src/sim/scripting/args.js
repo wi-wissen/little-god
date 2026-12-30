@@ -7,6 +7,7 @@ import { JOBS } from '../data/people.js';
 import { SCRIPTS } from '../data/scripts.js';
 import { PRICES } from '../data/tribute.js';
 import { M, TICKS_PER_SECOND, TURN } from '../fixed.js';
+import { currentItem } from '../gods.js';
 import { UNIT } from '../systems/goals/tree.js';
 import { gameError, machine } from './machine.js';
 
@@ -108,7 +109,7 @@ const KINDS = {
   steer: (v, n) => oneOf(v, n, ['move', 'turn', 'zoom']),
   stance: (v, n) => oneOf(v, n, ['war', 'truce', 'friend', 'vassal']),
   types: (v, n) => (typeof v === 'string' ? word(v, n, /^\w+(\|\w+)*$/).split('|') : list(v)).map((k) => (k === 'home' ? k : oneOf(k, n, Object.keys(BUILDINGS)))).join('|'),
-  item: (v, n) => oneOf(v, n, Object.keys(PRICES)),
+  item: (v, n) => oneOf(currentItem(v), n, Object.keys(PRICES)),
   row: (v, n) => word(v, n, /^[A-Za-z]\w*(\.\w+)?$/),
   line: (v, n) => word(v, n, /^\w+(\.\w+)*$/),
 };

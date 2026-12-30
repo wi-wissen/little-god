@@ -46,10 +46,10 @@ export function strengths(sim, x, z, r, view = -1) {
     if (q.order === 'flee' || out[q.god] === undefined) continue;
     const top = topHp(q.arm, q.level), each = lift(q.level, q.arm === 'catapult' ? S.crew : S.man);
     let hp = 0;
-    for (const p of c.men.get(q.id) ?? []) if (p.hp > 0 && p.platoon === q.id && !p.recruit && dist2(p.x, p.z, x, z) <= rr && sim.get(p.id) === p) hp += p.hp;
+    for (const p of c.men.get(q.id) ?? []) if (!p.vines && p.hp > 0 && p.platoon === q.id && !p.recruit && dist2(p.x, p.z, x, z) <= rr && sim.get(p.id) === p) hp += p.hp;
     out[q.god] += idiv(each * hp, top);
     const e = q.arm === 'catapult' ? engineOf(sim, q) : null;
-    if (e && dist2(e.x, e.z, x, z) <= rr) out[q.god] += lift(q.level, S.engine);
+    if (e && !e.vines && dist2(e.x, e.z, x, z) <= rr) out[q.god] += lift(q.level, S.engine);
   }
   for (const b of sim.all('creature')) if (out[b.god] !== undefined && b.act !== 'faint' && !isPeaceful(b) && dist2(b.x, b.z, x, z) <= rr && (view < 0 || isMenacing(sim, b) || friendly(sim, b.god, view))) out[b.god] += idiv(b.hp, S.creature);
   return out;

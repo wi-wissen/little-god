@@ -77,7 +77,7 @@ function storeNear(sim, p) {
 /** Go to the store kept in task.target. */
 function toStore(sim, p) {
   let b = sim.get(p.task.target);
-  if (!b || b.site || !BUILDINGS[b.type]?.store) {
+  if (!b || b.vines || b.site || !BUILDINGS[b.type]?.store) {
     b = storeNear(sim, p);
     if (!b) return -1;
     p.task.target = b.id;

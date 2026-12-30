@@ -20,7 +20,7 @@ import { clock } from './side.js';
 import { noteInput } from './words.js';
 import TipBubble from './TipBubble.vue';
 
-const CARDS = { person: 'PersonCard', building: 'BuildingCard', town: 'TownCard', creature: 'CreatureCard', group: 'GroupCard', platoon: 'PlatoonCard' };
+const CARDS = { wonder: 'WorldTreeCard', person: 'PersonCard', building: 'BuildingCard', town: 'TownCard', creature: 'CreatureCard', group: 'GroupCard', platoon: 'PlatoonCard' };
 const SPEEDS = { speed1: 1, speed2: 2, speed3: 4 };
 /** Keys that open and close something */
 const MENUS = ['build', 'miracles', 'quests', 'tribute', 'beast'];
@@ -38,7 +38,7 @@ const KEEP_FROM = 300;
 /** Everything that needs the simulation or 3D is a second download, so that the menu stands at once. It is fetched while the menu is read; "Play" waits for it. */
 let G = /** @type {typeof import('./play.js')|null} */ (null), coming = null;
 const game = () => (coming ??= Promise.all([import('./play.js'), prepare(), loadMachine()]).then(([m]) => (G = m)).catch((e) => { coming = null; throw e; }));
-const LATER = ['BuildingCard', 'GroupCard', 'CreatureCard', 'PlatoonCard', 'PersonCard', 'TownCard', 'BuildMenu', 'Charge', 'CreatureButton', 'DayDial', 'DevView', 'Dialogue', 'Duel', 'Feed', 'HandBar', 'LandTitle', 'MiracleBar', 'Notes', 'Places', 'Offer', 'Quests', 'Scene', 'Shop', 'SignPad', 'Troops', 'ToolBar', 'TopStrip', 'TownSigns', 'Ending', 'EndScreen', 'PauseMenu', 'Wonders'];
+const LATER = ['WorldTreeCard', 'BuildingCard', 'GroupCard', 'CreatureCard', 'PlatoonCard', 'PersonCard', 'TownCard', 'BuildMenu', 'Charge', 'CreatureButton', 'DayDial', 'DevView', 'Dialogue', 'Duel', 'Feed', 'HandBar', 'LandTitle', 'MiracleBar', 'Notes', 'Places', 'Offer', 'Quests', 'Scene', 'Shop', 'SignPad', 'Troops', 'ToolBar', 'TopStrip', 'TownSigns', 'Ending', 'EndScreen', 'PauseMenu', 'Wonders'];
 /** The fade of styles/quiet.css; from this share on something counts as seen */
 const FADE_MS = 1400, SEEN = 0.25;
 const isSeen = (el) => { let o = 1; for (let n = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o >= SEEN; };

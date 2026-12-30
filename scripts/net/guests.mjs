@@ -10,7 +10,7 @@ import { Rng } from '../../src/sim/rng.js';
 
 const [address, room] = process.argv.slice(2), arg = (name, or) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : Number(process.argv[i + 1]); };
 const people = arg('people', 2), team = arg('team', 0), colours = arg('colours', 2), leaves = arg('leaves', 0), away = arg('away', 45);
-const PEOPLES = ['seidin', 'ash'], SPECIES = ['ape', 'cow'], MINDS = ['splendid', 'cunning'];
+const PEOPLES = ['seidin', 'ash'], SPECIES = ['ape', 'panda'], MINDS = ['splendid', 'cunning'];
 const say = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
 /** What a mind in front of the screen may touch: nothing of the world */
 const viewOf = (sim, god, p) => Object.create(sim, { rng: { value: p.dice }, emit: { value: () => {} }, sys: { value: { ...sim.sys, rival: { ...sim.sys.rival, gods: { [god]: p.head } } } } });

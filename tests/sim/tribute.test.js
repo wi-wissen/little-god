@@ -13,7 +13,7 @@ const buy = (sim, item) => { sim.command({ type: 'unlock', god: 0, item }); sim.
 
 describe('prices', () => {
   it('everything has one price', () => {
-    expect([priceOf('house'), priceOf('meteor'), priceOf('creature.gather.2'), priceOf('villa'), priceOf('toString')]).toEqual([20000, 150000, 150000, undefined, undefined]);
+    expect([priceOf('house'), priceOf('overgrowth'), priceOf('creature.gather.2'), priceOf('villa'), priceOf('toString')]).toEqual([20000, 150000, 150000, undefined, undefined]);
     for (const k in BUILDINGS) if (BUILDINGS[k].tribute) expect(PRICES[k]).toBe(BUILDINGS[k].tribute);
     expect(Object.values(SHOP).flat().sort()).toEqual(Object.keys(PRICES).sort());
     for (const k in NEEDS) expect(PRICES[NEEDS[k]]).toBeGreaterThan(0);

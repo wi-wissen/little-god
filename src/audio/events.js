@@ -15,10 +15,10 @@ const cues = {
   merged: 'banner', fell: 'bash', clash: 'blade', blow: 'bash', duel: 'horn', duelEnd: 'cheer', duelBlow: 'bash',
   lost: 'splash', wasted: 'sift', dazed: 'gasp', animalDied: 'bash', fetched: 'wood', gift: 'coins', stolen: 'lift', yielded: 'banner', groupJoins: 'cheer', groupHunted: 'panic',
   townTaken: 'cheer', townEmpty: 'gate', defected: 'banner', relicHome: 'wood', born: 'laugh',
-  fireOut: 'forge', cooled: 'forge', sprout: 'lift', shieldHit: 'shield', sacrifice: 'prepare',
+  fireOut: 'forge', hail: 'gravel', sprout: 'lift', shieldHit: 'shield', sacrifice: 'prepare',
   watered: 'water', washed: 'splash', pushed: 'wave', caught: 'bash', toy: 'wood', linked: 'banner',
   arrived: 'boat', landed: 'boat', ashFall: 'hurricane', rift: 'rubble', swallowed: 'gravel',
-  lava: 'eruption', lavaHit: 'fireHit', lavaBomb: 'fireCast', lavaCooled: 'forge', vent: 'fireCast', hurricane: 'hurricane',
+  lava: 'eruption', lavaCooled: 'forge', vent: 'fireCast',
   lightning: 'thunder', quake: 'quake',
 };
 const resource = { food: 'food', wood: 'wood', ore: 'stone' };
@@ -30,6 +30,7 @@ const voices = {
   creatureHeld: 'Call', creatureWake: 'Call', creatureOops: 'Call', creatureChose: 'Happy',
 };
 const deedSounds = {
+  'quirk.listen': 'Call', 'quirk.snack': 'chew', 'quirk.clap': 'Happy',
   'quirk.howl': 'Roar', 'quirk.mane': 'Happy', 'quirk.mimic': 'Happy', 'quirk.chew': 'chew',
   'quirk.inspect': 'Call', 'quirk.stalk': 'Call', 'help.build': 'hammer', 'help.repair': 'hammer',
   'help.food': 'food', 'help.wood': 'wood', 'help.ore': 'stone', 'help.water': 'water',
@@ -117,7 +118,6 @@ export class Events {
         return;
       case 'miracle':
         if (e.miracle === 'fire') return play('fireCast', .8, 84);
-        if (e.miracle === 'meteor') return play('fall', .86, 122);
         if (e.mode === 'throw') return play('throw', .48, 70);
         return;
       case 'miracleHit':
@@ -127,14 +127,19 @@ export class Events {
           this.bounces.set(id, n + 1);
           return play(n ? 'skip' : 'fireHit', .95 * .79 ** n, 98, .075, { priority: 3 });
         }
-        return play(e.miracle, .82, e.miracle === 'meteor' ? 166 : 85, .4, main);
+        if (e.miracle === 'overgrowth') {
+          play('wood', .52, 72);
+          return play('tree', .7, 95, .4, main);
+        }
+        return play(e.miracle, .82, 85, .4, main);
       case 'miracleEnd': this.bounces.delete(id); return;
       case 'strike':
         return e.n ? play('arc', .78 - .045 * e.n, 105, .052, { priority: 3 })
           : play('judgement', 1, 175, .38, main);
       case 'wonder': return play('charge', .69, 190, 1);
       case 'wonderBegins':
-        return play(({ earthquake: 'quake', volcano: 'eruption' })[e.wonder] ?? e.wonder, .88, 230, .85, main);
+        if (e.wonder === 'worldtree') play('wood', .88, 145, .48, main);
+        return play(({ earthquake: 'quake', hailstorm: 'thunder', worldtree: 'heal' })[e.wonder] ?? e.wonder, .88, 230, .85, main);
       default: {
         const key = Object.hasOwn(cues, type) && cues[type];
         if (key) play(key, .55, key === 'thunder' ? 240 : 65, key === 'cheer' || key === 'collapse' ? 2.8 : .34);

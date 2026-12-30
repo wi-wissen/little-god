@@ -14,7 +14,7 @@ const FIELD = { w: 20 * M, d: 14 * M };
 /** What is bought once the buildings are there, in this order: [good, evil] */
 const WISHES = [
   ['heal', 'creature.build.1', 'creature.heal', 'creature.water', 'shield', 'creature.fight.1', 'creature.entertain.1', 'amphitheatre', 'creature.build.2', 'siren', 'creature.fight.2', 'strongWall', 'lightning', 'creature.entertain.2'],
-  ['creature.fight.1', 'creature.heal', 'siegeworks', 'heal', 'creature.fight.2', 'fire', 'creature.fire', 'amphitheatre', 'lightning', 'strongWall', 'meteor', 'creature.lightning', 'highrise', 'earthquake'],
+  ['creature.fight.1', 'creature.heal', 'siegeworks', 'heal', 'creature.fight.2', 'fire', 'creature.fire', 'amphitheatre', 'lightning', 'strongWall', 'overgrowth', 'creature.lightning', 'highrise', 'earthquake'],
 ];
 
 /** Spends where it impresses most. */

@@ -58,7 +58,7 @@ Nahrung, Holz, Erz; Erz ist endlich. Mengen passend zu den Baukosten und der Tra
 | Rohstoff | Quelle | je Jünger und Tag | Hinweise |
 |---|---|---|---|
 | Nahrung | Feld | 120 | am Fluss und auf fruchtbarem Boden mehr, beim Setzen farbig gezeigt; reift in ½ Tag |
-| Holz | Baum mit 200–600 | 450 | Wasser lässt wachsen und neue Bäume entstehen |
+| Holz | Baum mit 200–600 | 450 | Wasser und Wildwuchs fördern das Wachstum und lassen neue Bäume entstehen |
 | Erz | Mine, Fels mit 600 | 300 | Vorrat je Land verschieden |
 
 - Lager und Zentrum fassen je 20 000 je Rohstoff.
@@ -171,9 +171,9 @@ Ges. = Gesinnung beim Setzen.
 | Mauer / befestigt je 10 m | 0 | 50 / 150 | | 0 / 100 000 | 10 / 20 | 0 | 0 | Sicherheit, erhöht den Eindruck |
 | Torhaus, Straße | 0 | 0 | | 0 | 0 | 0 | 0 | |
 | Wunderbau Sirene | 7000 | 4000 | 40 | 400 000 | 3000 | 120 | + | siehe 8 |
-| … Erdbeben | 8000 | 4000 | 40 | 600 000 | 3000 | 120 | − | |
-| … Wirbelsturm | 9000 | 4000 | 40 | 800 000 | 3000 | 120 | − | |
-| … Vulkan | 10 000 | 4000 | 40 | 1 000 000 | 3000 | 120 | − | |
+| … Höllenschlund | 8000 | 4000 | 40 | 600 000 | 3000 | 120 | − | |
+| … Hagelsturm | 9000 | 4000 | 40 | 800 000 | 3000 | 120 | − | |
+| … Sonnendom | 10 000 | 4000 | 40 | 1 000 000 | 3000 | 120 | + | |
 
 Von Anfang an frei: Villa, Gehege, Altar, Feld, Lager, Straße, Mauer, Tor. Alles andere kostet einmalig Tribut.
 
@@ -237,7 +237,32 @@ Eindruck. Beim Setzen zeigt der Umriss Grundwert und Lage, etwa „800 + 170“.
 | Schild | 1250 | 30 000 | eckige Spirale | Kuppel, fängt 2000 Schaden, 60 s; oder Windstoß gegen Züge |
 | Feuer | 2000 | 60 000 | enges Auf und Ab | geworfen: springt wie ein Stein; gegossen: Teppich. 40 Schaden je s, 8 s. Die Baustelle eines Wunderbaus zündet es nur an, siehe unten |
 | Blitz | 5000 | 90 000 | eckiges Tor, unten offen | springt auf 8 Ziele, je 120 |
-| Meteor | 7500 | 150 000 | eckige Klammer, rechts offen | Umkreis 12, 600 in der Mitte |
+| Wildwuchs | 4000 | 150 000 | V wie zwei Keimblätter | gießen für Wald und Korn, werfen für Ranken |
+
+**Wildwuchs (Overgrowth)** folgt beim Gießen vier Sekunden der Hand. Alle 0,5 s wachsen im Umkreis von 10 m
+Bäume um 80 und ungeschnittenes, noch nicht erntereifes Korn um 100 von 1000. Auf geeignetem Boden entstehen
+höchstens vier Bäume mit Anfangsgröße 250. Abstand, Obergrenze und Holzernte gelten wie für andere Bäume.
+Ab Größe 700 liefern sie Holz. Wer die Hand ruhig hält, kann die ersten Bäume schon nach dem Gießen fällen.
+
+Beim Aufprall eines Wurfs beschädigen Wurzeln sofort Gebäude, Mauern und Baustellen im Umkreis von 12 m.
+Ein direkter Treffer verursacht 600 Schaden. Bis zum Rand sinkt der Schaden linear auf 90. Maßgeblich ist
+der kürzeste Abstand vom Aufprall zur Grundfläche. Auch eigene Gebäude können einstürzen. Der Dorfplatz
+behält mindestens einen Lebenspunkt. Teamverbündete bleiben verschont. Schildkuppeln fangen Schaden ab.
+
+Die Ranken sperren überlebende fertige Gebäude und halten Menschen im Freien und Katapulte fest.
+Baustellen und Wunderbauten nehmen nur den Aufprallschaden. Fremde Schildkuppeln halten Ranken ab.
+Nach 3 s ziehen sich die Ranken zum ersten Mal zu. Jede gefangene Person verliert dann pro Sekunde 10 Lebenspunkte.
+Ein einziger Wurf kann so auch die eigenen Leute töten. Wer erst später in den Kreis tritt, bleibt frei.
+Katapulte verlieren keine Lebenspunkte. Nach 18 s welken die Ranken.
+Im eigenen Einfluss und im Umkreis des eigenen Weltenbaums befreit ein Tipp eigene Ziele sofort. Eine nachträgliche Schildkuppel fängt weiteren Schaden ab.
+Gebäudeschäden bleiben bis zur Reparatur bestehen. Ein weiterer Treffer beschädigt Gebäude erneut und verlängert
+die Sperre. Für gefangene Menschen bleibt der Schaden im selben Takt.
+
+Grüne Blätter und dunkle Dornen zeigen die Gesinnung. Beide sind gleich gefährlich.
+Für die Gesinnung zählen neu gepflanzte oder gewachsene Bäume und vorangebrachte Felder je +0,02 Prozentpunkte,
+festgehaltene Menschen und Katapulte je −0,02 und beschädigte oder gesperrte Gebäude je −0,1. Dasselbe Ziel zählt einmal pro Einsatz,
+eine bloße Verlängerung oder ein Wurf ohne Treffer gar nicht. Wiederholungen unterliegen den üblichen Abschlägen.
+Todesfälle zählen zusätzlich nach den üblichen Regeln für Tötung und Verteidigung.
 
 **Brennende Baustelle eines Wunderbaus:** Sie ist nach 80 s verloren, gleich wer sie angezündet hat und wem sie gehört (`FIRE.yard`). Der Verlust wächst gleichmäßig: Nach 40 s fehlt ein Viertel, nach 60 s gut die Hälfte. Wasser löscht sie sofort,
 starker Regen nach einigen Sekunden, weil sie noch kein Dach hat; geliefertes Holz und Erz bleibt dann ganz. Der Besitzer wird sofort und nach 40 s gewarnt, allein gespielt kehrt das normale Tempo zurück. Fertige Wunderbauten brennen wie andere Häuser.
@@ -247,10 +272,17 @@ starker Regen nach einigen Sekunden, weil sie noch kein Dach hat; geliefertes Ho
 
 | Großes Wunder | Wirkung |
 |---|---|
-| Sirene | feindliche **Soldaten** werden friedliche Bewohner, die Wohnraum brauchen, dazu je Sekunde ein **Einwohner**; Umkreis 40, das einzige gute |
-| Erdbeben | Spalte von 80 m verschluckt, was im Weg steht |
-| Wirbelsturm | 40 s, schleudert Dinge hoch |
-| Vulkan | Lavaregen, 90 s, mit Wasser kühlbar |
+| Sirene | feindliche **Soldaten** werden friedliche Bewohner, die Wohnraum brauchen, dazu je Sekunde ein **Einwohner**; Umkreis 40 m |
+| Höllenschlund | 80 m lange, 7 m breite Spalte, in 8 Abschnitten geöffnet. Gebäude und lose Dinge versinken, Kreaturen verlieren bis zu 35 % ihrer Lebenskraft. Nach 15 s schließt sich der Boden in 4 Schritten bis auf eine dunkle, begehbare Mulde. |
+| Hagelsturm | Geradeaus bis zum Kartenrand, höchstens 40 s mit 3 m/s, Radius 16 m. Jede Sekunde 12 bis 52 Schaden, zunehmend. Auch eigene Leute, Soldaten, Kreaturen, Häuser und Felder werden getroffen. Menschen im Freien versuchen bis zu zehn Sekunden vor dem Hagel seitlich auszuweichen und warten, bis der Sturm vorbei ist. Ein Dach schützt Menschen, ein Schild fängt Schaden ab. Ein voller Treffer kostet 10 Prozentpunkte Reife und den entsprechenden Teil der Ernte. Löscht Brände. |
+| Weltenbaum | Der Sonnendom öffnet sich bei voller Ladung. Nach der Vorwarnung wirkt der Baum 5 Minuten in 70 m Umkreis. Hand und normale Wunder erreichen freies Land, ohne Baurecht und ohne fremde Grenzen zu verändern. Eigene und verbündete Menschen und Soldaten heilen 2 LP pro Sekunde, Kreaturen 12. Felder gewinnen zusätzlich 4 und verwurzelte Bäume 2 Promille pro Sekunde. Die Wirkung desselben Gottes stapelt sich nicht. |
+
+Alle vier haben 10 s Vorwarnung. Höllenschlund und Hagelsturm lassen sich durch Ziehen ausrichten. Der Zielpunkt des Höllenschlunds ist die Mitte, der des Hagels der Anfang der Bahn.
+Im freien Spiel nutzen Computergötter geladene Wunder gegen feindliche Städte oder Truppen und setzen den Weltenbaum zur Unterstützung ihrer Truppen oder Felder ein. Sie zahlen dieselben Kosten.
+
+Kreaturen, Katapulte und Feuer können den Weltenbaum zerstören (2400 LP). Wasser löscht den Brand. Mit dem Tod endet die Wirkung sofort. Nach regulärem Ablauf bleibt bei freiem Platz eine Eiche. Höchstens drei Eichen je Gott behalten die besondere Größe, der Holzertrag bleibt normal.
+
+Spielstände der Version 1 übernehmen Baupläne, Baustellen und Ladung. Aus Wirbelsturm wird Hagelsturm, aus dem beschwörbaren Vulkan der Sonnendom. Laufende Stürme setzen ihren Weg als Hagel fort, beschworene Ausbrüche enden beim Laden. Bestehende Geländeänderungen und der natürliche Vulkan in Land 7 und 8 bleiben erhalten.
 
 ## 9. Gesinnung
 
@@ -263,11 +295,12 @@ Anzeige −100 % (böse) bis +100 % (gut), Start 0; getrennt für Gott und Kreat
 | Zufriedenheit > 75, je Tag | +1 | Bedürfnisse missachtet, je Tag; Verhungerter je | −1; −0,1 |
 | 10 Menschen geheilt | +0,3 | Mensch geopfert / getötet | −2 / −0,5 |
 | Baum gepflanzt oder gegossen | +0,02 | Baum ausgerissen | −0,02 |
+| Wildwuchs fördert einen Baum oder ein Feld | +0,02 | Mensch oder Katapult festgehalten / Gebäude beschädigt oder gesperrt | −0,02 / −0,1 |
 | Bad, Kinderhaus, Tempel (+ in Tabelle 6) | +0,5 | Folterhöhle, Gefängnis (−, −−) | −0,5, −1 |
 | großzügig und schön gebaut, je Tag | +0,3 | Gedränge, Slum, Betriebe an Häusern, je Tag | −0,3 |
 | Soldaten durch Sirene bekehrt, je 10 | +0,2 | Krieg: Stadt erobert / neutrales Dorf zerstört | −3 / −6 |
 
-**In der Kampagne:** Der Alltag allein macht niemanden gut oder böse. Aufnehmen, Zufriedenheit, Bauen, Heilen und Bäume zählen ab ±25 % in dieselbe Richtung nur noch zu einem Zehntel (`ALIGN.everyday`), zurück zur Mitte voll. Aufträge und schwere Taten
+**In der Kampagne:** Der Alltag allein macht niemanden gut oder böse. Aufnehmen, Zufriedenheit, Bauen, Heilen, Bäume und Wildwuchs zählen ab ±25 % in dieselbe Richtung nur noch zu einem Zehntel (`ALIGN.everyday`), zurück zur Mitte voll. Aufträge und schwere Taten
 (Töten, Opfern, Erobern, Verhungernlassen) zählen immer ganz. Punkte je Auftrag: `docs/kampagne/heimkehr/v2/gesinnung.md`. Abschiede und Enden: ab +35 % gut, bis −35 % böse, dazwischen neutral; die besonderen Abschiede in Land 4 und 5 gehen vor.
 
 Verlassene eroberte Städte hungern und ziehen laufend ins Böse. Verteidigung im eigenen Einfluss kostet nichts.
@@ -283,7 +316,7 @@ aus den Regeln:
 | Stärke | Zulauf, Wachstum, Zufriedenheit | Leistung durch Pfähle, Höhlen und Gefängnis, Heer, Tempo |
 | Mana | stetig durch Beter und Tempel | in Stößen durch Opfer |
 | Eindruck | Schönheit, Vielfalt, Bäume, Lage | Größe: Wolkenkratzer, Wunderbauten |
-| Großes Wunder | Sirene | Erdbeben, Wirbelsturm, Vulkan |
+| Großes Wunder | Sirene, Weltenbaum | Höllenschlund, Hagelsturm |
 | Preis | langsam im Krieg | wenig Geburten, Aufruhr |
 
 Berater, Lob, Musik, Aufträge und ein eigenes Ende gibt es für beide. Das Spiel tadelt den bösen Spieler nicht.
@@ -317,14 +350,14 @@ Nur wer kämpfen will, hält eine Stadt: Züge und eine kämpfende Kreatur, nich
 
 ## 11. Kreatur
 
-- Fünf Arten: Affe, Kuh, Löwe, Wolf, Tiger. Jede hat kleine Eigenheiten, nie mehr als 10 %.
+- Zur Wahl stehen Affe, Löwe, Rothirsch, Panda und Pinguin. Wolf, Kuh und Tiger bleiben für Gegner und alte Spielstände erhalten. Jede hat kleine Eigenheiten, nie mehr als 10 %.
 - Wächst mit der Zeit, Körper nach Essen und Bewegung: Fleisch und Heben machen stark, zu viel Essen fett und träge. 2 m bis 12 m.
   In der Kampagne halb so schnell, weil sie durch alle Länder mitwächst: ausgewachsen um Land 7.
 - **Rollen:** freier Wille, Sammler, Baumeister, Soldat, Unterhalter. Rollenfahne oder Lieblingsdecke an einen Ort, dort ist sie zu Hause und arbeitet in einem Kreis, Umkreis 30. Auch
   außerhalb des Einflusses. **Lange Rollen stumpfen den freien Willen ab**: je Tag 2 %, erholt sich frei um 1 %.
 - Je Rolle zwei Stufen: *erfahren* 50 000; *perfekt* Unterhalter 100 000, Baumeister 125 000, Sammler 150 000, Soldat 250 000. Baumeister doppelt und
   dreimal so schnell, übrige sinngemäß.
-- Wunder: Wasser 50 000, Heilung 75 000, Blitz 75 000, Feuer 90 000. Kein Schild, kein Meteor. Sie wählt selbst und heilt sich und Verwundete.
+- Wunder: Wasser 50 000, Heilung 75 000, Blitz 75 000, Feuer 90 000. Kein Schild, kein Wildwuchs. Sie wählt selbst und heilt sich und Verwundete.
 - Spielzeug: Ball, Teddy, Puppe je 10 000, mit Wirkung auf die Gesinnung.
 - **Lernen:** Eine Denkblase kündigt die Tat an. Langsam streicheln lobt. Eine Skala läuft von „nie“ über „selten“ und „manchmal“ bis „immer“.
   5 bis 10 s Streicheln führen bis „immer“. Im Menü lässt sich Gelerntes nicht ändern (siehe unten).
@@ -438,6 +471,13 @@ Wo sie liegen: `docs/kampagne/`, Baustein `trifle()` in `docs/SKRIPTE.md`, Zahle
 
 Gegner sind Götter mit einer Haltung (*prächtig*, *kriegerisch*, *listig*) und spielen nach denselben Regeln, damit die Gegenseite stimmig ist. Früh im Spiel greifen
 sie vereinzelt an, ab Land 6 oft und mit Katapulten. Vorwarnung 60 s und Schwierigkeit kommen dazu.
+
+### Völker im freien Spiel
+
+Für jede Seite stehen Lindrer, Fjellinge, Seidinger, Ascheleute und Kambari zur Wahl. Bis zu vier Götter spielen zugleich.
+Du kannst dasselbe Volk mehrfach wählen. In einer eigenen Welt legt der Erbauer das Volk jeder Stadt fest.
+Bauten, Kleidung und Zeichen unterscheiden sich. Baufläche, Rohstoffkosten, Ertrag und Kampfkraft bleiben gleich.
+Die Haltung eines Computergottes lässt sich unabhängig vom Volk wählen.
 
 ### Computergötter im freien Spiel
 Auf allen drei Inselgrößen ausgemessen (`npm run balance`). Zahlen: `RIVAL` und `MINDS` in `src/sim/data/rival.js`. Zeiten bei mittlerer Stärke.

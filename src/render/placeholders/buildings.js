@@ -15,6 +15,7 @@ const COMMON = {
   leaf: ['#6f9440'], lawn: ['#86a344', null, 'turf'], hay: ['#e2bb58', null, 'turf'], red: ['#c8503a'], cream: ['#f8efdc'],
 };
 const PEOPLES = {
+  kambara: { wall: ['#dd6040', '#724336', 'plaster'], roof: ['#ed9155', '#664338', 'plaster'], cloth: ['#31378c', '#811930'], pillar: ['#b95632'], style: 'terrace' },
   lindra: { wall: ['#f1e4cb', null, 'plaster'], roof: ['#c0683f', null, 'tiles'], cloth: ['#3f78ad'], pillar: COMMON.marble, style: 'tiles' },
   fjell: { wall: ['#8d6b49', null, 'wood'], roof: ['#7a9448', null, 'turf'], cloth: ['#4f8a55'], pillar: COMMON.trim, style: 'turf' },
   seidin: { wall: ['#f6efe0', null, 'plaster'], roof: ['#5b7f86', null, 'tiles'], cloth: ['#c7453a'], pillar: ['#bb4032'], style: 'swung' },
@@ -28,6 +29,11 @@ const paletteOf = (people) => ({ ...COMMON, ...(PEOPLES[people] ?? PEOPLES.lindr
 function roof(m, P, w, h, d, [x, y, z], { axis = 'z', spikes = true, steep = 1.75, colour = P.roof } = {}) {
   const turn = axis === 'x' ? H : 0, [a, c] = axis === 'x' ? [d, w] : [w, d];
   const place = (u, v, k) => (axis === 'x' ? [x + k, y + v, z - u] : [x + u, y + v, z + k]);
+  if (P.style === 'terrace') {
+    m.box(w, 0.4, d, colour, [x, y, z]);
+    for (const l of [-1, 1]) for (const r of [-1, 1]) m.box(0.52, h, 0.52, P.wall, [x + l * (w / 2 - 0.3), y, z + r * (d / 2 - 0.3)], { e: { s: [0.75, steep, 0.75] } });
+    return;
+  }
   if (P.style === 'steps') {
     for (let i = 0; i < 3; i++) m.box(w * (1 - i * 0.27), h * 0.34, d * (1 - i * 0.27), colour, [x, y + i * h * 0.33, z], { e: { at: [x, y + i * h * 0.5, z], s: [1, 1.5, 1] } });
   } else {
@@ -47,7 +53,7 @@ function roof(m, P, w, h, d, [x, y, z], { axis = 'z', spikes = true, steep = 1.7
 }
 /** Walls under both ends of a roof (w, h, d without its overhang), following its curve. */
 function gables(m, P, w, h, d, over, [x, y, z], { axis = 'z', steep = 1.75, colour = P.wall } = {}) {
-  if (P.style === 'steps') return;
+  if (P.style === 'steps' || P.style === 'terrace') return;
   const [a, c] = axis === 'x' ? [d, w] : [w, d], q = P.style === 'turf' ? 1.22 : 1, curve = P.style === 'swung' ? 1.55 : P.style === 'turf' ? 1 : 1.12, n = P.style === 'swung' ? 6 : 4, list = [];
   // Corners where the roof has them, joined by straight lines like the roof itself
   const at = (u) => { const s = Math.abs(u) / ((a + over) / 2), i = Math.floor(s * (n / 2) + 1e-6), r = (k) => (1 - Math.min(1, k / (n / 2))) ** curve; return h * q * (r(i) + (r(i + 1) - r(i)) * (s * (n / 2) - i)) - 0.12; };
@@ -368,17 +374,21 @@ const TYPES = {
     m.put(new T.DodecahedronGeometry(2.6), ['#b89468'], { at: [0, 28.4, 0], r: [0.4, 0.3, 0] }); for (let i = 0; i < 6; i++) { const a = i * 1.047; m.put(new T.ConeGeometry(1.6, 11, 5), P.stone, { at: [Math.sin(a) * 10, 9, Math.cos(a) * 10], r: [Math.cos(a) * 0.35, i, -Math.sin(a) * 0.35] }); }
     m.put(new T.TorusGeometry(4.2, 0.3, 6, 28).rotateX(H), P.gold, { at: [0, 26.4, 0], light: 'glow' });
   },
-  hurricane(m, P) {
+  hailstorm(m, P) {
     wonder(m, P); // Twisted tower
     const rings = []; for (let i = 0; i <= 14; i++) { const k = i / 14, a = k * 3.6, r = 4.4 * (1 - k) ** 1.2; rings.push([9 - 5.6 * k + Math.sin(k * 9) * 0.6, 9 - 5.6 * k, 22 * k, Math.sin(a) * (r * 0.28), Math.cos(a) * (r * 0.28)]); }
     m.loft(rings, P.wall, [0, 5, 0], { tint: 1 }); for (let j = 0; j < 4; j++) m.put(new T.TorusGeometry(5.4 - j * 0.6, 0.32, 5, 26, PI * 1.5).rotateX(H), P.gold, { at: [0, 9 + j * 5, 0], r: [0.16, j * 1.3, 0.1] });
     m.put(new T.OctahedronGeometry(2), ['#bfe4f4'], { at: [0, 30.4, 0], s: [1, 1.6, 1], light: 'glow' });
     for (const [x, z] of [[-10, -10], [10, -10], [-10, 10], [10, 10]]) { m.loft([[2.4, 2.4, 0], [1.4, 1.4, 11], [0, 0, 13]], P.stone, [x, 4.4, z]); m.banner(1.6, 4, P.cloth, [x, 14, z + 0.9]); }
   },
-  volcano(m, P) {
-    wonder(m, P); m.cyl(3.4, 10.4, 17, ['#7d6b60', null, 'ashlar'], [0, 5, 0], { n: 11 }); m.cyl(4.2, 3.5, 1.4, P.gold, [0, 21.8, 0], { n: 11, open: true }); m.cyl(3.2, 3.2, 0.4, ['#ff8a3c'], [0, 22, 0], { n: 11, light: 'glow' });
-    for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; m.put(new T.PlaneGeometry(0.8, 15), ['#e0863c'], { at: [Math.sin(a) * 6.95, 13.4, Math.cos(a) * 6.95], r: [-0.39, a, 0], e: { r: [-0.36, a, 0] }, light: 'glow' }); const b = a + 0.52; m.loft([[2, 2, 0], [1, 1, 15], [0, 0, 18]], P.stone, [Math.sin(b) * 11, 4.4, Math.cos(b) * 11]); }
-    m.smoke.push([0, 24, 0], [1, 24, 1], [-1, 24, 0]); m.fire(0, 23, 0); m.fire(1.4, 22.6, 0.8); m.fire(-1.2, 22.6, -0.8);
+  worldtree(m, P) {
+    m.put(new T.CylinderGeometry(11, 14, 1.35, 32), P.stone, { at: [0, 0.68, 0] });
+    m.put(new T.TorusGeometry(10, 0.24, 6, 32).rotateX(H), P.gold, { at: [0, 1.35, 0] });
+    for (let i = 0; i < 8; i++) {
+      const a = i * PI / 4, x = 9.5 * Math.sin(a), z = 9.5 * Math.cos(a);
+      m.box(0.23, 18.5, 0.23, P.gold, [x, 1.4, z]);
+      m.put(new T.TorusGeometry(9.5, 0.13, 4, 10, H), P.gold, { at: [0, 19.9, 0], r: [0, a - H, 0], e: { s: [1, 1.32, 1] } });
+    }
   },
 };
 

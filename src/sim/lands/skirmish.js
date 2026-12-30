@@ -1,7 +1,7 @@
 // Free play: an island made anew from the seed for two to four gods. Every start has the same surroundings, turned around the
 // middle of the island; neutral villages lie on the lines between the neighbours. The last god with a town wins (systems/rival.js).
 //
-// options: { size: 0 … 2, rivals: [{ mind, skill, people }], villages: 0 … 5, resources: 'poor'|'normal'|'rich', tribute,
+// options: { people, size: 0 … 2, rivals: [{ mind, skill, people }], villages: 0 … 5, resources: 'poor'|'normal'|'rich', tribute,
 //   peace: ticks until the armies of gods may fight each other,
 //   self: { mind, skill } (the computer plays god 0 as well: balance, watching),
 //   seats: [{ kind: 'human'|'computer', people, species, colour, team, mind, skill }] 2 to 4 for playing together, instead of rivals, self, from,
@@ -11,6 +11,7 @@ import { M, TRIG, icos, idiv, isin, rotate } from '../fixed.js';
 import { addGod } from '../gods.js';
 import { Rng } from '../rng.js';
 import { generate } from '../terrain.js';
+import { PEOPLES } from '../data/peoples.js';
 import { MINDS, SEATS, SKIRMISH as S } from '../data/rival.js';
 import { setStance } from '../relations.js';
 import { CREATURE } from '../data/creature.js';
@@ -22,7 +23,7 @@ import { addSettlement, ashore } from './parts.js';
 const C = 256 * M;
 /** Place at a distance from the middle; angles in 1/4096 turn. */
 const polar = (a, r, x = C, z = C) => ({ x: x + idiv(isin(a) * r, TRIG) + 0, z: z + idiv(icos(a) * r, TRIG) + 0 });
-const PEOPLES = ['lindra', 'fjell', 'seidin', 'ash'], VILLAGES = ['alder', 'brook', 'clover', 'dune', 'elder'], HOMES = ['home', 'east', 'south', 'west'];
+const VILLAGES = ['alder', 'brook', 'clover', 'dune', 'elder'], HOMES = ['home', 'east', 'south', 'west'];
 /** Homes of the peoples in their own style are the same buildings. */
 const START = [['villa', -24, 8, 1024], ['villa', -24, -6, 1024], ['villa', -12, -24], ['villa', 12, -24], ['field', 12, 34, 2048, { w: 20 * M, d: 14 * M }], ['field', -12, 34, 2048, { w: 20 * M, d: 14 * M }]];
 
@@ -90,7 +91,7 @@ export default {
       seats.forEach((a, k) => seats.forEach((b, n) => { if (n > k && a.team === b.team) setStance(sim, k, n, 'friend'); }));
     } else for (let k = 0; k < gods; k++) {
       const r = k ? others[k - 1] : o.self, from = k ? null : o.from, base = godFrom(from);
-      addGod(sim, { people: k ? r.people ?? PEOPLES[k] : 'lindra', hand: handAt(k), ...base, tribute: tribute + (base.tribute ?? 0), ...(r ? { rival: { mind: r.mind ?? 'splendid', skill: whole(r.skill, 0, 2, 1) } } : {}) });
+      addGod(sim, { people: one(k ? r.people : o.people, PEOPLES, PEOPLES[k]), hand: handAt(k), ...base, tribute: tribute + (base.tribute ?? 0), ...(r ? { rival: { mind: r.mind ?? 'splendid', skill: whole(r.skill, 0, 2, 1) } } : {}) });
     }
     const clearings = [...starts.map((s) => ({ ...s, r: 44 * M })), ...villages.map((v) => ({ ...v, r: 34 * M }))];
     const turned = (k, x, z) => { const p = rotate(x * M, z * M, turn + k * step); return { x: starts[k].x + p.x, z: starts[k].z + p.z }; };

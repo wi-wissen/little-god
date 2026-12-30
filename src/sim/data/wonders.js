@@ -22,14 +22,10 @@ export const WONDERS = {
     /** Land never sinks below this height; share of the life of a creature that falls in; what the centre of a town loses */
     floor: 400, creature: 350, centre: 800,
   },
-  /** speed in mm per tick; bend: most change of direction per call; lift: things per call and at most in the air at once */
-  hurricane: { warn: 100, ticks: 400, r: 12 * M, every: 2, speed: 300, bend: 60, lift: 3, flying: 40, up: [800, 1300], side: [400, 800], tree: 250, damage: 45, spark: 15 },
-  /** cone: radius and height, growing in steps; lava bombs every … ticks onto a circle with radius rain; fly: ticks in the air.
-   *  cool: ticks that every second of water takes from the outbreak */
-  volcano: {
-    warn: 100, ticks: 900, r: 45 * M, cone: 14 * M, height: 15 * M, steps: 10, every: 10, bomb: 8, rain: [12 * M, 45 * M], fly: 20, damage: 110, hit: 3500, fuel: 14,
-    core: 400, cool: 60, rocks: 7, rockSize: [700, 1500], push: 600, centre: 800,
-  },
+  /** Straight path, one volley per second. Damage grows from first to last. */
+  hailstorm: { warn: 100, ticks: 400, r: 16 * M, every: 10, speed: 300, first: 12, last: 52, crop: 100 },
+  /** Five minutes. Per second: 2 HP (creatures 12), 4 permille ripening and 2 permille extra tree growth. */
+  worldtree: { warn: 100, ticks: 3000, r: 70 * M, every: 10, hp: 2400, heal: 2, creature: 12, field: 4, growth: 2, old: 3, blast: 5 * M },
 };
 /** Creatures get out of the way: this far, asked again after so many ticks; people run at the warning */
 export const ESCAPE = { creature: 25 * M, every: 40, people: 14 * M };

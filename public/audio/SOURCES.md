@@ -5,3 +5,7 @@ Original effects created for this game with OpenAI Sound, edited, layered and mi
 Each MP3 is a bank of short sounds, not a playlist. The index in src/audio/clips.json gives [offset, duration] pairs in seconds measured before gapless encoding, with 115 ms guards. The game selects one region per play. Environment loops have crossfaded boundaries. The event, scene and mixer modules control variation, timing and perspective at runtime.
 
 The lossless sources are in `raw/audio` (Git LFS).
+
+## Rothirsch, Panda und Pinguin
+
+Eigene Tierlaute für Little God, erzeugt mit OpenAI Sound. Pro Tier liegen Ruf, zufriedener Laut und Drohruf als getrennte Monospuren mit 32 kHz unter `scripts/audio/creatures`. Mit `python3 scripts/audio/pack.py deer panda penguin` entstehen die drei MP3-Dateien und der aktualisierte Index unter `scripts/audio/work/build`.

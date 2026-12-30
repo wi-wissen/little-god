@@ -87,7 +87,7 @@ describe('components', () => {
     Object.assign(c, { last: { deed: 'eat.food', tick: sim.tick, sum: 0, part: 0 }, leash: { target: ids.villa, x: 0, z: 0, r: 1 } }); c.lean['eat.food'] = 100; c.why['eat.food'] = 'praise'; c.lean.dance = -40; c.deals = ['eat.person', 'steal'];
     expect(await render('CreatureCard', { engine, info: pick(ids.creature) }, { mind: true, choosing: true })).toContain('always');
     for (const { key } of hud.miracles) await render('Charge', { engine, miracle: key });
-    for (const item of ['meteor', 'temple', 'hand.signs', ...['gather', 'build', 'entertain', 'fight'].flatMap((r) => [`creature.${r}.1`, `creature.${r}.2`])]) expect(await render('Offer', { engine, item, tribute: 5 })).not.toContain(item.includes('.') ? `>${item}<` : '~');
+    for (const item of ['overgrowth', 'temple', 'hand.signs', ...['gather', 'build', 'entertain', 'fight'].flatMap((r) => [`creature.${r}.1`, `creature.${r}.2`])]) expect(await render('Offer', { engine, item, tribute: 5 })).not.toContain(item.includes('.') ? `>${item}<` : '~');
     for (const mine of [true, false]) await render('GroupCard', { engine, info: { id: 1, kind: 'group', mine, count: 12, from: 'x', free: 3, goods: mine ? [['wood', 1200]] : [] } });
     for (const over of ['won', 'lost']) for (const next of ['', 'cove']) await render('EndScreen', { hud: { ...hud, over, land: 'beach', god: { ...hud.god, unlocked: next ? ['a', 'b'] : ['a'] } }, next, journey: { beach: { way: 'g' } } });
     await render('Feed', { messages: ['unlocked', 'tribute', 'questNew', 'questDone', 'questDone.pay', 'arrived'].map((k, id) => ({ id, key: `msg.${k}`, params: { item: 'hand.signs', n: 5000, reason: 'decor', ...(k.startsWith('quest') ? { quest: 'quest.beach.boat', item: '' } : {}) }, tone: '', count: 1 })) });
@@ -157,8 +157,13 @@ describe('components', () => {
     await render('Duel', { engine, duel: hud.duel });
     expect(await render('App', {}, { engine, hud })).toContain('data-test="duel"');
     expect(await render('App', {}, { engine, hud, duelShut: true })).toContain('data-test="duel-open"');
-    const wonders = ['siren', 'earthquake', 'hurricane', 'volcano'].map((type, i) => ({ building: i + 1, type, share: i * 33, ready: i === 3 }));
+    const wonders = ['siren', 'earthquake', 'hailstorm', 'worldtree'].map((type, i) => ({ building: i + 1, type, share: i * 33, ready: i === 3 }));
     await render('Wonders', { engine, wonders });
+    const tree = sim.add({ kind: 'wonder', type: 'worldtree', god: 0, x: 250000, z: 250000, hp: 1234, until: sim.tick + 500 });
+    hud.selected = tree.id; refreshHud(engine);
+    expect(hud.picked).toMatchObject({ kind: 'wonder', hp: 1234, seconds: 50 });
+    expect(await render('WorldTreeCard', { engine, info: hud.picked })).toContain('1234');
+    hud.selected = 0; refreshHud(engine);
     const info = { name: 'wonder', code: '', placed: true, touch: true, turn: true, rot: 5, view: 5, keep: false, confirm: true, target: 0 };
     for (const { type } of wonders) await render('ToolBar', { engine, info: { ...info, type } });
     for (const way of ['g', 'b', 'n']) for (const line of [null, { id: 1, who: 'mira', text: 'end.n1', scene: 'end', more: true }]) expect(await render('Ending', { way, line })).toContain(`ending-${way}`);
@@ -166,7 +171,7 @@ describe('components', () => {
     expect(await render('App', {}, { engine, hud: { ...hud, ending: 'g', over: 'won', dialog: null } })).toContain('ending-g');
     for (const n of [1, 3]) await render('FreePlay', {}, { rivals: Array.from({ length: n }, (_, i) => ({ mind: 'cunning', skill: i })) });
     for (const land of ['beach', 'lindra', 'empty']) for (const who of ['mira', 'oda', 'bero', 'hromm', 'ioshi', 'tezca']) await render('Dialogue', { land, line: { id: 1, who, text: 'l1.t1', more: false } });
-    await render('Feed', { messages: ['msg.duel', 'msg.duelWon', 'msg.duelLost', 'warning.siren', 'warning.earthquake', 'warning.hurricane', 'warning.volcano'].map((key, id) => ({ id, key, params: {}, tone: '', at: { x: 1, z: 1 }, count: 1 })) });
+    await render('Feed', { messages: ['msg.duel', 'msg.duelWon', 'msg.duelLost', 'warning.siren', 'warning.earthquake', 'warning.hailstorm', 'warning.worldtree'].map((key, id) => ({ id, key, params: {}, tone: '', at: { x: 1, z: 1 }, count: 1 })) });
     expect([...missing]).toEqual([]);
   });
   it('the size of the land reaches the free play', () => {
