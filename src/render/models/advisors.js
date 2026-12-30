@@ -349,7 +349,12 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
   }, { glow: 1 }, moves.length);
   for (const e of eyes) eyeball(small, e, few);
   // dark behind the mouth, with the tongue; it glows by itself, so that no rim of light falls into the mouth
-  small.sheet(few ? 6 : 14, few ? 3 : 7, (u, v) => { const x = lerp(-1, 1, u) * lerp(0.066, 0.030, v * v); return [[x, C[1] - lerp(0.045, 0.114, v), 0.088 - 7 * x * x], blend([0.030, 0.005, 0.005], [0.17, 0.032, 0.028], ss(0.55, 0.95, v) * ss(0.040, 0.012, abs(x))), [['head', 1]], { glow: 1 }]; }, false);
+  small.sheet(few ? 6 : 14, few ? 3 : 7, (u, v) => {
+    const x = lerp(-1, 1, u) * lerp(0.066, 0.030, v * v);
+    // Hug the inside of Ruß's cheeks so the far edge stays hidden in profile.
+    const z = light ? 0.088 - 7 * x * x : 0.116 - 10 * x * x;
+    return [[x, C[1] - lerp(0.045, 0.114, v), z], blend([0.030, 0.005, 0.005], [0.17, 0.032, 0.028], ss(0.55, 0.95, v) * ss(0.040, 0.012, abs(x))), [['head', 1]], { glow: 1 }];
+  }, false);
   yield; body.part(parts.hands, names, () => skin, { kind: SKIN });
   yield; halo(veil, light ? '#ffe9b8' : '#ffb27a', light ? 0.2 : 0.14);
   yield* (light ? flaum : russ)(body, veil, J, C, rr); yield;
@@ -392,6 +397,18 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
         const h = hands[s], K = H[s], qh = basis(V(...h.f), V(...h.n)).multiply(K.inv), off = K.f.clone().multiplyScalar(K.len * 0.75).addScaledVector(K.n, 0.02).applyQuaternion(qh); reach(`arm${s}`, `arm${s}`, `fore${s}`, V(...h.p).sub(off), V(...h.pole)); turn(`hand${s}`, qh);
         const c = h.curl; for (let i = 0; i < 4; i++) { const k = Array.isArray(c) ? c[i + 1] : c * (0.8 + 0.14 * i); B[`f${i}a${s}`].quaternion.setFromAxisAngle(K.axis, k * 0.75); B[`f${i}b${s}`].quaternion.setFromAxisAngle(K.axis, k * 1.15); B[`f${i}c${s}`].quaternion.setFromAxisAngle(K.axis, k * 0.75); }
         const t = Array.isArray(c) ? c[0] : c * 0.5; B[`thb${s}`].quaternion.setFromAxisAngle(K.axis, t * 0.5); B[`thc${s}`].quaternion.setFromAxisAngle(K.axis, t * 0.7);
+      }
+      // Ruß already opens the mouth when worried or angry. Leave room for speech,
+      // then soften the combined opening without changing the vowel ratio.
+      if (name === 'russ') {
+        const worry = clamp(face.worry ?? 0), cross = clamp((face.frown ?? 0) - 0.45);
+        const ah = max(0, (face.ah ?? 0) - 0.22 * worry);
+        const oh = max(0, (face.oh ?? 0) - 0.25 * worry - 0.09 * cross);
+        const open = ah + oh;
+        const k = 1 / sqrt(1 + (open / 0.82) ** 2);
+        face = { ...face, ah: ah * k, oh: oh * k,
+          sly: (face.sly ?? 0) * (1 - 0.55 * cross), smile: max(-0.15, face.smile ?? 0),
+          worry: worry * 0.75 };
       }
       moves.forEach((n, i) => { meshes[0].morphTargetInfluences[i] = meshes[1].morphTargetInfluences[i] = face[n] ?? 0; }); uniforms.uShut.value = clamp(face.blink ?? 0); uniforms.uFold.value.set(clamp(max(face.grin ?? 0, 0.7 * (face.smile ?? 0))), clamp(max(face.worry ?? 0, 0.6 * (face.frown ?? 0))));
       const [gy, gp] = [clamp(look[0] - y + glance[0], -0.5, 0.5), clamp(-(look[1] - x + glance[1]), -0.35, 0.35)]; uniforms.uLook.value.set(sin(gy) * cos(gp), sin(gp), cos(gy) * cos(gp));

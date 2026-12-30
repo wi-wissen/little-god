@@ -6,7 +6,7 @@ import { createAdvisor } from '../../src/render/models/advisors.js';
 import { createAdvisors } from '../../src/render/views/advisors.js';
 import { ADVISORS, STANCES, TIMES, adrift, gazeOf, keepOff, legsOf, placesFor, posture, stanceOf, strips, tall } from '../../src/render/near/advisorActs.js';
 import { TONES } from '../../src/ui/art/tones.js';
-import { MOODS } from '../../src/render/models/folk/scene/acting.js';
+import { actor, MOODS } from '../../src/render/models/folk/scene/acting.js';
 import { voice } from '../../src/game/voice.js';
 import { makeSim } from '../game/helpers.js';
 
@@ -62,6 +62,27 @@ describe('the figures', () => {
 });
 
 describe('their faces', () => {
+  it.each(['', '-1'])('keeps speech and worried lips in range with teeth following Ruß%s', suffix => {
+    const parts = unpack(bytes('advisor-russ' + suffix)), { moves } = /** @type {any} */ (parts).extra;
+    const m = createAdvisor('russ', /** @type {any} */ (parts), null, { light: !!suffix });
+    const say = actor(8), stance = STANCES.russ.worried, pose = posture('russ')(stance, 1);
+    const ah = moves.indexOf('ah'), oh = moves.indexOf('oh');
+    let peak = 0, least = 2, input = 0;
+    for (let i = 0; i < 120; i++) {
+      const t = 19.32 + i / 24, face = say(t, stance.mood, { hold: true, talk: 1 });
+      input = Math.max(input, face.ah + face.oh);
+      m.pose({ ...pose, legs: legsOf('russ', t), face, time: t });
+      const [skin, teeth] = m.meshes.map(o => o.morphTargetInfluences);
+      expect(teeth[ah]).toBe(skin[ah]);
+      expect(teeth[oh]).toBe(skin[oh]);
+      peak = Math.max(peak, skin[ah] + skin[oh]);
+      least = Math.min(least, skin[ah] + skin[oh]);
+    }
+    expect(input).toBeGreaterThan(1.4); // Reproduce the overlap at 20.57 s.
+    expect(peak).toBeLessThan(0.74);
+    expect(peak - least).toBeGreaterThan(0.30); // Keep the lips moving.
+    m.dispose();
+  });
   it.each(['', '-1'])('keeps the smirk at the mouth, with the chin centred on Ruß%s', suffix => {
     const parts = unpack(bytes('advisor-russ' + suffix)), extra = /** @type {any} */ (parts).extra;
     const p = parts.face.attributes.position, d = parts.face.morphAttributes.position[extra.moves.indexOf('sly')];
