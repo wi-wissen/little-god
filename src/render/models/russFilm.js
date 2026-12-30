@@ -34,38 +34,113 @@ const hide = { kind: 1 },
   metal = { kind: 2 },
   weave = { kind: 3 },
   boot = { kind: 4 };
-// Lighting on the body uses the same fixed key as the face. Grain lives in bind space.
-export const fragment = `
-varying vec3 vC,vN,vF,vE;
-varying vec2 vUv2;
-uniform float uTime;
+// The same skin and garment paintings used by the game. Mirror small unbroken
+// patches in bind space. Their colour variation follows the skinned mesh.
+const grain = `
 float hash(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+float field(vec2 p){
+ vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);
+}
+`;
+export const embers = `
+varying vec3 vC,vF; varying vec2 vUv2;
+uniform float uShown,uTime;
+${grain}
+void main(){
+ if(vF.z<.5){gl_FragColor=vec4(vC*1.2,vUv2.x*uShown);}
+ else{
+   float seed=vF.x,t=uTime;
+   vec2 q=vUv2*2.-1.;
+   float strength=.72+.19*sin(4.6*t+seed)+.09*sin(11.*t-seed);
+   float a=0.;vec3 c=vec3(1.,.165,.008);
+   if(vF.z<1.5){
+     float f=field(q*3.1+vec2(seed,-t*1.5));
+     float d=length(q*vec2(1.,1.-.25*f))+(.5-f)*.22;
+     a=(.29*exp(-6.*d*d)+.17*exp(-26.*d*d))*(1.-smoothstep(.62,1.,d))*strength;
+     c+=vec3(0.,.16,.031)*exp(-23.*d*d);
+   }else{
+     float age=fract(t*.81+seed);
+     q-=vec2(.48*sin(t*3.+seed+age),1.6*age-.77);
+     a=(1.-smoothstep(.035,.138,length(q)))*sin(age*3.14159);
+     c=vec3(1.,.38,.025);
+   }
+   gl_FragColor=vec4(c,a*uShown);
+ }
+ #include <colorspace_fragment>
+}`;
+export const fragment = `
+varying vec3 vC,vN,vF,vRest;varying vec2 vUv2;
+uniform float uTime,uPainted;
+uniform sampler2D tDress;
+${grain}
+vec2 swatch(vec2 p,vec2 origin,vec2 size){
+  vec2 folded=abs(2.*fract(p*.5)-1.)-.5;
+  return vec2(origin.x,1.-origin.y)+folded*size;
+}
 void main(){
  if(grid()>=uShown)discard;
  vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.);
  vec3 l=normalize(vec3(-.54,.63,.64));
  float d=dot(l,n),r=pow(1.-abs(n.z),3.),h=max(0.,dot(normalize(l+vec3(0,0,1)),n));
- vec2 p=vUv2*740.;
- float noise=hash(floor(p))-.5;
- float rough=hash(floor(p*.44))-.5;
- vec3 c=vC;
- vec3 key=vec3(1.,.88,.75);
- float g=vF.x;
- float mat=vF.z;
- vec3 light=vec3(.36,.31,.36)+vec3(.17,.18,.21)*n.y + key*(max(0.,d)*1.02+.14);
+ vec2 p=vUv2;
+ vec2 f=p+vec2(field(p*15.),field(p*17.+43.))*.033;
+ float cloud=field(p*18.);
+ float scale=field(f*71.);
+ float speck=field(p*255.);
+ float noise=hash(floor(p*800.))-.5;
+ float g=vF.x,mat=vF.z;
+ vec3 c=vC,key=vec3(1.,.88,.75);
+ vec3 light=vec3(.31,.28,.33)+vec3(.17,.18,.21)*n.y + key*(max(0.,d)*1.02+.14);
  vec3 o=c*light + c*vec3(.63,.31,.14)*r;
  if(mat>.5 && mat<1.5){
+    // Smooth gradients around joints, in the unposed figure. No repeated facial features.
+    vec3 rest=vec3(abs(vRest.x),vRest.yz);
+    float elbow=1.-smoothstep(.006,.084,distance(rest,vec3(.271,1.113,.027)));
+    float knee=1.-smoothstep(.032,.122,distance(rest,vec3(.136,.466,.048)));
+    float fingers=smoothstep(.173,.295,rest.z)*smoothstep(.29,.38,rest.x);
+    float blush=.91*elbow+.75*knee+.68*fingers;
+    float warm=field(rest.xy*12.+rest.z*6.)-.5;
+    vec3 base=vec3(.672,.242,.100);
+    float shade=clamp(c.r/base.r,.53,1.);
+    c=base*mix(shade,1.,.28)*vec3(1.,.98,.99);
+    c*=vec3(1.+.037*blush,1.-.103*blush+.038*warm,1.-.062*blush+.041*warm);
     float soft=smoothstep(-.55,1.,d);
-    o=c*mix(vec3(.36,.21,.21),vec3(1.16,1.14,1.06),soft)+vec3(.082,.029,.012)*r+.043*pow(h,16.);
-    o*=1.+noise*.043+rough*.034;
+    o=c*mix(vec3(.39,.24,.24),vec3(1.13,1.09,1.04),soft)+vec3(.072,.028,.012)*r+.032*pow(h,16.);
+    o*=1.+noise*.043+(speck-.5)*.043;
  }else if(mat>1.5 && mat<2.5){
-    o=c*(.37+.65*max(d,0.)+pow(.5+.5*n.y,8.)+.22*sin(n.y*13.+n.x*6.)) +key*(.85*pow(h,42.)+.19*pow(h,6.)+.20*r);
+    float patina=.55+.35*cloud+.19*speck+.18*noise;
+    o=c*(.29+.57*max(d,0.)+pow(.5+.5*n.y,8.)+.22*sin(n.y*13.+n.x*6.))*patina
+       +key*(.91*pow(h,43.)+.12*pow(h,6.)+.14*r)*(.6+speck);
  }else if(mat>2.5){
-   float thread=sin(p.x*1.9+p.y)*sin(p.y*1.75-p.x);
-   o*=1.+noise*.38+rough*.24+.145*thread;
-   o+=vec3(.98,.77,.64)*(mat>3.5?.083*pow(h,20.):.032*pow(h,12.)) +vec3(.032,.015,.006)*r;
+    bool wing=mat>4.5&&mat<5.5;
+    bool leather=mat>3.5&&mat<4.5;
+    vec2 sampleUV=swatch(f*vec2(5.,3.55),vec2(.754,.43),vec2(.135,.188));
+    vec3 tex=texture2D(tDress,sampleUV).rgb;
+    float cloth=clamp(dot(tex,vec3(.33,.51,.16))/.051,.23,2.4);
+    float thread=sin(p.x*1350.+p.y*430.)*sin(p.y*1190.-p.x*550.);
+    float weave=.67+.32*scale+.32*speck+.19*noise+.13*thread;
+    float nap=mix(1.,cloth,(leather?.29:.48)*uPainted);
+    o*=nap*weave*(.77+.47*cloud);
+    o+=vec3(.98,.77,.64)*(leather?.083*pow(h,20.):.038*pow(h,12.))*nap +vec3(.038,.019,.009)*r;
+    if(mat>4.5){
+      // A ragged ash boundary, incandescent core and tiny hot fractures farther in.
+      float flicker=.54+.29*sin(4.*uTime+47.*p.x+33.*p.y)+.17*sin(8.7*uTime+54.*p.y);
+      float vein=field(p*107.+2.*scale);
+      float crack=1.-smoothstep(.013,.079,abs(vein-.5));
+      float coal=field(p*12.+.14*vec2(sin(uTime*2.),cos(uTime*2.7)));
+      float charred=g+(scale-.5)*.204+(speck-.5)*.109+(coal-.63)*.37;
+      float heat=smoothstep(wing?.762:.873,1.07,charred+.063*flicker);
+      heat+=crack*smoothstep(wing?.48:.73,.945,charred)*.49;
+      float ash=smoothstep(.52,.9,g);
+      o*=1.-ash*(.53-.29*scale);
+      vec3 coals=vec3(1.6,.062,.001)*smoothstep(.06,.68,heat)
+               + vec3(1.,.58,.055)*smoothstep(.56,1.05,heat)
+               + vec3(.34,.29,.16)*smoothstep(.88,1.27,heat);
+      o+=coals*(.73+.35*flicker)+vec3(.24,.015,.001)*pow(ash,3.)*scale;
+    }
  }
- o=mix(o,c*(1.8+.28*sin(uTime*5.+p.x*.05+p.y*.04)),g);
+ if(mat<.5)o=mix(o,vec3(1.,.53,.084)*(.87+.25*sin(5.*uTime+p.x*160.)),g);
  gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`;
@@ -105,11 +180,53 @@ function limb(s, a, b, r, c, w, fx, N = 16) {
 function band(s, a, b, t, u, r1, r2, c, w, fx = boot) {
   limb(s, mix(a, b, t), mix(a, b, u), [r1 * 0.89, r1, r1, (r1 + r2) * 0.5, r2, r2, 0.9 * r2], c, w, fx);
 }
+// Retarget both bind hands in their own palm basis. Millimetres from the wrist,
+// with separate proximal, middle and distal lengths, and the thumb in opposition.
+const digits = [
+  [29, 90, 33, 21, 16, 0.08],
+  [9, 94, 37, 23, 17, 0.01],
+  [-10, 90, 34, 22, 16, -0.045],
+  [-28, 82, 26, 17, 13, -0.125],
+];
+export function hands(source) {
+  const result = { ...source };
+  for (const S of ['L', 'R']) {
+    const p = (n) => v(source[n + S].at),
+      W = p('hand'),
+      forward = p('f1a').lerp(p('f2a'), 0.5).sub(W).normalize();
+    const side = p('f0a').sub(p('f3a'));
+    side.addScaledVector(forward, -side.dot(forward)).normalize();
+    const palm = forward.clone().cross(side);
+    if (palm.x * (S === 'L' ? 1 : -1) > 0) palm.negate();
+    function put(n, x, y, z) {
+      result[n + S] = {
+        ...source[n + S],
+        at: W.clone()
+          .addScaledVector(side, x / 1000)
+          .addScaledVector(palm, y / 1000)
+          .addScaledVector(forward, z / 1000)
+          .toArray(),
+      };
+    }
+    digits.forEach(([x, z, a, b, , drift], i) => {
+      const f = 'f' + i;
+      put(f + 'a', x, i === 3 ? 3 : 0, z);
+      put(f + 'b', x + drift * a, 5, z + a);
+      put(f + 'c', x + drift * (a + b), 10, z + a + b);
+    });
+    put('tha', 21, 4, 29);
+    put('thb', 38, 12, 52);
+    put('thc', 53, 19, 74);
+  }
+  return result;
+}
+
 function hand(s, J, S) {
   const pt = (n) => J[n + S].at,
     W = pt('hand'),
     B = bone('hand' + S),
     F = ['f0', 'f1', 'f2', 'f3', 'th'];
+  s.ball(mix(pt('tha'), pt('thb'), 0.28), 0.015, shade(skin, 0.94), B, hide, 14);
   s.ball(W, 0.0235, shade(skin, 0.84), B, hide, 16);
   const mid = mix(pt('f1a'), pt('f2a'), 0.5),
     X = v(pt('f0a'))
@@ -120,9 +237,9 @@ function hand(s, J, S) {
   if (Y.x * (S === 'L' ? 1 : -1) > 0) Y.negate();
   s.sheet(24, 12, (u, t) => {
     const a = u * tau,
-      p = v(mix(W, mid, t * 1.08 - 0.04))
-        .addScaledVector(X, cos(a) * profile([0.023, 0.029, 0.034, 0.039, 0.037, 0.031], t))
-        .addScaledVector(Y, sin(a) * profile([0.022, 0.023, 0.022, 0.019, 0.016, 0.009], t));
+      p = v(mix(W, mid, t * 1.04 - 0.04 + 0.058 * sin(a + 1.2) * t * t))
+        .addScaledVector(X, cos(a) * profile([0.023, 0.03, 0.034, 0.037, 0.037, 0.022], t))
+        .addScaledVector(Y, sin(a) * profile([0.022, 0.023, 0.022, 0.019, 0.015, 0.006], t));
     return [p.toArray(), shade(skin, 0.88 + 0.13 * sin(t * PI)), B, hide];
   });
   for (const [i, f] of F.entries()) {
@@ -130,11 +247,13 @@ function hand(s, J, S) {
       a = pt(f + 'a'),
       b = pt(f + 'b'),
       c = pt(f + 'c'),
-      e = mix(b, c, thumb ? 1.69 : 1.88);
+      e = v(c)
+        .addScaledVector(v(c).sub(v(b)).normalize(), (thumb ? 19 : digits[i][4]) / 1000)
+        .toArray();
     const boneAt = (j) => f + 'abc'[j] + S,
-      r = [0.01, 0.0106, 0.0102, 0.009, 0.013][i];
+      r = [0.0092, 0.0096, 0.009, 0.0077, 0.0118][i];
     const p = [
-      mix(a, W, thumb ? 0.43 : 0.28),
+      mix(a, W, thumb ? 0.43 : 0.34),
       mix(a, W, 0.12),
       a,
       mix(a, b, 0.38),
@@ -148,7 +267,7 @@ function hand(s, J, S) {
       mix(c, e, 0.94),
       e,
     ];
-    const widths = [1.05, 1.26, 1.1, 0.98, 0.92, 0.99, 0.89, 0.82, 0.83, 0.76, 0.68, 0.43, 0.06];
+    const widths = [1.03, 1.2, 1.04, 0.95, 0.92, 0.99, 0.89, 0.82, 0.83, 0.76, 0.68, 0.43, 0.06];
     s.tube(
       p,
       10,
@@ -444,7 +563,15 @@ function key(s) {
     for (const t of [0.19, 0.33, 0.79]) s.ball(strap(0.49, t), 0.007, bronze, waist, metal, 8);
   }
 }
-function tails(s, rr) {
+function glow(veil, p, w, sway, rx, ry, seed, kind = 1) {
+  veil.sheet(
+    1,
+    1,
+    (u, t) => [[p[0] + (2 * u - 1) * rx, p[1] + (2 * t - 1) * ry, p[2] + 0.012], [1, 0.23, 0.015], w, { kind, uv: [u, t], glow: seed, sway }],
+    false,
+  );
+}
+function tails(s, rr, veil) {
   // Bias all long tails towards the back, leaving room for the lifted knee.
   for (let layer = 0; layer < 3; layer++) {
     const front = layer === 2,
@@ -467,9 +594,13 @@ function tails(s, rr) {
         hot = pow(0.5 + 0.5 * sin(a * 37 + layer * 4 + t * 3), 3) * edge;
       const c = mix(shade(layer === 1 ? dye('614448') : ash, (0.91 + 0.25 * curl + 0.19 * sin(a * 56)) * (0.73 + 0.27 * t)), fire, hot);
       const w = front ? join('hips', a > 0 ? 'legL' : 'legR', t * 0.3 * abs(sin(a))) : waist;
-      return [[r * sin(a), y, z], c, w, { kind: 3, glow: hot, sway: t * t * 0.16 }];
+      return [[r * sin(a), y, z], c, w, { kind: 6, glow: t, sway: t * t * 0.16 }];
     };
     s.sheet(N, steps, at, false);
+    for (let i = 1; i < N; i += 3) {
+      const [p, , w, fx] = at(i / N, 0.986, i);
+      glow(veil, p, w, fx.sway, 0.037, 0.04, i * 8.6 + layer);
+    }
     for (let i = 0; i < N; i++) {
       if (rr(0, 1) < 0.38) continue;
       const t = rr(0.865, 0.997),
@@ -479,7 +610,7 @@ function tails(s, rr) {
     }
   }
 }
-function wings(s, S, q, rr) {
+function wings(s, S, q, rr, veil) {
   const w = join('chest', 'clav' + S, 0.25);
   // Two ranks of overlapping, ridged, scorched leaves and a shorter row at the root.
   for (let layer = 0; layer < 3; layer++) {
@@ -500,9 +631,12 @@ function wings(s, S, q, rr) {
         const heat = ss(0.86, 1, t) * (0.38 + 0.62 * pow(0.5 + 0.5 * cos(t * 40 + i * 3.1 + u * 5), 2));
         const light = 0.64 + 0.43 * (1 - abs(b)) + 0.21 * sin(44 * t - abs(b) * 3) + 0.14 * cos(23 * t + u * 5);
         const c = mix(shade(base, light * (0.54 + 0.52 * t)), fire, heat);
-        return [[q * x, y, z], c, w, { kind: 3, glow: heat, sway: t * 0.23 }];
+        return [[q * x, y, z], c, w, { kind: 5, glow: t, sway: t * 0.23 }];
       };
       s.sheet(7, 15, leaf, false);
+      const tip = leaf(0.5, 0.931)[0];
+      glow(veil, tip, w, 0.225, 0.058, 0.068, i * 7.7 + layer * 2.85 + q);
+      if (layer === 0) glow(veil, [tip[0] + q * 0.019, tip[1] + 0.026, tip[2]], w, 0.22, 0.022, 0.053, i * 2.3 + q, 2);
       s.tube(
         rows(8, (t) => leaf(0.5, t * 0.92)[0]),
         5,
@@ -520,7 +654,7 @@ function wings(s, S, q, rr) {
     }
   }
 }
-export function* tailor(s, J, C, rr) {
+export function* tailor(s, J, C, rr, veil) {
   // Stable coordinates for the weave, even as the cloth moves.
   const from = s.count;
   for (const [S, q] of [
@@ -530,12 +664,12 @@ export function* tailor(s, J, C, rr) {
     loop(s, [q * 0.096, C[1] - 0.084, 0.003], 0.015, 0.022, 0.0038, gold, bone('head'), q * 0.21, 14);
     limbs(s, J, S);
     yield;
-    wings(s, S, q, rr);
+    wings(s, S, q, rr, veil);
     yield;
   }
   bodice(s);
   key(s);
-  tails(s, rr);
+  tails(s, rr, veil);
   yield;
   for (let i = from; i < s.count; i++) {
     const [x, y, z] = s.p.slice(3 * i, 3 * i + 3);

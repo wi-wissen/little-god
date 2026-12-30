@@ -10,7 +10,7 @@ export async function setup() {
     camera = new T.PerspectiveCamera(40, 16 / 9, 0.05, 30);
   renderer.setClearColor(0, 0);
   const models = {};
-  for (const key of ['old', 'new']) {
+  for (const key of ['old', 'new', 'full']) {
     const n = 'russ';
     const parts = await load('advisor-' + n),
       pics = {};
@@ -21,7 +21,9 @@ export async function setup() {
       t.wrapS = t.wrapT = T.RepeatWrapping;
       pics[k] = t;
     }
-    const model = createAdvisor(n, parts, pics, { film: key === 'new' ? film : null });
+    const baked = key === 'new' ? await load('russ-film') : null;
+    if (key === 'new' && !baked) throw new Error('Film mesh missing');
+    const model = createAdvisor(n, parts, pics, { film: key === 'old' ? null : { ...film, baked } });
     models[key] = model;
     scene.add(model.object);
     model.object.visible = false;
@@ -29,7 +31,7 @@ export async function setup() {
   return async (d) => {
     let shots = [],
       counts = [];
-    for (const key of d === 1 ? ['old', 'new'] : ['new']) {
+    for (const key of d === 1 ? ['old', 'new'] : d === 6 ? ['full'] : ['new']) {
       const n = 'russ';
       const m = models[key];
       m.object.visible = true;
@@ -77,7 +79,7 @@ export async function setup() {
         }
         shots.push(renderer.domElement.toDataURL());
       };
-      if (d === 1) {
+      if (d === 1 || d === 4 || d === 6) {
         draw('calm', 2.2, 0);
         draw('happy', 2.7, 0.1);
       }
