@@ -3,7 +3,11 @@ import bpy, json, os, math
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
-path=Path('scripts/people/work/russ-film')
+name=os.getenv('ADVISOR','russ')
+assert name in ('flaum','russ')
+tier=os.getenv('TIER','film')
+assert tier in ('film','high','low')
+path=Path('scripts/people/work')/(name+'-'+tier)
 src=json.loads((path/'mesh.json').read_text())
 def groups(a,n=3):
     return [a[i:i+n] for i in range(0,len(a),n)]
@@ -20,17 +24,18 @@ weights=[ob.vertex_groups.new(name='bone%d'%j) for j in range(1+max(src['skinInd
 for i,(idx,weight) in enumerate(zip(groups(src['skinIndex'],4),groups(src['skinWeight'],4))):
     for k,w in zip(idx,weight):
         if w>0: weights[k].add([i],w,'REPLACE')
-# A zero in this group pins the vertex. Keep hand joints, moving elbows,
-# boot lacing, jewellery and outermost wing and garment contours intact.
-free=ob.vertex_groups.new(name="simplifiable")
-for i,((x,y,z),(t,_,mat)) in enumerate(zip(groups(src['position']),groups(src['fx']))):
-    pin=(mat==1 and (abs(x)>.235 or abs(y-.466)<.062)) or (mat==2) or (mat==4 and abs(x)>.267 and y>.905) or (mat==3 and y>1.25) or (mat>=5 and t>.91)
-    if not pin:free.add([i],1.0,'REPLACE')
-mod=ob.modifiers.new('reduce','DECIMATE')
-mod.ratio=float(os.getenv('RATIO','.54'))
-mod.use_collapse_triangulate=True
-mod.vertex_group=free.name
-bpy.ops.object.modifier_apply(modifier=mod.name)
+if tier=='film':
+    # A zero in this group pins the vertex. Keep hand joints, moving elbows,
+    # boot lacing, jewellery and outermost wing and garment contours intact.
+    free=ob.vertex_groups.new(name="simplifiable")
+    for i,((x,y,z),(t,_,mat)) in enumerate(zip(groups(src['position']),groups(src['fx']))):
+        pin=(mat==1 and (abs(x)>.235 or abs(y-.466)<.062)) or (mat==2) or (mat==4 and abs(x)>.267 and y>.905) or (mat==3 and y>1.25) or (mat>=5 and t>.91)
+        if not pin:free.add([i],1.0,'REPLACE')
+    mod=ob.modifiers.new('reduce','DECIMATE')
+    mod.ratio=float(os.getenv('RATIO','.54'))
+    mod.use_collapse_triangulate=True
+    mod.vertex_group=free.name
+    bpy.ops.object.modifier_apply(modifier=mod.name)
 m=ob.data
 m.calc_loop_triangles()
 print(len(m.vertices),len(m.loop_triangles),flush=True)

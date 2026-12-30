@@ -29,12 +29,16 @@ try {
   });
   await page.route('**/review.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
   await page.goto(server.resolvedUrls.local[0] + 'review.html');
-  const draw = await page.evaluateHandle(async () => (await import('/scripts/people/russ-film/body.js')).setup());
-  for (const d of sets.length ? sets.map(Number) : [1]) {
-    const { shots, counts } = await draw.evaluate((f, d) => f(d), d);
+  const game = sets[0] === 'game';
+  const draw = game
+    ? await page.evaluateHandle(async () => (await import('/scripts/people/russ-film/game.js')).setup())
+    : await page.evaluateHandle(async (name) => (await import('/scripts/people/russ-film/body.js')).setup(name), process.env.ADVISOR || 'russ');
+  for (const d of sets.length ? sets : [1]) {
+    const { shots, counts } = await draw.evaluate((f, d) => f(Number(d)), d);
     console.log(d, counts);
     writeFileSync(out + '/' + d + '.json', JSON.stringify(counts));
-    for (const [i, v] of shots.entries()) writeFileSync(out + '/' + d + '-' + i + '.png', Buffer.from(v.split(',')[1], 'base64'));
+    for (const [i, v] of shots.entries())
+      writeFileSync(game ? out + '/spiel.jpg' : out + '/' + d + '-' + i + '.png', Buffer.from(v.split(',')[1], 'base64'));
   }
   if (errors.length) throw Error(errors.join('\n').slice(0, 1500));
 } finally {

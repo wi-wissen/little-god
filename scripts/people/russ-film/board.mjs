@@ -6,7 +6,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || 
 try {
   const page = await browser.newPage();
   const uri = await page.evaluate(
-    async ({ list, counts }) => {
+    async ({ list, counts, name }) => {
       const canvas = document.createElement('canvas');
       canvas.width = 3840;
       canvas.height = 2160;
@@ -20,8 +20,8 @@ try {
         c.font = (b ? '600 ' : '') + sz + 'px "DejaVu Sans"';
         c.fillText(s, x, y);
       };
-      label('Ruß   ·   Ruhig', 960, 340, 64, true);
-      label('Ruß   ·   Fröhlich', 2880, 340, 64, true);
+      label(name + '   ·   Ruhig', 960, 340, 64, true);
+      label(name + '   ·   Fröhlich', 2880, 340, 64, true);
 
       for (let [i, data] of list.entries()) {
         const im = new Image();
@@ -55,6 +55,7 @@ try {
       return canvas.toDataURL('image/jpeg', 0.98);
     },
     {
+      name: process.env.ADVISOR === 'flaum' ? 'Flaum' : 'Ruß',
       list: [0, 2, 1, 3].map((i) => 'data:image/png;base64,' + readFileSync(dir + '/1-' + i + '.png').toString('base64')),
       counts: [0, 2, 1, 3].map((i) => counts[i]),
     },

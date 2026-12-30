@@ -344,13 +344,13 @@ function hairOf(parts, [cx, cy, cz]) {
 
 /**
  * @param {'flaum' | 'russ'} name @param {Record<string, T.BufferGeometry> & { extra: any }} parts of advisor-<name>.bin (light: -1), not changed
- * @param {Record<string, T.Texture> | null} pictures skin, folds, hair, dress @param {{ light?: boolean, film?: typeof import('./russFilm.js') & { baked?: Record<string, T.BufferGeometry> } }} [o] light: low level, film: optional high-detail costume for Ruß
+ * @param {Record<string, T.Texture> | null} pictures skin, folds, hair, dress @param {{ light?: boolean, film?: (typeof import('./russFilm.js') | typeof import('./flaumFilm.js')) & { baked?: Record<string, T.BufferGeometry>, tier?: string } }} [o] light: low level, film: optional advisor costume
  */
 export function createAdvisor(name, parts, pictures = null, o = {}) { const g = advisorInSteps(name, parts, pictures, o); for (;;) { const n = g.next(); if (n.done) return n.value; } }
 /** The same in small steps, so that no picture has to wait: next() until done. */
 export function* advisorInSteps(name, parts, pictures = null, { light: few = false, film = null } = {}) {
   const { joints, names, moves, eyes, head: C, height } = parts.extra, light = name === 'flaum', D = DYES[name], small = new Shape(names), body = new Shape(names), veil = new Shape(names), { rr } = seeded(light ? 11 : 23), skin = hex(D.skin);
-  const closeUp = film && !light && !few, J = closeUp ? film.hands(joints) : joints;
+  const closeUp = film?.character === name && (!few || film?.tier === 'low'), J = closeUp ? film.hands(joints) : joints;
   const baked = closeUp && film.baked;
   veil.few = few;
   small.part(parts.lashes, names, () => [0.02, 0.012, 0.01], {}, moves.length); yield;
@@ -372,7 +372,7 @@ export function* advisorInSteps(name, parts, pictures = null, { light: few = fal
   if (!closeUp) body.part(parts.hands, names, () => skin, { kind: SKIN });
   yield; if (!baked) halo(veil, light ? '#ffe9b8' : '#ffb27a', light ? 0.2 : 0.14);
   if (closeUp && !baked) {
-    horns(body, veil, C);
+    if (!light) horns(body, veil, C);
     yield* film.tailor(body, J, C, rr, veil);
   } else if (!baked) yield* (light ? flaum : russ)(body, veil, J, C, rr);
   yield;
