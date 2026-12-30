@@ -49,7 +49,7 @@ export const ACTS = {
   /** The two creatures of the land fight in the middle; run: ticks into the fight */
   duel: (s) => {
     for (const p of [...s.sim.all('person')]) if (p.platoon) s.sim.remove(p); for (const q of [...s.sim.all('platoon')]) s.sim.remove(q); // no soldiers in the way
-    const { sim, mid } = s, all = [...sim.all('creature')], a = all.find((c) => c.god === 0), b = all.find((c) => c.god === 1); Object.assign(a, { grow: 620, align: s.align, act: '', path: null }); Object.assign(b, { grow: 600, align: -s.align, act: '', path: null });
+    const { sim, mid } = s, all = [...sim.all('creature')], a = all.find((c) => c.god === 0), b = all.find((c) => c.god === 1); Object.assign(a, { grow: 620, align: s.align, act: '', path: null }); Object.assign(b, { species: 'panda', grow: 600, align: -s.align, act: '', path: null });
     sim.move(a, whole((mid.x - 7) * M), whole(mid.z * M)); sim.move(b, whole((mid.x + 7) * M), whole(mid.z * M)); sim.command({ type: 'creatureUse', god: 0, target: b.id }); for (let i = 0; i < 300 && a.act !== 'duel'; i++) { sim.step(); s.world.stepped(); }
     if (s.o.folk) folk(s, s.o.folk); return { ticks: s.o.run ?? 60, x: (a.x + b.x) / 2 / M, z: (a.z + b.z) / 2 / M };
   },

@@ -115,6 +115,18 @@ describe('website', () => {
     }
     for (const v of views) expect(STAGED.some((s) => s.stage === v), v).toBe(true);
   });
+  it('shows all four portraits and the same five creatures at every age and alignment', () => {
+    for (const lang of LANGS) {
+      const section = /<section [^>]*id="gods"[^>]*>([^]*?)<\/section>/.exec(render('home', lang, FULL))[1];
+      expect([...section.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['Hromm', 'Ioshi', 'Tezca', 'Nara']);
+      expect(section).toContain(lang === 'de' ? 'Ich sagte nicht, wann.' : 'I didn’t say when.');
+      for (const id of ['hromm', 'ioshi', 'tezca', 'nara']) expect(section).toContain(`god-${id}-good-`);
+    }
+    for (const name of ['p-cubs', 'p-five', 'p-spoiled', 'cubs', 'giants', 'spoiled']) for (const suffix of ['', '-tall']) {
+      const shot = SHOTS.find((s) => s.name === name + suffix);
+      expect(shot.beasts.map((b) => b.kind), shot.name).toEqual(['lion', 'deer', 'panda', 'penguin', 'ape']);
+    }
+  });
   it('has a picture of the creature for every step between evil and good, for devices without WebGL', () => {
     for (const form of ['', 'tall-']) for (let i = 0; i < COUNT; i++) expect(existsSync(`${ROOT}/public/site/take/${form}${String(i).padStart(2, '0')}.webp`), `${form}${i}`).toBe(true);
     const html = render('home', 'de', FULL); expect([...html.matchAll(/data-soul="([^"]*)"/g)].map((m) => +m[1])).toEqual([1, 0.5, 0]); // the wicked sky fades in over the good one

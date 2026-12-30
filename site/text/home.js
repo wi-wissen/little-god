@@ -12,8 +12,8 @@ export default {
     'five.h': 'Raise a giant.', 'five.p': 'It fits under the porch today. Soon it will tower over the rooftops. Which one is yours?', 'five.all': 'All five',
     'gods.alt': 'The warriors of Hromm stand on the beach under their green flag',
     'end.h': 'The seat is still free.', 'end.p': 'It runs in your browser, on a computer or a phone. Nothing to install, no account.', 'end.how': 'Controls', 'end.alt': 'The town in the evening, a lion looks out to sea',
-    'gods.h': 'Three gods stand in your way.', 'gods.hromm': 'Announces every attack. Argues with his echo and loses.', 'gods.ioshi': 'Her houses shine. From the front.', 'gods.tezca': 'Very polite. Always sends somebody else.',
-    hromm: 'Hromm', ioshi: 'Ioshi', tezca: 'Tezca',
+    'gods.h': 'You’re not the only god.', 'gods.preview': 'Preview', 'gods.nara.alt': 'Nara, Goddess of Promises, holding a golden thread', 'gods.nara': '“I said you could have the last word. I didn’t say when.”', 'gods.hromm': 'Announces every attack. Argues with his echo and loses.', 'gods.ioshi': 'Her houses shine. From the front.', 'gods.tezca': 'Very polite. Always sends somebody else.',
+    hromm: 'Hromm', ioshi: 'Ioshi', tezca: 'Tezca', nara: 'Nara',
   },
   de: {
     title: '{name} – Du bist jetzt Gott', description: 'Ein Götterspiel für den Browser. Tu, was du willst, zieh eine Kreatur groß, die wird wie du, und bring acht Länder dazu, an dich zu glauben.',
@@ -27,7 +27,7 @@ export default {
     'five.h': 'Zieh einen Riesen groß.', 'five.p': 'Heute passt er unters Vordach, bald schaut er über die Dächer. Welcher ist deiner?', 'five.all': 'Alle fünf',
     'gods.alt': 'Hromms Krieger stehen am Strand unter ihrer grünen Fahne',
     'end.h': 'Der Platz ist noch frei.', 'end.p': 'Läuft im Browser, am Rechner und am Handy. Nichts installieren, kein Konto.', 'end.how': 'Steuerung', 'end.alt': 'Die Stadt am Abend, ein Löwe schaut aufs Meer',
-    'gods.h': 'Drei Götter stehen dir im Weg.', 'gods.hromm': 'Kündigt jeden Angriff an. Streitet mit seinem Echo und verliert.', 'gods.ioshi': 'Ihre Häuser glänzen. Von vorn.', 'gods.tezca': 'Sehr höflich. Schickt immer andere.',
-    hromm: 'Hromm', ioshi: 'Ioshi', tezca: 'Tezca',
+    'gods.h': 'Du bist nicht der einzige Gott.', 'gods.preview': 'Vorschau', 'gods.nara.alt': 'Nara, Göttin der Versprechen, mit einem goldenen Faden', 'gods.nara': '„Ich sagte, du bekommst das letzte Wort. Ich sagte nicht, wann.“', 'gods.hromm': 'Kündigt jeden Angriff an. Streitet mit seinem Echo und verliert.', 'gods.ioshi': 'Ihre Häuser glänzen. Von vorn.', 'gods.tezca': 'Sehr höflich. Schickt immer andere.',
+    hromm: 'Hromm', ioshi: 'Ioshi', tezca: 'Tezca', nara: 'Nara',
   },
 };

@@ -149,6 +149,7 @@ SCREENS.push(...PLAYED.flatMap((part) => ['en', 'de'].map((lang) => ({ name: `he
 const HEADERS = JSON.parse(readFileSync(new URL('./heads.json', import.meta.url), 'utf8')), ON_PAGES = ['compare', 'alternatives', 'windows', 'linux', 'buy', 'genre'];
 export const SHEETS = [
   ...ON_PAGES.map((name) => ({ name: `top-${name}`, one: true, whole: true, widths: [480, 1000, 1900], quality: 52, pair: { good: { sheet: `raw/blog/${HEADERS[name].sheet}.webp`, box: HEADERS[name].box } } })),
+  { name: 'god-nara', whole: true, widths: [480, 682, 1254], pair: { good: { sheet: 'scripts/drawings/kambara/nara.webp', box: [0, 0, 1254, 1254] } } },
   ...['hromm', 'ioshi', 'tezca'].map((g, i) => ({ name: `god-${g}`, whole: true, widths: [480, 682], pair: { good: { sheet: 'raw/goetter/set-gods.webp', box: [i * 683, 1366, i * 683 + 682, 2048] } } })),
 ];
 /** The home page at the size of a large monitor: of every land the moment in which most happens, and the warriors on the beach */
