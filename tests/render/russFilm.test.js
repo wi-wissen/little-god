@@ -142,6 +142,24 @@ for (const costume of [film, flaum]) {
   });
 }
 
+it.each(['film', 'near-body', 'mid-body'])('keeps the cloth exposed at both bent elbows pearl white in Flaum’s %s model', (tier) => {
+  const { names, joints } = parts('flaum').extra;
+  const { body } = unpack(new Uint8Array(readFileSync('public/folk/flaum-' + tier + '.bin')).buffer);
+  const { position, color, fx, skinIndex } = body.attributes;
+  for (const arm of ['foreL', 'foreR']) {
+    const [x, y, z] = joints[arm].at, bone = names.indexOf(arm);
+    const cloth = [];
+    for (let i = 0; i < position.count; i++) {
+      if (skinIndex.getX(i) !== bone || Math.round(fx.getZ(i)) !== 3) continue;
+      if (Math.hypot(position.getX(i) - x, position.getY(i) - y, position.getZ(i) - z) > 0.065) continue;
+      // The blue-to-red ratio distinguishes pearl (~0.71) from tan silk (~0.39) even in shadow.
+      cloth.push(color.getZ(i) / color.getX(i));
+    }
+    expect(cloth.length).toBeGreaterThan(0);
+    expect(Math.min(...cloth)).toBeGreaterThan(0.6);
+  }
+});
+
 it('retains the four independently moving panels and their own UVs through the Blender export', () => {
   const baked = unpack(new Uint8Array(readFileSync('public/folk/flaum-film.bin')).buffer);
   const g = baked.body;
